@@ -112,6 +112,8 @@ git push
 | `exhibits/SlideAdder/manual/make-figures.py` | The slide adder's manual figures, from its sizes |
 | `exhibits/LinkagesWrite/make-alphabet.py` | The linkages that write's `alphabet.lua`, from `synthesis/alphabet.json` (`synthesis/final2.py`'s picks; `synthesis/README.md`) |
 | `exhibits/LinkagesWrite/manual/make-figures.py` | Its manual's figures: a linkage's anatomy, the alphabet at each setting |
+| `exhibits/LinkagesWrite/study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
+| `exhibits/LinkagesWrite/synthesis/onecrank.py` | One crank, one linkage, several pens: the search (`study/onecrank-check.py` plays every letter's best in bpp) |
 | `exhibits/Linkages/manual/make-figures.py` | The linkages' manual figures (the cell, the line, the multiplier's triangles), from their sizes |
 | `exhibits/BeadSort/spaghetti-sort.lua` | The bead sort's second way (`BS_WAY=spaghetti`: `bead-sort.lua` hands over to it); `BS_TILT` tilts its palm, a test |
 | `exhibits/<Name>/` | One folder per exhibit: its script, `parts/` (OpenSCAD), `make-stls.sh`, `README.md`/`.pdf`, `FINDINGS.md`/`.pdf` |
@@ -1430,7 +1432,30 @@ there, in `release/`, or on the path; or set `BPP`.
   in step with the hand: 0.22 at 120; the check allows 0.3). The third
   lectern page tells William's cursive "Bill" by Kempe's method (about
   340 bars and braces, built). FINDINGS 8, MANUAL 5, a figure.
-- **Next:** William's writing cam (30), when he has looked at his model.
+- **Done (2026-11-28): a study of more ways to write**, in
+  `exhibits/LinkagesWrite/study/` (`STUDY.md`, its scripts and figures):
+  - **One crank, pens on several links**, as William meant multi-pen:
+    `synthesis/onecrank.py`. For a given linkage shape, a pen's placement
+    on the letter is one linear least squares; differential evolution
+    covers the rest, with a warm start and a polish. Fifteen letters come
+    within sloppy from one linkage of 4–10 bars (F within ok on one
+    6-bar). All 26 best linkages drew in bpp within 0.2% of the search
+    (`study/onecrank-check.py`).
+  - **A kit of textbook parts**: 404 bars for the alphabet at very good,
+    against the search's 426.
+  - **Kempe's "Bill"**: braced (Abbott 2008) and staggered, verified by
+    `study/linksolve.py`, a solver that knows only bodies and pins. In bpp
+    (`study/mech-play.lua`, which plays any exported mechanism) it holds
+    to k = ±2 (49 bodies, within 1%; at 85 bodies it drifts 4.6%); past
+    that Bullet jams, and the unbraced chain flips at
+    its first flat moment.
+  - **Turning arms on gears**: Bill in 16 arms (ok); the alphabet in 192
+    arms (very good).
+  - William's Kempe scripts are kept there too.
+- **Next:** William chooses what to build from the study: the gear chain,
+  Kempe's Bill (small in physics, or played back), the kit, or one crank
+  as a fourth slider position. Then William's writing cam (30), when he
+  has looked at his model.
 - **Settled (2026-10-21):** William has tried the Pascaline (the mouse and
   the keys) and it works well; the stylus collision he thought he saw
   wasn't one. Euler's Gallery keeps its own tables as they are; the exhibit

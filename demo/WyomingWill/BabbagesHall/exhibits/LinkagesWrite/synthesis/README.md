@@ -47,6 +47,15 @@ bpp a dyad snapped to its other assembly halfway round (`../FINDINGS.md`).
   no pin may move faster than 20 cranks a radian of the crank (`MAXSPEED`,
   `speed.py`).
 - `final.py`: the measure (and an older table).
+- `onecrank.py` (2026-11-28, a study, not in the exhibit): **one crank, one
+  linkage, several pens**. A four-bar and up to three RR dyads, each pen on
+  any moving body, each drawing its own stroke out and back. Given the
+  shape, the pens' bodies and their timing, the placement on the letter
+  and every pen's point are one linear least squares
+  (z_i(t) = a T_b(t) + e^(i phi_b(t)) p_i + d); differential evolution
+  searches the rest, sizes grown with a warm start (a dyad never changes
+  the bodies it hangs from), then a polish on the true error.
+  `python3 onecrank.py T fine 3 300`. Results and the story: `../study/`.
 
 ## Again
 

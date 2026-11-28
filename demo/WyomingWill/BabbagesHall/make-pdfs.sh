@@ -35,6 +35,7 @@ pdf exhibits/LinkagesWrite/README.md   --sub "West bay 5: type a letter; linkage
 pdf exhibits/LinkagesWrite/FINDINGS.md --sub "West bay 5: the linkages that write"
 pdf exhibits/LinkagesWrite/MANUAL.md   --sub "West bay 5: how bars and pins draw a letter"
 pdf exhibits/LinkagesWrite/synthesis/README.md --sub "West bay 5: the alphabet's search"
+pdf exhibits/LinkagesWrite/study/STUDY.md --sub "West bay 5: one crank, a kit, Kempe, gears: a study"
 pdf exhibits/Differential/README.md    --sub "East bay 5: bevel gears that add and subtract"
 pdf exhibits/Differential/FINDINGS.md  --sub "East bay 5: the Differential"
 pdf exhibits/Differential/MANUAL.md    --sub "East bay 5: how gears add, and how to work them"

@@ -89,3 +89,4 @@ script's; every dot is where a pen was.
 | `synthesis/` | the synthesizer, the letters, the search, its results (`runs.tar.xz`), the picks |
 | `make-slate.py`, `slate/` | the slate's pictures |
 | `FINDINGS.md` | what was measured |
+| `study/` | a study beyond the exhibit (`study/STUDY.md`): one crank with pens on several links; a kit of textbook parts; Kempe's "Bill", braced; turning arms on gears; a solver that knows only bodies and pins, and `mech-play.lua`, which plays any mechanism in bpp |

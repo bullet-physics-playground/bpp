@@ -99,3 +99,26 @@ Every letter at every setting, 78 drawings (`LW_ALL=1`, the crank turning
 once in 6 s): every pen within 0.5% of the letter's height of what the
 search computed for it, the cranks in step within 2.2°.
 `tools/check-all.sh` runs the tour.
+
+## 8. Beyond the exhibit: one crank, and other ways (2026-11-28)
+
+`study/STUDY.md` takes the letters further, each claim checked by a
+solver that knows only bodies and pins (`study/linksolve.py`), and the
+linkages in bpp too:
+
+- **One crank, pens on several links** (`synthesis/onecrank.py`): one
+  linkage of a four-bar and up to three dyads, its pens' placement solved
+  by least squares. Fifteen letters come within sloppy; F within ok on
+  one 6-bar (the exhibit: 14 bars on three linkages); L, T, Y within ok.
+  None but O within very good. All 26 drew in bpp within 0.2% of the
+  search.
+- **A kit of textbook parts** (rocker, Chebyshev's line, six- and
+  eight-bar arcs, the oval): 404 bars for the alphabet at very good,
+  against the search's 426, every part exact or within 0.25%.
+- **Kempe's "Bill"**: a chain of reversors in place of the lattice (117
+  bars), braced as Abbott (2008) showed (265 bars). It draws, braced,
+  within 2×10⁻⁵ in the solver. Unbraced, it folds the wrong way at a flat
+  moment. Bpp holds the braced chain only to k = ±2 (49 bodies, within
+  1%); at k = ±3 (85 bodies) it drifts 4.6%; bigger, it jams.
+- **Turning arms on gears** (Fourier): Bill in 12, 16, 20 arms; the
+  alphabet in 116, 152, 192.
