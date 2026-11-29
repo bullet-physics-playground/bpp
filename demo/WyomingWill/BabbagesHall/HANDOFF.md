@@ -114,6 +114,7 @@ git push
 | `exhibits/LinkagesWrite/manual/make-figures.py` | Its manual's figures: a linkage's anatomy, the alphabet at each setting |
 | `exhibits/LinkagesWrite/study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
 | `exhibits/LinkagesWrite/built.lua`, `synthesis/make-built.py` | The letters built as real parts, collisions marked and named; its data from the stacking searches (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
+| `exhibits/LinkagesWrite/synthesis/onecrank_stack.py`, `make-onecrank-built.py` | The study's one-crank linkages built the same way; `BU_FILE=onecrank-built-data.lua bpp -f built.lua` |
 | `exhibits/LinkagesWrite/synthesis/onecrank.py` | One crank, one linkage, several pens: the search (`study/onecrank-check.py` plays every letter's best in bpp) |
 | `exhibits/Linkages/manual/make-figures.py` | The linkages' manual figures (the cell, the line, the multiplier's triangles), from their sizes |
 | `exhibits/BeadSort/spaghetti-sort.lua` | The bead sort's second way (`BS_WAY=spaghetti`: `bead-sort.lua` hands over to it); `BS_TILT` tilts its palm, a test |
@@ -1486,6 +1487,18 @@ there, in `release/`, or on the path; or set `BPP`.
   pivot apart from the crank's (O2 was both, for the third dyad).
   Next: a search that keeps crank pivots off other strokes and checks
   each candidate's build; a smoothed cam for Daisy.
+- **Done (2026-11-29): can the one-crank linkages be built?** (study
+  STUDY §4.) The same check on the study's one linkage with several pens
+  (`synthesis/onecrank_stack.py`, `make-onecrank-built.py`;
+  `BU_FILE=onecrank-built-data.lua bpp -f built.lua`). Clean, bent pens:
+  10 of 15 sloppy (C D I J K L Q T U V), T at ok, none at very good.
+  bpp counted what the search counted in all 42 builds. Bent links don't
+  help: the shaft circles the crank pin in the link's own frame. Two pens
+  on one linkage can meet (X), with no phase to part them.
+  `stacking2.Letter` now takes any linkages (`parts`), and `ncand=0`
+  gives true straight pens (one rod each; with feet, one meeting counts
+  up to four times). Tab in `built.lua` now steps through all three
+  modes.
 - **Next:** William chooses what to build from the study: the gear chain,
   Kempe's Bill (small in physics, or played back), the kit, or one crank
   as a fourth slider position. Then William's writing cam (30), when he

@@ -180,7 +180,10 @@ linkages in bpp too:
   by least squares. Fifteen letters come within sloppy; F within ok on
   one 6-bar (the exhibit: 14 bars on three linkages); L, T, Y within ok.
   None but O within very good. All 26 drew in bpp within 0.2% of the
-  search.
+  search. Built as §8 builds them (STUDY §4), 10 of the 15 sloppy ones
+  are clean with bent pens. In the rest, the shaft rises through a link
+  that circles it (O, F, Y), or two pens on the one linkage meet (X, L
+  ok, Y ok).
 - **A kit of textbook parts** (rocker, Chebyshev's line, six- and
   eight-bar arcs, the oval): 404 bars for the alphabet at very good,
   against the search's 426, every part exact or within 0.25%.

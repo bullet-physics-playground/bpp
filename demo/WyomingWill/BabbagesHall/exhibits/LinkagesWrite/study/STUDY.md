@@ -296,6 +296,73 @@ with no good one-crank linkage would show their best and say so.
 
 ![The T in bpp: one crank, one six-bar, two pens; its pins capped.](fig-onecrank-T-bpp.png)
 
+### Can they be built? (2026-11-29)
+
+The same check as the exhibit's (FINDINGS §8), on every one-crank linkage
+in the table above (the fewest bars within each tolerance: 21 of them, 15
+letters). Each link sits in its own layer. The crank's shaft rises from
+under the table to the crank and no higher, a ground pivot is a post from
+the board or from a frame above, and pins join the layers. A pen is either
+straight (one rod from its link down to the paper) or bent (a drop, a foot
+in a layer of its own under the links, then a tip). One linkage carries
+all the pens, so there are no phases to choose, only layers, post sides,
+feet and where each drop leaves its link.
+
+`../synthesis/onecrank_stack.py` searches for the stacking, and
+`../synthesis/make-onecrank-built.py` writes `../onecrank-built-data.lua`
+for the exhibit's build view. In bpp:
+
+    BU_FILE=onecrank-built-data.lua bpp -f built.lua
+
+Use BU_SET="X 1", BU_MODE=straight|bent or BU_ALL=1. bpp counted exactly
+what the search counted in all 42 builds, and every pen drew its stroke.
+
+| collisions | sloppy (15) | ok (5) | very good (1) |
+|---|---|---|---|
+| none, straight pens | 8: C I J K L Q T U | 1: T | 0 |
+| none, bent pens | **10: C D I J K L Q T U V** | **1: T** | 0 |
+| not yet, bent pens | F O P X Y | F L O Y | O |
+
+| letter | straight pens | bent pens | what still meets (bent) |
+|---|---|---|---|
+| D sloppy | 2 | 0 | |
+| F sloppy, ok | 1, 1 | 1, 1 | the shaft and a dyad link |
+| L ok | 2 | 2 | one pen's tip and the other's foot and tip |
+| O sloppy, ok, very good | 1 each | 1 each | the shaft and the coupler |
+| P sloppy | 4 | 3 | a pin and a link; the shaft and a pen |
+| V sloppy | 1 | 0 | |
+| X sloppy | 2 | 2 | the two pens' tips, at the crossing |
+| Y sloppy, ok | 1, 2 | 1, 2 | the shaft and a link; the two pens |
+
+(The others: 0 either way.)
+
+**What this shows:**
+
+- **One crank stacks about as well as many.** Ten of the fifteen sloppy
+  one-crank letters can be built clean with bent pens. With a linkage per
+  stroke, 19 of 26 can (FINDINGS §8). D, V and X need fewer bars this
+  way and D and V build clean.
+- **The shaft is the trouble again.** It must rise through every layer
+  below the crank. In O, F and Y the pen's drop forbids putting the crank
+  lowest. O's pen rides the coupler: with the coupler above the crank,
+  the drop comes down through the crank's layer, and with the coupler
+  below it, the shaft comes up through the coupler's. (The exhibit's O
+  puts its pen elsewhere and stacks clean.)
+- **Bent links can't help here.** Seen from the coupler, the shaft makes
+  a full circle around the crank pin, since the crank turns all the way
+  round. So no shape of coupler between its pins can get past it. The
+  same holds for F, Y and P on their dyads (`onecrank_stack.py --reshape`
+  finds no link that a shape would clear).
+- **Pens on one linkage can meet each other.** In X the two strokes
+  cross, and the one linkage brings both tips to the crossing within
+  2.2 mm of each other (2.4 mm needed). L ok and Y ok are the same.
+  With a linkage per stroke a phase between cranks keeps them apart.
+  Here the timing is fixed by the fit, so the fix would be in the
+  search itself: a penalty there on pens coming close.
+
+![X in bpp, one crank, two bent pens (magenta): their tips meet (red)
+where the strokes cross.](../fig-onecrank-built-X.png)
+
 ## 5. Daisy, against William's cam
 
 William's writing cam draws his "Daisy" (MACHINES.md 30). Every way above
@@ -441,6 +508,7 @@ In this folder (`exhibits/LinkagesWrite/study/`):
 | `kit.py`, `amp.py`, `figs_kit.py` | the kit: pieces, parts, amplifier search, figure |
 | `export.py`, `mech-play.lua`, `make-mech.py` | export any mechanism (one pen against Fourier terms, or several against strokes); play and check it in bpp; the Kempe chains as tried |
 | `../synthesis/onecrank.py` | one crank, several pens: the search |
+| `../synthesis/onecrank_stack.py`, `../synthesis/make-onecrank-built.py` | can they be built: the layers and pens, bent links; the data for `../built.lua` (`../onecrank-built-data.lua`) |
 | `daisy/` | Daisy: the target with its s redrawn (`targets_s_fixed`), the closed curve (`daisy.py`), the arms fitted (`fitdaisy.py`), Kempe's linkage (`kempe_daisy.py`), the kit (`kit_daisy.py`), a pen to each stroke (`pieces_daisy.py`), one linkage (`oc_daisy.py`), the comparison (`fig_daisy_compare.py`), the cam's own `camh`, `camv`; and the runs |
 | `make-gears.py`, `gear-chain.lua`, `gears-daisy-*.lua` | Daisy's gear chains; played in bpp with their gears |
 | `figs_gears.py`, `figs_kempe_daisy.py`, `figs_cranks.py` | the gears, Kempe's Daisy with every pin, how a letter's cranks are tied |

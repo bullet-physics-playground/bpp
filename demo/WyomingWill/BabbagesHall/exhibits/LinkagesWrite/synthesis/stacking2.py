@@ -62,28 +62,37 @@ def shifted_min(Dm):
     idx = np.arange(NT)
     return np.array([Dm[idx, (idx + s * STEP) % NT].min() for s in range(NS)])
 class Letter:
-    def __init__(self, pens, W, R, ncand=37):
-        self.W, self.R = W, R
+    def __init__(self, pens, W, R, ncand=37, parts=None):
+        """pens: the exhibit's linkages for a letter (each one pen); or parts: any linkages, each
+        (pts, bodies, verticals, [(pen's body, pen's point, its frame's two points), ...]): one
+        linkage may carry several pens (onecrank_stack.py). ncand=0: straight pens, each one rod
+        from its link down to the board (no feet, no foot layers)"""
+        self.W, self.R = W, R; self.straight = (ncand == 0)
         self.bodies = []      # (linkage, name, bars as point-name pairs)
         self.verts = []       # (linkage, kind, traj, own body indices, pen j or None, cand or None)
         self.feet = []        # (pen j, cand, trajA, trajB)
         self.pens = []
-        L = [linkage(z) for z in pens]; self.nl = len(L)
-        for li, (pts, bodies, vert, pb, pp, frame) in enumerate(L):
-            base = len(self.bodies)
+        if parts is None:
+            parts = []
+            for z in pens:
+                pts, bodies, vert, pb, pp, frame = linkage(z); parts.append((pts, bodies, vert, [(pb, pp, frame)]))
+        self.nl = len(parts)
+        for li, (pts, bodies, vert, penlist) in enumerate(parts):
             names = {}
             for name, ix in bodies.items():
                 names[name] = len(self.bodies); self.bodies.append((li, name, [(pts[a], pts[b]) for a, b in mst(ix, pts)]))
             for kind, pt, own in vert: self.verts.append((li, kind, pts[pt], [names[o] for o in own], None, None))
-            # the pen's candidate drops: points fixed in its link's frame (from two of the link's pins), around the pen
-            j = len(self.pens); self.pens.append((li, names[pb]))
-            f0, f1 = pts[frame[0]], pts[frame[1]]; ux = f1 - f0; ux /= np.linalg.norm(ux, axis=1)[:, None]; uy = np.c_[-ux[:, 1], ux[:, 0]]
-            P = pts[pp]; cands = [(0.0, 0.0)] + [(r * math.cos(a), r * math.sin(a)) for r in (0.25, 0.5, 0.8) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
-            for ci, (dx, dy) in enumerate(cands[:ncand]):
-                Q = P + dx * ux + dy * uy
-                self.verts.append((li, "drop", Q, [names[pb]], j, ci)); self.feet.append((j, ci, Q, P))
-            self.verts.append((li, "tip", P, [names[pb]], j, None))
-        self.ncand = min(ncand, 37)
+            for pb, pp, frame in penlist:
+                # the pen's candidate drops: points fixed in its link's frame (from two of the link's pins), around the pen
+                j = len(self.pens); self.pens.append((li, names[pb]))
+                if self.straight: self.verts.append((li, "pen", pts[pp], [names[pb]], j, None)); continue
+                f0, f1 = pts[frame[0]], pts[frame[1]]; ux = f1 - f0; ux /= np.linalg.norm(ux, axis=1)[:, None]; uy = np.c_[-ux[:, 1], ux[:, 0]]
+                P = pts[pp]; cands = [(0.0, 0.0)] + [(r * math.cos(a), r * math.sin(a)) for r in (0.25, 0.5, 0.8) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
+                for ci, (dx, dy) in enumerate(cands[:ncand]):
+                    Q = P + dx * ux + dy * uy
+                    self.verts.append((li, "drop", Q, [names[pb]], j, ci)); self.feet.append((j, ci, Q, P))
+                self.verts.append((li, "tip", P, [names[pb]], j, None))
+        self.ncand = max(1, min(ncand, 37))
         E, K, J = len(self.verts), len(self.bodies), len(self.pens)
         # collisions as a function of the phase between the two things' linkages
         self.Cvb = np.zeros((E, K, NS), bool)
@@ -123,7 +132,7 @@ class Letter:
             # (e2's linkage ahead of e1's by s is e1's behind e2's by s)
             self.Cvv[e2, e1] = v if l1 == l2 else np.roll(v[::-1], 1)
         self.vl = np.array([v[0] for v in self.verts]); self.bl = np.array([b[0] for b in self.bodies])
-        self.fl = np.array([self.pens[f[0]][0] for f in self.feet])
+        self.fl = np.array([self.pens[f[0]][0] for f in self.feet], int)
         self.kind = [v[1] for v in self.verts]
         self.posts = [e for e, v in enumerate(self.verts) if v[1] == "post"]
     @staticmethod
@@ -136,7 +145,7 @@ class Letter:
         return q[..., 0], q[..., 1]
     def cost(self, st, detail=False):
         lay, foot, up, cand, ph = st          # lay: body -> layer (1..K), foot: pen -> foot layer (1..J), up: post -> 0/1, cand: pen -> 0..ncand-1, ph: linkage -> 0..NS-1
-        K, J = len(self.bodies), len(self.pens); E = len(self.verts)
+        K, J = len(self.bodies), (0 if self.straight else len(self.pens)); E = len(self.verts)
         active = np.ones(E, bool)
         for e, v in enumerate(self.verts):
             if v[1] == "drop" and v[5] != cand[v[4]]: active[e] = False
@@ -151,11 +160,12 @@ class Letter:
             elif kind == "post": Llo[e], Lhi[e] = ol[0], TOP; Flo[e] = Fhi[e] = -1; zlo[e], zhi[e] = J + ol[0], J + TOP
             elif kind == "drop": Llo[e], Lhi[e] = 0, ol[0]; Flo[e], Fhi[e] = foot[j], J + 1; zlo[e], zhi[e] = foot[j], J + ol[0]
             elif kind == "tip": Llo[e] = Lhi[e] = -1; Flo[e], Fhi[e] = 0, foot[j]; zlo[e], zhi[e] = 0, foot[j]
+            elif kind == "pen": Llo[e], Lhi[e] = 0, ol[0]; Flo[e] = Fhi[e] = -1; zlo[e], zhi[e] = 0, ol[0]
         Lk = np.array([lay[k] for k in range(K)])
         sh = (np.array(ph)[self.bl][None, :] - np.array(ph)[self.vl][:, None]) % NS          # (E, K)
         hitB = self.Cvb[np.arange(E)[:, None], np.arange(K)[None, :], sh] & (Lk[None] > Llo[:, None]) & (Lk[None] < Lhi[:, None]) & active[:, None]
         # feet: only each pen's chosen one
-        fsel = np.array([fi for fi, (jf, cf, a, b) in enumerate(self.feet) if cf == cand[jf]])
+        fsel = np.array([fi for fi, (jf, cf, a, b) in enumerate(self.feet) if cf == cand[jf]], int)
         Fj = np.array([foot[self.feet[fi][0]] for fi in fsel])
         shf = (np.array(ph)[self.fl[fsel]][None, :] - np.array(ph)[self.vl][:, None]) % NS
         hitF = self.Cvf[np.arange(E)[:, None], fsel[None, :], shf] & (Fj[None] > Flo[:, None]) & (Fj[None] < Fhi[:, None]) & active[:, None]

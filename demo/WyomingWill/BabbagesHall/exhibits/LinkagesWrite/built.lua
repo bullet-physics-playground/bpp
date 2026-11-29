@@ -8,15 +8,17 @@
 -- linkage at its phase. Every few steps, everything vertical is checked
 -- against every link, foot and vertical thing in the layers it passes: a
 -- meeting is a collision, marked red where it happens, and named.
---   bpp -f built.lua        (BU_SET="H 3", BU_MODE=straight|bent, BU_ALL=1)
+--   bpp -f built.lua        (BU_SET="H 3", BU_MODE=straight|bent|shaped, BU_ALL=1,
+--                            BU_FILE=onecrank-built-data.lua: the one-crank linkages, several pens on one linkage)
 local common = require "common"
 local DIR
+local DATA = os.getenv("BU_FILE") or "built-data.lua"     -- (or onecrank-built-data.lua: one linkage, several pens)
 for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/LinkagesWrite/" }) do
-  local f = io.open(d .. "built-data.lua", "r")
+  local f = io.open(d .. DATA, "r")
   if f then f:close(); DIR = d; break end
 end
-assert(DIR, "built.lua: can't find built-data.lua (synthesis/make-built.py makes it)")
-local BUILT = dofile(DIR .. "built-data.lua")
+assert(DIR, "built.lua: can't find " .. DATA .. " (synthesis/make-built.py, make-onecrank-built.py make them)")
+local BUILT = dofile(DIR .. DATA)
 local LEVELS = { "sloppy", "ok", "very good" }
 local CMH = 8.0                                       -- (the letter's height, cm)
 local W, R = 0.04 * CMH, 0.015 * CMH                 -- (a bar's width; a pin's, post's, pen's radius)
@@ -68,27 +70,30 @@ end
 local function build(letter, level, mode)
   takeDown()
   local E = BUILT[letter] and BUILT[letter][level] and BUILT[letter][level][mode]
-  if not E then return false end
+  if not E then say(string.format("  (no %s, %s here: %s)", letter, LEVELS[level], DATA)); return false end
   local bent = (mode ~= "straight")
   B = { letter = letter, level = level, mode = mode, E = E, objs = {}, cons = {}, links = {}, verts = {}, feet = {}, drawn = {},
         hits = {}, nhits = 0, marks = 0, cranks = {}, t = 0 }
   local function add(o) v:add(o); B.objs[#B.objs + 1] = o; return o end
-  -- (the letter's middle: from its strokes, which are in the bent build's data)
+  -- (the pens, every linkage's; their strokes: in each pen, or in the bent build's linkages)
   local SB = BUILT[letter][level].bent
+  local STROKES = {}
+  for li, P in ipairs(E.pens) do
+    for pi, PEN in ipairs(P.pens or { P.pen }) do STROKES[#STROKES + 1] = PEN.stroke or SB.pens[li].stroke end
+  end
   local x0, x1, y0, y1 = 1e9, -1e9, 1e9, -1e9
-  for _, P in ipairs(SB.pens) do for _, q in ipairs(P.stroke) do x0, x1, y0, y1 = math.min(x0, q[1]), math.max(x1, q[1]), math.min(y0, q[2]), math.max(y1, q[2]) end end
+  for _, st in ipairs(STROKES) do for _, q in ipairs(st) do x0, x1, y0, y1 = math.min(x0, q[1]), math.max(x1, q[1]), math.min(y0, q[2]), math.max(y1, q[2]) end end
   local bx, by = (x0 + x1) / 2, (y0 + y1) / 2
   B.bx, B.by = bx, by
   local function Wp(p) return CMH * (p[1] - bx), -CMH * (p[2] - by) end
-  for _, P in ipairs(SB.pens) do
-    local s = P.stroke
+  for _, s in ipairs(STROKES) do
     for i = 1, #s - 1 do
       local xa, za = Wp(s[i]); local xb, zb = Wp(s[i + 1]); local dx, dz = xb - xa, zb - za; local len = math.sqrt(dx * dx + dz * dz)
       if len > 1e-4 then local c = add(Cube(len + 0.4, 0.01, 0.4, 0)); c.collides = false; c.col = "#d9c9a3"
         c.trans = btTransform(btQuaternion(AXIS, math.atan2(-dz, dx)), btVector3((xa + xb) / 2, BOARD_T + 0.005, (za + zb) / 2)) end
     end
   end
-  local J = bent and #E.pens or 0
+  local J = bent and #STROKES or 0
   local K = E.links
   local function yL(n) return BOARD_T + DY * (J + n) end
   local function yF(f) return BOARD_T + DY * f end
@@ -185,26 +190,28 @@ local function build(letter, level, mode)
         B.verts[#B.verts + 1] = V
       end
     end
-    local pb = bodies[P.pen.body]; local px, pz = Wp(P.pen.p)
-    local pen = { j = j, body = pb.body, p = { px - pb.c[1], pz - pb.c[2] } }
+    for pi, PEN in ipairs(P.pens or { P.pen }) do
+    local pj = #(B.pens or {}) + 1            -- (the pen's number over the whole letter)
+    local pb = bodies[PEN.body]; local px, pz = Wp(PEN.p)
+    local pen = { j = pj, body = pb.body, p = { px - pb.c[1], pz - pb.c[2] } }
     if bent then
-      local qx, qz = Wp(P.pen.q); pen.q = { qx - pb.c[1], qz - pb.c[2] }; pen.yf = yF(P.pen.foot)
+      local qx, qz = Wp(PEN.q); pen.q = { qx - pb.c[1], qz - pb.c[2] }; pen.yf = yF(PEN.foot)
       local drop = add(Cylinder(R, pb.y - pen.yf, 0)); drop.collides = false; drop.col = PEN_COL
       local flen = math.sqrt((pen.q[1] - pen.p[1]) ^ 2 + (pen.q[2] - pen.p[2]) ^ 2)     -- (rigid: its length never changes)
       local foot = add(Cube(math.max(flen, 0.05) + 2 * R, 0.15, 2 * R, 0)); foot.collides = false; foot.col = PEN_COL
       local tip = add(Cylinder(R, pen.yf - BOARD_T, 0)); tip.collides = false; tip.col = PEN_COL
-      pen.objs = { drop = drop, foot = foot, tip = tip }
-      B.verts[#B.verts + 1] = { kind = "drop", body = pb.body, l = pen.q, lo = pen.yf, hi = pb.y, own = { [pb] = true }, li = j, pen = j, name = "pen " .. j .. "'s drop", obj = drop, ymid = (pen.yf + pb.y) / 2 }
-      B.verts[#B.verts + 1] = { kind = "tip", body = pb.body, l = pen.p, lo = BOARD_T, hi = pen.yf, own = { [pb] = true }, li = j, pen = j, name = "pen " .. j .. "'s tip", obj = tip, ymid = (pen.yf + BOARD_T) / 2 }
-      B.feet[#B.feet + 1] = { body = pb.body, a = pen.q, b = pen.p, y = pen.yf, pen = j, obj = foot, name = "pen " .. j .. "'s foot" }
+      B.verts[#B.verts + 1] = { kind = "drop", body = pb.body, l = pen.q, lo = pen.yf, hi = pb.y, own = { [pb] = true }, li = j, pen = pj, name = "pen " .. pj .. "'s drop", obj = drop, ymid = (pen.yf + pb.y) / 2 }
+      B.verts[#B.verts + 1] = { kind = "tip", body = pb.body, l = pen.p, lo = BOARD_T, hi = pen.yf, own = { [pb] = true }, li = j, pen = pj, name = "pen " .. pj .. "'s tip", obj = tip, ymid = (pen.yf + BOARD_T) / 2 }
+      B.feet[#B.feet + 1] = { body = pb.body, a = pen.q, b = pen.p, y = pen.yf, pen = pj, obj = foot, name = "pen " .. pj .. "'s foot" }
     else
       local drop = add(Cylinder(R, pb.y - BOARD_T, 0)); drop.collides = false; drop.col = PEN_COL
-      B.verts[#B.verts + 1] = { kind = "pen", body = pb.body, l = pen.p, lo = BOARD_T, hi = pb.y, own = { [pb] = true }, li = j, pen = j, name = "pen " .. j, obj = drop, ymid = (pb.y + BOARD_T) / 2 }
+      B.verts[#B.verts + 1] = { kind = "pen", body = pb.body, l = pen.p, lo = BOARD_T, hi = pb.y, own = { [pb] = true }, li = j, pen = pj, name = "pen " .. pj, obj = drop, ymid = (pb.y + BOARD_T) / 2 }
+    end
+    local st = {}
+    for i, q in ipairs(STROKES[pj]) do local x, z = Wp(q); st[i] = { x, z } end
+    B.pens = B.pens or {}; B.pens[pj] = { body = pb.body, l = pen.p, path = {}, stroke = st }
     end
     B.cranks[j] = { h = crankH, k = P.k, body = bodies.crank.body }
-    local st = {}
-    for i, q in ipairs(SB.pens[j].stroke) do local x, z = Wp(q); st[i] = { x, z } end
-    B.pens = B.pens or {}; B.pens[j] = { body = pb.body, l = pen.p, path = {}, stroke = st }
   end
   -- (pins on one link always closer than a pin's width: one eccentric stud, not a collision)
   B.exempt = {}
@@ -292,7 +299,7 @@ end
 local ALL, ai = nil, 0
 if os.getenv("BU_ALL") == "1" then
   ALL = {}
-  for i = 0, 25 do for lv = 1, 3 do ALL[#ALL + 1] = { string.char(65 + i), lv } end end
+  for i = 0, 25 do for lv = 1, 3 do local c = string.char(65 + i); if BUILT[c] and BUILT[c][lv] then ALL[#ALL + 1] = { c, lv } end end end
 end
 local function nextAll()
   if not ALL then return false end
@@ -362,7 +369,15 @@ v:postSim(function() place() end)
 -- keys
 for i = 0, 25 do local c = string.char(65 + i); v:addShortcut(c, function() S.letter = c; start() end) end
 for lv = 1, 3 do v:addShortcut(tostring(lv), function() S.level = lv; start() end) end
-pcall(function() v:addShortcut("Tab", function() S.mode = (S.mode == "bent") and "straight" or "bent"; start() end) end)
+local MODES = { "straight", "bent", "shaped" }
+pcall(function() v:addShortcut("Tab", function()              -- (the next mode this data has for the letter)
+  local i = 1; for k, m in ipairs(MODES) do if m == S.mode then i = k end end
+  for n = 1, #MODES do
+    local m = MODES[(i + n - 1) % #MODES + 1]
+    local L = BUILT[S.letter] and BUILT[S.letter][S.level]
+    if L and L[m] then S.mode = m; break end
+  end
+  start() end) end)
 pcall(function() v:addShortcut("Space", function() start() end) end)
 pcall(function() v:setHelpText(table.concat({
   "THE LINKAGES THAT WRITE, BUILT",
