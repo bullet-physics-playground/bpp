@@ -100,7 +100,76 @@ once in 6 s): every pen within 0.5% of the letter's height of what the
 search computed for it, the cranks in step within 2.2°.
 `tools/check-all.sh` runs the tour.
 
-## 8. Beyond the exhibit: one crank, and other ways (2026-11-28)
+## 8. Can they be built? (2026-11-29)
+
+In bpp the bars pass through each other, and the pens are points. Real
+ones are not. William's point: a pen hangs down from its link to the
+paper through every layer below. A crank's shaft comes up from the motor
+under the table (its pulley and belt there too) to the crank and no
+higher. A post holds each fixed pivot, and a pin between two links
+passes the layers between them. Each moving link lies in its own layer,
+and everything vertical must miss every link that sweeps across it in
+the layers it passes. Sizes: bars 4% of the letter's height wide, pins,
+posts and pens 1.5% in radius (a 3 mm bar and a 1.2 mm pin on an 8 cm
+letter).
+
+- **Straight pens** (`synthesis/stacking.py`, with the best stacking
+  order and each post's side): few letters are buildable. 40% of the
+  collisions are pens crossing links and 11% shafts; three quarters are
+  between a letter's separate linkages, which overlap.
+- **Built cleverer** (`synthesis/stacking2.py`), the same linkages:
+  - **bent pens**: each a rigid bracket on its link, dropping at a point
+    near the pen (37 tried), running level in a foot layer of its own
+    under all the links, a short tip to the paper;
+  - **phases**: each linkage a fixed phase ahead of the first (the belts
+    allow any), so links pass one another, and pens reach a junction, at
+    different times;
+  - the links' and feet's order, and each post's side (board or frame).
+- **Bent links** (`synthesis/reshape.py`; William: a link may have any
+  shape, so long as its pins stay put). In a link's own frame its pins
+  stand still, and every vertical thing passing its layer traces a
+  closed curve. If a path joins the pins clear of every such curve, the
+  link bends along it. A crank can't dodge a shaft inside its circle,
+  but a coupler or a dyad's link often can.
+- **Eccentric studs.** In 32 of the very good linkages (one canonical
+  design, repeated) the coupler's pin to the rocker and its pin to the
+  first dyad are 0.5–0.8 mm apart: closer than a pin. One shared pin
+  would move the pen up to 2.65% of the height, so they are kept apart on
+  an eccentric stud, one stud in the coupler with two offset journals.
+
+**In bpp** (`built.lua`, from `synthesis/make-built.py`): every letter
+built three ways, every part real. Bars in their layers (bent where
+they must dodge); shafts from under the table; posts; pins; pens as
+built. Each vertical thing is checked against the links, the feet and
+one another every 4 steps (900 times a turn); a collision is marked red
+where it happens and named. Every pen draws its stroke as designed in
+all 234 runs, and none sticks.
+
+| letters buildable | sloppy | ok | very good |
+|---|---|---|---|
+| straight pens: the search | 10 | 9 | 6 |
+| straight pens: bpp | 10 | 9 | 8 |
+| bent pens, phases: the search | 19 | 18 | 19 |
+| bent pens, phases: bpp | 18 | 16 | 19 |
+| **and bent links: bpp** | **19** | **17** | **21** |
+| not yet (bpp, bent links) | A B M P S T X | A B D M P R S T X | A B P R W |
+
+Where bpp and the search differ: with straight pens only at very good,
+where the old search counted the eccentric studs' pins as colliding. With
+bent pens, in four runs (D and R at ok, X at sloppy and ok) bpp finds one
+more: near misses the search's 120 samples a turn passed over (X: a pen's
+tip 2.0 mm from another's foot, 2.8 needed).
+
+What remains is mostly a crank's shaft rising through another linkage's
+link, and in A, S and W a pen's own stroke running over another
+linkage's crank pivot. No stacking or shaping can fix those; their
+linkages must move.
+
+![H, very good, built: three linkages, fifteen layers, bent pens.](synthesis/fig-stack-H.png)
+
+![M, sloppy, built in bpp: its two collisions marked red, where linkage 3's shaft meets linkage 1's crank and coupler.](fig-built-M.png)
+
+## 9. Beyond the exhibit: one crank, and other ways (2026-11-28)
 
 `study/STUDY.md` takes the letters further, each claim checked by a
 solver that knows only bodies and pins (`study/linksolve.py`), and the

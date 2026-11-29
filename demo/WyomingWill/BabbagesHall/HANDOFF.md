@@ -113,6 +113,7 @@ git push
 | `exhibits/LinkagesWrite/make-alphabet.py` | The linkages that write's `alphabet.lua`, from `synthesis/alphabet.json` (`synthesis/final2.py`'s picks; `synthesis/README.md`) |
 | `exhibits/LinkagesWrite/manual/make-figures.py` | Its manual's figures: a linkage's anatomy, the alphabet at each setting |
 | `exhibits/LinkagesWrite/study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
+| `exhibits/LinkagesWrite/built.lua`, `synthesis/make-built.py` | The letters built as real parts, collisions marked and named; its data from the stacking searches (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
 | `exhibits/LinkagesWrite/synthesis/onecrank.py` | One crank, one linkage, several pens: the search (`study/onecrank-check.py` plays every letter's best in bpp) |
 | `exhibits/Linkages/manual/make-figures.py` | The linkages' manual figures (the cell, the line, the multiplier's triangles), from their sizes |
 | `exhibits/BeadSort/spaghetti-sort.lua` | The bead sort's second way (`BS_WAY=spaghetti`: `bead-sort.lua` hands over to it); `BS_TILT` tilts its palm, a test |
@@ -1471,6 +1472,20 @@ there, in `release/`, or on the path; or set `BPP`.
   `linksolve.run_adaptive` halves a step that doesn't converge (Kempe's
   44-arm Daisy needs it), and `kempe_chain.build(min_arm=)` leaves out
   arms too short to carry a direction over.
+- **Done (2026-11-29): can the linkages be built?** (FINDINGS §8). With
+  real pens, shafts from under the table (belts there), posts and pins,
+  each link in its layer: straight pens leave 10/9/6 letters buildable
+  (sloppy/ok/very good, the search). Bent pens (a drop, a foot under the
+  links, a tip), phases between the belted cranks, the best layers:
+  19/18/19. Then bent links (any shape between their pins:
+  `synthesis/reshape.py`). `built.lua` builds them all in bpp, every part
+  real, collisions marked red and named: 19/17/21 clean with bent links;
+  every pen draws its stroke. The rest need their linkages moved.
+  Lessons: set a body before adding its object (`o.body = b` then
+  `v:add(o)`), or the body never joins the world; and name a dyad's
+  pivot apart from the crank's (O2 was both, for the third dyad).
+  Next: a search that keeps crank pivots off other strokes and checks
+  each candidate's build; a smoothed cam for Daisy.
 - **Next:** William chooses what to build from the study: the gear chain,
   Kempe's Bill (small in physics, or played back), the kit, or one crank
   as a fourth slider position. Then William's writing cam (30), when he

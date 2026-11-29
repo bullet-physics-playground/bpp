@@ -47,6 +47,16 @@ bpp a dyad snapped to its other assembly halfway round (`../FINDINGS.md`).
   no pin may move faster than 20 cranks a radian of the crank (`MAXSPEED`,
   `speed.py`).
 - `final.py`: the measure (and an older table).
+- `stacking.py`, `stacking2.py` (2026-11-29): can the exhibit's linkages be
+  built? Each link in its own layer; pens, crank shafts (from under the
+  table), posts and pins must miss what sweeps across them. `stacking.py`
+  with straight pens; `stacking2.py` with bent pens (a drop, a foot under
+  the links, a tip), phases between the belted cranks, and the best
+  layers. Results in `stacking.json`, `stacking2-*-LEVEL.json`; the
+  findings in `../FINDINGS.md` §8; `fig_stack.py H 2` draws one built.
+- `reshape.py`: links bent around what passes their layer (`reshape.json`).
+  `make-built.py`: `../built-data.lua`, every letter built three ways, for
+  `../built.lua`.
 - `onecrank.py` (2026-11-28, a study, not in the exhibit): **one crank, one
   linkage, several pens**. A four-bar and up to three RR dyads, each pen on
   any moving body, each drawing its own stroke out and back. Given the

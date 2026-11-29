@@ -1,0 +1,374 @@
+-- built.lua: the linkages that write, built as real parts. Every link is a
+-- bar in its own layer (straight, or bent where it must dodge something);
+-- a crank's shaft rises from under the table (its motor and belt there) to
+-- the crank and no higher; each fixed pivot stands on a post, from the board
+-- or down from a frame above; each pin runs between its two links; and each
+-- pen is a bracket on its link: straight down to the paper, or bent (a drop,
+-- a foot under all the links, a tip). The cranks are tied as by belts, each
+-- linkage at its phase. Every few steps, everything vertical is checked
+-- against every link, foot and vertical thing in the layers it passes: a
+-- meeting is a collision, marked red where it happens, and named.
+--   bpp -f built.lua        (BU_SET="H 3", BU_MODE=straight|bent, BU_ALL=1)
+local common = require "common"
+local DIR
+for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/LinkagesWrite/" }) do
+  local f = io.open(d .. "built-data.lua", "r")
+  if f then f:close(); DIR = d; break end
+end
+assert(DIR, "built.lua: can't find built-data.lua (synthesis/make-built.py makes it)")
+local BUILT = dofile(DIR .. "built-data.lua")
+local LEVELS = { "sloppy", "ok", "very good" }
+local CMH = 8.0                                       -- (the letter's height, cm)
+local W, R = 0.04 * CMH, 0.015 * CMH                 -- (a bar's width; a pin's, post's, pen's radius)
+local DY = 0.5                                        -- (a layer apart)
+local BOARD_T = 1.0
+local RHO = 0.00124 * 0.8 * 0.3                     -- (as the exhibit's: a PLA bar, 8 x 3 mm: kg a cm)
+local HZ = tonumber(os.getenv("BU_HZ") or "600")
+local MI = tonumber(os.getenv("BU_MI") or "50")          -- (the motor's push, as the exhibit's)
+local PERIOD = tonumber(os.getenv("BU_PERIOD") or "6")
+common.setTiming(1 / HZ, 0, 1 / HZ)
+v.gravity = btVector3(0, tonumber(os.getenv("BU_G") or "-981"), 0)
+pcall(function() v.showConstraints = false end)
+pcall(function() v:setSolverIterations(80) end)
+local ident = btQuaternion(0, 0, 0, 1); local AXIS = btVector3(0, 1, 0)
+local ZTOY = btQuaternion(btVector3(1, 0, 0), -math.pi / 2)
+local LINK_COL = { "#2b6cb0", "#6b8e23", "#d35400", "#8e44ad", "#16a085", "#7f6a3a", "#b03060" }
+local PEN_COL = "#e0218a"
+local board = Cube(44, 1, 44, 0); board.collides = false; board.col = "#f3ead2"; v:add(board)
+board.trans = btTransform(ident, btVector3(0, BOARD_T - 0.5, 0))
+local anchor = Cube(0.01, 0.01, 0.01, 0); anchor.collides = false; v:add(anchor)
+local function yawOf(body)
+  local q = body:getCenterOfMassTransform():getRotation(); local th = q:getAngle()
+  if th < 1e-9 then return 0 end
+  return q:getAxis().y >= 0 and th or -th
+end
+local function rot(yaw, x, z) local c, s = math.cos(yaw), math.sin(yaw); return x * c + z * s, -x * s + z * c end
+local function worldXZ(body, lx, lz)
+  local c = body:getCenterOfMassPosition(); local x, z = rot(yawOf(body), lx, lz); return c.x + x, c.z + z
+end
+local function segd(px, pz, ax, az, bx, bz)
+  local dx, dz = bx - ax, bz - az; local L2 = dx * dx + dz * dz
+  local t = L2 > 0 and math.max(0, math.min(1, ((px - ax) * dx + (pz - az) * dz) / L2)) or 0
+  local qx, qz = ax + t * dx - px, az + t * dz - pz; return math.sqrt(qx * qx + qz * qz)
+end
+local S = { letter = "H", level = 3, mode = "bent" }
+do
+  local s = os.getenv("BU_SET"); if s then local c, lv = s:match("^%s*(%a)%s*(%d?)"); if c then S.letter = c:upper(); S.level = tonumber(lv) or 3 end end
+  if os.getenv("BU_MODE") then S.mode = os.getenv("BU_MODE") end
+end
+local B = nil                                        -- (the letter built)
+local LOG = os.getenv("BU_LOG") and io.open(os.getenv("BU_LOG"), "w")
+local function say(line) print(line); if LOG then LOG:write(line, "\n"); LOG:flush() end end
+local function takeDown()
+  if not B then return end
+  for _, c in ipairs(B.cons) do v:removeConstraint(c) end
+  for _, o in ipairs(B.objs) do v:remove(o) end
+  B = nil
+end
+local function build(letter, level, mode)
+  takeDown()
+  local E = BUILT[letter] and BUILT[letter][level] and BUILT[letter][level][mode]
+  if not E then return false end
+  local bent = (mode ~= "straight")
+  B = { letter = letter, level = level, mode = mode, E = E, objs = {}, cons = {}, links = {}, verts = {}, feet = {}, drawn = {},
+        hits = {}, nhits = 0, marks = 0, cranks = {}, t = 0 }
+  local function add(o) v:add(o); B.objs[#B.objs + 1] = o; return o end
+  -- (the letter's middle: from its strokes, which are in the bent build's data)
+  local SB = BUILT[letter][level].bent
+  local x0, x1, y0, y1 = 1e9, -1e9, 1e9, -1e9
+  for _, P in ipairs(SB.pens) do for _, q in ipairs(P.stroke) do x0, x1, y0, y1 = math.min(x0, q[1]), math.max(x1, q[1]), math.min(y0, q[2]), math.max(y1, q[2]) end end
+  local bx, by = (x0 + x1) / 2, (y0 + y1) / 2
+  B.bx, B.by = bx, by
+  local function Wp(p) return CMH * (p[1] - bx), -CMH * (p[2] - by) end
+  for _, P in ipairs(SB.pens) do
+    local s = P.stroke
+    for i = 1, #s - 1 do
+      local xa, za = Wp(s[i]); local xb, zb = Wp(s[i + 1]); local dx, dz = xb - xa, zb - za; local len = math.sqrt(dx * dx + dz * dz)
+      if len > 1e-4 then local c = add(Cube(len + 0.4, 0.01, 0.4, 0)); c.collides = false; c.col = "#d9c9a3"
+        c.trans = btTransform(btQuaternion(AXIS, math.atan2(-dz, dx)), btVector3((xa + xb) / 2, BOARD_T + 0.005, (za + zb) / 2)) end
+    end
+  end
+  local J = bent and #E.pens or 0
+  local K = E.links
+  local function yL(n) return BOARD_T + DY * (J + n) end
+  local function yF(f) return BOARD_T + DY * f end
+  local TOP = BOARD_T + DY * (J + K + 1)
+  B.TOP = TOP
+  local nb = 0
+  for j, P in ipairs(E.pens) do
+    local col = LINK_COL[(j - 1) % #LINK_COL + 1]
+    local bodies = { ground = { ground = true, body = anchor.body } }
+    for _, bd in ipairs(P.bodies) do
+      nb = nb + 1
+      if os.getenv("BU_EXLAYER") then bd = { name = bd.name, pts = bd.pts, paths = bd.paths, layer = nb } end
+      local pts = {}
+      for i, p in ipairs(bd.pts) do local x, z = Wp(p); pts[i] = { x, z } end
+      local cx, cz = 0, 0
+      for _, p in ipairs(pts) do cx = cx + p[1]; cz = cz + p[2] end
+      cx, cz = cx / #pts, cz / #pts
+      local y = yL(bd.layer)
+      local tr = btTransform(ident, btVector3(cx, y, cz))
+      -- (its mass and inertia as the exhibit's: by its length and its reach from its middle)
+      local ext, len, n = 0.3, 0, #pts
+      for i, p in ipairs(pts) do
+        ext = math.max(ext, math.abs(p[1] - cx), math.abs(p[2] - cz))
+        local q = pts[i % n + 1]; len = len + math.sqrt((p[1] - q[1]) ^ 2 + (p[2] - q[2]) ^ 2)
+      end
+      if n == 2 then len = len / 2 end
+      local m = RHO * math.max(len, 0.5)
+      local I = m * (2 * ext) ^ 2 / 12
+      local b = btRigidBody(m, btDefaultMotionState(tr), btBoxShape(btVector3(ext, 0.15, ext)), btVector3(I, I, I))
+      local o = Cube(0.02, 0.02, 0.02, 0); o.body = b; o.collides = false; add(o); o.trans = tr   -- (its body set before it is added, as the exhibit does)
+      b:setActivationState(4)
+      -- (a link moves only in its own layer: it slides in its plane and turns about the vertical; the
+      -- layers are far apart, and a pin's ends at two heights would otherwise tip it)
+      if os.getenv("BU_LOCK") ~= "0" then
+        pcall(function() b:setAngularFactor(btVector3(0, 1, 0)) end)
+        pcall(function() b:setLinearFactor(btVector3(1, 0, 1)) end)
+      end
+      local L = { body = b, y = y, c = { cx, cz }, name = j .. ":" .. bd.name, pen = j, segs = {} }
+      -- (its shape: bent along its paths where it must dodge, else the shortest bars joining its pins)
+      local function addseg(p, q)
+        local lx1, lz1, lx2, lz2 = p[1] - cx, p[2] - cz, q[1] - cx, q[2] - cz
+        L.segs[#L.segs + 1] = { lx1, lz1, lx2, lz2 }
+        local dx, dz = q[1] - p[1], q[2] - p[2]; local ln = math.sqrt(dx * dx + dz * dz)
+        if ln > 1e-3 then
+          local e = add(Cube(ln + W, 0.2, W, 0)); e.collides = false; e.col = col
+          B.drawn[#B.drawn + 1] = { obj = e, body = b, mx = (lx1 + lx2) / 2, mz = (lz1 + lz2) / 2, a = math.atan2(-dz, dx), y = y }
+        end
+      end
+      if bd.paths then
+        for _, path in ipairs(bd.paths) do
+          local prev
+          for _, p in ipairs(path) do local x, z = Wp(p); if prev then addseg(prev, { x, z }) end; prev = { x, z } end
+        end
+      else
+        local inn, out = { 1 }, {}
+        for i = 2, #pts do out[#out + 1] = i end
+        while #out > 0 do
+          local best, bi, bo
+          for _, a in ipairs(inn) do for oi, o2 in ipairs(out) do
+            local d = (pts[a][1] - pts[o2][1]) ^ 2 + (pts[a][2] - pts[o2][2]) ^ 2
+            if not best or d < best then best, bi, bo = d, a, oi end
+          end end
+          addseg(pts[bi], pts[out[bo]]); inn[#inn + 1] = out[bo]; table.remove(out, bo)
+        end
+      end
+      bodies[bd.name] = L; B.links[#B.links + 1] = L
+    end
+    local function loc(bd, x, z) if bd.ground then return btVector3(x, 0, z) end return btVector3(x - bd.c[1], 0, z - bd.c[2]) end
+    local crankH
+    for _, h in ipairs(P.hinges) do
+      local a, b = bodies[h.a], bodies[h.b]; local x, z = Wp(h.p)
+      local pa, pb = loc(a, x, z), loc(b, x, z)
+      if a.ground then pa = btVector3(pa.x, b.y, pa.z) elseif b.ground then pb = btVector3(pb.x, a.y, pb.z) else pa = btVector3(pa.x, b.y - a.y, pa.z) end
+      local c = btHingeConstraint(a.body, b.body, pa, pb, AXIS, AXIS); v:addConstraint(c); B.cons[#B.cons + 1] = c
+      if a.ground and h.b == "crank" then
+        crankH = c
+        local y1 = b.y
+        local sh = add(Cylinder(R, y1 - (BOARD_T - 3), 0)); sh.collides = false; sh.col = "#111111"
+        sh.trans = btTransform(ZTOY, btVector3(x, (y1 + BOARD_T - 3) / 2, z))
+        B.verts[#B.verts + 1] = { kind = "shaft", fixed = { x, z }, lo = BOARD_T, hi = y1, own = { [b] = true }, li = j, name = "the shaft of linkage " .. j }
+      elseif b.ground or a.ground then
+        local L = a.ground and b or a
+        local lo, hi
+        if h.up then lo, hi = L.y, TOP else lo, hi = BOARD_T, L.y end
+        local po = add(Cylinder(R, hi - lo, 0)); po.collides = false; po.col = "#555555"
+        po.trans = btTransform(ZTOY, btVector3(x, (lo + hi) / 2, z))
+        B.verts[#B.verts + 1] = { kind = "post", fixed = { x, z }, lo = lo, hi = hi, own = { [L] = true }, li = j,
+                                  name = "the post of " .. L.name .. (h.up and " (from the frame)" or " (from the board)") }
+      else
+        local lo, hi = math.min(a.y, b.y), math.max(a.y, b.y)
+        local pin = add(Cylinder(R, hi - lo + 0.2, 0)); pin.collides = false; pin.col = "#9aa3ad"
+        local V = { kind = "pin", body = a.body, l = { x - a.c[1], z - a.c[2] }, lo = lo, hi = hi, own = { [a] = true, [b] = true }, li = j,
+                    name = "the pin " .. a.name .. "-" .. b.name, obj = pin, ymid = (lo + hi) / 2 }
+        B.verts[#B.verts + 1] = V
+      end
+    end
+    local pb = bodies[P.pen.body]; local px, pz = Wp(P.pen.p)
+    local pen = { j = j, body = pb.body, p = { px - pb.c[1], pz - pb.c[2] } }
+    if bent then
+      local qx, qz = Wp(P.pen.q); pen.q = { qx - pb.c[1], qz - pb.c[2] }; pen.yf = yF(P.pen.foot)
+      local drop = add(Cylinder(R, pb.y - pen.yf, 0)); drop.collides = false; drop.col = PEN_COL
+      local flen = math.sqrt((pen.q[1] - pen.p[1]) ^ 2 + (pen.q[2] - pen.p[2]) ^ 2)     -- (rigid: its length never changes)
+      local foot = add(Cube(math.max(flen, 0.05) + 2 * R, 0.15, 2 * R, 0)); foot.collides = false; foot.col = PEN_COL
+      local tip = add(Cylinder(R, pen.yf - BOARD_T, 0)); tip.collides = false; tip.col = PEN_COL
+      pen.objs = { drop = drop, foot = foot, tip = tip }
+      B.verts[#B.verts + 1] = { kind = "drop", body = pb.body, l = pen.q, lo = pen.yf, hi = pb.y, own = { [pb] = true }, li = j, pen = j, name = "pen " .. j .. "'s drop", obj = drop, ymid = (pen.yf + pb.y) / 2 }
+      B.verts[#B.verts + 1] = { kind = "tip", body = pb.body, l = pen.p, lo = BOARD_T, hi = pen.yf, own = { [pb] = true }, li = j, pen = j, name = "pen " .. j .. "'s tip", obj = tip, ymid = (pen.yf + BOARD_T) / 2 }
+      B.feet[#B.feet + 1] = { body = pb.body, a = pen.q, b = pen.p, y = pen.yf, pen = j, obj = foot, name = "pen " .. j .. "'s foot" }
+    else
+      local drop = add(Cylinder(R, pb.y - BOARD_T, 0)); drop.collides = false; drop.col = PEN_COL
+      B.verts[#B.verts + 1] = { kind = "pen", body = pb.body, l = pen.p, lo = BOARD_T, hi = pb.y, own = { [pb] = true }, li = j, pen = j, name = "pen " .. j, obj = drop, ymid = (pb.y + BOARD_T) / 2 }
+    end
+    B.cranks[j] = { h = crankH, k = P.k, body = bodies.crank.body }
+    local st = {}
+    for i, q in ipairs(SB.pens[j].stroke) do local x, z = Wp(q); st[i] = { x, z } end
+    B.pens = B.pens or {}; B.pens[j] = { body = pb.body, l = pen.p, path = {}, stroke = st }
+  end
+  -- (pins on one link always closer than a pin's width: one eccentric stud, not a collision)
+  B.exempt = {}
+  for i, e in ipairs(B.verts) do for k2, f in ipairs(B.verts) do
+    if k2 > i and e.kind == "pin" and f.kind == "pin" then
+      local share = false; for L in pairs(e.own) do if f.own[L] then share = true end end
+      if share then
+        local ex, ez = worldXZ(e.body, e.l[1], e.l[2]); local fx, fz = worldXZ(f.body, f.l[1], f.l[2])
+        if math.sqrt((ex - fx) ^ 2 + (ez - fz) ^ 2) < 2 * R then B.exempt[i .. "," .. k2] = true end
+      end
+    end
+  end end
+  for j, C in ipairs(B.cranks) do C.s = B.cranks[1].k * C.k; C.last = yawOf(C.body); C.turned = 0 end
+  B.W = -2 * math.pi / PERIOD * (B.cranks[1].k >= 0 and 1 or -1)
+  print(string.format("  built %s, %s, %s pens: %d linkages, %d links in %d layers%s", letter, LEVELS[level], mode, #E.pens, K, K,
+    bent and string.format(", %d foot layers", J) or ""))
+  return true
+end
+local function place()
+  if not B then return end
+  for _, d in ipairs(B.drawn) do
+    local x, z = worldXZ(d.body, d.mx, d.mz)
+    d.obj.trans = btTransform(btQuaternion(AXIS, yawOf(d.body) + d.a), btVector3(x, d.y, z))
+  end
+  for _, V in ipairs(B.verts) do
+    if V.obj and V.body then local x, z = worldXZ(V.body, V.l[1], V.l[2]); V.obj.trans = btTransform(ZTOY, btVector3(x, V.ymid, z)) end
+  end
+  for _, F in ipairs(B.feet) do
+    local ax, az = worldXZ(F.body, F.a[1], F.a[2]); local bx2, bz2 = worldXZ(F.body, F.b[1], F.b[2])
+    local dx, dz = bx2 - ax, bz2 - az; local ln = math.sqrt(dx * dx + dz * dz)
+    F.obj.trans = btTransform(btQuaternion(AXIS, math.atan2(-dz, dx)), btVector3((ax + bx2) / 2, F.y, (az + bz2) / 2))
+  end
+end
+-- the check: everything vertical against the links, the feet, and one another, in the layers it passes
+local function xzOf(V) if V.fixed then return V.fixed[1], V.fixed[2] end return worldXZ(V.body, V.l[1], V.l[2]) end
+local function hit(key, what, x, y, z, d, lim)
+  if not B.hits[key] then
+    B.hits[key] = { first = math.deg(math.abs(B.cranks[1].turned)), n = 0, d = d }; B.nhits = B.nhits + 1
+    say(string.format("  COLLISION at %3.0f deg: %s (%.2f mm apart, %.2f mm needed)", B.hits[key].first, what, 10 * d, 10 * lim))
+  end
+  local H = B.hits[key]; H.n = H.n + 1
+  if H.n % 6 == 1 and B.marks < 400 then
+    local m = Cube(0.7, 0.7, 0.7, 0); m.collides = false; m.col = "#ff1a1a"; v:add(m); B.objs[#B.objs + 1] = m; B.marks = B.marks + 1
+    m.trans = btTransform(ident, btVector3(x, y, z))
+  end
+end
+local function check()
+  local P = {}
+  for i, V in ipairs(B.verts) do local x, z = xzOf(V); P[i] = { x, z } end
+  for i, V in ipairs(B.verts) do
+    local x, z = P[i][1], P[i][2]
+    for _, L in ipairs(B.links) do
+      if not V.own[L] and L.y > V.lo + 1e-6 and L.y < V.hi - 1e-6 then
+        local c = L.body:getCenterOfMassPosition(); local yw = yawOf(L.body)
+        for _, s in ipairs(L.segs) do
+          local ax, az = rot(yw, s[1], s[2]); local bx2, bz2 = rot(yw, s[3], s[4])
+          local d = segd(x, z, c.x + ax, c.z + az, c.x + bx2, c.z + bz2)
+          if d < W / 2 + R then
+            hit(i .. ">" .. L.name, V.name .. " meets link " .. L.name, x, L.y, z, d, W / 2 + R); break
+          end
+        end
+      end
+    end
+    for _, F in ipairs(B.feet) do
+      if F.pen ~= V.pen and F.y > V.lo + 1e-6 and F.y < V.hi - 1e-6 then
+        local ax, az = worldXZ(F.body, F.a[1], F.a[2]); local bx2, bz2 = worldXZ(F.body, F.b[1], F.b[2])
+        local d = segd(x, z, ax, az, bx2, bz2)
+        if d < W / 2 + R then hit(i .. ">" .. F.name, V.name .. " meets " .. F.name, x, F.y, z, d, W / 2 + R) end
+      end
+    end
+    for k2 = i + 1, #B.verts do
+      local U = B.verts[k2]
+      if not (V.pen and V.pen == U.pen) and not B.exempt[i .. "," .. k2] and math.max(V.lo, U.lo) <= math.min(V.hi, U.hi) then
+        local d = math.sqrt((x - P[k2][1]) ^ 2 + (z - P[k2][2]) ^ 2)
+        if d > 1e-6 and d < 2 * R then hit(i .. "=" .. k2, V.name .. " meets " .. U.name, x, math.max(V.lo, U.lo), z, d, 2 * R) end
+      end
+    end
+  end
+end
+-- the drive
+local frame, phase, done = 0, "settle", false
+local function start()
+  local ok = build(S.letter, S.level, S.mode); frame = 0; phase = "settle"; done = not ok
+end
+local ALL, ai = nil, 0
+if os.getenv("BU_ALL") == "1" then
+  ALL = {}
+  for i = 0, 25 do for lv = 1, 3 do ALL[#ALL + 1] = { string.char(65 + i), lv } end end
+end
+local function nextAll()
+  if not ALL then return false end
+  ai = ai + 1; if ai > #ALL then return false end
+  S.letter, S.level = ALL[ai][1], ALL[ai][2]; start(); return true
+end
+v:preSim(function()
+  if done or not B then return end
+  frame = frame + 1; B.t = B.t + 1 / HZ
+  local master = B.cranks[1]
+  if phase == "settle" then
+    for _, C in ipairs(B.cranks) do C.h:enableAngularMotor(true, 0, 200) end
+    if B.t > 0.2 then phase = "turn"; B.t = 0; for _, C in ipairs(B.cranks) do C.last = yawOf(C.body); C.turned = 0 end end
+    return
+  end
+  local ramp = math.min(1, B.t / 0.5)
+  master.h:enableAngularMotor(true, B.W * ramp, MI)
+  for _, C in ipairs(B.cranks) do
+    local y = yawOf(C.body); local d = y - C.last
+    if d > math.pi then d = d - 2 * math.pi elseif d < -math.pi then d = d + 2 * math.pi end
+    C.turned = C.turned + d; C.last = y
+  end
+  for j = 2, #B.cranks do
+    local C = B.cranks[j]; local err = C.s * master.turned - C.turned
+    C.h:enableAngularMotor(true, C.s * B.W * ramp - 30 * err, 4 * MI)
+  end
+  if frame % 4 == 0 then
+    check()
+    for _, Pn in ipairs(B.pens) do local x, z = worldXZ(Pn.body, Pn.l[1], Pn.l[2]); Pn.path[#Pn.path + 1] = { x, z } end
+    if os.getenv("BU_TRACE") and frame % 40 == 0 then
+      local Pn = B.pens[1]; local x, z = worldXZ(Pn.body, Pn.l[1], Pn.l[2])
+      say(string.format("TRACE %.4f %.5f %.5f", master.turned, x / CMH + B.bx, -z / CMH + B.by))
+    end
+  end
+  if os.getenv("BU_DEBUG") and frame % 600 == 0 then print(string.format("  t %.1f: the crank at %.0f deg", B.t, math.deg(master.turned))) end
+  local stuck = B.t > 3 * PERIOD
+  if math.abs(master.turned) >= 2 * math.pi + 0.02 or stuck then
+    for _, C in ipairs(B.cranks) do C.h:enableAngularMotor(true, 0, 200) end
+    -- (and do the pens draw what they should? each pen's path against its stroke, both ways, in letter heights)
+    local worst = 0
+    for _, Pn in ipairs(B.pens) do
+      local h = 0
+      for _, q in ipairs(Pn.path) do
+        local best = 1e9
+        for i = 1, #Pn.stroke - 1 do local a, b = Pn.stroke[i], Pn.stroke[i + 1]; best = math.min(best, segd(q[1], q[2], a[1], a[2], b[1], b[2])) end
+        h = math.max(h, best)
+      end
+      for _, a in ipairs(Pn.stroke) do
+        local best = 1e9
+        for i = 1, #Pn.path - 1 do local p1, p2 = Pn.path[i], Pn.path[i + 1]; best = math.min(best, segd(a[1], a[2], p1[1], p1[2], p2[1], p2[2])) end
+        h = math.max(h, best)
+      end
+      worst = math.max(worst, h / CMH)
+    end
+    if stuck then say(string.format("  STUCK: %s %s (%s): the crank stopped at %.0f deg", B.letter, LEVELS[B.level], B.mode, math.deg(math.abs(master.turned)))) end
+    say(string.format("  (the pens draw within %.1f%% of their strokes)", 100 * worst))
+    local tol = ({ 0.08, 0.04, 0.02 })[B.level] + 0.01
+    local okDraw = not stuck and worst <= tol
+    B.okDraw = okDraw
+    say(string.format("RESULT built %s %s (%s pens): %d collisions over a turn (the search counted %s); the pens %s",
+      B.letter, LEVELS[B.level], B.mode, B.nhits, B.E.collisions >= 0 and tostring(B.E.collisions) or "-",
+      okDraw and "draw their strokes: PASS" or "do not draw their strokes: FAIL"))
+    if not nextAll() then done = true end
+  end
+end)
+v:postSim(function() place() end)
+-- keys
+for i = 0, 25 do local c = string.char(65 + i); v:addShortcut(c, function() S.letter = c; start() end) end
+for lv = 1, 3 do v:addShortcut(tostring(lv), function() S.level = lv; start() end) end
+pcall(function() v:addShortcut("Tab", function() S.mode = (S.mode == "bent") and "straight" or "bent"; start() end) end)
+pcall(function() v:addShortcut("Space", function() start() end) end)
+pcall(function() v:setHelpText(table.concat({
+  "THE LINKAGES THAT WRITE, BUILT",
+  "Every link a bar in its own layer; crank shafts from under the table; posts; pins; pens as",
+  "brackets on their links (bent: a drop, a foot under the links, a tip). Red: a collision,",
+  "where it happened; the console names each.",
+  "KEYS: A-Z a letter; 1 2 3 sloppy, ok, very good; Tab: straight pens, bent pens, bent pens and bent links; Space again." }, "\n")) end)
+if not nextAll() then start() end
+common.setCamera(btVector3(0, 20, 27), btVector3(0, 3.5, 0))
