@@ -68,7 +68,10 @@ class Builder:
     def _pinned(self, a, b):
         return any({p[0], p[2]} == {a, b} for p in self.M.pins)
     def carry(self, J0, D, kd, E, J1):
-        """carry direction kd (body D, through J0) over arm E (J0 -> J1): a new body at J1, direction kd"""
+        """carry direction kd (body D, through J0) over arm E (J0 -> J1): a new body at J1, direction kd
+        (over an arm 0 long, nothing: D itself is at J1)"""
+        arm = np.linalg.norm(np.asarray(J1) - np.asarray(J0))
+        if arm < 1e-12: return D
         M = self.M; l = self.s
         ph = self.phase.get(D, 0.0)
         Bw = J0 + l * u(self.ang(kd, ph)); Cw = J1 + l * u(self.ang(kd, ph))
@@ -81,8 +84,12 @@ class Builder:
             br = M.bar(m1, m2, "brace"); M.pin(D, br, m1); M.pin(Dp, br, m2); self.count["brace bars"] += 1
         return Dp
 
-def build(coeffs, c0, n, th0=0.6, L=0.5, s=0.25, braced=True, stagger=False):
-    """coeffs: {k: complex}; returns the builder, the pen (body, local point)"""
+def build(coeffs, c0, n, th0=0.6, L=0.5, s=0.25, braced=True, stagger=False, min_arm=0.0):
+    """coeffs: {k: complex}; returns the builder, the pen (body, local point).
+    min_arm: an arm shorter than this is left out (made 0 long): its joints
+    coincide, and nothing is carried over it (a parallelogram on a very short
+    arm is all but flat: it can't be solved, or built)"""
+    coeffs = {k: (c if abs(c) >= min_arm else 0j) for k, c in coeffs.items()}
     Bd = Builder(0, c0, coeffs, n, th0, L, s, braced, stagger=stagger)
     Bd.nrev = 2 * n - 1; M = Bd.M
     O = np.array([c0.real, c0.imag]) * 0      # the chain starts at the origin; c0 added to the pen after

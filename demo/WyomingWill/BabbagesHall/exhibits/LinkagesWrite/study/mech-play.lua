@@ -24,6 +24,9 @@ local PERIOD = tonumber(os.getenv("MP_PERIOD") or "4")
 local NSTEP = math.floor(HZ / 60 + 0.5)
 local function W(p) return S * p[1], -S * p[2] end
 local anchor = Cube(0.01, 0.01, 0.01, 0); anchor.collides = false; v:add(anchor)
+-- (a board under it all, for seeing)
+local board = Cube(400, 0.2, 400, 0); board.collides = false; board.col = "#f3e3c3"; v:add(board)
+board.trans = btTransform(btQuaternion(0, 0, 0, 1), btVector3(0, -0.3, 0))
 local B = { [0] = { body = anchor.body, ground = true, y = 0 } }
 local edges = {}
 for i, bd in ipairs(MECH.bodies) do
@@ -42,8 +45,10 @@ for i, bd in ipairs(MECH.bodies) do
   local o = Cube(0.02, 0.02, 0.02, 0); o.body = b; o.collides = false; v:add(o); o.trans = tr
   b:setActivationState(4)
   B[i] = { body = b, c = { cx, cz }, y = y, name = bd.name }
+  local WOOD = { "#a0522d", "#c68642", "#8b5a2b", "#d2a064", "#7a4a26" }
   local col = bd.name:find("brace") and "#9ab0c8" or bd.name:find("rev") and "#d69e2e" or bd.name:find("arm") and "#2b6cb0"
-              or bd.name:find("crank") and "#2b6cb0" or "#6b8e23"
+              or bd.name:find("crank") and "#2b6cb0" or bd.name:find("dir") and "#6b8e23" or bd.name:find("carry") and "#6b8e23"
+              or WOOD[(i - 1) % #WOOD + 1]
   for j = 2, #pts do
     local p, q = pts[1], pts[j]
     local dx, dz = q[1] - p[1], q[2] - p[2]; local ln = math.sqrt(dx * dx + dz * dz)
@@ -54,6 +59,9 @@ for i, bd in ipairs(MECH.bodies) do
   end
 end
 local crankH
+local CAPS = {}        -- (a cap on every pin, carried by one of its bodies: the pins shown)
+local PINS = {}
+local ZTOY = btQuaternion(btVector3(1, 0, 0), -math.pi / 2)   -- (bpp's Cylinder lies along z: stood up)
 for _, pn in ipairs(MECH.pins) do
   local a, b = B[pn[1]], B[pn[2]]
   local x, z = W({ pn[3], pn[4] })
@@ -62,7 +70,25 @@ for _, pn in ipairs(MECH.pins) do
   if a.ground then pa = btVector3(pa.x, b.y, pa.z) elseif b.ground then pb = btVector3(pb.x, a.y, pb.z) else pa = btVector3(pa.x, b.y - a.y, pa.z) end
   local c = btHingeConstraint(a.body, b.body, pa, pb, AXIS, AXIS)
   v:addConstraint(c)
+  -- (the pin, drawn: steel through both bodies; on the ground, a dark post)
+  do
+    local ya, yb = a.ground and 0.3 or a.y, b.ground and 0.3 or b.y
+    local y0, y1 = math.min(ya, yb) - 0.05, math.max(ya, yb) + 0.25
+    local pin = Cylinder((a.ground or b.ground) and 0.3 or 0.22, y1 - y0, 0); pin.collides = false
+    pin.col = (a.ground or b.ground) and "#2b2b2b" or "#4f5a66"; v:add(pin)
+    if a.ground or b.ground then pin.trans = btTransform(ZTOY, btVector3(x, (y0 + y1) / 2, z))
+    else PINS[#PINS + 1] = { obj = pin, b = a.body, l = btVector3(pa.x, 0, pa.z), y = (y0 + y1) / 2 } end
+  end
   if a.ground and pn[2] == MECH.crank then crankH = c end
+  local owner, loc = b, pb
+  if b.ground then owner, loc = a, pa end
+  if not owner.ground then
+    local cap = Cube(0.5, 0.16, 0.5, 0); cap.collides = false; cap.col = "#222222"; v:add(cap)
+    CAPS[#CAPS + 1] = { obj = cap, body = owner.body, l = btVector3(loc.x, 0, loc.z), y = math.max(a.y or 0, b.y or 0) + 0.12 }
+  else
+    local cap = Cube(0.7, 0.2, 0.7, 0); cap.collides = false; cap.col = "#000000"; v:add(cap)   -- (a pin in the board)
+    cap.trans = btTransform(ident, btVector3(x, 0.4, z))
+  end
 end
 -- the pens: one checked against the terms' sum, or several, each against its stroke
 local PENS = {}
@@ -133,6 +159,10 @@ v:postSim(function(N)
     local yaw = yawOf(e.body); local m = world(e.body, e.m)
     e.obj.trans = btTransform(btQuaternion(AXIS, yaw + e.a), btVector3(m.x, e.y, m.z))
   end
+  for _, c in ipairs(CAPS) do
+    local m = world(c.body, c.l); c.obj.trans = btTransform(ident, btVector3(m.x, c.y, m.z))
+  end
+  for _, q in ipairs(PINS) do local m = world(q.b, q.l); q.obj.trans = btTransform(ZTOY, btVector3(m.x, q.y, m.z)) end
 end)
 v:preSim(function()
   if done then return end

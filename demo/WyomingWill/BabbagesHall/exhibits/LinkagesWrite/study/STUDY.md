@@ -16,6 +16,7 @@ of the letter's height, both ways, as in the exhibit).
 | **Kempe's way** | bars only: reversors, adders, braces | — | 265 bars (117 unbraced) | any curve, by bars alone, but fragile |
 | **Turning arms on gears** | a Fourier series, one arm per term | 192 arms | 16 arms (ok) | any curve, robust, few parts |
 | **One crank, several pens** | one linkage, a pen on each of several links | 15 letters within sloppy, from 4–10 bars each | — | a whole letter from one small linkage |
+| **William's cam** (for "Daisy", §5) | one printed part | — | — | Daisy within 0.4%, closer than all the rest |
 
 ## 1. A kit of parts
 
@@ -167,19 +168,28 @@ no flat moments.
 
 **The gears.** If the arms are put in order of frequency (k = −n, …,
 −1, 1, …, n), each arm turns exactly once a crank-turn relative to the
-one before it. So every joint carries the same gear train: four equal
-gears along each arm, one fixed to the arm behind, two idlers, and one
-fixed to the arm ahead. Only two places differ: the base, which turns
-the first arm n times, and the step across k = 0, which turns twice.
-The letters' own frequency sets span up to 24, so for them the trains
-differ joint to joint.
+one before it. So every arm carries the same pair of gears: two equal
+gears meshing at its middle. The one at its near joint is fixed to the
+arm behind; the one at its far joint is fixed to the arm ahead. One
+mesh reverses, so as the arm behind turns −1 against this arm, the arm
+ahead turns +1. Only three arms differ:
 
-**In bpp** each joint's gears can be a hinge servo that holds the arm's
-angle to its ratio of the crank, as the exhibit already holds its
-cranks in step. Gear wheels are drawn on each arm, and the lectern says
-the gears are kept by servos. (Bullet's own gear constraint ties only
-speeds and slipped 114° in the linkages that write.) It is a serial
-chain with no loops, so it should be as robust as the exhibit.
+- **The first arm** is the motor's, turning n times a turn of the
+  drawing. It carries a gear fixed to the frame at O, an idler, and a
+  gear n times as big.
+- **The two arms either side of k = 0** have unequal pairs (2 : 1 and
+  1 : 2), because the step there is two.
+
+The letters' own frequency sets span up to 24, so for them the pairs
+differ arm to arm. §5 draws the gears for Daisy (`fig-gears-daisy.png`).
+
+**In bpp** (`gear-chain.lua`, built for Daisy in §5) each arm is a body
+pinned to the one behind it. Each joint's servo holds the arm's angle to
+the arm behind's at the gears' ratio, standing in for the teeth, as the
+exhibit already holds its cranks in step. (Bullet's own gear constraint
+ties only speeds, and slipped 114° in the linkages that write.) The
+gear wheels are drawn as discs with teeth, each turning with the arm
+it is fixed to.
 
 ## 4. One crank, pens on several links
 
@@ -284,9 +294,117 @@ crank"). It would need an alphabet.lua with one linkage per letter, and
 the exhibit's build would carry several pens on one linkage. Letters
 with no good one-crank linkage would show their best and say so.
 
-![The T in bpp: one crank, one six-bar, two pens.](fig-onecrank-T-bpp.png)
+![The T in bpp: one crank, one six-bar, two pens; its pins capped.](fig-onecrank-T-bpp.png)
 
-## 5. The story
+## 5. Daisy, against William's cam
+
+William's writing cam draws his "Daisy" (MACHINES.md 30). Every way above
+was redone for Daisy, so each can be set against the cam (`daisy/`).
+
+**The target.** The cam's target is `New/targets` from William's cam code:
+628 points, of which points 0–245 write the word and the rest hold the
+pen at the end of the y. Two changes were made for this comparison:
+
+- **The s redrawn.** The old s rose to a rounded top, came down the
+  right side, and cut back down-left to the baseline: a closed lens much
+  like the a. The new s rises on a slightly bowed upstroke to a sharp
+  point, swells out to the right as it comes down, curls back to the
+  foot of the upstroke, and leaves under its bowl. It uses the same 23
+  points, so the target keeps its 628 (`daisy/targets_s_fixed`).
+- **A return stroke.** A linkage or a gear chain cannot jump back from
+  the y's end to the D's start, and the cam does not either: its pen
+  sweeps back along a shallow arc near the baseline. So every way draws
+  the closed curve, the written word plus a return arc like the cam's
+  (`daisy/daisy.py`). Only the pens on separate linkages skip it: they
+  have no need of it.
+
+The tolerances are as for the letters, but in Daisy's full height (39
+units, the y's descender included): sloppy 8% (3.1 units), ok 4%, very
+good 2%. The lowercase letters are only about 6 units tall, so at sloppy
+they are barely there; ok shows them.
+
+**The cam itself.** Its pen comes within 0.17 units of every target
+point: **0.4%**, from one printed part and its follower, computed from
+`New/camh` and `New/camv` by the cam's own formula. (That is against its
+own target, the old s.)
+
+| way | parts | sloppy | ok | very good |
+|---|---|---|---|---|
+| **William's cam** | one printed cam, its follower and arm | | | 0.4% |
+| **Turning arms on gears** | arms (each with two gears) | 12 arms, 7.0% | 30 arms, 3.7% | 44 arms, 1.7% |
+| **Kempe's linkage** | bars (pins) | 193 (322), 7.0% | 517 (862), 3.7% | 751 (1252): not turned through |
+| **The kit** | pens on exact parts | 12 pens, 56 bars | 15 pens, 82 bars | 25 pens, 128 bars |
+| **A pen to each stroke** | separate small linkages, cranks tied | 9 linkages, 42 bars, 6.5% | — | — |
+| **One linkage, one pen** | a four-bar and up to three dyads | — (31% at 10 bars) | — | — |
+
+![Daisy by each way, beside the cam.](fig-daisy-compare.png)
+
+**The findings:**
+
+- **The cam is far ahead.** One printed part comes within 0.4%, closer
+  than any other way here at any size. Its two coordinates are cut
+  separately, one in the rim and one in the top surface's height. So
+  it is not a sum of turning arms, and it is not bound to the curve's
+  smoothness: it follows even the target's pixel steps.
+- **The gears are the next best and the simplest.** 44 arms reach very
+  good, with every arm's gear pair alike but for three. In bpp
+  (`gear-chain.lua`, each joint held by a servo in place of the teeth)
+  the chains draw Daisy within 7.00%, 3.67% and 1.71%, the same as
+  computed. The fastest arm turns 22 times a turn, so the turn has to
+  be slow enough (88 s for 44 arms) for the servos to keep up.
+- **The kit draws Daisy exactly, piece by piece.** Daisy, freehand,
+  cuts into 25 pieces that a line or a circular arc fits within 2%,
+  each drawn exactly by a rocker, a six-bar, an eight-bar or
+  Chebyshev's line: 128 bars, every crank tied to one.
+- **Kempe's linkage draws it, in hundreds of bars.** Braced and
+  staggered, turned by `linksolve` (bodies and pins only), it draws
+  what its gears' twin draws: 193 bars for sloppy, 517 for ok.
+- **Kempe's very good Daisy is not proven.** For very good (44 arms) the
+  linkage would be 751 bars and 1252 pins, but the solver could not turn
+  it a whole turn. Its short arms (eight under 0.2 units, half a
+  percent of the height) make the parallelograms that carry a direction
+  over them thin slivers. Near their flat moments the solver loses
+  them, at 8° or at 66°, even with every step halved where it falters
+  (`linksolve.run_adaptive`). Leaving the short arms out would cure it,
+  but leaving out those eight costs 0.8% and the drawing is no longer
+  very good. A built linkage would meet the same trouble: those slivers
+  are what a real one would jam on.
+- **The exhibit's way needs many strokes.** One linkage per stroke
+  reaches sloppy only when the long strokes (the D, the a, the y's
+  loop) are halved: nine linkages and 42 bars. It reaches no better
+  with up to 10 bars each.
+- **One small linkage can't hold a word.** A single linkage of up to 10
+  bars stays 31% off.
+
+**Pins, gears and cranks, shown:**
+
+- **Pins.** Every linkage figure now draws its pins as rings, and the
+  pins fixed to the board as black squares. `fig-kempe-daisy.png`
+  draws all of Kempe's Daisy, with a close-up of its crank and first
+  reversors. In bpp, `mech-play.lua` puts a cap on every pin.
+- **Gears.** `fig-gears-daisy.png` draws Daisy's chains with every
+  gear: the frame's gear, the idler and the big gear on the first arm,
+  then each arm's pair. `gear-chain.lua` draws them in bpp as discs
+  with teeth, each turning with the arm it is fixed to.
+- **Cranks.** Where several linkages write one letter (`fig-cranks.png`
+  for E, H and K), each has its own crank on the board. Behind the
+  board, each crank's shaft carries a pulley, and belts tie it to the
+  first crank's: an open belt where the two turn the same way, a
+  crossed belt (a figure eight) where they turn opposite ways (k = −1).
+  Toothed belts keep their phase. A gear train, or one serpentine belt
+  driving the k = +1 pulleys on its inside and the k = −1 on its back,
+  would do as well. In bpp, angle servos hold every crank to the first
+  crank's angle.
+
+![The gear chains for Daisy, every gear drawn.](fig-gears-daisy.png)
+
+![The 12-arm chain in bpp (`gear-chain.lua`): the gears turning, the pen's path in red.](fig-gears-daisy-bpp.png)
+
+![Kempe's Daisy: every bar, every pin.](fig-kempe-daisy.png)
+
+![How a letter's linkages share one crank.](fig-cranks.png)
+
+## 6. The story
 
 For the hall, the ways make one arc:
 
@@ -303,10 +421,14 @@ For the hall, the ways make one arc:
    gears that cannot fold. It is the Fourier series made of brass, the
    way Kelvin's tide machine (east bay 9) adds its tides.
 
+William's cam outdoes them all at its own word: one printed part draws
+Daisy within 0.4%, where the gears need 44 arms for 1.7% and Kempe's
+linkage hundreds of bars (§5).
+
 Kempe and the gears draw "Bill" from the same terms, so they make the
 contrast William wanted: 265 bars against 16 arms.
 
-## 6. Files
+## 7. Files
 
 In this folder (`exhibits/LinkagesWrite/study/`):
 
@@ -319,6 +441,9 @@ In this folder (`exhibits/LinkagesWrite/study/`):
 | `kit.py`, `amp.py`, `figs_kit.py` | the kit: pieces, parts, amplifier search, figure |
 | `export.py`, `mech-play.lua`, `make-mech.py` | export any mechanism (one pen against Fourier terms, or several against strokes); play and check it in bpp; the Kempe chains as tried |
 | `../synthesis/onecrank.py` | one crank, several pens: the search |
+| `daisy/` | Daisy: the target with its s redrawn (`targets_s_fixed`), the closed curve (`daisy.py`), the arms fitted (`fitdaisy.py`), Kempe's linkage (`kempe_daisy.py`), the kit (`kit_daisy.py`), a pen to each stroke (`pieces_daisy.py`), one linkage (`oc_daisy.py`), the comparison (`fig_daisy_compare.py`), the cam's own `camh`, `camv`; and the runs |
+| `make-gears.py`, `gear-chain.lua`, `gears-daisy-*.lua` | Daisy's gear chains; played in bpp with their gears |
+| `figs_gears.py`, `figs_kempe_daisy.py`, `figs_cranks.py` | the gears, Kempe's Daisy with every pin, how a letter's cranks are tied |
 | `onecrank-runs.tar.xz` | its runs (`s-LETTER-SPLIT.txt`: one `DRESULT` line a size) |
 | `figs_onecrank.py`, `onecrank-mech.py`, `onecrank-check.py` | its figure and table; one result for mech-play; every letter in bpp |
 | `kempe_pure_bill.py`, `kempe_pure_bill1.py`, `kempe_eval.py` | William's two Kempe scripts, and the evaluation of the first |

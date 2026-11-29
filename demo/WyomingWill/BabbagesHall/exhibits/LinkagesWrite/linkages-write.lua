@@ -179,7 +179,7 @@ local function build(letter, level)
   local bx = (entry.box[1] + entry.box[2]) / 2
   local by = (entry.box[3] + entry.box[4]) / 2
   local function W(p) return CMH * (p[1] - bx), -CMH * (p[2] - by) end   -- (letter y up = the board's -z)
-  L = { letter = letter, level = LEVELS[level], entry = entry, objs = {}, cons = {}, pens = {}, edges = {}, caps = {},
+  L = { letter = letter, level = LEVELS[level], entry = entry, objs = {}, cons = {}, pens = {}, edges = {}, caps = {}, pins = {},
         dots = {}, turned = 0, lastYaw = nil }
   local function add(o) v:add(o); L.objs[#L.objs + 1] = o; return o end
   -- (the letter, faint, as a guide)
@@ -245,6 +245,13 @@ local function build(letter, level)
       else pa = btVector3(pa.x, b.y - a.y, pa.z) end
       local c = btHingeConstraint(a.body, b.body, pa, pb, AXIS, AXIS)
       v:addConstraint(c); L.cons[#L.cons + 1] = c
+      -- (its pin, drawn: a steel pin through both bars, from the lower to
+      -- the higher; the hinge itself is the pin)
+      if not a.ground and not b.ground then
+        local y0, y1 = math.min(a.y, b.y) - 0.1, math.max(a.y, b.y) + 0.45
+        local pin = Cylinder(0.24, y1 - y0, 0); pin.collides = false; pin.col = "#c8ccd2"; add(pin)
+        L.pins[#L.pins + 1] = { obj = pin, body = a.body, l = btVector3(pa.x, 0, pa.z), y = (y0 + y1) / 2 }
+      end
       if h.a == "ground" then
         local x, z = W(h.p)
         local post = Cube(0.5, 0.6 + 0.4 * 4, 0.5, 0); post.collides = false; post.col = "#2b2b2b"
@@ -270,6 +277,7 @@ local function build(letter, level)
   L.W = L.W * 1   -- (the hinge turns the crank clockwise, seen from above, for a positive speed)
   return true
 end
+local ZTOY = btQuaternion(btVector3(1, 0, 0), -math.pi / 2)   -- (bpp's Cylinder lies along z: stood up)
 local function drawParts()
   if not L then return end
   for _, e in ipairs(L.edges) do
@@ -279,6 +287,10 @@ local function drawParts()
   for _, P in ipairs(L.pens) do
     local x, z = world(P.pen.body, P.penL)
     P.cap.trans = btTransform(ident, btVector3(x, BOARD_T + 0.4, z))
+  end
+  for _, q in ipairs(L.pins) do
+    local x, z = world(q.body, q.l)
+    q.obj.trans = btTransform(ZTOY, btVector3(x, q.y, z))
   end
 end
 

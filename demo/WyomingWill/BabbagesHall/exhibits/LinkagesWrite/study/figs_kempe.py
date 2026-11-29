@@ -31,6 +31,8 @@ for body, locs in pins.items():
     W = np.array([M.world(body, l) for l in locs]) + [c0.real, c0.imag]
     # a body: lines from its first pin to the others
     for q in W[1:]: ax.plot([W[0][0], q[0]], [W[0][1], q[1]], color=c, lw=0.8 if c == "#9ab0c8" else 1.3, alpha=0.8)
+allp = np.array([M.world(a, pa) for a, pa, b, pbl in M.pins]) + [c0.real, c0.imag]
+ax.plot(allp[:, 0], allp[:, 1], "o", ms=2.4, mfc="white", mec="#222", mew=0.5, zorder=5)    # (the pins)
 ax.set_aspect("equal"); ax.axis("off")
 ax.set_title(f"Kempe's Bill, braced: {len(M.poses)-1} bars, 16 arms (k = -8..8)\npen off the arms' sum by {err:.0e} over a turn (solver: bodies and pins only)", fontsize=11)
 ax = axs[1]

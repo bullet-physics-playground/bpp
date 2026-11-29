@@ -30,6 +30,16 @@ def bill_curve(n=1024):
     te = np.linspace(0, 1, n, endpoint=False)
     return np.c_[cx(te), cy(te)]
 
+def daisy_curve(n=1024):
+    """the cursive "Daisy" William's cam was evolved to draw (its targets.daisy:
+    628 pixel points), y up, its pixel steps smoothed (1 px), height 1 (daisy.npy)"""
+    import os
+    R = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "daisy.npy"))
+    if n == len(R): return R
+    Q = np.vstack([R, R[:1]]); s = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]
+    ss = np.linspace(0, s[-1], n, endpoint=False)
+    return np.c_[np.interp(ss, s, Q[:, 0]), np.interp(ss, s, Q[:, 1])]
+
 def hausdorff(A, B):
     """two-sided, A and B as point arrays (A drawn closed: densified)"""
     A = dense(np.vstack([A, A[:1]]), 0.003)

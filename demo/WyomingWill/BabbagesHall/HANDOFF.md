@@ -1452,6 +1452,25 @@ there, in `release/`, or on the path; or set `BPP`.
   - **Turning arms on gears**: Bill in 16 arms (ok); the alphabet in 192
     arms (very good).
   - William's Kempe scripts are kept there too.
+- **Done (2026-11-29): Daisy, against William's cam** (`study/STUDY.md`
+  §5, `study/daisy/`). His cam's target, its s redrawn at his request
+  (a bowed upstroke to a sharp point, the swell to the right), plus a
+  return arc like the cam's own, drawn every way:
+  - the cam itself 0.4% (one printed part);
+  - gears 12, 30, 44 arms (7.0, 3.7, 1.7%; in bpp, `study/gear-chain.lua`,
+    the same, with the turn slow enough for the fastest arm);
+  - Kempe 193 and 517 bars (7.0, 3.7%); very good (751 bars) not turned
+    through: its short arms' carrying parallelograms are thin slivers;
+  - the kit 12, 15, 25 pens (56, 82, 128 bars);
+  - a pen to each stroke, sloppy at nine linkages (42 bars);
+  - one linkage, 31%.
+  Pins are drawn in every linkage figure and in `mech-play.lua`; gears in
+  `fig-gears-daisy.png` and `gear-chain.lua`. How a letter's separate
+  cranks are tied (pulleys and belts behind the board, crossed for
+  k = −1; servos in bpp) is shown in `fig-cranks.png`.
+  `linksolve.run_adaptive` halves a step that doesn't converge (Kempe's
+  44-arm Daisy needs it), and `kempe_chain.build(min_arm=)` leaves out
+  arms too short to carry a direction over.
 - **Next:** William chooses what to build from the study: the gear chain,
   Kempe's Bill (small in physics, or played back), the kit, or one crank
   as a fourth slider position. Then William's writing cam (30), when he

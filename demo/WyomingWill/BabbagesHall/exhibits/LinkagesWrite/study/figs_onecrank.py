@@ -42,8 +42,15 @@ def draw(ax, r, st, t0=1.0):
         ax.plot([W(Tb[i0]).real, pen.real], [W(Tb[i0]).imag, pen.imag], ":", color=COLS[j % len(COLS)], lw=1)
         ax.plot(pen.real, pen.imag, "o", color=COLS[j % len(COLS)], ms=4, zorder=4)
     for p, q in segs:
-        p, q = W(p), W(q); ax.plot([p.real, q.real], [p.imag, q.imag], "-o", color="#555", lw=1.6, ms=2.5, zorder=3)
-    for g in (0, o2): g = W(g); ax.plot(g.real, g.imag, "s", color="#222", ms=5, zorder=5)
+        p, q = W(p), W(q); ax.plot([p.real, q.real], [p.imag, q.imag], "-", color="#555", lw=1.6, zorder=3)
+        ax.plot([p.real, q.real], [p.imag, q.imag], "o", ms=5, mfc="white", mec="#222", mew=1.0, zorder=4)   # (the pins)
+    gs = [0, o2]; k = 5; nb = 3
+    for j in range(D):         # (a dyad hung from the board: its pin there is a ground pin too)
+        bi, bj = int(x[k]) % (nb + 1), int(x[k + 1]) % (nb + 1)
+        if bi == nb: gs.append(complex(x[k + 2], x[k + 3]))
+        if bj == nb: gs.append(complex(x[k + 4], x[k + 5]))
+        k += 9; nb += 2
+    for g in gs: g = W(g); ax.plot(g.real, g.imag, "s", color="#222", ms=6, zorder=5)
     ax.set_aspect("equal"); ax.axis("off")
 if __name__ == "__main__":
     runs = sys.argv[1]; tol = float(sys.argv[2]) if len(sys.argv) > 2 else 0.04

@@ -115,3 +115,30 @@ def run_pred(m, phis, watch, iters=40):
         if r > 1e-6: bad.append((i, ph, r))
         out.append(watch(m))
     return out, worst, wjump, bad
+
+def run_adaptive(m, phis, watch, tol=1e-7, depth=8, iters=40):
+    """as run_pred, but a step that doesn't converge to tol is cut in half and
+    tried again (to depth halvings): for linkages with near-flat moments"""
+    out, worst, nsub = [], 0.0, [0]
+    hist = [[p.copy() for p in m.poses]]
+    def step(ph, prev2):
+        cur = [p.copy() for p in m.poses]
+        if prev2 is not None: m.poses = [2 * c - p for c, p in zip(cur, prev2)]
+        r, j = fast_solve(m, ph, iters)
+        return r, cur
+    last_phi = [None]
+    def go(ph0, ph1, d, prev2):
+        save = [p.copy() for p in m.poses]
+        r, cur = step(ph1, prev2 if d == 0 else None)
+        if r <= tol or d >= depth: return r, cur
+        m.poses = save; nsub[0] += 1
+        mid = (ph0 + ph1) / 2
+        r1, c1 = go(ph0, mid, d + 1, None)
+        r2, c2 = go(mid, ph1, d + 1, None)
+        return max(r1, r2), save
+    prev2, ph_prev = None, phis[0] - (phis[1] - phis[0])
+    for ph in phis:
+        r, cur = go(ph_prev, ph, 0, prev2)
+        prev2 = cur; ph_prev = ph; worst = max(worst, r)
+        out.append(watch(m))
+    return out, worst, nsub[0]

@@ -122,3 +122,8 @@ linkages in bpp too:
   1%); at k = ±3 (85 bodies) it drifts 4.6%; bigger, it jams.
 - **Turning arms on gears** (Fourier): Bill in 12, 16, 20 arms; the
   alphabet in 116, 152, 192.
+- **Daisy**, William's cam's word, every way (STUDY §5): the cam 0.4%
+  from one printed part; gears 44 arms for very good (in bpp too);
+  Kempe 193 and 517 bars (very good, 751 bars, not proven); the kit 25
+  pens and 128 bars; a pen to each stroke 42 bars, sloppy only; one
+  linkage 31%.

@@ -1,10 +1,13 @@
-"""fit +-n arms to Bill's shape directly (minimize a soft max of the
-two-way distances), starting from the Fourier truncation"""
+"""fit +-n arms to a curve's shape directly (minimize a soft max of the
+two-way distances), starting from the Fourier truncation.
+  python3 fitbill.py            Bill  -> billfit.json
+  python3 fitbill.py daisy      Daisy -> daisyfit.json"""
 import numpy as np, json, sys
 from common import *
 from scipy.optimize import minimize
 from scipy.spatial import cKDTree
-P0 = bill_curve(2048); H = height(P0); T = cKDTree(P0)
+WHICH = sys.argv[1] if len(sys.argv) > 1 else "bill"
+P0 = (daisy_curve(2048) if WHICH == "daisy" else bill_curve(2048)); H = height(P0); T = cKDTree(P0)
 def fit(n, M=1024, p=12, iters=400):
     z = P0[:, 0] + 1j * P0[:, 1]; N = len(z); c = np.fft.fft(z) / N; k = np.fft.fftfreq(N, 1 / N).astype(int)
     ks = [kk for kk in range(-n, n + 1)]
@@ -35,8 +38,8 @@ def fit(n, M=1024, p=12, iters=400):
     return dict(zip(ks, cc)), e0, e
 if __name__ == "__main__":
     res = {}
-    for n in (6, 7, 8, 10, 12):
+    for n in ((8, 10, 12, 14, 16, 20, 24, 28) if WHICH == "daisy" else (6, 7, 8, 10, 12)):
         cc, e0, e = fit(n)
         print(f"n={n} ({2*n} arms): truncation {e0:.3f} -> fitted {e:.3f}", flush=True)
         res[n] = {"err": e, "c": {str(k): [v.real, v.imag] for k, v in cc.items()}}
-    json.dump(res, open("billfit.json", "w"))
+    json.dump(res, open(WHICH + "fit.json", "w"))

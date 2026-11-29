@@ -23,7 +23,9 @@ def stage(piv, ang, a, b, c, d, pdir=0.0):
     return A, C, O3, base + alp
 def draw(ax, segs, path, title, pen):
     ax.plot(path[:, 0], path[:, 1], color=RED, lw=2.6, zorder=1)
-    for (p, q, c) in segs: ax.plot([p[0], q[0]], [p[1], q[1]], "-o", color=c, lw=2.2, ms=4, zorder=2)
+    for (p, q, c) in segs: ax.plot([p[0], q[0]], [p[1], q[1]], "-", color=c, lw=2.2, zorder=2)
+    for (p, q, c) in segs:
+        if c != GREY: ax.plot([p[0], q[0]], [p[1], q[1]], "o", ms=6, mfc="white", mec="#222", mew=1.1, zorder=3)   # (the pins)
     ax.plot(*pen, "o", color=RED, ms=7, zorder=3)
     ax.set_title(title, fontsize=10.5); ax.set_aspect("equal"); ax.axis("off")
 fig, axs = plt.subplots(1, 4, figsize=(18, 5.6))
