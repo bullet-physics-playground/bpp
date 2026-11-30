@@ -1551,8 +1551,33 @@ there, in `release/`, or on the path; or set `BPP`.
   search (the shaft must not rise through a link that circles it), and
   try X with slimmer pen parts.
 - **Next: the plan for the linkages that write (William, 2026-11-30).**
-  A new conversation should start here. In William's order, with what
-  came up beside it:
+  A new conversation should start here.
+  **The theme that ties it together (William, 2026-11-30): the same
+  writing, done again and again, each time with one more kind of part,
+  and how much simpler it becomes.** Each step a possible exhibit, all
+  measured alike in bpp (parts, accuracy, what it needs: pen lifts, slow
+  turning, sliding friction; and buildability):
+
+  | step | parts allowed | what it shows | Daisy so far |
+  |---|---|---|---|
+  | 1. Kempe | bars and pins only | any curve can be drawn, at enormous cost | 193 to 517 bars (solver) |
+  | 2. a kit of bars | a few standard bar designs, sized | standard parts beat a universal recipe | 128 bars, 25 pens (on paper) |
+  | 3. bars + sliders | adds straight guides | lines become trivial (a slider-crank, exact, three parts); sums become stacks of yokes | to do |
+  | 4. gears | adds gear trains | a Fourier series in brass, an arm to each frequency | 44 arms, 1.7% (bpp) |
+  | 5. gears + sliders | Scotch yokes on a gear train | Kelvin's tide predictor (MACHINES.md 34), drawing in two channels | to do |
+  | 6. cams | one shaped part | the whole word in one shape: William's cam, its two-flat-cam form | 0.4% |
+
+  And beside it, the history: Jaquet-Droz's and Maillardet's cam stacks
+  (item 9). One thread runs through all of it, **where the drawing is
+  stored**: in hundreds of bar lengths, in gear ratios and arm lengths,
+  in one shape. Each step stores the same picture more compactly. The
+  items below are steps on this ladder or the means to them (the exact-
+  lines kit and Hoecken's slider in 2 and 3, the yokes in 3 and 5,
+  taking turns and pen lifts, buildability everywhere). The study so far
+  (`exhibits/LinkagesWrite/study/STUDY.md`, its Daisy comparison) is a
+  first draft of it.
+
+  The items, in William's order, with what came up beside them:
   1. **One linkage with several pens: set aside.** Written up in
      `study/STUDY.md` §4 (15 letters within sloppy, 11 buildable).
   2. **Cursive done the exhibit's way.** The capitals' method (each stroke
