@@ -1569,6 +1569,36 @@ there, in `release/`, or on the path; or set `BPP`.
      put the letters (and Daisy) in `built.lua`'s form and through the
      build check. Today the kit is a fit and a bar count; nothing of it
      has been assembled or played (`kit_daisy.py`, `kit.py`).
+     **And in the kits (William, 2026-11-30):**
+     - **An exact-lines version.** Peaucellier-Lipkin (8 bars: 7 moving
+       and the frame) and Hart's inversor (6, the fewest for an exact
+       line), each with its driver: their input swings far (Hart's about
+       +-130 degrees), so one crank needs a six-bar in front, about 10
+       bars a line (STUDY §1). An A by three of them, about 30 bars,
+       against the kit's 16 (Chebyshev 6 + 6, a flat arc 4); exact but
+       invisible on paper (0.25% of 8 cm is 0.2 mm). A showpiece, and
+       Kempe's 1877 lecture "How to Draw a Straight Line" is built on
+       Peaucellier.
+     - **Hoecken's linkage, slider form, in place of Chebyshev's.** A
+       crank pinned to a rod that slides through a swivelling collar, the
+       pen further along the rod; a crank-rocker rocks the crank over the
+       straight part only, as the kit does with Chebyshev's. Worked out
+       (2026-11-30): with the collar 1.88 a from the crank's pivot and the
+       pen 8.25 a along the rod, a 104 degree swing draws 3.40 a within
+       0.004% (Chebyshev's: 0.25%); 4 moving bars and a collar against 5
+       moving bars. Turning fully, the straight part lasts about 180
+       degrees within 0.22%, then a curved return: the D (Hoecken's is a
+       cognate of Chebyshev's lambda), usable with a pen lift (item 5).
+       The rod is long (about 2.5 letter heights for a line of one).
+     - **Sliders in the kit at all** (William: they may cut the parts a
+       lot). The plainest: a pen on a block in a straight guide, pushed
+       by a crank and a connecting rod (a slider-crank), draws an exact
+       line with three parts; a Scotch yoke gives an exact sine. A slider
+       on a turning arm, or two crossed guides, may make arcs and curves
+       cheaply too. Find what a kit with sliders needs for the capitals,
+       Daisy and the universal kit, against the bars-only kit (404 bars,
+       79 pens at very good). Bullet has slider constraints, so bpp can
+       play them; print: friction and play to check.
   4. **More on buildability.** The check inside the search, not after it:
      the remaining collisions are mostly where crank pivots sit (a shaft
      rising through a link that circles it; a stroke over another
@@ -1588,6 +1618,17 @@ there, in `release/`, or on the path; or set `BPP`.
      12, 16, 20 arms) and Kempe's linkages (Bill braced, 265 bars, exact
      in the solver, in bpp to 49 bodies; Daisy 193 and 517 bars in the
      solver, very good not proven, not yet in bpp).
+     **Kempe with sliders?** (William, 2026-11-30.) Kempe's construction
+     spends most of its bars on reversors, translators and additors:
+     parallelograms that carry angles and add vectors. Sliders may do
+     these with far fewer parts: a Scotch yoke turns a gear's rotation
+     into an exact cos term, and yokes stacked one on another add their
+     strokes exactly, so x(t) and y(t) as sums of cosines (the gear
+     chain's Fourier terms) become two stacks of yokes on one gear train:
+     a two-channel Kelvin tide predictor (MACHINES.md 34, which sums with
+     a cord over pulleys). Look up what is known of Kempe's universality
+     with prismatic joints before building; then count parts for Bill
+     and Daisy against Kempe's 265 and 517 bars and the gears' 44 arms.
   8. **The two-flat-cam version of William's cam** (William,
      2026-11-30): the hobbyists' way to write a word. The same
      information as his one cam (30, below: its rim `camh` sets x, its
