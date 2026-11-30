@@ -66,6 +66,8 @@ bpp a dyad snapped to its other assembly halfway round (`../FINDINGS.md`).
   searches the rest, sizes grown with a warm start (a dyad never changes
   the bodies it hangs from), then a polish on the true error.
   `python3 onecrank.py T fine 3 300`. Results and the story: `../study/`.
+  `PENGAP=0.06` keeps the pens that far apart (letter heights) at every
+  moment, so they can be built (2026-11-30).
 - `onecrank_stack.py` (2026-11-29): can the one-crank linkages be built?
   `stacking2.py`'s model on one linkage carrying several pens (its `Letter`
   takes any linkages as `parts`; `ncand=0` gives true straight pens, one

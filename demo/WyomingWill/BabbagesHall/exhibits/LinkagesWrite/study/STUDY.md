@@ -299,7 +299,7 @@ with no good one-crank linkage would show their best and say so.
 ### Can they be built? (2026-11-29)
 
 The same check as the exhibit's (FINDINGS §8), on every one-crank linkage
-in the table above (the fewest bars within each tolerance: 21 of them, 15
+in the table above (the fewest bars within each tolerance: 22 of them, 15
 letters). Each link sits in its own layer. The crank's shaft rises from
 under the table to the crank and no higher, a ground pivot is a post from
 the board or from a frame above, and pins join the layers. A pen is either
@@ -317,37 +317,53 @@ for the exhibit's build view. In bpp:
 
 Use BU_SET="X 1" and BU_MODE=straight|bent; `bpp -f built.lua -n N`
 with BU_ALL=1 checks them all without a window. bpp counted exactly what
-the search counted in all 42 builds, and every pen drew its stroke.
-(Counted again 2026-11-30 with each bent pen's arm in its link's layer:
-V lost its clean build.)
+the search counted in every build, and every pen drew its stroke.
 
-| collisions | sloppy (15) | ok (5) | very good (1) |
+**Pens kept apart (2026-11-30).** The first count found pens on one
+linkage meeting: in X both pens reached the crossing at once, 2.2 mm
+apart. William: that's their timing. With one crank there is no phase to
+set, but each pen's timing in the turn is one of the search's choices,
+and nothing in its score looked at how close the pens come. Now
+`PENGAP=0.06 python3 onecrank.py X fine 1` adds a penalty whenever two
+pens come within PENGAP letter heights of each other. Re-searched with it
+(the runs in `onecrank-runs.tar.xz`, folder `gap/`), and preferred where
+they exist:
+
+| letter | before | pens kept apart |
+|---|---|---|
+| L ok, 6 bars | 2.7%, pens 0.024 apart | 3.5%, 0.31 apart |
+| V, 6 bars | 4.2% | 4.3%, 0.36 apart (PENGAP 0.15) |
+| X, 6 bars | 4.5%, 0.028 apart | **3.9%, 0.15 apart: now ok** (PENGAP 0.15) |
+| Y, 6 bars | 4.4% (ok took 8 bars, 3.8%) | **3.8%, 0.13 apart: ok with 6 bars** |
+
+Keeping them apart cost little and twice helped: the search, pushed
+away from the crowded timings, found better ones.
+
+| collisions | sloppy (15) | ok (6) | very good (1) |
 |---|---|---|---|
-| none, straight pens | 8: C I J K L Q T U | 1: T | 0 |
-| none, bent pens | **9: C D I J K L Q T U** | **1: T** | 0 |
-| not yet, bent pens | F O P V X Y | F L O Y | O |
+| none, straight pens | 10: C I J K L Q T U V Y | 3: L T Y | 0 |
+| none, bent pens | **11: C D I J K L Q T U V Y** | **3: L T Y** | 0 |
+| not yet, bent pens | F O P X | F O X | O |
 
 | letter | straight pens | bent pens | what still meets (bent) |
 |---|---|---|---|
 | D sloppy | 2 | 0 | |
-| F sloppy, ok | 1, 1 | 1, 1 | the shaft and a dyad link |
-| L ok | 2 | 2 | one pen's tip and the other's foot and tip |
+| F sloppy, ok | 1, 1 | 1, 1 | a pin and a dyad link |
 | O sloppy, ok, very good | 1 each | 1 each | the shaft and the coupler |
-| P sloppy | 4 | 3 | a pin and a link; the shaft and a pen |
-| V sloppy | 1 | 1 | one pen's tip and the other's foot |
-| X sloppy | 2 | 2 | the two pens' tips, at the crossing |
-| Y sloppy, ok | 1, 2 | 1, 2 | the shaft and a link; the two pens |
+| P sloppy | 4 | 3 | the shaft and the coupler, a foot, a tip |
+| X sloppy, ok | 1 | 1 | one pen's tip and the other's foot (2.4 mm apart, 2.8 needed) |
 
 (The others: 0 either way.)
 
 **What this shows:**
 
-- **One crank stacks about as well as many.** Nine of the fifteen sloppy
-  one-crank letters can be built clean with bent pens. With a linkage per
-  stroke, 19 of 26 can (FINDINGS §8). D, V and X need fewer bars this
-  way, and D builds clean.
+- **One crank stacks as well as many.** Eleven of the fifteen sloppy
+  one-crank letters can be built clean with bent pens, and L, T and Y
+  at ok. With a linkage per stroke, 19 of 26 can at sloppy (FINDINGS §8).
+  V, X and Y take fewer bars this way (6, against the exhibit's 8, 8
+  and 12), and V and Y build clean.
 - **The shaft is the trouble again.** It must rise through every layer
-  below the crank. In O, F and Y the pen's drop forbids putting the crank
+  below the crank. In O and F the pen's drop forbids putting the crank
   lowest. O's pen rides the coupler: with the coupler above the crank,
   the drop comes down through the crank's layer, and with the coupler
   below it, the shaft comes up through the coupler's. (The exhibit's O
@@ -355,16 +371,16 @@ V lost its clean build.)
 - **Bent links can't help here.** Seen from the coupler, the shaft makes
   a full circle around the crank pin, since the crank turns all the way
   round. So no shape of coupler between its pins can get past it. The
-  same holds for F, Y and P on their dyads (`onecrank_stack.py --reshape`
+  same holds for F and P on their dyads (`onecrank_stack.py --reshape`
   finds no link that a shape would clear).
-- **Pens on one linkage can meet each other.** In X the two strokes
-  cross, and the one linkage brings both tips to the crossing within
-  2.2 mm of each other (2.4 mm needed). L ok and Y ok are the same.
-  With a linkage per stroke a phase between cranks keeps them apart.
-  Here the timing is fixed by the fit, so the fix would be in the
-  search itself: a penalty there on pens coming close.
+- **Pens on one linkage must be timed apart.** A linkage per stroke gets
+  that from the phase between cranks. One crank gets it from the search,
+  if asked. X's pens now pass the crossing at different times; what is
+  left is one pen's tip passing under the other's foot, 0.4 mm short.
+  A slimmer foot or tip (2.4 mm in place of 2.8) would clear it.
 
-![X in bpp, one crank, two bent pens (magenta), each hung from an arm of its link: their tips meet (red)
+![X in bpp before the pens were kept apart: one crank, two bent pens
+(magenta), each hung from an arm of its link; their tips meet (red)
 where the strokes cross.](../fig-onecrank-built-X.png)
 
 ## 5. Daisy, against William's cam

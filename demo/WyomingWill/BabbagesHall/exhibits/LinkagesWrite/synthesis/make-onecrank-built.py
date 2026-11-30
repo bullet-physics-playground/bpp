@@ -18,8 +18,7 @@ for c in sorted(ST):
     out.append(f"  {c} = {{")
     for name, d in ST[c].items():
         tol = {"sloppy": 0.08, "ok": 0.04, "very good": 0.02}[name]
-        ok = [q for q in R[c] if max(q[0]["h"]) <= tol]
-        r, st, split = min(ok, key=lambda q: (q[0]["bars"], max(q[0]["h"])))
+        r, st, split = OS.choose(R, c, tol)
         pts, bd, vert, pens = OS.parts_of(r)
         names = list(bd)
         # (posts, in onecrank_stack's order: the verticals, then each pen's drops and tip)

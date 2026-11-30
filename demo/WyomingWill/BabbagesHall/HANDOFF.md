@@ -1511,6 +1511,14 @@ there, in `release/`, or on the path; or set `BPP`.
   15 sloppy (V lost its clean build). Also: `bpp built.lua` (no `-f`)
   opens the window to watch; `-f` runs without one. The one-crank view
   starts on a letter its data has.
+- **Done (2026-11-30): one crank, pens kept apart.** William, on X's two
+  pens meeting at the crossing: a timing problem. Each pen's timing is the
+  search's choice, but its score never looked at the pens' distance.
+  `onecrank.py` now takes PENGAP (letter heights; a penalty below it).
+  X, L, V, Y re-searched with it (runs in `study/onecrank-runs.tar.xz`,
+  `gap/`; `onecrank_stack.choose` prefers them). Clean, bent pens: 11 of
+  15 sloppy, L T Y at ok. X now within ok (3.9%) with 6 bars, and Y ok
+  with 6. X's last collision: a tip 2.4 mm from the other pen's foot.
 - **Next:** William chooses what to build from the study: the gear chain,
   Kempe's Bill (small in physics, or played back), the kit, or one crank
   as a fourth slider position. Then William's writing cam (30), when he

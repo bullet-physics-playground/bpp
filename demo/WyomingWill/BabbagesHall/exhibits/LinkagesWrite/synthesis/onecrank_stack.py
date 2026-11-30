@@ -4,12 +4,18 @@ each link in its layer, shafts from under the table, posts, pins, pens
 straight or bent; one crank, so no phases. For each letter, its fewest-bar
 one-crank linkage within each tolerance (the runs in ../study/onecrank-runs),
 checked with straight pens and with bent ones.
-  python3 onecrank_stack.py RUNS[,RUNS...] [straight|bent]    (one mode: keeps the other's results)
+  python3 onecrank_stack.py RUNS[,RUNS...] [straight|bent] [LETTERS]   (one mode, or some letters: keeps the rest)
   python3 onecrank_stack.py --reshape RUNS[,RUNS...]          (bent links, for the bent builds)"""
 import os, sys, json, math, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "study"))
 import stacking2 as S2, onecrank as OC
 import figs_onecrank as FO
+def choose(R, c, tol):
+    """the linkage built for letter c at a tolerance: the fewest bars within it, then the least error;
+    from the runs that kept the pens apart (PENGAP, their results carry "gap") where there are any"""
+    ok = [q for q in R.get(c, []) if max(q[0]["h"]) <= tol]
+    pool = [q for q in ok if "gap" in q[0]] or ok
+    return min(pool, key=lambda q: (q[0]["bars"], max(q[0]["h"]))) if pool else None
 def parts_of(r):
     """a one-crank result as one linkage: (pts, bodies, verticals, pens)"""
     x = np.array(r["shape"]); D = r["D"]; a = complex(*r["a"]); d = complex(*r["d"])
@@ -73,21 +79,25 @@ if __name__ == "__main__" and "--reshape" in sys.argv:
     for c in sorted(out):
         for name, d in out[c].items():
             tol = {"sloppy": 0.08, "ok": 0.04, "very good": 0.02}[name]
-            r = min([q for q in R[c] if max(q[0]["h"]) <= tol], key=lambda q: (q[0]["bars"], max(q[0]["h"])))[0]
+            q = choose(R, c, tol)
+            if q is None: continue
+            r = q[0]
             d["shaped"] = shape_links(r, d["bent"]["state"])
             print(c, name, ", ".join(f"{n} {v['kind']}" for n, v in d["shaped"].items()) or "all straight", flush=True)
     json.dump(out, open(fn, "w")); sys.exit()
 if __name__ == "__main__":
     runs = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "study", "onecrank-runs")
     only = [a for a in sys.argv[2:] if a in ("straight", "bent")]
+    letters = [a for a in sys.argv[2:] if len(a) == 1 and a.isupper()]
     modes = [m for m in (("straight", 0), ("bent", 37)) if not only or m[0] in only]
     fn = os.path.join(HERE, "onecrank-stack.json")
-    R = FO.load(runs); out = json.load(open(fn)) if only and os.path.exists(fn) else {}
-    for c in sorted(R):
+    R = FO.load(runs); out = json.load(open(fn)) if (only or letters) and os.path.exists(fn) else {}
+    for c in (letters or sorted(R)):
+        if letters: out[c] = {}
         for name, tol in (("sloppy", 0.08), ("ok", 0.04), ("very good", 0.02)):
-            ok = [q for q in R[c] if max(q[0]["h"]) <= tol]
-            if not ok: continue
-            r, st, split = min(ok, key=lambda q: (q[0]["bars"], max(q[0]["h"])))
+            q = choose(R, c, tol)
+            if q is None: continue
+            r, st, split = q
             res = out.get(c, {}).get(name, {})
             for mode, nc in modes:
                 S = S2.Letter(None, 0.04, 0.015, ncand=nc, parts=[parts_of(r)])

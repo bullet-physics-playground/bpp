@@ -17,13 +17,14 @@ choices and the timings only.
 
   python3 onecrank.py H [dyads] [seed]    -> the best found, and its error
 """
-import sys, math, json, numpy as np
+import os, sys, math, json, numpy as np
 import letters as LT
 from final import seg_dist
 
 N = 120                                    # samples a turn
 T = np.linspace(0, 2 * np.pi, N, endpoint=False)
 MAXSPAN, MAXSPEED, MINMU = 4.0, 20.0, 25.0  # (as the exhibit's: reach, pin speed; and the least transmission angle)
+PENGAP = float(os.environ.get("PENGAP", "0"))     # (pens kept this far apart, in letter heights; 0: not asked)
 
 def stroke_target(stroke, n=N):
     """the pen's timed walk over one stroke (out and back if open)"""
@@ -132,9 +133,15 @@ class Problem:
         crank = abs(a)
         v = max(np.abs(np.diff(np.r_[q, q[:1]])).max() for q in pts) / (2 * np.pi / N) / crank
         if v > MAXSPEED: pen += (v - MAXSPEED) / 100
+        # pens apart: no two pens closer than PENGAP letter heights at any moment (so their tips,
+        # drops and feet can pass; onecrank_stack.py checks the build). 0: not asked.
+        gap = np.inf
+        if PENGAP > 0 and len(paths) > 1:
+            gap = min(np.abs(paths[i] - paths[k]).min() for i in range(len(paths)) for k in range(i)) / self.H
+            if gap < PENGAP: pen += (PENGAP - gap)
         if full:
             h = [hausdorff_stroke(w, st) / self.H for w, st in zip(paths, self.strokes)]
-            return dict(score=s + pen, rms=rms / self.H, h=h, span=span, speed=v, mu=mu, choice=choice,
+            return dict(score=s + pen, rms=rms / self.H, h=h, span=span, speed=v, mu=mu, choice=choice, gap=float(min(gap, 99)),
                         a=[a.real, a.imag], d=[d.real, d.imag], p=[[q.real, q.imag] for q in p], shape=list(map(float, shape)))
         return s + pen
     def bounds(self):
