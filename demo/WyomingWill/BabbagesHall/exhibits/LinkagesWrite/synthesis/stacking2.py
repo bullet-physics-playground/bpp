@@ -215,6 +215,23 @@ class Letter:
                 if best is None or c < best[0]: best = (c, (lay[:], foot[:], dict(up), cand[:], ph[:]))
                 if c == 0: return best
         return best
+def _cand_order(n):
+    """the candidate drops, the shortest foot first: 0 (at the pen: a straight pen), then the rings 0.25, 0.5, 0.8"""
+    return list(range(n))
+def straighten(S, st):
+    """after the search: each pen as straight as it can be (its shortest foot, none if it can) without a
+    single collision more. Returns the new state and how many pens are left bent."""
+    lay, foot, up, cand, ph = st; cand = list(cand); n = S.cost((lay, foot, up, cand, ph))
+    changed = True
+    while changed:
+        changed = False
+        for j in range(len(cand)):
+            ring = lambda c: 0 if c == 0 else 1 + (c - 1) // 12
+            for c in _cand_order(S.ncand):
+                if ring(c) >= ring(cand[j]): break
+                trial = cand[:]; trial[j] = c
+                if S.cost((lay, foot, up, trial, ph)) <= n: cand = trial; changed = True; break
+    return (lay, foot, up, cand, ph), sum(1 for c in cand if c != 0)
 if __name__ == "__main__":
     import time
     args = sys.argv[1:]; W, R = 0.04, 0.015; lev = None
@@ -228,6 +245,7 @@ if __name__ == "__main__":
         for li, L in enumerate(LEVELS):
             if lev is not None and li != lev: continue
             t = time.time(); S = Letter(A[c][L], W, R); best = S.solve()
+            best = (best[0], straighten(S, best[1])[0])
             n, bad = S.cost(best[1], detail=True)
             row.append(dict(level=L, pens=len(S.pens), links=len(S.bodies), collisions=n, bad=bad, shared=len(S.shared),
                             state=dict(layers=list(map(int, best[1][0])), feet=list(map(int, best[1][1])), up={str(k): v for k, v in best[1][2].items()},

@@ -101,7 +101,9 @@ if __name__ == "__main__":
             res = out.get(c, {}).get(name, {})
             for mode, nc in modes:
                 S = S2.Letter(None, 0.04, 0.015, ncand=nc, parts=[parts_of(r)])
-                best = S.solve(iters=20000); n, bad = S.cost(best[1], detail=True)
+                best = S.solve(iters=20000)
+                if nc: best = (best[0], S2.straighten(S, best[1])[0])
+                n, bad = S.cost(best[1], detail=True)
                 res[mode] = dict(collisions=n, bad=bad, state=dict(layers=list(map(int, best[1][0])), feet=list(map(int, best[1][1])),
                                  up={str(k): v for k, v in best[1][2].items()}, cand=best[1][3], phase=best[1][4]))
             out.setdefault(c, {})[name] = dict(bars=r["bars"], pens=r["pens"], err=max(r["h"]), split=split, links=len(S.bodies),

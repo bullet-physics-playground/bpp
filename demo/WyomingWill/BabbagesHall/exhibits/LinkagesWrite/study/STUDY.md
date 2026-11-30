@@ -339,6 +339,13 @@ they exist:
 Keeping them apart cost little and twice helped: the search, pushed
 away from the crowded timings, found better ones.
 
+**Straight where it can be** (2026-11-30; William: not every pen needs
+to bend). After the stacking search, each pen is given its shortest drop
+that adds no collision, none if it can (`stacking2.straighten`). Of the
+46 one-crank pens, 10 still bend; the search had bent 43. In bpp a pen
+that needn't bend is one rod, the cranks are gold, and each pen's path
+is drawn in black over its stroke.
+
 | collisions | sloppy (15) | ok (6) | very good (1) |
 |---|---|---|---|
 | none, straight pens | 10: C I J K L Q T U V Y | 3: L T Y | 0 |

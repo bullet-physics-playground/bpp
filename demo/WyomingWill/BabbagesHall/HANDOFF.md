@@ -1519,6 +1519,17 @@ there, in `release/`, or on the path; or set `BPP`.
   `gap/`; `onecrank_stack.choose` prefers them). Clean, bent pens: 11 of
   15 sloppy, L T Y at ok. X now within ok (3.9%) with 6 bars, and Y ok
   with 6. X's last collision: a tip 2.4 mm from the other pen's foot.
+- **Done (2026-11-30): pens straight where they can be; cranks gold; the
+  pens' paths drawn.** William: not every pen needs to bend (the C's
+  long foot doubled back under its arm for nothing). The stacking search
+  stopped at zero collisions with its random drops; now
+  `stacking2.straighten` gives each pen its shortest drop that adds no
+  collision (`synthesis/straighten_saved.py` on the saved layouts).
+  Bent pens: exhibit 200 → 95 of 210, one crank 43 → 10 of 46, the
+  collisions unchanged. `built.lua`: such a pen is one rod; cranks gold;
+  each pen's path inked in black over its stroke. William saw the
+  one-crank C fail in his window (41%, the shaft meeting the tip); here
+  it passes, headless and in a window: not yet understood.
 - **Next:** William chooses what to build from the study: the gear chain,
   Kempe's Bill (small in physics, or played back), the kit, or one crank
   as a fourth slider position. Then William's writing cam (30), when he

@@ -54,6 +54,9 @@ bpp a dyad snapped to its other assembly halfway round (`../FINDINGS.md`).
   the links, a tip), phases between the belted cranks, and the best
   layers. Results in `stacking.json`, `stacking2-*-LEVEL.json`; the
   findings in `../FINDINGS.md` §8; `fig_stack.py H 2` draws one built.
+- `straighten_saved.py` (2026-11-30): `stacking2.straighten` on the saved
+  layouts: each pen its shortest drop that adds no collision (straight if
+  it can). The searches now straighten what they find too.
 - `reshape.py`: links bent around what passes their layer (`reshape.json`).
   `make-built.py`: `../built-data.lua`, every letter built three ways, for
   `../built.lua`.

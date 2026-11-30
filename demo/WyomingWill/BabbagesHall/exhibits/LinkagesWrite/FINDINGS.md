@@ -125,7 +125,11 @@ letter).
     links, and has a short tip to the paper. The arm is part of the link,
     so what passes the link's layer must miss it too. (Until 2026-11-30
     the arm was left out of the check and of bpp's drawing; William saw
-    the drops floating. With it, the counts below fell by 1–3);
+    the drops floating. With it, the counts below fell by 1–3). Only
+    where it helps: after the search, each pen takes its shortest drop
+    that adds no collision, none if it can (`stacking2.straighten`;
+    William: not every pen needs to bend). Of the 210 pens, 95 still
+    bend; the search had bent 200;
   - **phases**: each linkage a fixed phase ahead of the first (the belts
     allow any), so links pass one another, and pens reach a junction, at
     different times;

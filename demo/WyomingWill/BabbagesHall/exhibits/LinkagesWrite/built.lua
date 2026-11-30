@@ -37,6 +37,8 @@ local ident = btQuaternion(0, 0, 0, 1); local AXIS = btVector3(0, 1, 0)
 local ZTOY = btQuaternion(btVector3(1, 0, 0), -math.pi / 2)
 local LINK_COL = { "#2b6cb0", "#6b8e23", "#d35400", "#8e44ad", "#16a085", "#7f6a3a", "#b03060" }
 local PEN_COL = "#e0218a"
+local CRANK_COL = "#f1c40f"          -- (every crank gold, so it stands out from its linkage's links)
+local TRACE_COL = "#1a1a1a"          -- (each pen's path over the turn, ink on the paper over its stroke)
 local board = Cube(44, 1, 44, 0); board.collides = false; board.col = "#f3ead2"; v:add(board)
 board.trans = btTransform(ident, btVector3(0, BOARD_T - 0.5, 0))
 local anchor = Cube(0.01, 0.01, 0.01, 0); anchor.collides = false; v:add(anchor)
@@ -83,6 +85,7 @@ local function build(letter, level, mode)
   B = { letter = letter, level = level, mode = mode, E = E, objs = {}, cons = {}, links = {}, verts = {}, feet = {}, drawn = {},
         hits = {}, nhits = 0, marks = 0, cranks = {}, t = 0 }
   local function add(o) v:add(o); B.objs[#B.objs + 1] = o; return o end
+  B.add = add
   -- (the pens, every linkage's; their strokes: in each pen, or in the bent build's linkages)
   local SB = BUILT[letter][level].bent
   local STROKES = {}
@@ -146,7 +149,7 @@ local function build(letter, level, mode)
         L.segs[#L.segs + 1] = { lx1, lz1, lx2, lz2 }
         local dx, dz = q[1] - p[1], q[2] - p[2]; local ln = math.sqrt(dx * dx + dz * dz)
         if ln > 1e-3 then
-          local e = add(Cube(ln + W, 0.2, W, 0)); e.collides = false; e.col = col
+          local e = add(Cube(ln + W, 0.2, W, 0)); e.collides = false; e.col = (bd.name == "crank") and CRANK_COL or col
           B.drawn[#B.drawn + 1] = { obj = e, body = b, mx = (lx1 + lx2) / 2, mz = (lz1 + lz2) / 2, a = math.atan2(-dz, dx), y = y }
         end
       end
@@ -203,7 +206,10 @@ local function build(letter, level, mode)
     local pj = #(B.pens or {}) + 1            -- (the pen's number over the whole letter)
     local pb = bodies[PEN.body]; local px, pz = Wp(PEN.p)
     local pen = { j = pj, body = pb.body, p = { px - pb.c[1], pz - pb.c[2] } }
-    if bent then
+    local qx0, qz0
+    if bent then qx0, qz0 = Wp(PEN.q) end
+    local straightpen = (not bent) or ((qx0 - px) ^ 2 + (qz0 - pz) ^ 2 < 1e-8)   -- (a bent build's pen that needn't bend: one rod)
+    if not straightpen then
       local qx, qz = Wp(PEN.q); pen.q = { qx - pb.c[1], qz - pb.c[2] }; pen.yf = yF(PEN.foot)
       -- (the arm: the link reaches from the pen's point out to the drop, in the link's own layer; a
       -- bent link's paths already reach the drop)
@@ -217,7 +223,7 @@ local function build(letter, level, mode)
       B.feet[#B.feet + 1] = { body = pb.body, a = pen.q, b = pen.p, y = pen.yf, pen = pj, obj = foot, name = "pen " .. pj .. "'s foot" }
     else
       local drop = add(Cylinder(R, pb.y - BOARD_T, 0)); drop.collides = false; drop.col = PEN_COL
-      B.verts[#B.verts + 1] = { kind = "pen", body = pb.body, l = pen.p, lo = BOARD_T, hi = pb.y, own = { [pb] = true }, li = j, pen = pj, name = "pen " .. pj, obj = drop, ymid = (pb.y + BOARD_T) / 2 }
+      B.verts[#B.verts + 1] = { kind = "pen", body = pb.body, l = pen.p, lo = BOARD_T, hi = pb.y, own = { [pb] = true }, li = j, pen = pj, name = "pen " .. pj .. (bent and " (straight)" or ""), obj = drop, ymid = (pb.y + BOARD_T) / 2 }
     end
     local st = {}
     for i, q in ipairs(STROKES[pj]) do local x, z = Wp(q); st[i] = { x, z } end
@@ -340,7 +346,19 @@ v:preSim(function()
   end
   if frame % 4 == 0 then
     check()
-    for _, Pn in ipairs(B.pens) do local x, z = worldXZ(Pn.body, Pn.l[1], Pn.l[2]); Pn.path[#Pn.path + 1] = { x, z } end
+    for _, Pn in ipairs(B.pens) do
+      local x, z = worldXZ(Pn.body, Pn.l[1], Pn.l[2]); Pn.path[#Pn.path + 1] = { x, z }
+      -- (its path, drawn on the paper as it goes: a dash every 3rd sample, over the turn)
+      local n = #Pn.path
+      if n % 3 == 1 and n > 1 then
+        local q = Pn.lastdash or Pn.path[1]; local dx, dz = x - q[1], z - q[2]; local len = math.sqrt(dx * dx + dz * dz)
+        if len > 1e-3 then
+          local c = B.add(Cube(len + 0.2, 0.01, 0.2, 0)); c.collides = false; c.col = TRACE_COL
+          c.trans = btTransform(btQuaternion(AXIS, math.atan2(-dz, dx)), btVector3((x + q[1]) / 2, BOARD_T + 0.012, (z + q[2]) / 2))
+        end
+        Pn.lastdash = { x, z }
+      end
+    end
     if os.getenv("BU_TRACE") and frame % 40 == 0 then
       local Pn = B.pens[1]; local x, z = worldXZ(Pn.body, Pn.l[1], Pn.l[2])
       say(string.format("TRACE %.4f %.5f %.5f", master.turned, x / CMH + B.bx, -z / CMH + B.by))
@@ -394,8 +412,9 @@ pcall(function() v:addShortcut("Space", function() start() end) end)
 pcall(function() v:setHelpText(table.concat({
   "THE LINKAGES THAT WRITE, BUILT",
   "Every link a bar in its own layer; crank shafts from under the table; posts; pins; pens as",
-  "brackets on their links (bent: a drop, a foot under the links, a tip). Red: a collision,",
-  "where it happened; the console names each.",
+  "brackets on their links (bent: an arm of the link, a drop, a foot under the links, a tip;",
+  "straight where nothing is in the way). Gold: the cranks. Black: what each pen draws, over",
+  "its stroke (tan). Red: a collision, where it happened; the console names each.",
   "KEYS: A-Z a letter; 1 2 3 sloppy, ok, very good; Tab: straight pens, bent pens, bent pens and bent links; Space again." }, "\n")) end)
 if not nextAll() then start() end
 common.setCamera(btVector3(0, 20, 27), btVector3(0, 3.5, 0))
