@@ -180,6 +180,10 @@ local function build(letter, level, mode)
       local pa, pb = loc(a, x, z), loc(b, x, z)
       if a.ground then pa = btVector3(pa.x, b.y, pa.z) elseif b.ground then pb = btVector3(pb.x, a.y, pb.z) else pa = btVector3(pa.x, b.y - a.y, pa.z) end
       local c = btHingeConstraint(a.body, b.body, pa, pb, AXIS, AXIS); v:addConstraint(c); B.cons[#B.cons + 1] = c
+      -- (to measure how well it holds: the joint as each of its two bodies has it)
+      B.joints = B.joints or {}
+      B.joints[#B.joints + 1] = { a = a, b = b, la = { x - (a.c and a.c[1] or 0), z - (a.c and a.c[2] or 0) }, lb = { x - (b.c and b.c[1] or 0), z - (b.c and b.c[2] or 0) },
+                                  fixed = { x, z }, name = (a.ground and "post" or a.name) .. "-" .. (b.ground and "post" or b.name) .. " of linkage " .. j, worst = 0 }
       if a.ground and h.b == "crank" then
         crankH = c
         local y1 = b.y
@@ -232,6 +236,24 @@ local function build(letter, level, mode)
     B.cranks[j] = { h = crankH, k = P.k, body = bodies.crank.body }
   end
   -- (pins on one link always closer than a pin's width: one eccentric stud, not a collision)
+  -- (the frame overhead, that the posts "from the frame" hang from: a beam from each such post's top,
+  -- back to a crossbeam on two legs at the board's back corners; all above every moving part)
+  local ups = {}
+  for _, e in ipairs(B.verts) do if e.kind == "post" and e.hi >= B.TOP - 1e-6 then ups[#ups + 1] = e.fixed end end
+  if #ups > 0 then
+    local FR, ZB, XE = "#555555", -21.5, 21.5
+    local function beam(x1, z1, x2, z2)
+      local dx, dz = x2 - x1, z2 - z1; local len = math.sqrt(dx * dx + dz * dz)
+      local o = add(Cube(len + 0.3, 0.3, 0.3, 0)); o.collides = false; o.col = FR
+      o.trans = btTransform(btQuaternion(AXIS, math.atan2(-dz, dx)), btVector3((x1 + x2) / 2, B.TOP + 0.15, (z1 + z2) / 2))
+    end
+    for _, q in ipairs(ups) do beam(q[1], q[2], q[1], ZB) end
+    beam(-XE, ZB, XE, ZB)
+    for _, x in ipairs({ -XE, XE }) do
+      local leg = add(Cylinder(0.2, B.TOP + 0.3 - BOARD_T, 0)); leg.collides = false; leg.col = FR
+      leg.trans = btTransform(ZTOY, btVector3(x, (B.TOP + 0.3 + BOARD_T) / 2, ZB))
+    end
+  end
   B.exempt = {}
   for i, e in ipairs(B.verts) do for k2, f in ipairs(B.verts) do
     if k2 > i and e.kind == "pin" and f.kind == "pin" then
@@ -346,6 +368,12 @@ v:preSim(function()
   end
   if frame % 4 == 0 then
     check()
+    for _, J in ipairs(B.joints or {}) do
+      local ax, az, bx, bz
+      if J.a.ground then ax, az = J.fixed[1], J.fixed[2] else ax, az = worldXZ(J.a.body, J.la[1], J.la[2]) end
+      if J.b.ground then bx, bz = J.fixed[1], J.fixed[2] else bx, bz = worldXZ(J.b.body, J.lb[1], J.lb[2]) end
+      J.worst = math.max(J.worst, math.sqrt((ax - bx) ^ 2 + (az - bz) ^ 2))
+    end
     for _, Pn in ipairs(B.pens) do
       local x, z = worldXZ(Pn.body, Pn.l[1], Pn.l[2]); Pn.path[#Pn.path + 1] = { x, z }
       -- (its path, drawn on the paper as it goes: a dash every 3rd sample, over the turn)
@@ -389,6 +417,10 @@ v:preSim(function()
     local tol = ({ 0.08, 0.04, 0.02 })[B.level] + 0.01
     local okDraw = not stuck and worst <= tol
     B.okDraw = okDraw
+    -- (and did every joint hold? the worst gap between a joint's two halves, in mm: a post's link off its post, a pin pulled apart)
+    local wj
+    for _, J in ipairs(B.joints or {}) do if not wj or J.worst > wj.worst then wj = J end end
+    if wj then say(string.format("  JOINTS: %d hold within %.2f mm (the worst: %s)", #B.joints, 10 * wj.worst, wj.name)) end
     say(string.format("RESULT built %s %s (%s pens): %d collisions over a turn (the search counted %s); the pens %s",
       B.letter, LEVELS[B.level], B.mode, B.nhits, B.E.collisions >= 0 and tostring(B.E.collisions) or "-",
       okDraw and "draw their strokes: PASS" or "do not draw their strokes: FAIL"))
@@ -413,7 +445,7 @@ pcall(function() v:setHelpText(table.concat({
   "THE LINKAGES THAT WRITE, BUILT",
   "Every link a bar in its own layer; crank shafts from under the table; posts; pins; pens as",
   "brackets on their links (bent: an arm of the link, a drop, a foot under the links, a tip;",
-  "straight where nothing is in the way). Gold: the cranks. Black: what each pen draws, over",
+  "straight where nothing is in the way). Grey overhead: the frame some posts hang from. Gold: the cranks. Black: what each pen draws, over",
   "its stroke (tan). Red: a collision, where it happened; the console names each.",
   "KEYS: A-Z a letter; 1 2 3 sloppy, ok, very good; Tab: straight pens, bent pens, bent pens and bent links; Space again." }, "\n")) end)
 if not nextAll() then start() end

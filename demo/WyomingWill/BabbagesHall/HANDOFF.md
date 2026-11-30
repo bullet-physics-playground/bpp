@@ -1530,6 +1530,16 @@ there, in `release/`, or on the path; or set `BPP`.
   each pen's path inked in black over its stroke. William saw the
   one-crank C fail in his window (41%, the shaft meeting the tip); here
   it passes, headless and in a window: not yet understood.
+- **Done (2026-11-30): the overhead frame drawn; the joints measured.**
+  William: the C's top bar "isn't anchored", only a little post pointing
+  up. It was a post from the frame above (the search lets a post stand
+  on the board or hang from a frame over all the layers), but bpp drew
+  no frame. Now it does: a beam from each such post back to a crossbeam
+  on two legs at the board's back corners. And bpp measures every joint
+  (each of its two bodies' idea of where it is): in all 100 bent builds
+  every link stays within 0.7 mm of its post or pin, so nothing comes
+  loose and the collision counts stand. (The FAIL in William's window
+  for that C is still open: it passes here, headless and in a window.)
 - **Next:** William chooses what to build from the study: the gear chain,
   Kempe's Bill (small in physics, or played back), the kit, or one crank
   as a fourth slider position. Then William's writing cam (30), when he

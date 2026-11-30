@@ -153,7 +153,10 @@ built, each bent pen's arm drawn as part of its link. Each vertical
 thing is checked against the links (arms too), the feet and one another
 every 4 steps (900 times a turn); a collision is marked red where it
 happens and named. Every pen draws its stroke as designed in all 234
-runs, and none sticks.
+runs, and none sticks. Every joint holds: a link never comes more than
+0.7 mm off its post or pin (bpp measures each joint's two halves; the
+`JOINTS` line). A post "from the frame" hangs from a frame overhead,
+drawn as grey beams above every moving part.
 
 | letters buildable | sloppy | ok | very good |
 |---|---|---|---|
