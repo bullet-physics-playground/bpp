@@ -114,6 +114,7 @@ git push
 | `exhibits/LinkagesWrite/manual/make-figures.py` | Its manual's figures: a linkage's anatomy, the alphabet at each setting |
 | `exhibits/LinkagesWrite/study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
 | `exhibits/LinkagesWrite/built.lua`, `synthesis/make-built.py` | The letters built as real parts, collisions marked and named; its data from the stacking searches (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
+| `exhibits/WritingCam/source/` | William's writing-cam code as he sent it (sources and data only; `New2D/V3` made the printed Daisy cam; `paper` moves the sheet) |
 | `exhibits/LinkagesWrite/synthesis/onecrank_stack.py`, `make-onecrank-built.py` | The study's one-crank linkages built the same way; `BU_FILE=onecrank-built-data.lua BU_SET="X 1" bpp built.lua` to watch |
 | `exhibits/LinkagesWrite/synthesis/onecrank.py` | One crank, one linkage, several pens: the search (`study/onecrank-check.py` plays every letter's best in bpp) |
 | `exhibits/Linkages/manual/make-figures.py` | The linkages' manual figures (the cell, the line, the multiplier's triangles), from their sizes |
@@ -1392,7 +1393,8 @@ there, in `release/`, or on the path; or set `BPP`.
   (29), and William's writing cam (30); rows after each moved on one (the
   list has 51).
 - **William's writing cam (2022; MACHINES.md 30), as read from his code**
-  (`cam.zip`: the `New` folder's `myeval.c` and genetic algorithm, and
+  (his code is kept in `exhibits/WritingCam/source/`, its README says
+  which folder is which; `cam.zip`: the `New` folder's `myeval.c` and genetic algorithm, and
   `New2D/V3`, which made the printed cam, 87 x 96 x 21 mm). One turn, 628
   steps of 0.01 radian. The cam's rim is `camh` (radius camh/2 mm), its top
   a ramp out to height camv/2 - 10 mm at the rim. A yoke through the cam's

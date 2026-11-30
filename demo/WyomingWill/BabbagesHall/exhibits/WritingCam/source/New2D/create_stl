@@ -1,0 +1,3 @@
+#image2stl art.ppm -scale 0.00010 -mask_val 0.2 -max_height 5. -RGBA_weights 1. 0. 1. 0. -gaussian_filter 2
+#image2stl art.ppm -scale 0.00020 -mask_val 0.2 -max_height 5. -RGBA_weights 1. 0. 1. 0. -gaussian_filter 2
+image2stl art.ppm -scale 0.00020 -mask_val 0.2 -max_height 5. -RGBA_weights 1. 0. 1. 0. 

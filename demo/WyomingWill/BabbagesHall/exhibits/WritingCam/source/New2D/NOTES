@@ -1,0 +1,19 @@
+
+1) Make point cloud using C code, to describe cam. Include disk at center.
+
+2) Open meshlab on file.xyz
+
+   Sampling ->
+   Poisson Disk Sampling to 60,000 points (adjust as necessary).
+   Click "Base Mesh Subsampling"
+
+   Normals, Curvature, and Orientation ->
+   Compute Normals for Point Sets
+
+   Remeshing, Simplication, and Reconstruction ->
+   Ball Pivoting (I use 2.0%). "Auto" doesn't work well.
+
+   Click on Blueish Wireframe Button to see surface.
+
+   Export Mesh as stl file.
+   
