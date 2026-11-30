@@ -1540,6 +1540,14 @@ there, in `release/`, or on the path; or set `BPP`.
   every link stays within 0.7 mm of its post or pin, so nothing comes
   loose and the collision counts stand. (The FAIL in William's window
   for that C is still open: it passes here, headless and in a window.)
+- **Where one crank stands (2026-11-30; STUDY §4, "How many letters can
+  one linkage draw?").** Within sloppy: 15 letters (C D F I J K L O P Q T
+  U V X Y), 11 buildable (C D I J K L Q T U V Y). Several pens truly (not
+  C, J, O): 12, 9 buildable. Within ok: F L O T X Y, buildable L T Y.
+  Very good: O only, not buildable. The other 11 letters, 8.2–21.8% off.
+  Next, if wanted: search O, F, P again with the build checked inside the
+  search (the shaft must not rise through a link that circles it), and
+  try X with slimmer pen parts.
 - **Next:** William chooses what to build from the study: the gear chain,
   Kempe's Bill (small in physics, or played back), the kit, or one crank
   as a fourth slider position. Then William's writing cam (30), when he

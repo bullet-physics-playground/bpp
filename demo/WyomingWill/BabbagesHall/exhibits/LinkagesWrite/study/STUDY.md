@@ -390,6 +390,34 @@ is drawn in black over its stroke.
 (magenta), each hung from an arm of its link; their tips meet (red)
 where the strokes cross.](../fig-onecrank-built-X.png)
 
+### How many letters can one linkage draw? (2026-11-30, the summary)
+
+One crank, one linkage of at most 10 bars, pens on any of its links;
+"buildable": no collisions, with bent pens where they help (above).
+
+| | within the tolerance | and buildable |
+|---|---|---|
+| **sloppy (8%)** | **15**: C D F I J K L O P Q T U V X Y | **11**: C D I J K L Q T U V Y |
+| **ok (4%)** | **6**: F L O T X Y | **3**: L T Y |
+| **very good (2%)** | **1**: O | 0 |
+
+- **Several pens on one linkage, truly:** C, J and O are one stroke each,
+  so one pen. That leaves **12 letters at sloppy** that put several pens
+  on one linkage (D F I K L P Q T U V X Y), **9 of them buildable** (D I K
+  L Q T U V Y). At ok: F L T X Y, and L T Y buildable.
+- **The other 11** (A B E G H M N R S W Z) come no closer than 8.2% (H)
+  to 21.8% (S). They have many strokes (B needs seven pens; M, N, R, W
+  four or five) or a long reversing curve (S, G): one linkage of 10 bars
+  has too few shapes to share among them. E comes close: a whole E from
+  one four-bar with four pens, 9% off.
+- **The four not yet buildable at sloppy:** O, F and P have the crank's
+  shaft rising through a link that circles it, which no shaping fixes;
+  their linkages must be searched again with the build in mind. X is
+  0.4 mm short: one pen's tip against the other's foot; slimmer pen parts
+  (2.4 mm in place of 2.8) would clear it.
+- **In all:** about half the alphabet, 15 letters, from one linkage at
+  sloppy; 11 can be built as they stand.
+
 ## 5. Daisy, against William's cam
 
 William's writing cam draws his "Daisy" (MACHINES.md 30). Every way above
