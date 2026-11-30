@@ -60,6 +60,7 @@ def shape_links(r, st):
         f0, f1 = pts[frame[0]], pts[frame[1]]; ux = (f1 - f0) / np.linalg.norm(f1 - f0, axis=1)[:, None]; uy = np.c_[-ux[:, 1], ux[:, 0]]
         dx, dy = RS.CANDS[cand[j]]; Q = pts[pp] + dx * ux + dy * uy
         verts.append(dict(kind="drop", traj=Q, span=(feet[j], links[idx[pb]]["layer"]), own=[idx[pb]], li=0))
+        RS.add_arm(links[idx[pb]], bd[pb].index(pp), Q, cand[j])
     res = {}
     for k in range(len(links)):
         kind, paths, nob = RS.check_link(k, links, verts)

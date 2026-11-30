@@ -71,6 +71,7 @@ class Letter:
         self.bodies = []      # (linkage, name, bars as point-name pairs)
         self.verts = []       # (linkage, kind, traj, own body indices, pen j or None, cand or None)
         self.feet = []        # (pen j, cand, trajA, trajB)
+        self.arms = []        # (pen j, cand, trajP, trajQ): the arm, in the pen's link's layer, from the pen's point out to its drop
         self.pens = []
         if parts is None:
             parts = []
@@ -90,7 +91,7 @@ class Letter:
                 P = pts[pp]; cands = [(0.0, 0.0)] + [(r * math.cos(a), r * math.sin(a)) for r in (0.25, 0.5, 0.8) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
                 for ci, (dx, dy) in enumerate(cands[:ncand]):
                     Q = P + dx * ux + dy * uy
-                    self.verts.append((li, "drop", Q, [names[pb]], j, ci)); self.feet.append((j, ci, Q, P))
+                    self.verts.append((li, "drop", Q, [names[pb]], j, ci)); self.feet.append((j, ci, Q, P)); self.arms.append((j, ci, P, Q))
                 self.verts.append((li, "tip", P, [names[pb]], j, None))
         self.ncand = max(1, min(ncand, 37))
         E, K, J = len(self.verts), len(self.bodies), len(self.pens)
@@ -113,6 +114,14 @@ class Letter:
                 lf = self.pens[jf][0]
                 Dm = np.hypot(*self._segall(Pt, QA, QB))
                 self.Cvf[e, fi] = (shifted_min(Dm) if le != lf else np.full(NS, Dm[np.arange(NT), np.arange(NT)].min())) < W / 2 + R
+        # (the arms: part of the pen's link, so in its layer; what passes that layer must miss them)
+        self.Cva = np.zeros((E, len(self.arms), NS), bool)
+        for e, (le, kind, Pt, own, j, ci) in enumerate(self.verts):
+            for ai, (ja, ca, PA, QA) in enumerate(self.arms):
+                if j == ja or self.pens[ja][1] in own or ca == 0: continue
+                la = self.pens[ja][0]
+                Dm = np.hypot(*self._segall(Pt, PA, QA))
+                self.Cva[e, ai] = (shifted_min(Dm) if le != la else np.full(NS, Dm[np.arange(NT), np.arange(NT)].min())) < W / 2 + R
         self.Cvv = np.zeros((E, E, NS), bool); self.shared = []
         for e1, e2 in itertools.combinations(range(E), 2):
             l1, k1, P1, o1, j1, c1 = self.verts[e1]; l2, k2, P2, o2, j2, c2 = self.verts[e2]
@@ -169,14 +178,21 @@ class Letter:
         Fj = np.array([foot[self.feet[fi][0]] for fi in fsel])
         shf = (np.array(ph)[self.fl[fsel]][None, :] - np.array(ph)[self.vl][:, None]) % NS
         hitF = self.Cvf[np.arange(E)[:, None], fsel[None, :], shf] & (Fj[None] > Flo[:, None]) & (Fj[None] < Fhi[:, None]) & active[:, None]
+        if len(self.arms):
+            asel = np.array([ai for ai, (ja, ca, a, b) in enumerate(self.arms) if ca == cand[ja]], int)
+            Al = np.array([lay[self.pens[self.arms[ai][0]][1]] for ai in asel])
+            sha = (np.array(ph)[np.array([self.pens[self.arms[ai][0]][0] for ai in asel], int)][None, :] - np.array(ph)[self.vl][:, None]) % NS
+            hitA = self.Cva[np.arange(E)[:, None], asel[None, :], sha] & (Al[None] > Llo[:, None]) & (Al[None] < Lhi[:, None]) & active[:, None]
+        else: asel = np.zeros(0, int); hitA = np.zeros((E, 0), bool)
         shv = (np.array(ph)[self.vl][None, :] - np.array(ph)[self.vl][:, None]) % NS
         over = (np.maximum(zlo[:, None], zlo[None]) <= np.minimum(zhi[:, None], zhi[None]))
         hitV = np.triu(self.Cvv[np.arange(E)[:, None], np.arange(E)[None, :], shv] & over & active[:, None] & active[None], 1)
-        n = int(hitB.sum() + hitF.sum() + hitV.sum())
+        n = int(hitB.sum() + hitF.sum() + hitV.sum() + hitA.sum())
         if not detail: return n
         bad = [(self.kind[e], f"link {self.bodies[k][0]}:{self.bodies[k][1]}") for e, k in zip(*np.nonzero(hitB))]
         bad += [(self.kind[e], f"foot of pen {self.feet[fsel[f]][0]}") for e, f in zip(*np.nonzero(hitF))]
         bad += [(self.kind[e1], self.kind[e2]) for e1, e2 in zip(*np.nonzero(hitV))]
+        bad += [(self.kind[e], f"arm of pen {self.arms[asel[a]][0]}") for e, a in zip(*np.nonzero(hitA))]
         return n, bad
     def solve(self, iters=30000, restarts=4, seed=0):
         rng = np.random.default_rng(seed); K, J = len(self.bodies), len(self.pens); best = None

@@ -38,8 +38,13 @@ def letter_parts(pens, st):
         f0, f1 = T[frame[0]], T[frame[1]]; ux = (f1 - f0) / np.linalg.norm(f1 - f0, axis=1)[:, None]; uy = np.c_[-ux[:, 1], ux[:, 0]]
         dx, dy = CANDS[cand[j]]; Q = T[pp] + dx * ux + dy * uy
         verts.append(dict(kind="drop", traj=Q, span=(feet[j], links[idx[pb]]["layer"]), own=[idx[pb]], li=li))
+        add_arm(links[idx[pb]], bodies[pb].index(pp), Q, cand[j])
         e += len(CANDS) + 1
     return links, verts
+def add_arm(L, iP, Q, cand):
+    """the pen's arm: its link reaches out from the pen's point (pin iP) to the drop at Q, in its own layer"""
+    if cand == 0: return
+    L["pins"].append(Q); L.setdefault("arms", []).append((iP, len(L["pins"]) - 1))
 def frame_of(link):
     a, b = link["pins"][0], link["pins"][1]; ux = (b - a) / np.linalg.norm(b - a, axis=1)[:, None]; uy = np.c_[-ux[:, 1], ux[:, 0]]
     return a, ux, uy
@@ -59,7 +64,9 @@ def check_link(k, links, verts):
     L = links[k]; fr = frame_of(L); pins = [to_local(p, fr)[0] for p in L["pins"]]
     obs = [to_local(v["traj"], fr) for v in verts if k not in v["own"] and v["span"][0] < L["layer"] < v["span"][1]]
     if not obs: return "straight", None, 0
-    E = mst(pins)
+    arms = L.get("arms", []); ends = {q for p_, q in arms}
+    keep = [i for i in range(len(pins)) if i not in ends]
+    E = [(keep[a], keep[b]) for a, b in mst([pins[i] for i in keep])] + arms     # (straight: its bars, and each arm from the pen's point)
     def dense(tr):
         trc = np.vstack([tr, tr[:1]]); out = [trc[0]]
         for a, b in zip(trc[:-1], trc[1:]):

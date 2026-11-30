@@ -5,7 +5,7 @@
 -- has no meshing teeth, so the trains are kept by the hinges' motors, as
 -- the linkages that write keep their cranks in step). The pen, at the last
 -- arm's end, is checked against the curve after a whole turn.
---   GP_FILE=gears-daisy-12.lua bpp -f gear-play.lua -n 6000
+--   GP_FILE=gears-daisy-12.lua bpp gear-play.lua    (bpp -f ... -n 6000: without a window)
 local common = require "common"
 local G
 if os.getenv("GP_FILE") then G = dofile(os.getenv("GP_FILE"))

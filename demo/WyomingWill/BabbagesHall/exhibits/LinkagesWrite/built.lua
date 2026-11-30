@@ -8,8 +8,9 @@
 -- linkage at its phase. Every few steps, everything vertical is checked
 -- against every link, foot and vertical thing in the layers it passes: a
 -- meeting is a collision, marked red where it happens, and named.
---   bpp -f built.lua        (BU_SET="H 3", BU_MODE=straight|bent|shaped, BU_ALL=1,
---                            BU_FILE=onecrank-built-data.lua: the one-crank linkages, several pens on one linkage)
+--   bpp built.lua           to watch (BU_SET="H 3", BU_MODE=straight|bent|shaped,
+--                            BU_FILE=onecrank-built-data.lua: the one-crank linkages, several pens on one linkage);
+--   bpp -f built.lua -n N   the check without a window (BU_ALL=1: every letter; BU_LOG=file)
 local common = require "common"
 local DIR
 local DATA = os.getenv("BU_FILE") or "built-data.lua"     -- (or onecrank-built-data.lua: one linkage, several pens)
@@ -57,6 +58,13 @@ local S = { letter = "H", level = 3, mode = "bent" }
 do
   local s = os.getenv("BU_SET"); if s then local c, lv = s:match("^%s*(%a)%s*(%d?)"); if c then S.letter = c:upper(); S.level = tonumber(lv) or 3 end end
   if os.getenv("BU_MODE") then S.mode = os.getenv("BU_MODE") end
+  -- (a start this data doesn't have: its first letter that has one, at its best level)
+  if not (BUILT[S.letter] and BUILT[S.letter][S.level]) then
+    local done = false
+    for i = 0, 25 do local c = string.char(65 + i)
+      for lv = 3, 1, -1 do if not done and BUILT[c] and BUILT[c][lv] then S.letter, S.level, done = c, lv, true end end
+    end
+  end
 end
 local B = nil                                        -- (the letter built)
 local LOG = os.getenv("BU_LOG") and io.open(os.getenv("BU_LOG"), "w")
@@ -159,6 +167,7 @@ local function build(letter, level, mode)
           addseg(pts[bi], pts[out[bo]]); inn[#inn + 1] = out[bo]; table.remove(out, bo)
         end
       end
+      L.addseg = addseg; L.shaped = bd.paths ~= nil
       bodies[bd.name] = L; B.links[#B.links + 1] = L
     end
     local function loc(bd, x, z) if bd.ground then return btVector3(x, 0, z) end return btVector3(x - bd.c[1], 0, z - bd.c[2]) end
@@ -196,6 +205,9 @@ local function build(letter, level, mode)
     local pen = { j = pj, body = pb.body, p = { px - pb.c[1], pz - pb.c[2] } }
     if bent then
       local qx, qz = Wp(PEN.q); pen.q = { qx - pb.c[1], qz - pb.c[2] }; pen.yf = yF(PEN.foot)
+      -- (the arm: the link reaches from the pen's point out to the drop, in the link's own layer; a
+      -- bent link's paths already reach the drop)
+      if not pb.shaped then pb.addseg({ px, pz }, { qx, qz }) end
       local drop = add(Cylinder(R, pb.y - pen.yf, 0)); drop.collides = false; drop.col = PEN_COL
       local flen = math.sqrt((pen.q[1] - pen.p[1]) ^ 2 + (pen.q[2] - pen.p[2]) ^ 2)     -- (rigid: its length never changes)
       local foot = add(Cube(math.max(flen, 0.05) + 2 * R, 0.15, 2 * R, 0)); foot.collides = false; foot.col = PEN_COL

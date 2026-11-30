@@ -71,7 +71,7 @@ bpp a dyad snapped to its other assembly halfway round (`../FINDINGS.md`).
   takes any linkages as `parts`; `ncand=0` gives true straight pens, one
   rod each). `--reshape` tries bent links. Results in `onecrank-stack.json`.
   `make-onecrank-built.py`: `../onecrank-built-data.lua`, for
-  `BU_FILE=onecrank-built-data.lua bpp -f ../built.lua`. Both take the
+  `BU_FILE=onecrank-built-data.lua bpp ../built.lua`. Both take the
   unpacked `../study/onecrank-runs.tar.xz` (its folder, `r3`, `r4`, joined
   by commas).
 

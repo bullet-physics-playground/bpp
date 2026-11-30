@@ -118,9 +118,14 @@ letter).
   collisions are pens crossing links and 11% shafts; three quarters are
   between a letter's separate linkages, which overlap.
 - **Built cleverer** (`synthesis/stacking2.py`), the same linkages:
-  - **bent pens**: each a rigid bracket on its link, dropping at a point
-    near the pen (37 tried), running level in a foot layer of its own
-    under all the links, a short tip to the paper;
+  - **bent pens**: each a rigid bracket on its link. An arm of the link
+    reaches out, in the link's own layer, from the pen's point to the top
+    of the drop (37 places tried, up to 0.8 letter heights away). The pen
+    drops from there, runs level in a foot layer of its own under all the
+    links, and has a short tip to the paper. The arm is part of the link,
+    so what passes the link's layer must miss it too. (Until 2026-11-30
+    the arm was left out of the check and of bpp's drawing; William saw
+    the drops floating. With it, the counts below fell by 1–3);
   - **phases**: each linkage a fixed phase ahead of the first (the belts
     allow any), so links pass one another, and pens reach a junction, at
     different times;
@@ -140,25 +145,26 @@ letter).
 **In bpp** (`built.lua`, from `synthesis/make-built.py`): every letter
 built three ways, every part real. Bars in their layers (bent where
 they must dodge); shafts from under the table; posts; pins; pens as
-built. Each vertical thing is checked against the links, the feet and
-one another every 4 steps (900 times a turn); a collision is marked red
-where it happens and named. Every pen draws its stroke as designed in
-all 234 runs, and none sticks.
+built, each bent pen's arm drawn as part of its link. Each vertical
+thing is checked against the links (arms too), the feet and one another
+every 4 steps (900 times a turn); a collision is marked red where it
+happens and named. Every pen draws its stroke as designed in all 234
+runs, and none sticks.
 
 | letters buildable | sloppy | ok | very good |
 |---|---|---|---|
 | straight pens: the search | 10 | 9 | 6 |
 | straight pens: bpp | 10 | 9 | 8 |
-| bent pens, phases: the search | 19 | 18 | 19 |
-| bent pens, phases: bpp | 18 | 16 | 19 |
-| **and bent links: bpp** | **19** | **17** | **21** |
-| not yet (bpp, bent links) | A B M P S T X | A B D M P R S T X | A B P R W |
+| bent pens, phases: the search | 19 | 17 | 18 |
+| bent pens, phases: bpp | 18 | 16 | 18 |
+| **and bent links: bpp** | **19** | **17** | **18** |
+| not yet (bpp, bent links) | A B M P S T X | A B D M P R S T X | A B P R S U W X |
 
 Where bpp and the search differ: with straight pens only at very good,
 where the old search counted the eccentric studs' pins as colliding. With
-bent pens, in four runs (D and R at ok, X at sloppy and ok) bpp finds one
-more: near misses the search's 120 samples a turn passed over (X: a pen's
-tip 2.0 mm from another's foot, 2.8 needed).
+bent pens, in three runs bpp finds one more: near misses the search's
+120 samples a turn passed over (X at sloppy and ok: a pen's tip 2.0 mm
+from another's foot, 2.8 needed; B at very good).
 
 What remains is mostly a crank's shaft rising through another linkage's
 link, and in A, S and W a pen's own stroke running over another
@@ -180,7 +186,7 @@ linkages in bpp too:
   by least squares. Fifteen letters come within sloppy; F within ok on
   one 6-bar (the exhibit: 14 bars on three linkages); L, T, Y within ok.
   None but O within very good. All 26 drew in bpp within 0.2% of the
-  search. Built as §8 builds them (STUDY §4), 10 of the 15 sloppy ones
+  search. Built as §8 builds them (STUDY §4), 9 of the 15 sloppy ones
   are clean with bent pens. In the rest, the shaft rises through a link
   that circles it (O, F, Y), or two pens on the one linkage meet (X, L
   ok, Y ok).

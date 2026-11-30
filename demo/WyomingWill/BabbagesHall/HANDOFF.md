@@ -114,7 +114,7 @@ git push
 | `exhibits/LinkagesWrite/manual/make-figures.py` | Its manual's figures: a linkage's anatomy, the alphabet at each setting |
 | `exhibits/LinkagesWrite/study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
 | `exhibits/LinkagesWrite/built.lua`, `synthesis/make-built.py` | The letters built as real parts, collisions marked and named; its data from the stacking searches (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
-| `exhibits/LinkagesWrite/synthesis/onecrank_stack.py`, `make-onecrank-built.py` | The study's one-crank linkages built the same way; `BU_FILE=onecrank-built-data.lua bpp -f built.lua` |
+| `exhibits/LinkagesWrite/synthesis/onecrank_stack.py`, `make-onecrank-built.py` | The study's one-crank linkages built the same way; `BU_FILE=onecrank-built-data.lua BU_SET="X 1" bpp built.lua` to watch |
 | `exhibits/LinkagesWrite/synthesis/onecrank.py` | One crank, one linkage, several pens: the search (`study/onecrank-check.py` plays every letter's best in bpp) |
 | `exhibits/Linkages/manual/make-figures.py` | The linkages' manual figures (the cell, the line, the multiplier's triangles), from their sizes |
 | `exhibits/BeadSort/spaghetti-sort.lua` | The bead sort's second way (`BS_WAY=spaghetti`: `bead-sort.lua` hands over to it); `BS_TILT` tilts its palm, a test |
@@ -1480,7 +1480,8 @@ there, in `release/`, or on the path; or set `BPP`.
   links, a tip), phases between the belted cranks, the best layers:
   19/18/19. Then bent links (any shape between their pins:
   `synthesis/reshape.py`). `built.lua` builds them all in bpp, every part
-  real, collisions marked red and named: 19/17/21 clean with bent links;
+  real, collisions marked red and named: 19/17/21 clean with bent links
+  (19/17/18 once the bent pens' arms were added, 2026-11-30);
   every pen draws its stroke. The rest need their linkages moved.
   Lessons: set a body before adding its object (`o.body = b` then
   `v:add(o)`), or the body never joins the world; and name a dyad's
@@ -1490,8 +1491,8 @@ there, in `release/`, or on the path; or set `BPP`.
 - **Done (2026-11-29): can the one-crank linkages be built?** (study
   STUDY §4.) The same check on the study's one linkage with several pens
   (`synthesis/onecrank_stack.py`, `make-onecrank-built.py`;
-  `BU_FILE=onecrank-built-data.lua bpp -f built.lua`). Clean, bent pens:
-  10 of 15 sloppy (C D I J K L Q T U V), T at ok, none at very good.
+  `BU_FILE=onecrank-built-data.lua bpp built.lua`). Clean, bent pens:
+  9 of 15 sloppy (C D I J K L Q T U), T at ok, none at very good.
   bpp counted what the search counted in all 42 builds. Bent links don't
   help: the shaft circles the crank pin in the link's own frame. Two pens
   on one linkage can meet (X), with no phase to part them.
@@ -1499,6 +1500,17 @@ there, in `release/`, or on the path; or set `BPP`.
   gives true straight pens (one rod each; with feet, one meeting counts
   up to four times). Tab in `built.lua` now steps through all three
   modes.
+- **Done (2026-11-30): the bent pen's arm.** William saw the drops
+  floating in bpp. A bent pen leaves its link up to 0.8 letter heights
+  from the pen's point, so the link needs an arm out to the drop, in its
+  own layer. Neither the search nor bpp had it. Now the arm is part of
+  the link in `stacking2.py` (checked against every vertical part),
+  `reshape.py` (a bent link must reach the drop too), `built.lua` (drawn,
+  and checked by bpp) and `fig_stack.py`. Everything re-run. Exhibit,
+  clean with bent links in bpp: 19/17/18 (was 19/17/21). One crank: 9 of
+  15 sloppy (V lost its clean build). Also: `bpp built.lua` (no `-f`)
+  opens the window to watch; `-f` runs without one. The one-crank view
+  starts on a letter its data has.
 - **Next:** William chooses what to build from the study: the gear chain,
   Kempe's Bill (small in physics, or played back), the kit, or one crank
   as a fourth slider position. Then William's writing cam (30), when he

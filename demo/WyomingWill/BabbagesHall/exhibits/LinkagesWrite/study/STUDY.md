@@ -303,8 +303,9 @@ in the table above (the fewest bars within each tolerance: 21 of them, 15
 letters). Each link sits in its own layer. The crank's shaft rises from
 under the table to the crank and no higher, a ground pivot is a post from
 the board or from a frame above, and pins join the layers. A pen is either
-straight (one rod from its link down to the paper) or bent (a drop, a foot
-in a layer of its own under the links, then a tip). One linkage carries
+straight (one rod from its link down to the paper) or bent (an arm of the
+link out to a drop, a foot in a layer of its own under the links, then a
+tip). One linkage carries
 all the pens, so there are no phases to choose, only layers, post sides,
 feet and where each drop leaves its link.
 
@@ -312,16 +313,19 @@ feet and where each drop leaves its link.
 `../synthesis/make-onecrank-built.py` writes `../onecrank-built-data.lua`
 for the exhibit's build view. In bpp:
 
-    BU_FILE=onecrank-built-data.lua bpp -f built.lua
+    BU_FILE=onecrank-built-data.lua BU_SET="X 1" bpp built.lua
 
-Use BU_SET="X 1", BU_MODE=straight|bent or BU_ALL=1. bpp counted exactly
-what the search counted in all 42 builds, and every pen drew its stroke.
+Use BU_SET="X 1" and BU_MODE=straight|bent; `bpp -f built.lua -n N`
+with BU_ALL=1 checks them all without a window. bpp counted exactly what
+the search counted in all 42 builds, and every pen drew its stroke.
+(Counted again 2026-11-30 with each bent pen's arm in its link's layer:
+V lost its clean build.)
 
 | collisions | sloppy (15) | ok (5) | very good (1) |
 |---|---|---|---|
 | none, straight pens | 8: C I J K L Q T U | 1: T | 0 |
-| none, bent pens | **10: C D I J K L Q T U V** | **1: T** | 0 |
-| not yet, bent pens | F O P X Y | F L O Y | O |
+| none, bent pens | **9: C D I J K L Q T U** | **1: T** | 0 |
+| not yet, bent pens | F O P V X Y | F L O Y | O |
 
 | letter | straight pens | bent pens | what still meets (bent) |
 |---|---|---|---|
@@ -330,7 +334,7 @@ what the search counted in all 42 builds, and every pen drew its stroke.
 | L ok | 2 | 2 | one pen's tip and the other's foot and tip |
 | O sloppy, ok, very good | 1 each | 1 each | the shaft and the coupler |
 | P sloppy | 4 | 3 | a pin and a link; the shaft and a pen |
-| V sloppy | 1 | 0 | |
+| V sloppy | 1 | 1 | one pen's tip and the other's foot |
 | X sloppy | 2 | 2 | the two pens' tips, at the crossing |
 | Y sloppy, ok | 1, 2 | 1, 2 | the shaft and a link; the two pens |
 
@@ -338,10 +342,10 @@ what the search counted in all 42 builds, and every pen drew its stroke.
 
 **What this shows:**
 
-- **One crank stacks about as well as many.** Ten of the fifteen sloppy
+- **One crank stacks about as well as many.** Nine of the fifteen sloppy
   one-crank letters can be built clean with bent pens. With a linkage per
   stroke, 19 of 26 can (FINDINGS §8). D, V and X need fewer bars this
-  way and D and V build clean.
+  way, and D builds clean.
 - **The shaft is the trouble again.** It must rise through every layer
   below the crank. In O, F and Y the pen's drop forbids putting the crank
   lowest. O's pen rides the coupler: with the coupler above the crank,
@@ -360,7 +364,7 @@ what the search counted in all 42 builds, and every pen drew its stroke.
   Here the timing is fixed by the fit, so the fix would be in the
   search itself: a penalty there on pens coming close.
 
-![X in bpp, one crank, two bent pens (magenta): their tips meet (red)
+![X in bpp, one crank, two bent pens (magenta), each hung from an arm of its link: their tips meet (red)
 where the strokes cross.](../fig-onecrank-built-X.png)
 
 ## 5. Daisy, against William's cam

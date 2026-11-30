@@ -7,7 +7,8 @@
 -- work is done by a servo at each joint, holding the arm to its ratio, as
 -- the linkages that write hold their cranks in step.) After a turn the pen's
 -- path is checked against the curve.
---   GC_FILE=gears-daisy-15.lua bpp -f gear-chain.lua
+--   bpp gear-chain.lua    (to watch: Daisy, 12 arms; GC_FILE=path/to/gears-daisy-12.lua for 24;
+--                          bpp -f gear-chain.lua -n 6000 runs it without a window)
 local common = require "common"
 local G
 if os.getenv("GC_FILE") then G = dofile(os.getenv("GC_FILE"))

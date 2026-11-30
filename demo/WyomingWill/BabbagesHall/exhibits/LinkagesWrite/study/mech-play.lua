@@ -1,7 +1,7 @@
 -- mech-play.lua: plays a mechanism exported by export.py (bodies and pins
 -- only), its crank turned by a hinge motor; checks the pen against the
 -- terms' sum c_k e^(i k th) at the crank's angle th.
---   MP_FILE=mech.lua bpp -f mech-play.lua
+--   MP_FILE=mech.lua bpp mech-play.lua    (bpp -f ... -n N: without a window)
 local common = require "common"
 local MECH
 if os.getenv("MP_FILE") then MECH = dofile(os.getenv("MP_FILE"))

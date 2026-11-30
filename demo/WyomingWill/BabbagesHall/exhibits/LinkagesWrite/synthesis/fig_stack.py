@@ -31,11 +31,15 @@ for pi, t0 in enumerate((0, 40)):
         if ci != cand[j]: continue
         li = S.pens[j][0]; a, b = at(QA, li), at(QB, li)
         ax.plot([a[0], b[0]], [a[1], b[1]], [z_foot(j)] * 2, color="#e0218a", lw=1.8)
+    for ai, (j, ci, PA, QA) in enumerate(S.arms):          # (each pen's arm: its link, reaching out to the drop)
+        if ci != cand[j] or ci == 0: continue
+        li, k = S.pens[j]; a, b = at(PA, li), at(QA, li)
+        ax.plot([a[0], b[0]], [a[1], b[1]], [z_link(k)] * 2, color=COLS[li % 5], lw=2.2)
     for s in S2.A[c][L]:
         for stroke in s["strokes"]:
             St = np.array(stroke); ax.plot(St[:, 0], St[:, 1], 0, color="#bbbbbb", lw=4)
     ax.set_box_aspect((1, 1, 0.55)); ax.view_init(elev=22, azim=-60 + 25 * pi); ax.set_axis_off()
     ax.set_title(f"{c}, {L}: {len(S.pens)} linkages, {K} links in {K} layers; moment {pi + 1}", fontsize=10)
-fig.text(0.5, 0.02, "Coloured: each linkage's links, one layer each. Pink: the bent pens (a drop from the link, a foot under all the links, a tip to the paper). "
+fig.text(0.5, 0.02, "Coloured: each linkage's links, one layer each. Pink: the bent pens (an arm of the link out to a drop, a foot under all the links, a tip to the paper). "
          "Black: crank shafts from under the table. Grey: posts (from the board or the frame above) and pins.", ha="center", fontsize=9.5)
 fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(f"fig-stack-{c}.png", dpi=80)
