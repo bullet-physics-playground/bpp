@@ -1548,10 +1548,93 @@ there, in `release/`, or on the path; or set `BPP`.
   Next, if wanted: search O, F, P again with the build checked inside the
   search (the shaft must not rise through a link that circles it), and
   try X with slimmer pen parts.
-- **Next:** William chooses what to build from the study: the gear chain,
-  Kempe's Bill (small in physics, or played back), the kit, or one crank
-  as a fourth slider position. Then William's writing cam (30), when he
-  has looked at his model.
+- **Next: the plan for the linkages that write (William, 2026-11-30).**
+  A new conversation should start here. In William's order, with what
+  came up beside it:
+  1. **One linkage with several pens: set aside.** Written up in
+     `study/STUDY.md` §4 (15 letters within sloppy, 11 buildable).
+  2. **Cursive done the exhibit's way.** The capitals' method (each stroke
+     its own one-pen linkage, found by `synthesis/`, split at junctions
+     and further where needed, three tolerances) on cursive letters.
+     Daisy that way reached only sloppy (9 linkages, 42 bars, STUDY §5),
+     so expect to split cursive strokes finer.
+  3. **Kits, made real.** Every capital has a kit solution on paper (STUDY
+     §1: 404 bars at very good, 79 pens; each part type a real design,
+     exact or within 0.25%). Daisy needed only the same part types (25
+     pens, 128 bars, within 2%; STUDY §5), so William asks: **is there one
+     universal kit for capitals and cursive?** Then make the kits real:
+     design every piece's part, run it in `study/linksolve.py` and in bpp,
+     put the letters (and Daisy) in `built.lua`'s form and through the
+     build check. Today the kit is a fit and a bar count; nothing of it
+     has been assembled or played (`kit_daisy.py`, `kit.py`).
+  4. **More on buildability.** The check inside the search, not after it:
+     the remaining collisions are mostly where crank pivots sit (a shaft
+     rising through a link that circles it; a stroke over another
+     linkage's pivot), which no stacking fixes. Also the physical rest:
+     motors and belts under the table, footprint, joint slack (bpp shows
+     up to 0.7 mm) against printed parts, part sizes (X misses by 0.4 mm).
+  5. **Separate linkages taking turns,** in place of all drawing at once,
+     held in step. Ways: a pen lift for each pen (a cam on the shaft); or
+     (William) **the linkage that is done swings up sideways on a hinge,
+     and the next swings down and draws.** Either lets linkages share the
+     space they never use at once, and a pen could draw on the way out
+     only (today each pen goes out and back, inking its stroke twice).
+     The cost: a turn as long as the letter's strokes.
+  6. **A smoothed cam for Daisy** (William, asked 2026-11-29).
+  7. **Kept, not parked:** the gear chains (Daisy within 7.0, 3.7 and
+     1.7% in bpp with 12, 24, 44 arms; second only to the cam; Bill in
+     12, 16, 20 arms) and Kempe's linkages (Bill braced, 265 bars, exact
+     in the solver, in bpp to 49 bodies; Daisy 193 and 517 bars in the
+     solver, very good not proven, not yet in bpp).
+  8. **The two-flat-cam version of William's cam** (William,
+     2026-11-30): the hobbyists' way to write a word. The same
+     information as his one cam (30, below: its rim `camh` sets x, its
+     top `camv` sets y; the profiles are in `study/daisy/`), put on two
+     flat disk cams on one shaft, one for x and one for y, each with its
+     follower and lever (or a pantograph) moving the pen. Build it for
+     Daisy in bpp, and compare it with his one cam and the gear chains.
+     His software can also move the paper (see item 9's notes), so the
+     pen's field can be small and the word long.
+  9. **Later, an exhibit of its own: the writing automata** (MACHINES.md
+     29): Jaquet-Droz's Draughtsman (first: one picture, one set of
+     cams) and Writer (his programme wheel), and with them Maillardet's
+     automaton (added 2026-11-30). Cams code the hand across and down,
+     a third lifts the pen. Items 6 and 8 lead into it. And their sister
+     the Musician (added 2026-11-30, William): her arms, hands and fingers
+     press the keys of a real organ in five tunes, her chest moves and her
+     eyes follow her fingers. What drives her fingers (cams, or a pinned
+     drum) is to be looked up first.
+     **Notes from William's video** (2026-11-30: Talia Films' documentary
+     by Philippe Sayous, part 1 of 4, "La naissance des androïdes",
+     youtube.com/watch?v=1VanT5HZOpI, with an English transcript; parts
+     2-4 should open the mechanisms):
+     - The Writer, about 70 cm: up to 40 letters or signs, "under
+       dictation or through a program", lines aligned and spaced. **His
+       paper moves while he writes**: the hand forms each letter in a
+       small field and a carriage spaces the letters and lines. (A design
+       for us too: a letter's movement, and a separate paper advance.
+       **William's cam software already moves the paper** (William,
+       2026-11-30), in `cam.zip`: `paper = (maxx - minx)/628`, the
+       paper's horizontal speed a step (`evolve*/myeval.c`, `New/myeval.c`
+       line 92), so over a turn's 628 steps the sheet slides the word's
+       width, and `pivots[0].x += paper` moves the mechanism along by it
+       each step: the cam makes only the pen's motion against a steadily
+       moving sheet, a far smaller field for a long word. The printed
+       Daisy cam has it off (`New/myeval.c` line 262, `paper = 0.0`). Use
+       it for his cam, item 8's two flat cams, and these.)
+     - The Draughtsman: **his paper stays still**, the hand covers the
+       whole picture, in three passes (main features; finer lines and
+       shading; corrections); he blows the dust off. Louis XV, Louis XVI
+       with Marie-Antoinette, his dog ("Mon toutou"), and Cupid driving a
+       butterfly.
+     - The Musician (1773, by Henri-Louis, who composed her five airs):
+       a separate organ, its keys pressed by her fingers; in a close-up
+       (15:06-15:15) her open hand shows small levers and wires inside,
+       **each finger moved by its own linkage through the hand**. What
+       stores the music is not shown in part 1.
+     - Seen briefly (8:28-8:36): the Writer wound by a crank in his back,
+       and the back opened on a tall metal column of levers.
+  Then William's writing cam (30), when he has looked at his model.
 - **Settled (2026-10-21):** William has tried the Pascaline (the mouse and
   the keys) and it works well; the stylus collision he thought he saw
   wasn't one. Euler's Gallery keeps its own tables as they are; the exhibit

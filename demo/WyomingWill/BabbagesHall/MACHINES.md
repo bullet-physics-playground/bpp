@@ -64,6 +64,9 @@ linkages that write (9: a linkage computed for each letter, by William's
 synthesizer), after the linkages; and Jaquet-Droz's Draughtsman and Writer
 (29), beside Jacquard's reader; and William's own writing cam (30), after
 them: one cam that writes a word. The rows after each move on one.
+(2026-11-30: Maillardet's automaton, c. 1800, joins 29 as its kin, at
+William's word: the same cams for across, down and the pen's lift, a
+bigger store.)
 
 **Changes (2026-11-26):** the linkages (number 8) built, in east 4,
 facing the slide adder: Peaucellier's inverter, his straight line, and a
@@ -133,7 +136,7 @@ its first part); *bay*: has a covered bay "in preparation"; blank: not yet plann
 | 26 | 3 | Galton board | 1873 | balls falling through pins pile up into the normal curve | built: 150 steel balls, twelve rows of printed pins, thirteen bins; the balls metered in one at a time by two mirror-image slotted wheels (a neck jams in two dimensions, or floods the pins; one wheel made the board lean its way); first scored 1 for complexity, it took more than balls and pins | 4 | 2 | built |
 | 27 | 3 | Splitter board | 2026 | a Galton board whose pins are made independent coins (a neck over every pin), with walls that swallow balls (first passage, the reflection principle, gambler's ruin) or send them back (the pile folds, or goes flat), exactly | built: the Galton board's machine, twelve rows of splitters (a steel pin carrying a printed tooth), exit blocks, ramps and a tube for each row a ball can be caught at, or half teeth for walls that send balls back; the teeth come in sets matched to the balls' bounce (SPLITTERS.md) | 4 | 3 | built |
 | 28 | 3 | Jacquard's card reader | 1804 | punched cards choose which hooks lift: the first stored program | needles, cards and hooks; a reader for a programmable exhibit | 3 | 3 |  |
-| 29 | 3 | Jaquet-Droz's Draughtsman and Writer | 1774 | automata whose arms draw and write: cams code the hand's movement across and down, a third lifts the pen; the Draughtsman draws four pictures, the Writer any text of 40 letters, set on a programme wheel | a cam stack, three followers, the arm and a pen lift; the Draughtsman first (one picture, one set of cams), the Writer's stack and wheel after; a few letters' cams, not its 6,000 parts | 5 | 4 |  |
+| 29 | 3 | Jaquet-Droz's Draughtsman and Writer | 1774 | automata whose arms draw and write: cams code the hand's movement across and down, a third lifts the pen; the Draughtsman draws four pictures, the Writer any text of 40 letters, set on a programme wheel | a cam stack, three followers, the arm and a pen lift; the Draughtsman first (one picture, one set of cams), the Writer's stack and wheel after; a few letters' cams, not its 6,000 parts. Beside them, their sister the Musician (her arms, hands and fingers play five tunes on a real organ, her chest "breathing", her eyes on her fingers; 2,500 parts) and their kin Maillardet's automaton (c. 1800), whose stack of cams draws four pictures and writes three poems | 5 | 4 |  |
 | 30 | 3 | Spears's writing cam | 2022 | one cam writes a whole word: its rim pushes a yoke sideways and its top surface lifts a follower, together placing a point on an arm that swivels and slides through a fixed pin, and the pen at the arm's end writes; one turn writes "Daisy" | a cam on a hinge, a yoke and a follower on sliders against it, the arm on a sliding swivel; its two profiles come from the word in closed form (the pen, the point and the pin are in line) or by William's genetic algorithm, which keeps them smooth enough to follow; printed in one piece (2022) | 5 | 3 |  |
 | 31 | 3 | Automatic Totalisator | 1913 | racetrack betting: a great shaft adder of differentials counts tickets and sets the odds | differentials (built) chained; the first real-time computer, the Science Museum says | 4 | 3 |  |
 | 32 | 3 | Lehmer's number sieve | 1926 / 1932 | factors numbers: loops of different lengths (bicycle chains, later toothed wheels) turn until gaps line up, and a ball or pin drops through to stop it | built: four Geneva-driven wheels of 9, 8, 7 and 5 places with pegged holes, and a cam-lifted probe; factors by Fermat's way | 4 | 3 | built |
@@ -189,11 +192,11 @@ its first part); *bay*: has a covered bay "in preparation"; blank: not yet plann
 - **Water:** Lukyanov's water integrator and Phillips's MONIAC compute with
   flowing water, which Bullet does not do (rigid and soft bodies only).
 - **Clocks and orreries:** a collection of their own.
-- **Program stores that don't compute:** music boxes, Jacquard's looms and
-  Jaquet-Droz's Musician, who plays five tunes on a real organ with her own
-  fingers (Jacquard's card reader is kept, as an input for another machine;
-  her brothers the Draughtsman and the Writer are kept, for what their cams
-  compute: a hand's path).
+- **Program stores that don't compute:** music boxes and Jacquard's looms
+  (Jacquard's card reader is kept, as an input for another machine).
+  (Jaquet-Droz's Musician was here; 2026-11-30, at William's word, she
+  joins her brothers at 29: her arms, hands and fingers find the keys of
+  a real organ, as their arms find the paper.)
 - **Hollerith's machines** (electrical counting) and **MEMS and nanomachines**
   (too small to print).
 
