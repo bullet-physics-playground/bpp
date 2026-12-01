@@ -6,7 +6,8 @@ follower; together they place a point on an arm that swivels and slides
 through a fixed pin, and the pen at the arm's end writes "Daisy". The
 printed cam is 87 x 96 x 21 mm.
 
-How it works, as read from this code: HANDOFF.md, "William's writing cam
+How he built it, from his photos and video: `BUILD.md`. How it works,
+as read from this code: HANDOFF.md, "William's writing cam
 (2022; MACHINES.md 30), as read from his code". In the linkages' study, its
 profiles are compared with gears, Kempe and the kit
 (`../LinkagesWrite/study/STUDY.md` §5, `../LinkagesWrite/study/daisy/`).

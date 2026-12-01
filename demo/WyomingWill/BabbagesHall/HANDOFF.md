@@ -1404,8 +1404,18 @@ there, in `release/`, or on the path; or set `BPP`.
   through O and P1 carries the pen 50 beyond P1: pen = P1 + 50 P1/|P1|.
   So P1 = pen (1 - 50/|pen|): any word gives its cam in closed form (his
   GA cams follow the word's path, not its timing, and are smooth enough to
-  follow). Still to hear from William: how the height reaches P1, and how
-  the arm meets P1 (it slides through both). The `zzz.stl` he sent first
+  follow). How the height reaches P1 and how the arm meets it (2026-12-01,
+  from William's photos and video; `exhibits/WritingCam/BUILD.md`): the
+  arm is a black slider in an upright square column hinged at its foot
+  (the hinge is O); a counterweight on the hinge keeps the column on the
+  cam's rim (x, by tilt), and a toothpick from the slider rides the cam's
+  top edge (y, by slide); the pen would sit at the slider's top, drawing
+  on upright paper. Its point: the whole word stored in one 3D-printed
+  object (the two flat cams of item 8 are the usual way, built as the
+  contrast). William: the design can be improved, still as one part
+  (BUILD.md: rollers, a spring or grooved cam, followers that don't
+  disturb each other, the pen on a lever over a flat table, a lift from
+  a third surface, less magnified play, a moving paper). The `zzz.stl` he sent first
   is `2D_CAM`'s, an earlier design these formulas don't fit.
 - **Done (2026-11-28): the linkages that write** (MACHINES.md 9, west 5),
   William's idea and his synthesizer (`exhibits/LinkagesWrite/synthesis/`:
@@ -1655,7 +1665,9 @@ there, in `release/`, or on the path; or set `BPP`.
      with prismatic joints before building; then count parts for Bill
      and Daisy against Kempe's 265 and 517 bars and the gears' 44 arms.
   8. **The two-flat-cam version of William's cam** (William,
-     2026-11-30): the hobbyists' way to write a word. The same
+     2026-11-30): the hobbyists' way to write a word, built as **the
+     contrast** to his: his point is that one 3D-printed object can hold
+     it all. The same
      information as his one cam (30, below: its rim `camh` sets x, its
      top `camv` sets y; the profiles are in `study/daisy/`), put on two
      flat disk cams on one shaft, one for x and one for y, each with its

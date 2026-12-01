@@ -37,6 +37,7 @@ pdf exhibits/LinkagesWrite/MANUAL.md   --sub "West bay 5: how bars and pins draw
 pdf exhibits/LinkagesWrite/synthesis/README.md --sub "West bay 5: the alphabet's search"
 pdf exhibits/LinkagesWrite/study/STUDY.md --sub "West bay 5: one crank, a kit, Kempe, gears: a study"
 pdf exhibits/WritingCam/README.md   --sub "Spears's writing cam: his code, as he sent it"
+pdf exhibits/WritingCam/BUILD.md    --sub "Spears's writing cam: how he built it"
 pdf exhibits/Differential/README.md    --sub "East bay 5: bevel gears that add and subtract"
 pdf exhibits/Differential/FINDINGS.md  --sub "East bay 5: the Differential"
 pdf exhibits/Differential/MANUAL.md    --sub "East bay 5: how gears add, and how to work them"
