@@ -1677,7 +1677,44 @@ there, in `release/`, or on the path; or set `BPP`.
      wedges lift his) to bring one crown under the followers; or crowns
      nested one inside another, of different radii, the followers moved
      between them. Each crown a letter or a word: a programmable
-     one-part-a-letter writer. The same
+     one-part-a-letter writer.
+     **Or flip it: a grooved cylinder** (William, 2026-12-01, after
+     Edison's phonograph cylinder). One smooth groove cut round a
+     cylinder, moving sideways along the axis and in and out in depth:
+     the sideways path one coordinate, the depth the other. A stereo
+     record's groove does just this for two sound channels (Edison's
+     cylinder: depth; Berliner's disc: sideways; stereo: both). More
+     grooves above and below, each a word or a set of letters. Thoughts
+     from the discussion:
+     - the groove holds the stylus both ways sideways (no weight or
+       spring for that coordinate); the depth still needs light pressure,
+       unless the groove is undercut like a T-slot;
+     - the cylinder's surface passes the stylus faster than a crown's
+       edge, so the same letter has gentler slopes: smoother following,
+       less wear (the diameter is the control);
+     - **as one helix**, like the phonograph's, the stylus drifts along
+       the axis steadily: that drift can be the writing's progress along
+       the line, his software's moving paper built into the geometry, and
+       a text can run for many turns; (William liked this best.) To work out for
+       the helix: **line breaks** (one helix is one long line: either the
+       groove jumps back sideways once a line, a carriage return in the
+       groove, or each line is a ring of its own); **spacing** (the pitch
+       wider than the letters' sideways swing, or neighbouring turns cut
+       into each other); **lifting the pen between words** (depth is
+       already one coordinate, so a third feature: depths beyond any
+       letter's range that trip a lift, or a second track beside the
+       groove, or a change in the groove's width);
+     - rings stack naturally (the Writer's way: shift to the track),
+       spaced wider than the sideways swing; a cylinder prints well;
+     - to work out: the stylus tip's radius limits the tightest curve;
+       the groove's slope against the surface speed (its pressure angle)
+       limits how fast a coordinate can change; two levers or a
+       pantograph from the stylus to the pen. In bpp, first drive the
+       follower from the groove's mathematics, as the cams are modelled,
+       before any contact physics.
+     It is step 6 of the ladder taken further (one part holding a whole
+     text), and brings the phonograph into the hall's story of where the
+     drawing is stored. The same
      information as his one cam (30, below: its rim `camh` sets x, its
      top `camv` sets y; the profiles are in `study/daisy/`), put on two
      flat disk cams on one shaft, one for x and one for y, each with its
