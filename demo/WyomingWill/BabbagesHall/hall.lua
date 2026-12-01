@@ -575,7 +575,7 @@ local function makeExhibit(e, bay)
       return r
     end,
     remove = function(_, o, ...)
-      for i = #g.objects, 1, -1 do if g.objects[i] == o then table.remove(g.objects, i); break end end
+      for i = #g.objects, 1, -1 do if rawequal(g.objects[i], o) then table.remove(g.objects, i); break end end
       return realV:remove(o, ...)
     end,
     -- (the worlds are the hall's to arrange)
