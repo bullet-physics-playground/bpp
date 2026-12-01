@@ -116,6 +116,7 @@ git push
 | `exhibits/LinkagesWrite/built.lua`, `synthesis/make-built.py` | The letters built as real parts, collisions marked and named; its data from the stacking searches (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
 | `exhibits/WritingCam/source/` | William's writing-cam code as he sent it (sources and data only; `New2D/V3` made the printed Daisy cam; `paper` moves the sheet) |
 | `exhibits/LinkagesWrite/synthesis/onecrank_stack.py`, `make-onecrank-built.py` | The study's one-crank linkages built the same way; `BU_FILE=onecrank-built-data.lua BU_SET="X 1" bpp built.lua` to watch |
+| `exhibits/LinkagesWrite/synthesis/cursive.py`, `cursive_search.py`, `cursive_pick.py` | Cursive the exhibit's way: the Hershey-script a-z, the tree of pieces and its search (`cur2.tar.xz`), the picks (`cursive.json`); `study/cursive-check.py` plays them in bpp, `study/figs_cursive.py` draws them |
 | `exhibits/LinkagesWrite/synthesis/onecrank.py` | One crank, one linkage, several pens: the search (`study/onecrank-check.py` plays every letter's best in bpp) |
 | `exhibits/Linkages/manual/make-figures.py` | The linkages' manual figures (the cell, the line, the multiplier's triangles), from their sizes |
 | `exhibits/BeadSort/spaghetti-sort.lua` | The bead sort's second way (`BS_WAY=spaghetti`: `bead-sort.lua` hands over to it); `BS_TILT` tilts its palm, a test |
@@ -135,7 +136,7 @@ apt-get update
 apt-get install -y libbullet-dev libluabind-dev liblua5.1-0-dev liblua5.2-dev \
   libqglviewer-dev-qt5 libsdl2-mixer-dev libassimp-dev qtbase5-dev libglew-dev \
   xvfb xdotool imagemagick openscad lua5.2 povray
-pip install --break-system-packages trimesh manifold3d markdown playwright
+pip install --break-system-packages trimesh manifold3d markdown playwright Hershey-Fonts
 mkdir -p build && cd build && qmake ../bpp.pro CONFIG+=release && make -j2 release
 ```
 
@@ -1590,11 +1591,21 @@ there, in `release/`, or on the path; or set `BPP`.
   The items, in William's order, with what came up beside them:
   1. **One linkage with several pens: set aside.** Written up in
      `study/STUDY.md` §4 (15 letters within sloppy, 11 buildable).
-  2. **Cursive done the exhibit's way.** The capitals' method (each stroke
-     its own one-pen linkage, found by `synthesis/`, split at junctions
-     and further where needed, three tolerances) on cursive letters.
-     Daisy that way reached only sloppy (9 linkages, 42 bars, STUDY §5),
-     so expect to split cursive strokes finer.
+  2. **Cursive done the exhibit's way: done (2026-12-01; STUDY §6).** A
+     cursive a to z from the Hershey "scripts" font (public domain), each
+     letter with its lead-in and exit so letters join, smoothed, the l 1
+     tall (`synthesis/cursive.py`). Each letter's pieces a tree (strokes,
+     pieces between cusps, halvings at the sharpest bend), every node
+     searched with one pen (`cursive_search.py`, 274 nodes, about four
+     hours on two cores), the cheapest cut for each tolerance
+     (`cursive_pick.py`). **Every letter reaches every setting:** 80 pens,
+     386 bars at sloppy; 114, 516 at ok; 161, 756 at very good (the
+     capitals: 66, 314; 69, 336; 75, 426). Mostly four-bars (120 of 161 at
+     very good). As one pen a whole stroke is 0.2-50% off (median 7.9%):
+     out and back over a loop, a coupler curve draws a fat loop. All 355
+     pens played in bpp (`study/cursive-check.py`): within 0.007 of the
+     search; three sloppy pens drift to 8.1-8.4%. Not done: Daisy through
+     the same tree, the build check and `built.lua`, pen lifts.
   3. **Kits, made real.** Every capital has a kit solution on paper (STUDY
      §1: 404 bars at very good, 79 pens; each part type a real design,
      exact or within 0.25%). Daisy needed only the same part types (25

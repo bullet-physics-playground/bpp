@@ -79,6 +79,13 @@ bpp a dyad snapped to its other assembly halfway round (`../FINDINGS.md`).
   `BU_FILE=onecrank-built-data.lua bpp ../built.lua`. Both take the
   unpacked `../study/onecrank-runs.tar.xz` (its folder, `r3`, `r4`, joined
   by commas).
+- `cursive.py`, `cursive_search.py`, `cursive_pick.py` (2026-12-01): **cursive
+  the exhibit's way** (HANDOFF item 2). A cursive a to z (the Hershey
+  "scripts" font, smoothed, the l 1 tall); each letter's pieces a tree
+  (its strokes, their pieces between cusps, halvings), every node searched
+  by `onecrank.staged` with one pen, and for each tolerance the cheapest
+  cut. The runs in `cur2.tar.xz` (a line a node), the picks in
+  `cursive.json`; the findings in `../study/STUDY.md` §6.
 
 ## Again
 
@@ -86,5 +93,10 @@ bpp a dyad snapped to its other assembly halfway round (`../FINDINGS.md`).
     MAXSPAN=4 python3 final2.py               # -> alphabet.json, and the picks
     cd .. && python3 make-alphabet.py         # -> alphabet.lua
 
-or, to search again from nothing, `THREADS=16 ./search.sh` (hours on 2
+and for the cursive letters
+
+    tar xJf cur2.tar.xz && python3 cursive_pick.py     # -> cursive.json, and the table
+    GENS=120 MAXDEPTH=3 python3 cursive_search.py a b  # (to search again: about 10 nodes a letter, a minute each)
+
+or, to search the capitals again from nothing, `THREADS=16 ./search.sh` (hours on 2
 cores), then the last two lines.

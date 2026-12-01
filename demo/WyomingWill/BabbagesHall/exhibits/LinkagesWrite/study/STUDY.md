@@ -16,6 +16,7 @@ of the letter's height, both ways, as in the exhibit).
 | **Kempe's way** | bars only: reversors, adders, braces | — | 265 bars (117 unbraced) | any curve, by bars alone, but fragile |
 | **Turning arms on gears** | a Fourier series, one arm per term | 192 arms | 16 arms (ok) | any curve, robust, few parts |
 | **One crank, several pens** | one linkage, a pen on each of several links | 15 letters within sloppy, from 4–10 bars each | — | a whole letter from one small linkage |
+| **Search, cursive** (§6) | the exhibit's way on a cursive a–z | 756 bars, 161 pens | — | every cursive letter, split fine enough |
 | **William's cam** (for "Daisy", §5) | one printed part | — | — | Daisy within 0.4%, closer than all the rest |
 
 ## 1. A kit of parts
@@ -526,7 +527,106 @@ own target, the old s.)
 
 ![How a letter's linkages share one crank.](fig-cranks.png)
 
-## 6. The story
+## 6. Cursive, the exhibit's way (2026-12-01)
+
+The capitals' method on a cursive alphabet: each piece of a letter its own
+one-pen linkage, the cranks tied, split as finely as each tolerance needs
+(HANDOFF §7, item 2). Daisy that way reached only sloppy (§5); split finer,
+every cursive letter reaches every setting.
+
+**The letters** (`../synthesis/cursive.py`). The repository had no cursive
+alphabet, only Daisy and five closed-curve letters from an early test. So
+the letters are the Hershey "scripts" font (A. V. Hershey, 1967, public
+domain; `pip install Hershey-Fonts`), a to z, each as Hershey drew it
+with its lead-in and its exit, so letters set side by side join into a
+word. The font's points lie on a coarse grid, so each stroke is cut at its
+cusps (turns sharper than 120°), smoothed between them by a spline that
+strays about a third of a grid step, and the cusps kept sharp. End hooks
+shorter than 0.05, left by the grid, are trimmed off. The unit is the l's
+height (the x-height is 0.43, a descender reaches −0.57), so a cursive l
+is as tall as a capital and the tolerances mean the same: 8%, 4% and 2%
+of it. Where Hershey lifts the pen (the i's dot, the t's cross, the second
+stroke of h, k, m, n, x and others), the letter has strokes of its own.
+
+**The search** (`../synthesis/cursive_search.py`). Each letter's pieces
+form a tree. The roots are its strokes; a stroke's children are its pieces
+between cusps; a piece not yet within 2% is halved at its sharpest bend in
+its middle third, down to three halvings (four for b, f and j, five for
+one piece of the f). Every node gets `onecrank.staged` with one pen
+going out and back over its piece: a four-bar and up to three dyads (4 to
+10 bars), 120 generations, with the alphabet's reach (4 heights), pin
+speed (20 cranks a radian) and transmission (25°) limits, all measured in
+the l's height rather than the piece's own. That made 274 nodes, about four
+hours on two cores. `../synthesis/cursive_pick.py` then takes, for each
+tolerance, the cheapest cut through each tree: fewest bars, then fewest
+pens.
+
+**As one pen, a whole stroke is far off:** from 0.2% (the t's cross) to
+50% (the f), the median 7.9%. A loop drawn out and back must turn round
+at both ends, and a coupler curve does that badly: it draws a fat loop
+where the stroke is a thin hook. Halving cures it. The pieces two or three
+halvings down are within 1–2%, mostly with four-bars.
+
+| letter | sloppy | ok | very good | best reached |
+|---|---|---|---|---|
+| a | 3 pens, 16 bars | 5 pens, 22 bars | 5 pens, 28 bars | 2.0% |
+| b | 4 pens, 16 bars | 4 pens, 16 bars | 8 pens, 34 bars | 1.2% |
+| c | 1 pen, 6 bars | 1 pen, 8 bars | 4 pens, 16 bars | 0.8% |
+| d | 3 pens, 14 bars | 6 pens, 28 bars | 6 pens, 32 bars | 1.1% |
+| e | 2 pens, 10 bars | 2 pens, 10 bars | 3 pens, 18 bars | 1.7% |
+| f | 4 pens, 16 bars | 6 pens, 24 bars | 9 pens, 40 bars | 1.4% |
+| g | 3 pens, 14 bars | 3 pens, 18 bars | 8 pens, 40 bars | 1.1% |
+| h | 3 pens, 16 bars | 5 pens, 22 bars | 8 pens, 36 bars | 1.5% |
+| i | 3 pens, 14 bars | 4 pens, 18 bars | 4 pens, 18 bars | 1.6% |
+| j | 4 pens, 16 bars | 5 pens, 24 bars | 8 pens, 36 bars | 1.2% |
+| k | 3 pens, 18 bars | 6 pens, 28 bars | 9 pens, 44 bars | 1.9% |
+| l | 3 pens, 12 bars | 3 pens, 14 bars | 4 pens, 22 bars | 1.4% |
+| m | 4 pens, 24 bars | 7 pens, 28 bars | 8 pens, 36 bars | 1.4% |
+| n | 3 pens, 20 bars | 5 pens, 20 bars | 5 pens, 20 bars | 1.4% |
+| o | 2 pens, 10 bars | 2 pens, 14 bars | 6 pens, 26 bars | 1.7% |
+| p | 3 pens, 14 bars | 5 pens, 22 bars | 5 pens, 30 bars | 1.5% |
+| q | 3 pens, 14 bars | 4 pens, 20 bars | 10 pens, 40 bars | 0.8% |
+| r | 3 pens, 12 bars | 4 pens, 16 bars | 4 pens, 16 bars | 0.9% |
+| s | 2 pens, 10 bars | 4 pens, 16 bars | 4 pens, 18 bars | 0.6% |
+| t | 4 pens, 16 bars | 4 pens, 20 bars | 5 pens, 28 bars | 1.6% |
+| u | 2 pens, 14 bars | 5 pens, 20 bars | 6 pens, 26 bars | 1.7% |
+| v | 4 pens, 16 bars | 4 pens, 16 bars | 5 pens, 22 bars | 1.9% |
+| w | 3 pens, 16 bars | 4 pens, 18 bars | 5 pens, 30 bars | 1.8% |
+| x | 4 pens, 18 bars | 5 pens, 22 bars | 7 pens, 30 bars | 1.2% |
+| y | 4 pens, 20 bars | 8 pens, 32 bars | 10 pens, 42 bars | 1.9% |
+| z | 3 pens, 14 bars | 3 pens, 20 bars | 5 pens, 28 bars | 1.3% |
+| **cursive** | **80 pens, 386 bars** | **114 pens, 516 bars** | **161 pens, 756 bars** | |
+| capitals (the exhibit) | 66 pens, 314 bars | 69 pens, 336 bars | 75 pens, 426 bars | |
+
+("Best reached" is the closest the tree gets: its finest cut.)
+
+![The cursive letters, and each setting's pens, each pen's path in its own colour.](fig-cursive.png)
+
+**The findings:**
+
+- **Every cursive letter reaches every setting** when its pieces are
+  split finely enough. Daisy's nine linkages stopped at sloppy because her
+  long strokes were halved only once.
+- **Cursive costs more than the capitals, and more the closer it must
+  be:** 1.2 times the bars at sloppy, 1.5 at ok, 1.8 at very good, and
+  twice the pens there. The capitals are mostly straight lines and half
+  circles, each drawn by one canonical linkage carried onto every stroke
+  like it; cursive has neither, and every loop has to be cut.
+- **Small linkages, many pens.** At very good, 120 of the 161 pens are
+  four-bars and only 3 have 10 bars: halving a piece pays better than
+  adding dyads, as with the capitals.
+- **In bpp** (`cursive-check.py`, every pen at every setting, 355 in all,
+  by `mech-play.lua`) each pen draws within 0.007 of what the search
+  computed. Three sloppy pens were picked right at the edge and drift just
+  past 8%: the m's last piece (8.4%), the u's and the y's first strokes
+  (8.1%). Nothing at ok or very good leaves its tolerance.
+
+Not yet done: Daisy herself through the same tree (her strokes split as
+finely as these); the picks through the build check (`stacking2.py`) and
+into `built.lua`; and a pen lift between strokes, which writing a whole
+word needs (item 5).
+
+## 7. The story
 
 For the hall, the ways make one arc:
 
@@ -550,7 +650,7 @@ linkage hundreds of bars (§5).
 Kempe and the gears draw "Bill" from the same terms, so they make the
 contrast William wanted: 265 bars against 16 arms.
 
-## 7. Files
+## 8. Files
 
 In this folder (`exhibits/LinkagesWrite/study/`):
 
@@ -571,3 +671,5 @@ In this folder (`exhibits/LinkagesWrite/study/`):
 | `figs_onecrank.py`, `onecrank-mech.py`, `onecrank-check.py` | its figure and table; one result for mech-play; every letter in bpp |
 | `kempe_pure_bill.py`, `kempe_pure_bill1.py`, `kempe_eval.py` | William's two Kempe scripts, and the evaluation of the first |
 | `figs_fourier.py`, `figs_kempe.py` | the figures |
+| `../synthesis/cursive.py`, `cursive_search.py`, `cursive_pick.py` | cursive the exhibit's way (§6): the letters (Hershey scripts), the tree of pieces and its search (`cur2.tar.xz`, a line a node), the picks (`cursive.json`) |
+| `figs_cursive.py`, `cursive-check.py` | its figure; every pick played in bpp |
