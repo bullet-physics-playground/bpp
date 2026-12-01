@@ -1667,7 +1667,17 @@ there, in `release/`, or on the path; or set `BPP`.
   8. **The two-flat-cam version of William's cam** (William,
      2026-11-30): the hobbyists' way to write a word, built as **the
      contrast** to his: his point is that one 3D-printed object can hold
-     it all. The same
+     it all. Flat cams have a real advantage: **they stack**, as the
+     Jaquet-Droz automata show (the Draughtsman's 12 groups of three, the
+     Writer's 120 cams, a group of three a letter, the stack shifted to
+     bring one group under the levers). William (2026-12-01): his cam was
+     meant to be novel, not to beat that; **perhaps his 3D cams can be
+     stacked too.** Ways to try: crowns stacked on one shaft, spaced by at
+     least the top edge's relief, the stack lifted (as the Writer's
+     wedges lift his) to bring one crown under the followers; or crowns
+     nested one inside another, of different radii, the followers moved
+     between them. Each crown a letter or a word: a programmable
+     one-part-a-letter writer. The same
      information as his one cam (30, below: its rim `camh` sets x, its
      top `camv` sets y; the profiles are in `study/daisy/`), put on two
      flat disk cams on one shaft, one for x and one for y, each with its
