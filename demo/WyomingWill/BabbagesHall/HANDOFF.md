@@ -1670,8 +1670,8 @@ there, in `release/`, or on the path; or set `BPP`.
      a third lifts the pen. Items 6 and 8 lead into it. And their sister
      the Musician (added 2026-11-30, William): her arms, hands and fingers
      press the keys of a real organ in five tunes, her chest moves and her
-     eyes follow her fingers. What drives her fingers (cams, or a pinned
-     drum) is to be looked up first.
+     eyes follow her fingers. What drives her fingers: a pinned drum,
+     with cams for her arms and body (the second video, below).
      **Notes from William's video** (2026-11-30: Talia Films' documentary
      by Philippe Sayous, part 1 of 4, "La naissance des androïdes",
      youtube.com/watch?v=1VanT5HZOpI, with an English transcript; parts
@@ -1702,6 +1702,43 @@ there, in `release/`, or on the path; or set `BPP`.
        stores the music is not shown in part 1.
      - Seen briefly (8:28-8:36): the Writer wound by a crank in his back,
        and the back opened on a tall metal column of levers.
+     **Notes from William's second video** (2026-11-30: "Restauration des
+     automates de Pierre et Henri-Louis Jaquet-Droz", youtube.com/watch?v=
+     IeTOqDb-86s, 18 min; the restorers open all three; German and English
+     subtitles in the picture, read by OCR; noted here in our words):
+     - **The Draughtsman** (Henri-Louis with Leschot, begun 1772, two
+       years): **36 cams in 12 groups of three**; three levers ride them,
+       one each for up-down, left-right and the pencil's pressure. A group
+       (8 cm across) gives 20-40 strokes; after each full turn the stack
+       steps up one group, 12 times. Ruby tips on the followers. A fusee
+       gives 5 minutes. Two clock movements, top and bottom, hand control
+       back and forth (one stops as it starts the other). The eyes are
+       linked to the cams; bellows in the head blow the dust off.
+     - **The Musician** (Henri-Louis, 1772-1774; just under 1.5 m): her
+       **fingers are a pinned cylinder**: two parts, one a hand, five hooks
+       above each (a finger each), 25 rows of spikes; the spikes lift the
+       hooks, rods up through the elbow end under the palm on levers that
+       raise the fingers (hinged at the first knuckle). **Ten cams** move
+       the cylinder sideways and so the forearms; one more rocks the body.
+       **Three motors**: one for her waiting life (breathing, head, eyes,
+       body; over an hour), a strong one with two fusees for arms and
+       fingers, and a barrel without a fusee turning a set of cams for
+       her curtsy after each tune.
+     - **The Writer** (Pierre with Leschot, 1768-1772, the oldest):
+       **120 cams; each of three levers works 40 of them** (height, width,
+       depth), so **each letter is a group of three cams**, a cam 0.7 mm
+       thick. A **programme disk of 40 thin wedges** spells the text (40
+       signs, 4 lines; a wedge may also be an action, as dipping the pen);
+       a wedge's height (the tallest only 6.28 mm, says the German) lifts
+       the stack so that letter's three cams meet the levers. The card
+       holder moves the paper along the line and to the next. Fusee, 5
+       minutes; it stops and starts between letters. The eyes follow the
+       pen through levers.
+     - **For the plan:** the Writer is a kit of letters stored as cams and
+       chosen by a programme: the top of the ladder, and a design for a
+       programmable William's cam (a three-cam set a letter, a selector, a
+       moving paper). The Musician's pinned drum is a second store, for
+       on-off actions (a finger up or down) rather than paths.
   Then William's writing cam (30), when he has looked at his model.
 - **Settled (2026-10-21):** William has tried the Pascaline (the mouse and
   the keys) and it works well; the stylus collision he thought he saw
