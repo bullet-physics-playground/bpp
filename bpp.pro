@@ -164,6 +164,12 @@ linux {
 mac {
   ICON         = icons/bpp.icns
 
+  # qmake's generated Info.plist rule has no prerequisites, so an existing
+  # bundle keeps its old icon after ICON changes. Regenerate it every build.
+  QMAKE_EXTRA_TARGETS += info_plist
+  info_plist.target   = $$DESTDIR/$${TARGET}.app/Contents/Info.plist
+  info_plist.depends  = FORCE
+
   RESOURCES   += res.qrc humanity.qrc
 
   # Resolve Homebrew paths dynamically instead of hardcoding one
@@ -489,8 +495,9 @@ FORMS       += $$files("src/*.ui", true)
 
 INCLUDEPATH += src
 DEPENDPATH  += src
-           
-ICON         = icons/bpp.svg
+
+# macOS uses the .icns from the mac block above; Finder can't use an SVG.
+!mac: ICON   = icons/bpp.svg
 
 OTHER_FILES += README.md LICENSE
 
