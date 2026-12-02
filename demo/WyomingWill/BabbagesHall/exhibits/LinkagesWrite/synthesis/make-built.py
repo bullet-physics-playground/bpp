@@ -32,6 +32,11 @@ def pen_geometry(z, i):
         hl += [(prev, prevpt, f"l5_{d}"), (f"l5_{d}", f"C{d}", f"l6_{d}"), (f"l6_{d}", f"G{d}", "ground")]
         prev, prevpt = f"l5_{d}", f"Q{d}"
     return pts, P, bl, hl, prev, prevpt, frame
+def turns_fields(r):
+    """taking turns: the linkage's links and collisions, how far its crank turns (degrees), the part it draws; or that it draws nothing new"""
+    if r.get("skip"): return " skip = true, links = 0, collisions = 0, sweep = 0,"
+    return (f" links = {r['links']}, collisions = {r['collisions']}, sweep = {360 * r['sweep'] / S2.NT:.1f},"
+            + " need = {" + ", ".join(pt(q) for q in r["need"]) + "},")
 out = ["-- built-data.lua: made by make-built.py; do not edit", "-- (letters' units: the letter 1 tall, y up)", "return {"]
 for c in sorted(A):
     out.append(f"  {c} = {{")
@@ -57,8 +62,8 @@ for c in sorted(A):
             shapes = RS[c][L] if mode == "shaped" else {}
             if mode == "turns":
                 tu = TU[c][lev]
-                layers = {f"{li}:{n}": k for li, r in enumerate(tu) for n, k in r["layers"].items()}
-                up = {f"{li}:{n}": u for li, r in enumerate(tu) for n, u in r["up"].items()}
+                layers = {f"{li}:{n}": k for li, r in enumerate(tu) for n, k in r.get("layers", {}).items()}
+                up = {f"{li}:{n}": u for li, r in enumerate(tu) for n, u in r.get("up", {}).items()}
                 phases = [0] * len(pens); feet = None; cands = None; coll = sum(r["collisions"] for r in tu)
             elif mode == "straight":
                 layers = v1["layers"]; up = v1["up"]; phases = [0] * len(pens); feet = None; cands = None; coll = V1[c][lev][3]
@@ -69,19 +74,19 @@ for c in sorted(A):
             lines.append(f"      collisions = {coll}, links = {len(layers)}," + (" turns = true," if mode == "turns" else ""))
             lines.append("      pens = {")
             for li, z in enumerate(pens):
-                i = (phases[li] * S2.STEP) % S2.NT
+                i = (phases[li] * S2.STEP) % S2.NT if mode != "turns" else TU[c][lev][li]["start"]      # (taking turns: built where its range starts)
                 pts, P, bl, hl, pb, pp, frame = pen_geometry(z, i)
                 mech = ls.unpack(np.array(z["params"]), z["D"])
                 g = lambda n: P[n]
                 s = ["       {"]
                 s.append(f"        k = {int(mech.k)}, D = {z['D']}, phase = {phases[li] * 360 // S2.NS},"
-                         + (f" links = {TU[c][lev][li]['links']}, collisions = {TU[c][lev][li]['collisions']}," if mode == "turns" else ""))
+                         + (turns_fields(TU[c][lev][li]) if mode == "turns" else ""))
                 def paths_of(n, qs):
                     r = shapes.get(f"{li}:{n}")
                     if not r or r["kind"] != "shaped": return ""
                     a0, a1 = g(qs[0]), g(qs[1]); ux = (a1 - a0) / np.linalg.norm(a1 - a0); uy = np.array([-ux[1], ux[0]])
                     return ", paths = { " + ", ".join("{ " + ", ".join(pt(a0 + x * ux + y * uy) for x, y in path) + " }" for path in r["paths"]) + " }"
-                s.append("        bodies = { " + ", ".join('{ name = "%s", layer = %d, pts = { %s }%s }' % (n, layers[f"{li}:{n}"], ", ".join(pt(g(q)) for q in qs), paths_of(n, qs)) for n, qs in bl) + " },")
+                s.append("        bodies = { " + ", ".join('{ name = "%s", layer = %d, pts = { %s }%s }' % (n, layers.get(f"{li}:{n}", 0), ", ".join(pt(g(q)) for q in qs), paths_of(n, qs)) for n, qs in bl) + " },")
                 s.append("        hinges = { " + ", ".join('{ a = "%s", p = %s, b = "%s"%s }' % (a, pt(g(q)), b, (", up = true" if b == "ground" and up.get(f"{li}:{a}") else "")) for a, q, b in hl) + " },")
                 pen = g(pp)
                 if mode in ("bent", "shaped"):

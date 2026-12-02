@@ -1654,13 +1654,21 @@ there, in `release/`, or on the path; or set `BPP`.
   5. **Separate linkages taking turns:** done for the capitals in
      `built.lua` as a plain swap (2026-12-01; FINDINGS §8): one linkage
      on the board at a time, each stacked alone, every pen straight
-     (`synthesis/stacking_turns.py`). 23/23/23 letters clean (were
-     19/17/18); in bpp all 78 draw and the counts match the search. Left:
-     B S U at sloppy and ok (a pen over its own crank's shaft), D G S at
-     very good (a pen past its own pin). Not yet: the hall exhibit
-     (`linkages-write.lua`, all at once), the cursive letters (William:
-     if he likes the capitals'), the swing-up hinge, pens drawing on the
-     way out only. The plan as it was:
+     (`synthesis/stacking_turns.py`). After William looked: each crank
+     turns only as far as its pen needs, start to end, not out and back
+     (46% of a turn on average); what an earlier linkage drew is left
+     out (B's middle bar; B very good's fifth linkage not built); posts on
+     the floor where they can (53 of 327 hang, were 241); a speed slider
+     (physics steps a frame, 10 to start). 23/23/23 letters clean (were
+     19/17/18); in bpp all 78 draw, joints within 0.62 mm, the counts
+     match the search. Left: B S U at sloppy and ok (a pen over its own
+     crank's shaft), D G S at very good (a pen past its own pin). Not
+     yet: the hall exhibit (`linkages-write.lua`, all at once), the
+     cursive letters (William: if he likes the capitals'), the swing-up
+     hinge. Asked, not done: B's bottom bowl at sloppy is a 10-bar where
+     the top is a 6-bar; the top's 6-bar, changed by at most 1.6% of its
+     size (a warm start), draws the bottom within 6.3% (sloppy: 8%).
+     The plan as it was:
      **Separate linkages taking turns,** in place of all drawing at once,
      held in step. Ways: a pen lift for each pen (a cam on the shaft); or
      (William) **the linkage that is done swings up sideways on a hinge,

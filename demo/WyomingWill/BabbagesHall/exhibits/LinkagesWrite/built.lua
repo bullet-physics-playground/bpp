@@ -12,7 +12,10 @@
 -- each stacked alone and every pen straight. The first linkage is built,
 -- its crank turns once and its pen draws its stroke; it is taken away (its
 -- ink stays on the paper) and the next is built, until the letter is done.
---   bpp built.lua           to watch (BU_SET="H 3", BU_MODE=turns|straight|bent|shaped,
+-- Each crank turns only as far as its pen needs: from where its stroke
+-- starts to where it ends (less what earlier linkages drew), not out and
+-- back. Posts stand on the floor where they can.
+--   bpp built.lua           to watch (BU_SET="H 3", BU_MODE=turns|straight|bent|shaped, BU_SPEED=10,
 --                            BU_FILE=onecrank-built-data.lua: the one-crank linkages, several pens on one linkage);
 --   bpp -f built.lua -n N   the check without a window (BU_ALL=1: every letter; BU_LOG=file)
 local common = require "common"
@@ -32,8 +35,11 @@ local BOARD_T = 1.0
 local RHO = 0.00124 * 0.8 * 0.3                     -- (as the exhibit's: a PLA bar, 8 x 3 mm: kg a cm)
 local HZ = tonumber(os.getenv("BU_HZ") or "600")
 local MI = tonumber(os.getenv("BU_MI") or "50")          -- (the motor's push, as the exhibit's)
-local PERIOD = tonumber(os.getenv("BU_PERIOD") or "6")
-common.setTiming(1 / HZ, 0, 1 / HZ)
+local PERIOD = tonumber(os.getenv("BU_PERIOD") or "6")       -- (a turn's seconds at speed 1)
+local SPEED = tonumber(os.getenv("BU_SPEED") or "10")        -- (how fast it runs: physics steps a frame, a slider, 1 to 40)
+-- (each frame SPEED steps of 1/HZ: the same physics, SPEED times as fast to watch)
+local function setSpeed(n) SPEED = math.max(1, math.floor(n + 0.5)); common.setTiming(SPEED / HZ, SPEED, 1 / HZ) end
+setSpeed(SPEED)
 v.gravity = btVector3(0, tonumber(os.getenv("BU_G") or "-981"), 0)
 pcall(function() v.showConstraints = false end)
 pcall(function() v:setSolverIterations(80) end)
@@ -92,8 +98,11 @@ local function build(letter, level, mode, turn)
   if not E then say(string.format("  (no %s, %s here: %s)", letter, LEVELS[level], DATA)); return false end
   local bent = (mode ~= "straight" and mode ~= "turns")
   turn = E.turns and (turn or 1) or nil
+  while turn and E.pens[turn] and E.pens[turn].skip do turn = turn + 1 end       -- (a linkage that would draw nothing new: not built)
+  if turn and not E.pens[turn] then return false end
   B = { letter = letter, level = level, mode = mode, E = E, objs = {}, cons = {}, links = {}, verts = {}, feet = {}, drawn = {},
-        hits = {}, nhits = 0, marks = 0, cranks = {}, t = 0, turn = turn }
+        hits = {}, nhits = 0, marks = 0, cranks = {}, t = 0, turn = turn,
+        sweep = turn and E.pens[turn].sweep and math.rad(E.pens[turn].sweep) or 2 * math.pi }
   local function add(o) v:add(o); B.objs[#B.objs + 1] = o; return o end
   B.add = add
   local function keep(o) v:add(o); if turn then KEEP[#KEEP + 1] = o else B.objs[#B.objs + 1] = o end; return o end
@@ -245,7 +254,9 @@ local function build(letter, level, mode, turn)
     end
     local st = {}
     for i, q in ipairs(STROKES[pj]) do local x, z = Wp(q); st[i] = { x, z } end
-    B.pens = B.pens or {}; B.pens[#B.pens + 1] = { body = pb.body, l = pen.p, path = {}, stroke = st }
+    local need = nil                          -- (taking turns: the part of its stroke it must draw, the rest drawn already)
+    if turn and P.need then need = {}; for i, q in ipairs(P.need) do local x, z = Wp(q); need[i] = { x, z } end end
+    B.pens = B.pens or {}; B.pens[#B.pens + 1] = { body = pb.body, l = pen.p, path = {}, stroke = st, need = need }
     end
     B.cranks[#B.cranks + 1] = { h = crankH, k = P.k, body = bodies.crank.body }
    end
@@ -280,7 +291,8 @@ local function build(letter, level, mode, turn)
     end
   end end
   for j, C in ipairs(B.cranks) do C.s = B.cranks[1].k * C.k; C.last = yawOf(C.body); C.turned = 0 end
-  B.W = -2 * math.pi / PERIOD * (B.cranks[1].k >= 0 and 1 or -1)
+  B.dir = (B.cranks[1].k >= 0 and 1 or -1)
+  B.W = -2 * math.pi / PERIOD * B.dir
   if turn then
     print(string.format("  built %s, %s, turns: linkage %d of %d, %d links in %d layers, its pen straight", letter, LEVELS[level], turn, #E.pens, K, K))
   else
@@ -357,6 +369,8 @@ local function start()
   clearKeep(); LET = { nhits = 0, worst = 0, stuck = false }
   local ok = build(S.letter, S.level, S.mode); frame = 0; phase = "settle"; done = not ok
 end
+v:addParam("speed", SPEED, 1, 40, 1, "how fast it runs: physics steps a frame (the physics the same)")
+v:onParamChanged(function(N, name, value) if name == "speed" then setSpeed(tonumber(value)) end end)
 local ALL, ai = nil, 0
 if os.getenv("BU_ALL") == "1" then
   ALL = {}
@@ -369,7 +383,7 @@ local function nextAll()
 end
 v:preSim(function()
   if done or not B then return end
-  frame = frame + 1; B.t = B.t + 1 / HZ
+  frame = frame + 1; B.t = B.t + SPEED / HZ
   local master = B.cranks[1]
   if phase == "settle" then
     for _, C in ipairs(B.cranks) do C.h:enableAngularMotor(true, 0, 200) end
@@ -377,7 +391,12 @@ v:preSim(function()
     return
   end
   local ramp = math.min(1, B.t / 0.5)
-  master.h:enableAngularMotor(true, B.W * ramp, MI)
+  local w = B.W * ramp
+  if B.turn then                          -- (taking turns: the last frame covers only what is left, so it stops where its range ends)
+    local rem, dtf = B.sweep - math.abs(master.turned), SPEED / HZ
+    if rem < math.abs(w) * dtf then w = (w >= 0 and 1 or -1) * math.max(rem, 0) / dtf end
+  end
+  master.h:enableAngularMotor(true, w, MI)
   for _, C in ipairs(B.cranks) do
     local y = yawOf(C.body); local d = y - C.last
     if d > math.pi then d = d - 2 * math.pi elseif d < -math.pi then d = d + 2 * math.pi end
@@ -387,7 +406,7 @@ v:preSim(function()
     local C = B.cranks[j]; local err = C.s * master.turned - C.turned
     C.h:enableAngularMotor(true, C.s * B.W * ramp - 30 * err, 4 * MI)
   end
-  if frame % 4 == 0 then
+  if frame % math.max(1, math.floor(4 / SPEED)) == 0 then        -- (every 4 steps; at speed 4 and up, every frame)
     check()
     for _, J in ipairs(B.joints or {}) do
       local ax, az, bx, bz
@@ -415,7 +434,7 @@ v:preSim(function()
   end
   if os.getenv("BU_DEBUG") and frame % 600 == 0 then print(string.format("  t %.1f: the crank at %.0f deg", B.t, math.deg(master.turned))) end
   local stuck = B.t > 3 * PERIOD
-  if math.abs(master.turned) >= 2 * math.pi + 0.02 or stuck then
+  if math.abs(master.turned) >= B.sweep + (B.turn and -0.003 or 0.02) or stuck then
     for _, C in ipairs(B.cranks) do C.h:enableAngularMotor(true, 0, 200) end
     -- (and do the pens draw what they should? each pen's path against its stroke, both ways, in letter heights)
     local worst = 0
@@ -426,7 +445,7 @@ v:preSim(function()
         for i = 1, #Pn.stroke - 1 do local a, b = Pn.stroke[i], Pn.stroke[i + 1]; best = math.min(best, segd(q[1], q[2], a[1], a[2], b[1], b[2])) end
         h = math.max(h, best)
       end
-      for _, a in ipairs(Pn.stroke) do
+      for _, a in ipairs(Pn.need or Pn.stroke) do
         local best = 1e9
         for i = 1, #Pn.path - 1 do local p1, p2 = Pn.path[i], Pn.path[i + 1]; best = math.min(best, segd(a[1], a[2], p1[1], p1[2], p2[1], p2[2])) end
         h = math.max(h, best)
@@ -440,13 +459,14 @@ v:preSim(function()
     if B.turn then
       -- (one linkage's turn done: its tally into the letter's, then the next linkage, or the letter's result)
       local P = B.E.pens[B.turn]
-      say(string.format("  linkage %d of %d: its pen draws within %.1f%% of its stroke; %d collisions (the search counted %d); joints within %.2f mm",
-        B.turn, #B.E.pens, 100 * worst, B.nhits, P.collisions or 0, wj and 10 * wj.worst or 0))
+      say(string.format("  linkage %d of %d: its crank turns %.0f deg; its pen draws within %.1f%% of its stroke; %d collisions (the search counted %d); joints within %.2f mm",
+        B.turn, #B.E.pens, math.deg(math.abs(master.turned)), 100 * worst, B.nhits, P.collisions or 0, wj and 10 * wj.worst or 0))
       LET.nhits = LET.nhits + B.nhits; LET.worst = math.max(LET.worst, worst); LET.stuck = LET.stuck or stuck
       if not LET.wj or (wj and wj.worst > LET.wj.worst) then LET.wj = wj end
-      if B.turn < #B.E.pens then
-        local letter, level, mode, nt = B.letter, B.level, B.mode, B.turn + 1
-        build(letter, level, mode, nt); frame = 0; phase = "settle"
+      local nt = B.turn + 1
+      while B.E.pens[nt] and B.E.pens[nt].skip do say(string.format("  linkage %d of %d: draws nothing the others have not; not built", nt, #B.E.pens)); nt = nt + 1 end
+      if nt <= #B.E.pens then
+        build(B.letter, B.level, B.mode, nt); frame = 0; phase = "settle"
         return
       end
       local okDraw = not LET.stuck and LET.worst <= tol
@@ -488,11 +508,13 @@ pcall(function() v:setHelpText(table.concat({
   "THE LINKAGES THAT WRITE, BUILT",
   "Turns (the start): the linkages take turns, one on the board at a time, every pen straight;",
   "each draws its stroke, is taken away, and the next is built. Its ink stays on the paper.",
+  "Each crank turns only as far as its pen needs, start to end of its stroke, not out and back;",
+  "a part an earlier linkage drew is left out. Posts stand on the floor where they can.",
   "Every link a bar in its own layer; crank shafts from under the table; posts; pins; pens as",
   "brackets on their links (bent: an arm of the link, a drop, a foot under the links, a tip;",
   "straight where nothing is in the way). Grey overhead: the frame some posts hang from. Gold: the cranks. Black: what each pen draws, over",
   "its stroke (tan). Red: a collision, where it happened; the console names each.",
   "KEYS: A-Z a letter; 1 2 3 sloppy, ok, very good; Tab: turns, then all at once: straight pens, bent pens,",
-  "bent pens and bent links; Space again." }, "\n")) end)
+  "bent pens and bent links; Space again. The speed slider (Parameters): physics steps a frame." }, "\n")) end)
 if not nextAll() then start() end
 common.setCamera(btVector3(0, 20, 27), btVector3(0, 3.5, 0))
