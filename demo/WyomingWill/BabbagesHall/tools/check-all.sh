@@ -47,7 +47,7 @@ check "Linkages, the straight line"  1200 $H/exhibits/Linkages/linkages.lua LN_W
 check "Linkages, multiplying, alone" 1800 $H/exhibits/Linkages/linkages.lua LN_WAY=multiply
 check "Linkages, Kempe's, alone"     1300 $H/exhibits/Linkages/linkages.lua LN_WAY=kempe
 check "Linkages that write, alone"  2200 $H/exhibits/LinkagesWrite/linkages-write.lua
-check "Linkages that write, built"  4600 $H/exhibits/LinkagesWrite/built.lua
+check "Linkages that write, built"  12000 $H/exhibits/LinkagesWrite/built.lua
 check "One crank, several pens, built" 4600 $H/exhibits/LinkagesWrite/built.lua BU_FILE=onecrank-built-data.lua BU_SET=T1
 check "Lehmer's sieve, on its own"  2600 $H/exhibits/LehmerSieve/lehmer-sieve.lua
 check "Galton board, on its own"   6000 $H/exhibits/GaltonBoard/galton.lua

@@ -8,7 +8,11 @@
 -- linkage at its phase. Every few steps, everything vertical is checked
 -- against every link, foot and vertical thing in the layers it passes: a
 -- meeting is a collision, marked red where it happens, and named.
---   bpp built.lua           to watch (BU_SET="H 3", BU_MODE=straight|bent|shaped,
+-- TURNS (the default): the linkages take turns, one on the board at a time,
+-- each stacked alone and every pen straight. The first linkage is built,
+-- its crank turns once and its pen draws its stroke; it is taken away (its
+-- ink stays on the paper) and the next is built, until the letter is done.
+--   bpp built.lua           to watch (BU_SET="H 3", BU_MODE=turns|straight|bent|shaped,
 --                            BU_FILE=onecrank-built-data.lua: the one-crank linkages, several pens on one linkage);
 --   bpp -f built.lua -n N   the check without a window (BU_ALL=1: every letter; BU_LOG=file)
 local common = require "common"
@@ -56,10 +60,13 @@ local function segd(px, pz, ax, az, bx, bz)
   local t = L2 > 0 and math.max(0, math.min(1, ((px - ax) * dx + (pz - az) * dz) / L2)) or 0
   local qx, qz = ax + t * dx - px, az + t * dz - pz; return math.sqrt(qx * qx + qz * qz)
 end
-local S = { letter = "H", level = 3, mode = "bent" }
+local S = { letter = "H", level = 3, mode = "turns" }
 do
   local s = os.getenv("BU_SET"); if s then local c, lv = s:match("^%s*(%a)%s*(%d?)"); if c then S.letter = c:upper(); S.level = tonumber(lv) or 3 end end
   if os.getenv("BU_MODE") then S.mode = os.getenv("BU_MODE") end
+  -- (data without turns, the one-crank linkages': bent pens)
+  do local L1 = next(BUILT); if L1 and BUILT[L1] then local any = BUILT[L1][1] or BUILT[L1][2] or BUILT[L1][3]
+    if any and not any.turns and not os.getenv("BU_MODE") then S.mode = "bent" end end end
   -- (a start this data doesn't have: its first letter that has one, at its best level)
   if not (BUILT[S.letter] and BUILT[S.letter][S.level]) then
     local done = false
@@ -68,7 +75,9 @@ do
     end
   end
 end
-local B = nil                                        -- (the letter built)
+local B = nil                                        -- (the letter built: in turns, the linkage on the board)
+local KEEP = {}                                      -- (in turns: what stays on the paper from turn to turn, the guides and the ink)
+local function clearKeep() for _, o in ipairs(KEEP) do v:remove(o) end; KEEP = {} end
 local LOG = os.getenv("BU_LOG") and io.open(os.getenv("BU_LOG"), "w")
 local function say(line) print(line); if LOG then LOG:write(line, "\n"); LOG:flush() end end
 local function takeDown()
@@ -77,19 +86,23 @@ local function takeDown()
   for _, o in ipairs(B.objs) do v:remove(o) end
   B = nil
 end
-local function build(letter, level, mode)
+local function build(letter, level, mode, turn)
   takeDown()
   local E = BUILT[letter] and BUILT[letter][level] and BUILT[letter][level][mode]
   if not E then say(string.format("  (no %s, %s here: %s)", letter, LEVELS[level], DATA)); return false end
-  local bent = (mode ~= "straight")
+  local bent = (mode ~= "straight" and mode ~= "turns")
+  turn = E.turns and (turn or 1) or nil
   B = { letter = letter, level = level, mode = mode, E = E, objs = {}, cons = {}, links = {}, verts = {}, feet = {}, drawn = {},
-        hits = {}, nhits = 0, marks = 0, cranks = {}, t = 0 }
+        hits = {}, nhits = 0, marks = 0, cranks = {}, t = 0, turn = turn }
   local function add(o) v:add(o); B.objs[#B.objs + 1] = o; return o end
   B.add = add
+  local function keep(o) v:add(o); if turn then KEEP[#KEEP + 1] = o else B.objs[#B.objs + 1] = o end; return o end
+  B.keep = keep
   -- (the pens, every linkage's; their strokes: in each pen, or in the bent build's linkages)
   local SB = BUILT[letter][level].bent
-  local STROKES = {}
+  local STROKES, base = {}, {}
   for li, P in ipairs(E.pens) do
+    base[li] = #STROKES
     for pi, PEN in ipairs(P.pens or { P.pen }) do STROKES[#STROKES + 1] = PEN.stroke or SB.pens[li].stroke end
   end
   local x0, x1, y0, y1 = 1e9, -1e9, 1e9, -1e9
@@ -97,21 +110,22 @@ local function build(letter, level, mode)
   local bx, by = (x0 + x1) / 2, (y0 + y1) / 2
   B.bx, B.by = bx, by
   local function Wp(p) return CMH * (p[1] - bx), -CMH * (p[2] - by) end
-  for _, s in ipairs(STROKES) do
+  for _, s in ipairs((turn or 1) == 1 and STROKES or {}) do        -- (in turns, drawn once, at the first)
     for i = 1, #s - 1 do
       local xa, za = Wp(s[i]); local xb, zb = Wp(s[i + 1]); local dx, dz = xb - xa, zb - za; local len = math.sqrt(dx * dx + dz * dz)
-      if len > 1e-4 then local c = add(Cube(len + 0.4, 0.01, 0.4, 0)); c.collides = false; c.col = "#d9c9a3"
+      if len > 1e-4 then local c = keep(Cube(len + 0.4, 0.01, 0.4, 0)); c.collides = false; c.col = "#d9c9a3"
         c.trans = btTransform(btQuaternion(AXIS, math.atan2(-dz, dx)), btVector3((xa + xb) / 2, BOARD_T + 0.005, (za + zb) / 2)) end
     end
   end
   local J = bent and #STROKES or 0
-  local K = E.links
+  local K = turn and E.pens[turn].links or E.links
   local function yL(n) return BOARD_T + DY * (J + n) end
   local function yF(f) return BOARD_T + DY * f end
   local TOP = BOARD_T + DY * (J + K + 1)
   B.TOP = TOP
   local nb = 0
   for j, P in ipairs(E.pens) do
+   if not turn or j == turn then
     local col = LINK_COL[(j - 1) % #LINK_COL + 1]
     local bodies = { ground = { ground = true, body = anchor.body } }
     for _, bd in ipairs(P.bodies) do
@@ -207,7 +221,7 @@ local function build(letter, level, mode)
       end
     end
     for pi, PEN in ipairs(P.pens or { P.pen }) do
-    local pj = #(B.pens or {}) + 1            -- (the pen's number over the whole letter)
+    local pj = base[j] + pi                   -- (the pen's number over the whole letter)
     local pb = bodies[PEN.body]; local px, pz = Wp(PEN.p)
     local pen = { j = pj, body = pb.body, p = { px - pb.c[1], pz - pb.c[2] } }
     local qx0, qz0
@@ -231,9 +245,10 @@ local function build(letter, level, mode)
     end
     local st = {}
     for i, q in ipairs(STROKES[pj]) do local x, z = Wp(q); st[i] = { x, z } end
-    B.pens = B.pens or {}; B.pens[pj] = { body = pb.body, l = pen.p, path = {}, stroke = st }
+    B.pens = B.pens or {}; B.pens[#B.pens + 1] = { body = pb.body, l = pen.p, path = {}, stroke = st }
     end
-    B.cranks[j] = { h = crankH, k = P.k, body = bodies.crank.body }
+    B.cranks[#B.cranks + 1] = { h = crankH, k = P.k, body = bodies.crank.body }
+   end
   end
   -- (pins on one link always closer than a pin's width: one eccentric stud, not a collision)
   -- (the frame overhead, that the posts "from the frame" hang from: a beam from each such post's top,
@@ -266,8 +281,12 @@ local function build(letter, level, mode)
   end end
   for j, C in ipairs(B.cranks) do C.s = B.cranks[1].k * C.k; C.last = yawOf(C.body); C.turned = 0 end
   B.W = -2 * math.pi / PERIOD * (B.cranks[1].k >= 0 and 1 or -1)
+  if turn then
+    print(string.format("  built %s, %s, turns: linkage %d of %d, %d links in %d layers, its pen straight", letter, LEVELS[level], turn, #E.pens, K, K))
+  else
   print(string.format("  built %s, %s, %s pens: %d linkages, %d links in %d layers%s", letter, LEVELS[level], mode, #E.pens, K, K,
     bent and string.format(", %d foot layers", J) or ""))
+  end
   return true
 end
 local function place()
@@ -333,7 +352,9 @@ local function check()
 end
 -- the drive
 local frame, phase, done = 0, "settle", false
+local LET = nil                                      -- (in turns: the letter's tally over its linkages' turns)
 local function start()
+  clearKeep(); LET = { nhits = 0, worst = 0, stuck = false }
   local ok = build(S.letter, S.level, S.mode); frame = 0; phase = "settle"; done = not ok
 end
 local ALL, ai = nil, 0
@@ -381,7 +402,7 @@ v:preSim(function()
       if n % 3 == 1 and n > 1 then
         local q = Pn.lastdash or Pn.path[1]; local dx, dz = x - q[1], z - q[2]; local len = math.sqrt(dx * dx + dz * dz)
         if len > 1e-3 then
-          local c = B.add(Cube(len + 0.2, 0.01, 0.2, 0)); c.collides = false; c.col = TRACE_COL
+          local c = B.keep(Cube(len + 0.2, 0.01, 0.2, 0)); c.collides = false; c.col = TRACE_COL
           c.trans = btTransform(btQuaternion(AXIS, math.atan2(-dz, dx)), btVector3((x + q[1]) / 2, BOARD_T + 0.012, (z + q[2]) / 2))
         end
         Pn.lastdash = { x, z }
@@ -413,13 +434,35 @@ v:preSim(function()
       worst = math.max(worst, h / CMH)
     end
     if stuck then say(string.format("  STUCK: %s %s (%s): the crank stopped at %.0f deg", B.letter, LEVELS[B.level], B.mode, math.deg(math.abs(master.turned)))) end
-    say(string.format("  (the pens draw within %.1f%% of their strokes)", 100 * worst))
+    local wj
+    for _, J in ipairs(B.joints or {}) do if not wj or J.worst > wj.worst then wj = J end end
     local tol = ({ 0.08, 0.04, 0.02 })[B.level] + 0.01
+    if B.turn then
+      -- (one linkage's turn done: its tally into the letter's, then the next linkage, or the letter's result)
+      local P = B.E.pens[B.turn]
+      say(string.format("  linkage %d of %d: its pen draws within %.1f%% of its stroke; %d collisions (the search counted %d); joints within %.2f mm",
+        B.turn, #B.E.pens, 100 * worst, B.nhits, P.collisions or 0, wj and 10 * wj.worst or 0))
+      LET.nhits = LET.nhits + B.nhits; LET.worst = math.max(LET.worst, worst); LET.stuck = LET.stuck or stuck
+      if not LET.wj or (wj and wj.worst > LET.wj.worst) then LET.wj = wj end
+      if B.turn < #B.E.pens then
+        local letter, level, mode, nt = B.letter, B.level, B.mode, B.turn + 1
+        build(letter, level, mode, nt); frame = 0; phase = "settle"
+        return
+      end
+      local okDraw = not LET.stuck and LET.worst <= tol
+      B.okDraw = okDraw
+      say(string.format("  (the pens draw within %.1f%% of their strokes)", 100 * LET.worst))
+      if LET.wj then say(string.format("  JOINTS: hold within %.2f mm (the worst: %s)", 10 * LET.wj.worst, LET.wj.name)) end
+      say(string.format("RESULT built %s %s (turns: %d linkages, one at a time): %d collisions over their turns (the search counted %d); the pens %s",
+        B.letter, LEVELS[B.level], #B.E.pens, LET.nhits, B.E.collisions,
+        okDraw and "draw their strokes: PASS" or "do not draw their strokes: FAIL"))
+      if not nextAll() then done = true end
+      return
+    end
+    say(string.format("  (the pens draw within %.1f%% of their strokes)", 100 * worst))
     local okDraw = not stuck and worst <= tol
     B.okDraw = okDraw
     -- (and did every joint hold? the worst gap between a joint's two halves, in mm: a post's link off its post, a pin pulled apart)
-    local wj
-    for _, J in ipairs(B.joints or {}) do if not wj or J.worst > wj.worst then wj = J end end
     if wj then say(string.format("  JOINTS: %d hold within %.2f mm (the worst: %s)", #B.joints, 10 * wj.worst, wj.name)) end
     say(string.format("RESULT built %s %s (%s pens): %d collisions over a turn (the search counted %s); the pens %s",
       B.letter, LEVELS[B.level], B.mode, B.nhits, B.E.collisions >= 0 and tostring(B.E.collisions) or "-",
@@ -431,7 +474,7 @@ v:postSim(function() place() end)
 -- keys
 for i = 0, 25 do local c = string.char(65 + i); v:addShortcut(c, function() S.letter = c; start() end) end
 for lv = 1, 3 do v:addShortcut(tostring(lv), function() S.level = lv; start() end) end
-local MODES = { "straight", "bent", "shaped" }
+local MODES = { "turns", "straight", "bent", "shaped" }
 pcall(function() v:addShortcut("Tab", function()              -- (the next mode this data has for the letter)
   local i = 1; for k, m in ipairs(MODES) do if m == S.mode then i = k end end
   for n = 1, #MODES do
@@ -443,10 +486,13 @@ pcall(function() v:addShortcut("Tab", function()              -- (the next mode 
 pcall(function() v:addShortcut("Space", function() start() end) end)
 pcall(function() v:setHelpText(table.concat({
   "THE LINKAGES THAT WRITE, BUILT",
+  "Turns (the start): the linkages take turns, one on the board at a time, every pen straight;",
+  "each draws its stroke, is taken away, and the next is built. Its ink stays on the paper.",
   "Every link a bar in its own layer; crank shafts from under the table; posts; pins; pens as",
   "brackets on their links (bent: an arm of the link, a drop, a foot under the links, a tip;",
   "straight where nothing is in the way). Grey overhead: the frame some posts hang from. Gold: the cranks. Black: what each pen draws, over",
   "its stroke (tan). Red: a collision, where it happened; the console names each.",
-  "KEYS: A-Z a letter; 1 2 3 sloppy, ok, very good; Tab: straight pens, bent pens, bent pens and bent links; Space again." }, "\n")) end)
+  "KEYS: A-Z a letter; 1 2 3 sloppy, ok, very good; Tab: turns, then all at once: straight pens, bent pens,",
+  "bent pens and bent links; Space again." }, "\n")) end)
 if not nextAll() then start() end
 common.setCamera(btVector3(0, 20, 27), btVector3(0, 3.5, 0))

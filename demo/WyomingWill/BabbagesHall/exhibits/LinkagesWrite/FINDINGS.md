@@ -164,8 +164,10 @@ drawn as grey beams above every moving part.
 | straight pens: bpp | 10 | 9 | 8 |
 | bent pens, phases: the search | 19 | 17 | 18 |
 | bent pens, phases: bpp | 18 | 16 | 18 |
-| **and bent links: bpp** | **19** | **17** | **18** |
+| and bent links: bpp | 19 | 17 | 18 |
 | not yet (bpp, bent links) | A B M P S T X | A B D M P R S T X | A B P R S U W X |
+| **taking turns, straight pens: the search and bpp** | **23** | **23** | **23** |
+| not yet (taking turns) | B S U | B S U | D G S |
 
 Where bpp and the search differ: with straight pens only at very good,
 where the old search counted the eccentric studs' pins as colliding. With
@@ -177,6 +179,22 @@ What remains is mostly a crank's shaft rising through another linkage's
 link, and in A, S and W a pen's own stroke running over another
 linkage's crank pivot. No stacking or shaping can fix those; their
 linkages must move.
+
+**Taking turns** (2026-12-01; William). Most of those collisions are
+between a letter's separate linkages, so the linkages take turns: one on
+the board at a time. It draws its stroke, is taken away, and the next is
+built; the ink stays. Each linkage is stacked alone
+(`synthesis/stacking_turns.py`: `stacking2.Letter` with one linkage), and
+every pen is straight, one rod from its link to the paper: no feet, arms,
+bent links or phases. Of the 210 linkages, 201 have no collision of their
+own, and 23 letters are clean at every setting. In bpp (`built.lua`, now
+starting this way) all 78 letter-settings draw their strokes, every joint
+holds within 0.7 mm, and bpp counts exactly the collisions the search
+counted. The nine left are within one linkage: in B, S and U at sloppy and
+ok, the pen sweeps over its own crank's shaft (or through its coupler in
+U), which no bracket fixes (a bent pen alone still meets it); in D, G and
+S at very good, the pen passes one of its linkage's pins, which a bent pen
+would clear. The cost: a letter takes as many turns as it has linkages.
 
 ![H, very good, built: three linkages, fifteen layers, bent pens.](synthesis/fig-stack-H.png)
 

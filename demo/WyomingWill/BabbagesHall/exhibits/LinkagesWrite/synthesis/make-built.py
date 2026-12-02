@@ -1,10 +1,12 @@
 """make-built.py -- built-data.lua for built.lua: every letter and setting,
-built two ways: "straight" (straight pens, stacking.py's layers) and "bent"
-(bent pens, phases, stacking2.py's layers). For each: every linkage at its
+built several ways: "turns" (the linkages taking turns, one on the board at
+a time, each stacked alone with a straight pen: stacking_turns.py),
+"straight" (straight pens, stacking.py's layers) and "bent" (bent pens,
+phases, stacking2.py's layers). For each: every linkage at its
 start (the bent ones at their phase), its bodies and hinges and pen, each
 link's layer, each pen's foot layer and drop point, each post's side; and
 the collisions the search counted.
-  python3 make-built.py      (after stacking.py and stacking2.py)"""
+  python3 make-built.py      (after stacking.py, stacking2.py, stacking_turns.py)"""
 import os, json, math, numpy as np
 import stacking2 as S2
 import linkage_synthesis as ls
@@ -13,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 A = S2.A; LEVELS = S2.LEVELS
 V1 = json.load(open(os.path.join(HERE, "stacking.json")))
 RS = json.load(open(os.path.join(HERE, "reshape.json")))
+TU = json.load(open(os.path.join(HERE, "stacking_turns.json")))
 V2 = {lev: json.load(open(os.path.join(HERE, f"stacking2-ABCDEFGHIJKLMNOPQRSTUVWXYZ-{lev}.json"))) for lev in range(3)}
 CANDS = [(0.0, 0.0)] + [(r * math.cos(a), r * math.sin(a)) for r in (0.25, 0.5, 0.8) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
 def f(x): return "%.5f" % x
@@ -49,16 +52,21 @@ for c in sorted(A):
             e += len(CANDS) + 1          # (the pen's drops, its tip)
         stroke_all = []
         lines = [f"   [{lev + 1}] = {{"]
-        for mode in ("straight", "bent", "shaped"):
+        for mode in ("turns", "straight", "bent", "shaped"):
             lines.append(f"    {mode} = {{")
             shapes = RS[c][L] if mode == "shaped" else {}
-            if mode == "straight":
+            if mode == "turns":
+                tu = TU[c][lev]
+                layers = {f"{li}:{n}": k for li, r in enumerate(tu) for n, k in r["layers"].items()}
+                up = {f"{li}:{n}": u for li, r in enumerate(tu) for n, u in r["up"].items()}
+                phases = [0] * len(pens); feet = None; cands = None; coll = sum(r["collisions"] for r in tu)
+            elif mode == "straight":
                 layers = v1["layers"]; up = v1["up"]; phases = [0] * len(pens); feet = None; cands = None; coll = V1[c][lev][3]
             else:
                 layers = {b: s2["layers"][k] for k, b in enumerate(bodies2)}
                 up = {posts2[int(k)]: v for k, v in s2["up"].items()}; phases = s2["phase"]; feet = s2["feet"]; cands = s2["cand"]; coll = r2["collisions"]
             if mode == "shaped": coll = -1          # (not counted by the search: see built.lua)
-            lines.append(f"      collisions = {coll}, links = {len(layers)},")
+            lines.append(f"      collisions = {coll}, links = {len(layers)}," + (" turns = true," if mode == "turns" else ""))
             lines.append("      pens = {")
             for li, z in enumerate(pens):
                 i = (phases[li] * S2.STEP) % S2.NT
@@ -66,7 +74,8 @@ for c in sorted(A):
                 mech = ls.unpack(np.array(z["params"]), z["D"])
                 g = lambda n: P[n]
                 s = ["       {"]
-                s.append(f"        k = {int(mech.k)}, D = {z['D']}, phase = {phases[li] * 360 // S2.NS},")
+                s.append(f"        k = {int(mech.k)}, D = {z['D']}, phase = {phases[li] * 360 // S2.NS},"
+                         + (f" links = {TU[c][lev][li]['links']}, collisions = {TU[c][lev][li]['collisions']}," if mode == "turns" else ""))
                 def paths_of(n, qs):
                     r = shapes.get(f"{li}:{n}")
                     if not r or r["kind"] != "shaped": return ""

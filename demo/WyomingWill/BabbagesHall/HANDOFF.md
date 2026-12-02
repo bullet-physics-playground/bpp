@@ -113,7 +113,7 @@ git push
 | `exhibits/LinkagesWrite/make-alphabet.py` | The linkages that write's `alphabet.lua`, from `synthesis/alphabet.json` (`synthesis/final2.py`'s picks; `synthesis/README.md`) |
 | `exhibits/LinkagesWrite/manual/make-figures.py` | Its manual's figures: a linkage's anatomy, the alphabet at each setting |
 | `exhibits/LinkagesWrite/study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
-| `exhibits/LinkagesWrite/built.lua`, `synthesis/make-built.py` | The letters built as real parts, collisions marked and named; its data from the stacking searches (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
+| `exhibits/LinkagesWrite/built.lua`, `synthesis/make-built.py` | The letters built as real parts, collisions marked and named; it starts with the linkages taking turns, one at a time, straight pens (`synthesis/stacking_turns.py`); Tab for the older all-at-once builds (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
 | `exhibits/WritingCam/source/` | William's writing-cam code as he sent it (sources and data only; `New2D/V3` made the printed Daisy cam; `paper` moves the sheet) |
 | `exhibits/LinkagesWrite/synthesis/onecrank_stack.py`, `make-onecrank-built.py` | The study's one-crank linkages built the same way; `BU_FILE=onecrank-built-data.lua BU_SET="X 1" bpp built.lua` to watch |
 | `exhibits/LinkagesWrite/synthesis/cursive.py`, `cursive_search.py`, `cursive_pick.py` | Cursive the exhibit's way: the Hershey-script a-z, the tree of pieces and its search (`cur2.tar.xz`), the picks (`cursive.json`); `study/cursive-check.py` plays them in bpp, `study/figs_cursive.py` draws them |
@@ -1651,7 +1651,17 @@ there, in `release/`, or on the path; or set `BPP`.
      linkage's pivot), which no stacking fixes. Also the physical rest:
      motors and belts under the table, footprint, joint slack (bpp shows
      up to 0.7 mm) against printed parts, part sizes (X misses by 0.4 mm).
-  5. **Separate linkages taking turns,** in place of all drawing at once,
+  5. **Separate linkages taking turns:** done for the capitals in
+     `built.lua` as a plain swap (2026-12-01; FINDINGS §8): one linkage
+     on the board at a time, each stacked alone, every pen straight
+     (`synthesis/stacking_turns.py`). 23/23/23 letters clean (were
+     19/17/18); in bpp all 78 draw and the counts match the search. Left:
+     B S U at sloppy and ok (a pen over its own crank's shaft), D G S at
+     very good (a pen past its own pin). Not yet: the hall exhibit
+     (`linkages-write.lua`, all at once), the cursive letters (William:
+     if he likes the capitals'), the swing-up hinge, pens drawing on the
+     way out only. The plan as it was:
+     **Separate linkages taking turns,** in place of all drawing at once,
      held in step. Ways: a pen lift for each pen (a cam on the shaft); or
      (William) **the linkage that is done swings up sideways on a hinge,
      and the next swings down and draws.** Either lets linkages share the
