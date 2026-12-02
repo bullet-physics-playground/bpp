@@ -1561,8 +1561,90 @@ there, in `release/`, or on the path; or set `BPP`.
   Next, if wanted: search O, F, P again with the build checked inside the
   search (the shaft must not rise through a link that circles it), and
   try X with slimmer pen parts.
+- **Now: an alphabet of linkages (William, 2026-12-02).** A new
+  conversation should start here. The letters are drawn by a small
+  alphabet of linkages, so that a visitor says "oh, right, it's that
+  linkage again; I recognize it; this is what it does". A **family** is
+  one topology with one choice of ground, one link driven and one
+  carrying the pen; its members differ only in their lengths. Fewest
+  families first, then fewest bars, at each quality level.
+  - **The rules (William):** every linkage has **one crank, driven by a
+    motor**: circular motion mapped to the stroke; **no guides**: nothing
+    slides along a fixed straight edge (a slide only through a collar
+    swivelling on a pivot, as in Hoecken's slider). So the plain
+    slider-crank and the Scotch yoke are out, and with them the yokes of
+    the ladder's rungs 3 and 5. **Each crank turns at least half a turn**
+    while its pen draws (else a big lever swinging a little does it), and
+    **a linkage reaches at most 2.5 letter heights**. Sliders other than
+    Hoecken's: held back for now.
+  - **Step 1, the families (done; `synthesis/families.py`, its figure
+    `fig-families.png`):** 35 that keep the rules: the arm (the pen on
+    the crank: an exact arc); the four-bar (pen on the coupler, or on the
+    rocker); the five six-bars, Watt I and II, Stephenson I, II and III
+    (Plecnik and McCarthy's naming: Watt I binary ground, II ternary;
+    Stephenson I binary ground joining both ternaries, II joining a
+    ternary and a binary, III ternary), 31 families once the driven link
+    and the pen's link are chosen (the exhibit's search only ever used
+    one, a Stephenson III); and Hoecken's slider (the 1867 inverted
+    slider-crank of William's walkers). One solver for all: every joint's
+    place at the start, followed through the sweep by Newton's method,
+    batched over a population; it reproduces the exhibit's four-bars and
+    six-bars to 1e-8 letter heights. A member of every family played in
+    bpp (`study/families-check.py`: `mech-play.lua` for the pin-jointed,
+    `study/hoecken-play.lua` for the slider) draws its path within 0.8%
+    of the path's size (Hoecken's within 0.07%; it needs equal light
+    parts and 50 solver iterations, or its joint goes soft). Hoecken's
+    line: within 0.0017% over 104 degrees, 0.043% over a half turn.
+  - **Step 2, every stroke shape fitted with every family (done;
+    `synthesis/fitfam.py`, results in `synthesis/famfit/`, the table
+    `synthesis/famtable.md` by `famtable.py`, the best member of each
+    shape in `synthesis/fig-famfit.png`):** twelve
+    shapes (the line, the corner, the half circle, the C, the G, the
+    ellipse; B's two bowls, R's bowl, the U, the S's halves). A member is
+    searched in its own frame and laid on the shape by a similarity (an
+    open stroke, its ends on the stroke's ends; a closed one, least
+    squares), its pen one way over its sweep, judged as the exhibit
+    judges, with the limits above, its path at most 1.15 times the
+    stroke's (no doubling back), pin speed 20 crank lengths a radian,
+    transmission 25 degrees (Hoecken's: its crank pin 0.05 clear of the
+    collar instead; an inverted slider-crank has no dead point). 24
+    families fitted (11 dropped: their pen on a link pinned to the
+    ground draws only arcs, as the arm does); 100 generations and a
+    short polish, a screening. **Hoecken's slider is first or near first
+    on nearly every shape:** within very good the line (0.04%), the half
+    circle, the C, the G (0.05-0.09%), the ellipse (0.70%) and the S's
+    halves (0.42%); within ok the bowls (2.3-2.6%: its whole turn is a D,
+    and a bowl is most of a D); within sloppy the U (4.9%) and the corner
+    (7.0%). The four-bar: lines 0.14%, arcs, the S's halves 0.71%, the
+    ellipse 1.75%, the bowls only within sloppy. The best six-bars beat
+    Hoecken's only on the ellipse (0.32%), the U (3.5%), the corner
+    (5.3%) and the S (0.29%). No smooth path turns the corner within ok:
+    beyond sloppy it is two lines (the alphabet splits it so already at
+    very good, and the bowls and U into lines and half circles). So one
+    family, Hoecken's slider, might draw every stroke at every level
+    (the U split at ok, the corner at ok and very good). To weigh: its
+    arc members are near-degenerate (the pen near the crank pin is just
+    the arm), so they may not look like its line members; the results
+    are a screening; and only lines and arcs of it have been played in
+    bpp.
+  - **Step 3:** choose the families: fewest that cover every shape within
+    each level's tolerance, then fewest bars; run both ways, lengths free
+    and members kept close to their family's base design, and show
+    William both (families, bars, accuracy, pictures). **Step 4:** build
+    the result into `built.lua`, taking turns, every letter checked in
+    bpp; each family its colour and name, said as each linkage takes its
+    turn, and a legend. Cursive after.
+  - **William's list (for later):** (1) sometimes several linkages may
+    draw a letter at once, each driven on its own, collisions not a
+    concern; (2) show how a linkage is built up, top down or bottom up;
+    (3) when a letter's next linkage is of the same family, drag it into
+    place and change its lengths (M, W, N, I would be good at that).
+  - (B's bowls at sloppy, a case of it: the top's 6-bar, changed by at
+    most 1.6% of its size, draws the bottom within 6.3%, where the search
+    gave it a 10-bar.)
 - **Next: the plan for the linkages that write (William, 2026-11-30).**
-  A new conversation should start here.
+  (Before the alphabet of linkages, above; still the list of what else
+  to do.)
   **The theme that ties it together (William, 2026-11-30): the same
   writing, done again and again, each time with one more kind of part,
   and how much simpler it becomes.** Each step a possible exhibit, all

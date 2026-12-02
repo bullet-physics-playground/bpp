@@ -86,6 +86,13 @@ bpp a dyad snapped to its other assembly halfway round (`../FINDINGS.md`).
   by `onecrank.staged` with one pen, and for each tolerance the cheapest
   cut. The runs in `cur2.tar.xz` (a line a node), the picks in
   `cursive.json`; the findings in `../study/STUDY.md` §6.
+- `families.py`, `fitfam.py`, `famtable.py` (2026-12-02): **an alphabet of
+  linkages** (HANDOFF §7, "Now"). The families (`families.py`: the arm,
+  the four-bar, Watt I and II, Stephenson I, II and III, Hoecken's slider;
+  one crank, no guides; `fig-families.png`), every stroke shape fitted
+  with each (`fitfam.py SHAPE`, into `famfit/`), and the table
+  (`famtable.py` -> `famtable.md`, `fig-famfit.png`). In bpp:
+  `../study/families-check.py`.
 
 ## Again
 
