@@ -18,7 +18,8 @@
 -- THE ALPHABET OF LINKAGES (the default, alphabet-built-data.lua, 2026-12-02): two levels, 1 the
 -- fewest linkages and 2 the most exact (synthesis/judge.py, make-built2.py); lines by Hoecken's
 -- slider (a crank, a rod on its pin sliding through a collar that swivels on a post), arcs by an
--- arm, bowls by the families, and a few of the exhibit's old linkages.
+-- arm, bowls by the families, and a few of the exhibit's old linkages. Each family its colour, its
+-- name on the legend behind the board as each linkage takes its turn (step 5, 2026-12-03).
 --   bpp built.lua           to watch (BU_SET="H 2", BU_MODE=turns|straight|bent|shaped, BU_SPEED=10,
 --                            BU_FILE=built-data.lua: the exhibit's three levels; onecrank-built-data.lua: the
 --                            one-crank linkages, several pens on one linkage);
@@ -56,6 +57,27 @@ local LINK_COL = { "#2b6cb0", "#6b8e23", "#d35400", "#8e44ad", "#16a085", "#7f6a
 local PEN_COL = "#e0218a"
 local CRANK_COL = "#f1c40f"          -- (every crank gold, so it stands out from its linkage's links)
 local TRACE_COL = "#1a1a1a"          -- (each pen's path over the turn, ink on the paper over its stroke)
+-- THE FAMILIES (step 5, William, 2026-12-03): in the alphabet each linkage is drawn in its family's colour
+-- (legend/families.lua, made by make-legend.py with the legend's pictures), its name on the legend behind
+-- the board and in the status line as it takes its turn, so that a visitor learns the alphabet of linkages
+-- by sight. Data without families (built-data.lua, onecrank-built-data.lua) keeps a colour a linkage.
+local FAM = {}
+do
+  local ok, F = pcall(dofile, DIR .. "legend/families.lua")
+  if ok and type(F) == "table" then
+    for i, f in ipairs(F) do f.i = i; FAM[f.key] = f end
+    FAM.OLD = F.OLD
+  end
+end
+local function famOf(P)                  -- (a linkage's family: its key (with -old), name, colour), or nil
+  local f = P.family and FAM[P.family]
+  if not f then return nil end
+  local extra = {}
+  if P.variant then extra[#extra + 1] = P.variant end
+  if P.old then extra[#extra + 1] = FAM.OLD or "the old exhibit's" end
+  return { key = P.family .. (P.old and "-old" or ""), i = f.i, col = f.col,
+           name = f.name .. (#extra > 0 and " (" .. table.concat(extra, ", ") .. ")" or "") }
+end
 local board = Cube(44, 1, 44, 0); board.collides = false; board.col = "#f3ead2"; v:add(board)
 board.trans = btTransform(ident, btVector3(0, BOARD_T - 0.5, 0))
 local anchor = Cube(0.01, 0.01, 0.01, 0); anchor.collides = false; v:add(anchor)
@@ -89,6 +111,64 @@ do
     end
   end
 end
+-- THE LEGEND: a card on a stand behind the board, leaning back to face the visitor. On the left the
+-- level, the name of the linkage drawing now and "linkage j of n"; on the right a row for each family
+-- the alphabet uses, in its colour: lit (a pointer) while one of its linkages takes its turn, plain
+-- where the letter has one, dim where it has none. Its pictures: make-legend.py.
+local LEG = nil
+do
+  local rows, seen = {}, {}
+  for _, c in pairs(BUILT) do for _, lv in pairs(c) do for _, E in pairs(lv) do
+    if type(E) == "table" and E.pens then for _, P in ipairs(E.pens) do
+      local F = famOf(P); if F and not seen[F.key] then seen[F.key] = true; rows[#rows + 1] = F end
+    end end
+  end end end
+  table.sort(rows, function(a, b) if a.i ~= b.i then return a.i < b.i end return a.key < b.key end)
+  if #rows > 0 then
+    LEG = { rows = rows, shown = {} }
+    local T, Z0, Y0 = math.rad(15), -23.2, BOARD_T + 0.05            -- (its lean back; where it stands, at the board's back edge)
+    local Q = btQuaternion(btVector3(1, 0, 0), -T)
+    local ct, st = math.cos(T), math.sin(T)
+    local function at(x, s, n) return btVector3(x, Y0 + s * ct + n * st, Z0 - s * st + n * ct) end   -- (s up the card, n out of it)
+    local function tile(w, h, x, s)
+      local c = Cube(w, h, 0.02, 0); c.collides = false; v:add(c); c.trans = btTransform(Q, at(x, s, 0.04)); return c
+    end
+    local RW, RH = 27, 27 * 150 / 2000                                   -- (a row: 27 cm by 2.0)
+    local LW = 16                                                        -- (the left column)
+    local HP = math.max(#rows * RH, LW * (130 * 3 + 300) / 1000) + 0.8  -- (the card's height)
+    local XL, XR = -(LW + 0.8 + RW) / 2 + LW / 2, (LW + 0.8 + RW) / 2 - RW / 2
+    local back = Cube(LW + RW + 2.0, HP + 0.6, 0.3, 0); back.collides = false; back.col = "#6b4423"; v:add(back)
+    back.trans = btTransform(Q, at(0, HP / 2, -0.15))
+    local card = Cube(LW + RW + 1.2, HP - 0.2, 0.02, 0); card.collides = false; card.col = "#e2d6ba"; v:add(card)
+    card.trans = btTransform(Q, at(0, HP / 2, 0.02))
+    local top = HP - 0.4
+    LEG.title = tile(LW, LW * 0.13, XL, top - LW * 0.065)
+    LEG.level = tile(LW, LW * 0.13, XL, top - LW * 0.195)
+    LEG.now = tile(LW, LW * 0.30, XL, top - LW * 0.41)
+    LEG.turn = tile(LW, LW * 0.13, XL, top - LW * 0.625)
+    for r, F in ipairs(rows) do F.tile = tile(RW, RH, XR, top - (r - 0.5) * RH) end
+  end
+end
+local function legPic(t, name)
+  if LEG and t and LEG.shown[t] ~= name then LEG.shown[t] = name; t.tex = DIR .. "legend/" .. name .. ".png" end
+end
+-- what the legend shows: the letter and level, the linkage taking its turn (j of n, its family F); nil j: idle, "done": drawn
+local function showLegend(letter, level, j, n, F)
+  if not LEG then return end
+  local here = {}
+  local L = letter and BUILT[letter] and BUILT[letter][level]
+  if L then for _, E in pairs(L) do if type(E) == "table" and E.pens then
+    for _, P in ipairs(E.pens) do local G = famOf(P); if G then here[G.key] = true end end
+  end end end
+  legPic(LEG.title, "title")
+  legPic(LEG.level, "level-" .. math.min(level or 1, 2))
+  legPic(LEG.now, j == "done" and "now-done" or (F and "now-" .. F.key) or "now-none")
+  legPic(LEG.turn, (type(j) == "number" and n) and string.format("turn-%d-%d", j, n) or "turn-none")
+  for _, R in ipairs(LEG.rows) do
+    legPic(R.tile, "row-" .. R.key .. "-" .. ((type(j) == "number" and F and F.key == R.key) and "now" or (here[R.key] and "in" or "off")))
+  end
+end
+showLegend(nil, 1, nil, nil, nil)
 local B = nil                                        -- (the letter built: in turns, the linkage on the board)
 local KEEP = {}                                      -- (in turns: what stays on the paper from turn to turn, the guides and the ink)
 local function clearKeep() for _, o in ipairs(KEEP) do v:remove(o) end; KEEP = {} end
@@ -220,9 +300,9 @@ local function build(letter, level, mode, turn)
     B.cranks[#B.cranks + 1] = { h = crankH, k = P.k, body = crank.body }
   end
   for j, P in ipairs(E.pens) do
-   if (not turn or j == turn) and P.kind == "hoecken" then hoecken(P, j, LINK_COL[(j - 1) % #LINK_COL + 1])
+   local col = famOf(P) and famOf(P).col or LINK_COL[(j - 1) % #LINK_COL + 1]      -- (its family's colour; else one a linkage)
+   if (not turn or j == turn) and P.kind == "hoecken" then hoecken(P, j, col)
    elseif not turn or j == turn then
-    local col = LINK_COL[(j - 1) % #LINK_COL + 1]
     local bodies = { ground = { ground = true, body = anchor.body } }
     for _, bd in ipairs(P.bodies) do
       nb = nb + 1
@@ -382,8 +462,13 @@ local function build(letter, level, mode, turn)
   B.W = -2 * math.pi / PERIOD * B.dir
   if turn then
     if turn == 1 and BUILT[letter][level].name then say(string.format("  %s, %s: %s", letter, LEVELS[level], BUILT[letter][level].name)) end
-    print(string.format("  built %s, %s, turns: linkage %d of %d (%s), %d links in %d layers, its pen straight", letter, LEVELS[level], turn, #E.pens,
-      E.pens[turn].kind == "hoecken" and "Hoecken's slider" or "pin-jointed", K, K))
+    local F = famOf(E.pens[turn])
+    local fname = F and F.name or (E.pens[turn].kind == "hoecken" and "Hoecken's slider" or "pin-jointed")
+    print(string.format("  built %s, %s, turns: linkage %d of %d, %s: %d links in %d layers, its pen straight", letter, LEVELS[level], turn, #E.pens,
+      fname, K, K))
+    B.fname = fname
+    showLegend(letter, level, turn, #E.pens, F)
+    pcall(function() v.statusText = string.format("%s, %s: linkage %d of %d, %s", letter, LEVELS[level], turn, #E.pens, fname) end)
   else
   print(string.format("  built %s, %s, %s pens: %d linkages, %d links in %d layers%s", letter, LEVELS[level], mode, #E.pens, K, K,
     bent and string.format(", %d foot layers", J) or ""))
@@ -548,8 +633,8 @@ v:preSim(function()
     if B.turn then
       -- (one linkage's turn done: its tally into the letter's, then the next linkage, or the letter's result)
       local P = B.E.pens[B.turn]
-      say(string.format("  linkage %d of %d: its crank turns %.0f deg; its pen draws within %.1f%% of its stroke; %d collisions (the search counted %d); joints within %.2f mm",
-        B.turn, #B.E.pens, math.deg(math.abs(master.turned)), 100 * worst, B.nhits, P.collisions or 0, wj and 10 * wj.worst or 0))
+      say(string.format("  linkage %d of %d%s: its crank turns %.0f deg; its pen draws within %.1f%% of its stroke; %d collisions (the search counted %d); joints within %.2f mm",
+        B.turn, #B.E.pens, B.fname and ", " .. B.fname or "", math.deg(math.abs(master.turned)), 100 * worst, B.nhits, P.collisions or 0, wj and 10 * wj.worst or 0))
       LET.nhits = LET.nhits + B.nhits; LET.worst = math.max(LET.worst, worst); LET.stuck = LET.stuck or stuck
       if not LET.wj or (wj and wj.worst > LET.wj.worst) then LET.wj = wj end
       local nt = B.turn + 1
@@ -560,6 +645,8 @@ v:preSim(function()
       end
       local okDraw = not LET.stuck and LET.worst <= tol
       B.okDraw = okDraw
+      showLegend(B.letter, B.level, "done")
+      pcall(function() v.statusText = string.format("%s, %s: drawn by %d linkages, one at a time", B.letter, LEVELS[B.level], #B.E.pens) end)
       say(string.format("  (the pens draw within %.1f%% of their strokes)", 100 * LET.worst))
       if LET.wj then say(string.format("  JOINTS: hold within %.2f mm (the worst: %s)", 10 * LET.wj.worst, LET.wj.name)) end
       say(string.format("RESULT built %s %s (turns: %d linkages, one at a time): %d collisions over their turns (the search counted %d); the pens %s",
@@ -608,7 +695,10 @@ pcall(function() v:setHelpText(table.concat({
   "motion: Watt's linkage draws the straight lines (its motor turns less than half a turn), curves may be loose.",
   "2, MOST EXACT: the least error. Hoecken's slider draws the straight lines; every crank turns at least half a turn.",
   "Both: lines straight, joins seamless, symmetric parts copies of one linkage, each pen moving evenly.",
+  "THE FAMILIES, by colour (the legend behind the board names the one drawing now): blue Hoecken's slider, green Watt's",
+  "linkage, gold the arm (all crank), purple the four-bar, orange the six-bar, brown the ten-bar (the old exhibit's).",
+  "Every crank gold; grey its post and collar.",
   "KEYS: A-Z a letter; 1 2 the level (BU_FILE=built-data.lua: 1 2 3 sloppy, ok, very good; Tab: turns, then all at once: straight pens, bent pens,",
   "bent pens and bent links); Space again. The speed slider (Parameters): physics steps a frame." }, "\n")) end)
 if not nextAll() then start() end
-common.setCamera(btVector3(0, 20, 27), btVector3(0, 3.5, 0))
+common.setCamera(LEG and btVector3(0, 27, 35) or btVector3(0, 20, 27), LEG and btVector3(0, 5, -4) or btVector3(0, 3.5, 0))   -- (back a little, for the legend)

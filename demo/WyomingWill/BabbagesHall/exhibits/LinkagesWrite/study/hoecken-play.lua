@@ -7,6 +7,10 @@
 -- fixed points are the crank's pivot and the collar's.
 --   HP_FILE=member.lua bpp -f hoecken-play.lua -n 8000
 -- member.lua returns { title=, O={x,y}, A=, C=, pen=, sweep= (radians), path={{x,y},...} }
+if not os.getenv("HP_FILE") then                 -- (opened with no member, as from the Demos menu or the CI's smoke run: say how, and stop)
+  print("hoecken-play.lua: HP_FILE=member.lua names the member to play (study/families-check.py writes them)")
+  return
+end
 local M = dofile(os.getenv("HP_FILE"))
 local S, HZ, PERIOD = 10, 600, 6
 v.gravity = btVector3(0, 0, 0)

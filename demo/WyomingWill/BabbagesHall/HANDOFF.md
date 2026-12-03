@@ -114,6 +114,7 @@ git push
 | `exhibits/LinkagesWrite/manual/make-figures.py` | Its manual's figures: a linkage's anatomy, the alphabet at each setting |
 | `exhibits/LinkagesWrite/study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
 | `exhibits/LinkagesWrite/built.lua`, `synthesis/make-built.py` | The letters built as real parts, collisions marked and named; it starts with the linkages taking turns, one at a time, straight pens (`synthesis/stacking_turns.py`); Tab for the older all-at-once builds (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
+| `exhibits/LinkagesWrite/make-legend.py`, `legend/` | The alphabet's families: each one's name, colour and line (`legend/families.lua`, read by `built.lua`) and the legend's pictures |
 | `exhibits/WritingCam/source/` | William's writing-cam code as he sent it (sources and data only; `New2D/V3` made the printed Daisy cam; `paper` moves the sheet) |
 | `exhibits/LinkagesWrite/synthesis/onecrank_stack.py`, `make-onecrank-built.py` | The study's one-crank linkages built the same way; `BU_FILE=onecrank-built-data.lua BU_SET="X 1" bpp built.lua` to watch |
 | `exhibits/LinkagesWrite/synthesis/cursive.py`, `cursive_search.py`, `cursive_pick.py` | Cursive the exhibit's way: the Hershey-script a-z, the tree of pieces and its search (`cur2.tar.xz`), the picks (`cursive.json`); `study/cursive-check.py` plays them in bpp, `study/figs_cursive.py` draws them |
@@ -563,6 +564,11 @@ there, in `release/`, or on the path; or set `BPP`.
   `bpp.pro`), and when it must be remade gcc can take the binary for the
   header. Remove `release/bpp` and `release/bpp.gch` before `make` after
   header changes.
+- **A Lua file under `demo/` that needs an argument must stop quietly
+  without it** (2026-12-03): the CI's smoke run opens every `.lua` there
+  with no environment, and `study/hoecken-play.lua` (no `HP_FILE`) failed
+  it; it now prints how to use it and returns. Run the smoke run (above)
+  before pushing; check-all doesn't do it.
 ## 6. How to make an exhibit
 
 1. Pick it from `MACHINES.md`; it goes in its place in the list's walking
@@ -1765,14 +1771,37 @@ there, in `release/`, or on the path; or set `BPP`.
     Euler's count of odd points gives each letter's fewest strokes
     without retracing: 1 for C D J L M N O S U V W Z, 2 for A B G P Q R
     T X, 3 for E F H I K Y; H1, I1, K1, Y1 and the 2s are at it.
-  - **Next (William chose it, 2026-12-03): step 5, names, colours and a
-    legend.** In `built.lua`, each family its own colour (Hoecken's
-    slider, Watt's linkage, the arm, the four-bar, the six-bars, the
-    exhibit's old linkages) and its name shown as each linkage takes its
-    turn, so a visitor learns the alphabet of linkages by sight; a legend
-    on screen; the help text already says what levels 1 and 2 mean. The
-    data's `kind` (hoecken or pin) and judge-picks.json's specs say which
-    family each linkage is (make-built2.py can write a `family` field).
+  - **Step 5, names, colours and a legend (done, 2026-12-03; not yet
+    seen by William).** `make-built2.py` writes each linkage's `family`
+    (with `variant` for a six-bar and `old` for the exhibit's own) into
+    `alphabet-built-data.lua`; nothing else in it changed. Families by
+    topology, as in step 1: **blue Hoecken's slider** (73 of the 130
+    linkages over both levels), **green Watt's linkage** (34), **gold the
+    arm** (14: it is a crank and nothing else, so it keeps the cranks'
+    gold), **purple the four-bar** (3, all the old exhibit's: D's and E's),
+    **orange the six-bar** (3, all Stephenson I), **brown the ten-bar** (3,
+    the old exhibit's: L's, and E's and F's stem). The old exhibit's
+    linkages are coloured by what they are, a four-bar or a ten-bar, and
+    named "(the old exhibit's)". Every crank stays gold, posts and collars
+    grey. `make-legend.py` holds each family's name, colour and line and
+    writes `legend/families.lua` (with a `.nomenu`) and the legend's
+    pictures, only for the families the data uses. **The legend** is a
+    card on a stand at the board's back edge, leaning back 15 degrees to
+    the visitor: on the left the title, the level, the name of the linkage
+    drawing now (big, over a bar of its colour) and "linkage j of n"; on
+    the right a row a family, lit with a pointer while one of its
+    linkages takes its turn, plain where the letter has one, dim where it
+    has none; when the letter is done, "The letter is drawn". The status
+    line says the same ("B, most exact: linkage 2 of 6, Hoecken's
+    slider"), and the console and log name each linkage's family. The
+    camera stands back a little to take in the legend (only with family
+    data; `built-data.lua` and `onecrank-built-data.lua` keep their colour
+    a linkage, no legend, the old camera). The help text lists the
+    colours. `BU_ALL=1`: 52 of 52 pass, no collisions, pens within 1.0%,
+    joints within 0.47 mm (colours only: the physics is as it was).
+    In software drawing here, bpp's light brightens a card's picture: the
+    first dim ink (a light grey-brown) vanished, so the legend's inks are
+    dark; William's screen may show the card darker than ours.
     **After that, in no set order:** the hall exhibit
     (`linkages-write.lua`) moved to the two levels; cursive the same way;
     William's list below. Also open: a level-1 S by one linkage needs a
@@ -1780,7 +1809,8 @@ there, in `release/`, or on the path; or set `BPP`.
   - **How to rerun (each a few minutes):** `python3 judge.py A B ... Z`
     (about 15 minutes with the Watt's twins) writes judge.md,
     fig-judge.png and judge-picks.json; `python3 make-built2.py` writes
-    alphabet-built-data.lua; `python3 pairs.py` fig-pairs.png; `BU_ALL=1
+    alphabet-built-data.lua; then, from the folder above, `python3
+    make-legend.py` the legend; `python3 pairs.py` fig-pairs.png; `BU_ALL=1
     BU_LOG=log bpp -f built.lua -n 600000` checks all 52 (52 pass).
   - **William's list (for later):** (1) sometimes several linkages may
     draw a letter at once, each driven on its own, collisions not a
@@ -2074,7 +2104,7 @@ there, in `release/`, or on the path; or set `BPP`.
 > test-harness, and read demo/WyomingWill/BabbagesHall/HANDOFF.md, then
 > MACHINES.md and README.md there. Build bpp as described, run
 > tools/check-all.sh, and continue with HANDOFF.md section 7: the
-> alphabet of linkages, step 5 (each family its colour and name, shown
-> as each linkage takes its turn in built.lua, and a legend). Deliver
-> each step as a patch on test-harness, with its documents and PDFs, and
-> the git commands.
+> alphabet of linkages, after step 5 (each family its colour and name in
+> built.lua, and a legend): what William said when he saw it, then the
+> next step he chooses. Deliver each step as a patch on test-harness,
+> with its documents and PDFs, and the git commands.

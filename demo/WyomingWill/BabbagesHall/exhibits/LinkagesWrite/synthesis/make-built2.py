@@ -11,7 +11,9 @@ Each pick's linkages are specs (judge.py):
   exhibit  one of the exhibit's old linkages, with its layers from stacking_turns.json
 Each linkage's layers and posts (floor or frame): every order tried, the one with
 the fewest collisions over its sweep, then the fewest posts from the frame, by
-built.lua's own test. Each pen's planned path goes with it, for built.lua's check.
+built.lua's own test. Each pen's planned path goes with it, for built.lua's check,
+and each linkage's family (hoecken, watt, arm, fourbar, sixbar, tenbar; old: the
+exhibit's), for built.lua's colours, names and legend (legend/families.lua).
   python3 make-built2.py      (after judge.py)"""
 import os, json, math, itertools, numpy as np
 import frontier as FR
@@ -156,10 +158,30 @@ def exhibit_layout(spec):
                 hinges=[dict(a=a, p=mv(P[q]), b=b, up=(b == "ground" and bool(up.get(a)))) for a, q, b in hl],
                 pen=dict(body=prev, p=mv(P[pp])), path=mv(Pp[idx]), sweep=None, sweep_deg=360 * n / S2.NT)
 
+def family(spec):
+    """(family, variant, old) of a spec, for built.lua's colours, names and legend (step 5, 2026-12-03):
+    hoecken, watt, arm, fourbar, sixbar (variant: which six-bar), eightbar, tenbar; old: one of the
+    exhibit's old linkages (the exhibit's chain is a four-bar and D dyads: 4 + 2 D bars)"""
+    k = spec["kind"]
+    if k == "line": return "hoecken", None, False
+    if k == "watt": return "watt", None, False
+    if k == "arc": return "arm", None, False
+    if k == "exhibit":
+        D = S2.A[spec["letter"]][S2.LEVELS[spec["level"]]][spec["index"]]["D"]
+        return {0: "fourbar", 1: "sixbar", 2: "eightbar", 3: "tenbar"}[D], ("Stephenson III" if D == 1 else None), True
+    ch = FAMS[spec["family"]]["chain"]
+    if ch == "Hoecken": return "hoecken", None, False
+    if ch == "arm": return "arm", None, False
+    if ch == "four-bar": return "fourbar", None, False
+    return "sixbar", spec["family"].split(":")[0], False           # (Watt I, Watt II, Stephenson I, II, III)
+
 def layout(spec):
-    if spec["kind"] == "exhibit": return exhibit_layout(spec)
-    f, x = member(spec)
-    return hoecken_layout(f, x) if f["chain"] == "Hoecken" else pin_layout(f, x)
+    if spec["kind"] == "exhibit": L = exhibit_layout(spec)
+    else:
+        f, x = member(spec)
+        L = hoecken_layout(f, x) if f["chain"] == "Hoecken" else pin_layout(f, x)
+    L["family"], L["variant"], L["old"] = family(spec)
+    return L
 
 # ---------------------------------------------------------------- the lua
 def lua_linkage(Lk):
@@ -168,6 +190,7 @@ def lua_linkage(Lk):
     k = Lk.get("k", 1 if (Lk.get("sweep") or 0) >= 0 else -1)
     path = Lk["path"][:: max(1, len(Lk["path"]) // 60)]
     s = [f"       {{ kind = \"{Lk['kind']}\", k = {k}, D = 0, phase = 0, links = {Lk['links']}, collisions = {Lk['collisions']}, sweep = {sw:.2f},"]
+    s.append(f"        family = \"{Lk['family']}\"" + (f", variant = \"{Lk['variant']}\"" if Lk.get("variant") else "") + (", old = true" if Lk.get("old") else "") + ",")
     if Lk["kind"] == "pin":
         s.append("        bodies = { " + ", ".join('{ name = "%s", layer = %d, pts = { %s } }' % (b["name"], b["layer"], ", ".join(pt(q) for q in b["pts"])) for b in Lk["bodies"]) + " },")
         s.append("        hinges = { " + ", ".join('{ a = "%s", p = %s, b = "%s"%s }' % (h["a"], pt(h["p"]), h["b"], ", up = true" if h["up"] else "") for h in Lk["hinges"]) + " },")
