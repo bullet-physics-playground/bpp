@@ -1765,8 +1765,23 @@ there, in `release/`, or on the path; or set `BPP`.
     Euler's count of odd points gives each letter's fewest strokes
     without retracing: 1 for C D J L M N O S U V W Z, 2 for A B G P Q R
     T X, 3 for E F H I K Y; H1, I1, K1, Y1 and the 2s are at it.
-    Still to do: each family its colour and name, said as each linkage
-    takes its turn, and a legend. Cursive after.
+  - **Next (William chose it, 2026-12-03): step 5, names, colours and a
+    legend.** In `built.lua`, each family its own colour (Hoecken's
+    slider, Watt's linkage, the arm, the four-bar, the six-bars, the
+    exhibit's old linkages) and its name shown as each linkage takes its
+    turn, so a visitor learns the alphabet of linkages by sight; a legend
+    on screen; the help text already says what levels 1 and 2 mean. The
+    data's `kind` (hoecken or pin) and judge-picks.json's specs say which
+    family each linkage is (make-built2.py can write a `family` field).
+    **After that, in no set order:** the hall exhibit
+    (`linkages-write.lua`) moved to the two levels; cursive the same way;
+    William's list below. Also open: a level-1 S by one linkage needs a
+    linkage whose pen moves evenly (one Hoecken can't: 32% off).
+  - **How to rerun (each a few minutes):** `python3 judge.py A B ... Z`
+    (about 15 minutes with the Watt's twins) writes judge.md,
+    fig-judge.png and judge-picks.json; `python3 make-built2.py` writes
+    alphabet-built-data.lua; `python3 pairs.py` fig-pairs.png; `BU_ALL=1
+    BU_LOG=log bpp -f built.lua -n 600000` checks all 52 (52 pass).
   - **William's list (for later):** (1) sometimes several linkages may
     draw a letter at once, each driven on its own, collisions not a
     concern; (2) show how a linkage is built up, top down or bottom up;
@@ -2058,7 +2073,8 @@ there, in `release/`, or on the path; or set `BPP`.
 > Clone github.com/bullet-physics-playground/bpp, check out the branch
 > test-harness, and read demo/WyomingWill/BabbagesHall/HANDOFF.md, then
 > MACHINES.md and README.md there. Build bpp as described, run
-> tools/check-all.sh, and continue with HANDOFF.md section 7: [the next
-> step]. Deliver
+> tools/check-all.sh, and continue with HANDOFF.md section 7: the
+> alphabet of linkages, step 5 (each family its colour and name, shown
+> as each linkage takes its turn in built.lua, and a legend). Deliver
 > each step as a patch on test-harness, with its documents and PDFs, and
 > the git commands.
