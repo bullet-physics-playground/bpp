@@ -1736,6 +1736,19 @@ there, in `release/`, or on the path; or set `BPP`.
     0.6; a linkage scales only as a whole) and is two lines already.
     William: level 1 may show less accurate, not optimal design; level 2
     the optimal. BU_ALL=1: 52 of 52 pass, no collisions.
+    **The two levels' rules, side by side (William, 2026-12-03):** the
+    same letter, two sets of design decisions; what each buys shows.
+
+    | | **1: fewest linkages** | **2: most exact** |
+    |---|---|---|
+    | aim | the fewest linkages, then fewest parts; the variety of classic linkages on view | the least error, then fewest parts |
+    | linkages | any classic, each in its natural motion: Watt's linkage (its motor less than half a turn, once), Hoecken's slider, the arm, four- and six-bars, the old exhibit's linkages (their turn and reach as they are) | Hoecken's slider, the arm, the families; every crank at least half a turn, reach at most 2.5 letter heights |
+    | straight lines | Watt's linkage (chosen for contrast where it ties) | Hoecken's slider |
+    | curves | loose, within 7% | as exact as the families allow (below 0.6% counts as exact) |
+    | for both | lines straight (bend 1.2%, place 2%); seams 1% smooth, 2% at a corner; symmetric parts copies; the pen's speed even (no burst over 3 times); Hoecken's pen clear of its collar | |
+
+    So the exceptions are level 1's own rules, not loopholes. The help
+    screen of `built.lua` says it in short.
     **Level 1's lines by Watt's linkage (William, 2026-12-02), for
     contrast:** two equal rockers and a coupler, the pen at its middle
     (`pieces.py`: the four-bar family, pen on the coupler). Neither rocker

@@ -603,7 +603,12 @@ pcall(function() v:setHelpText(table.concat({
   "brackets on their links (bent: an arm of the link, a drop, a foot under the links, a tip;",
   "straight where nothing is in the way). Grey overhead: the frame some posts hang from. Gold: the cranks. Black: what each pen draws, over",
   "its stroke (tan). Red: a collision, where it happened; the console names each.",
-  "KEYS: A-Z a letter; 1 2: fewest linkages, most exact (BU_FILE=built-data.lua: 1 2 3 sloppy, ok, very good; Tab: turns, then all at once: straight pens, bent pens,",
+  "THE TWO LEVELS: the same letter, two sets of design decisions.",
+  "1, FEWEST LINKAGES: as few linkages as can be, and the variety of classic linkages, each in its natural",
+  "motion: Watt's linkage draws the straight lines (its motor turns less than half a turn), curves may be loose.",
+  "2, MOST EXACT: the least error. Hoecken's slider draws the straight lines; every crank turns at least half a turn.",
+  "Both: lines straight, joins seamless, symmetric parts copies of one linkage, each pen moving evenly.",
+  "KEYS: A-Z a letter; 1 2 the level (BU_FILE=built-data.lua: 1 2 3 sloppy, ok, very good; Tab: turns, then all at once: straight pens, bent pens,",
   "bent pens and bent links); Space again. The speed slider (Parameters): physics steps a frame." }, "\n")) end)
 if not nextAll() then start() end
 common.setCamera(btVector3(0, 20, 27), btVector3(0, 3.5, 0))
