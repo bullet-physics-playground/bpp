@@ -1711,6 +1711,31 @@ there, in `release/`, or on the path; or set `BPP`.
     with the speed held: 6.0% at 5 crank lengths a radian (still 8.8
     times its usual speed; bpp 10.8%), 17.9% at 3. Asked William (two
     arms for the S's fewest instead, or keep it and slow its crank).
+    **William's review of the build (2026-12-02), and what changed:**
+    D1 now turns its whole circle (an exhibit linkage drawing a closed
+    loop alone: the whole turn). O1's arm is one bar (a joint no other
+    link holds gets no point on its bar). Q's tail, kinked 2 degrees in
+    letters.py, is one line (lines within 3 degrees merge). R1's leg
+    poked past its Hoecken bowl's bottom (which sags 1.7%): a line
+    ending near a fitted curve's ink now ends on it. **Hoecken pens:**
+    the fitted curve members carry the pen off the rod (B's bottom bowl
+    1.1 letter heights off), so built.lua now draws the pen's bracket
+    from the rod; and two rules, in fitfam.py (EVEN, COLLAR) and checked
+    by the judge on every piece (`pieces.py`): **the pen's speed even**,
+    no burst over 3 times its usual, and **Hoecken's pen clear of the
+    collar's travel along the rod** (else the collar runs into the
+    bracket). The whole S by one Hoecken fails both (refit, even: 32%
+    off), so S1 is the two arms again; V refit 1.9%. **Linkages used
+    again** (judge.py `reuse`): A1 is the V's linkage turned over and a
+    bar; F1 the L's ten-bar turned over (stem and top bar) and a bar;
+    W1 a half by one Hoecken and its mirror (2 linkages, was 4). Tried
+    and failed (lines visibly wobble): M as a half and its mirror (bend
+    1.1%, off 2.3%), M as two stems and a V, N as stem-and-diagonal and
+    a stem, Y as a V and a stem, Z as top-and-diagonal and a bar. T
+    can't use the L's linkage (its corner is 1.0 by 0.35, the L's 1.0 by
+    0.6; a linkage scales only as a whole) and is two lines already.
+    William: level 1 may show less accurate, not optimal design; level 2
+    the optimal. BU_ALL=1: 52 of 52 pass, no collisions.
     Still to do: each family its colour and name, said as each linkage
     takes its turn, and a legend. Cursive after.
   - **William's list (for later):** (1) sometimes several linkages may

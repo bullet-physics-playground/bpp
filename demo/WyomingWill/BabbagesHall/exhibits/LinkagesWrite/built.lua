@@ -163,15 +163,21 @@ local function build(letter, level, mode, turn)
       end
       local L = { body = b, y = y, c = { cx, cz }, yaw = yaw, name = j .. ":" .. name, pen = j, segs = {} }
       function L.loc(x, z) return rot(-yaw, x - cx, z - cz) end
-      local lx1, lz1 = L.loc(x1, z1); local lx2, lz2 = L.loc(x2, z2)
-      L.segs[1] = { lx1, lz1, lx2, lz2 }
-      local e = add(Cube(len + W, 0.2, W, 0)); e.collides = false; e.col = colr
-      B.drawn[#B.drawn + 1] = { obj = e, body = b, mx = (lx1 + lx2) / 2, mz = (lz1 + lz2) / 2, a = math.atan2(-(lz2 - lz1), lx2 - lx1), y = y }
+      function L.seg(xa, za, xb, zb)                    -- (a bar of this body, from one world point to another, as built)
+        local lx1, lz1 = L.loc(xa, za); local lx2, lz2 = L.loc(xb, zb)
+        L.segs[#L.segs + 1] = { lx1, lz1, lx2, lz2 }
+        local ln = math.sqrt((lx2 - lx1) ^ 2 + (lz2 - lz1) ^ 2)
+        local e = add(Cube(ln + W, 0.2, W, 0)); e.collides = false; e.col = colr
+        B.drawn[#B.drawn + 1] = { obj = e, body = b, mx = (lx1 + lx2) / 2, mz = (lz1 + lz2) / 2, a = math.atan2(-(lz2 - lz1), lx2 - lx1), y = y }
+      end
+      L.seg(x1, z1, x2, z2)
       B.links[#B.links + 1] = L
       return L
     end
     local crank = bar("crank", Ox, Oz, Ax, Az, yc, CRANK_COL)
     local rod = bar("rod", Ax - back * ux, Az - back * uz, Ax + reach * ux, Az + reach * uz, yr, col)
+    if P.pen.foot then local fx, fz = Wp(P.pen.foot)                 -- (the pen's bracket: from the rod, clear of the collar's travel, out to the pen)
+      if (fx - Px) ^ 2 + (fz - Pz) ^ 2 > 1e-4 then rod.seg(fx, fz, Px, Pz) end end
     local collar = bar("collar", Cx - 0.15 * ux, Cz - 0.15 * uz, Cx + 0.15 * ux, Cz + 0.15 * uz, yr, "#555555")       -- (short: the pin may pass within 3 mm of it)
     local function hinge(a, b, x, z)
       local pa

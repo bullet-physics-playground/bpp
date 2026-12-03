@@ -22,7 +22,9 @@ runs of short steps its curves, their ends its junctions.
   python3 judge.py D B E H S     -> judge.md, fig-judge.png
 """
 import os, sys, math, numpy as np
-import frontier as FR, letters as LT, fitfam as FF
+import json
+import frontier as FR, letters as LT, fitfam as FF, pieces as PC
+PHYS = {}
 HERE = os.path.dirname(os.path.abspath(__file__))
 BEND, PLACE, CURVE = 0.012, 0.020, 0.07              # (William's judgments, 2026-12-02: H-a passes at 1.0, H-b fails at 1.5; D-a passes, its curve 6.9 with its bowl's top)
 FLOOR = 0.006                                         # (below this nobody sees it: half a millimetre on 8 cm)
@@ -56,7 +58,7 @@ def parts_of(c):
                 if k <= i: continue
                 if max(math.hypot(b[0] - c2[0], b[1] - c2[1]), 0) < 1e-6:
                     u = np.subtract(b, a); w = np.subtract(d, c2)
-                    if abs(u[0] * w[1] - u[1] * w[0]) < 1e-9 * np.hypot(*u) * np.hypot(*w) + 1e-12 and np.dot(u, w) > 0:
+                    if abs(u[0] * w[1] - u[1] * w[0]) < math.sin(math.radians(3)) * np.hypot(*u) * np.hypot(*w) and np.dot(u, w) > 0:   # (within 3 degrees: Q's tail, kinked 2)
                         lines[i] = (a, d); del lines[k]; merged = True; break
             if merged: break
     return lines, curves, J
@@ -167,6 +169,44 @@ def _covers(shape, a, b):
     ia = np.where(np.hypot(*(S - a).T) < 1e-6)[0]; ib = np.where(np.hypot(*(S - b).T) < 1e-6)[0]
     return any(abs(i - k) == 1 for i in ia for k in ib)
 
+def snap(a, b, inks):
+    """a line whose end lies near a fitted curve's ink ends on that ink (William: R's leg poked past its bowl's sagging bottom)"""
+    a, b = np.array(a, float), np.array(b, float); out = [a, b]
+    for k, (e, o) in enumerate(((a, b), (b, a))):
+        for P in inks:
+            d = FR.segd(e[None], P[:-1], P[1:]).min()
+            if 1e-6 < d < 0.03:
+                t = np.linspace(0.85, 1.15, 601); Q = o + t[:, None] * (e - o)
+                out[k] = Q[FR.segd(Q, P[:-1], P[1:]).min(-1).argmin()]
+    return tuple(out[0]), tuple(out[1])
+
+def reuse(c):
+    """William, 2026-12-02: a linkage used again, as it is, turned or mirrored: the V's (or its like) for A, M, N, W, Y, Z; the L's for F"""
+    out = []
+    def pack(name, ps): out.append(dict(name=name, parts=sum(p[0] for p in ps), ink=[p[2] for p in ps], sym=True, specs=[p[5] for p in ps]))
+    def copy(p, **mv):
+        sp = dict(p[5], **mv); return (p[0], p[1], PC.move_pts(p[2], sp), p[3], p[4], sp)
+    L = lambda a, b: FR.line_piece(a, b)
+    fam = lambda sh: [FR.piece_by_family(sh, r) for r in FR.fits(sh)]
+    if c == "A":
+        for p in fam("V whole"): pack(f"the V's {p[4]} turned, a Hoecken bar", [copy(p, turned=[0.35, 0.5]), L((0.122, 0.35), (0.578, 0.35))])
+    if c == "M":
+        for p in fam("M half"): pack(f"a half by {p[4]}, its mirror", [p, copy(p, mirror_x=0.4)])
+        for p in fam("M V"): pack(f"two Hoecken stems, the V by {p[4]}", [L((0.0, 0.0), (0.0, 1.0)), p, L((0.8, 1.0), (0.8, 0.0))])
+    if c == "N":
+        for p in fam("N V"): pack(f"stem and diagonal by {p[4]}, a Hoecken stem", [p, L((0.7, 0.0), (0.7, 1.0))])
+    if c == "W":
+        for p in fam("W V"): pack(f"a half by {p[4]}, its mirror", [p, copy(p, mirror_x=0.45)])
+    if c == "Y":
+        for p in fam("Y V"): pack(f"the V by {p[4]}, a Hoecken stem", [p, L((0.35, 0.5), (0.35, 0.0))])
+    if c == "Z":
+        for p in fam("Z corner"): pack(f"top and diagonal by {p[4]}, a Hoecken bar", [p, L((0.0, 0.0), (0.7, 0.0))])
+    if c == "F":
+        d = FR.exhibit("L")[2]; P = d["pens"][0]; sp = dict(P[3], mirror_y=0.5)
+        out.append(dict(name="the L's linkage turned over, a Hoecken bar", parts=d["parts"] + 3, sym=True,
+                        ink=[PC.move_pts(P[1], sp), FR.line_piece((0.0, 0.5), (0.45, 0.5))[2]], specs=[sp, FR.line_piece((0.0, 0.5), (0.45, 0.5))[5]]))
+    return out
+
 def general(c):
     """Hoecken lines; curves by arms (when circular) or by each family's fits; the whole letter by one linkage"""
     lines, curves, _ = parts_of(c); out = []
@@ -194,7 +234,9 @@ def general(c):
         fams = set.intersection(*[set(p) for p in per.values()]) if all(per.values()) else set()
         rest = lambda: [(a, b) for a, b in lines if not any(_covers(sh, np.array(a), np.array(b)) for sh in shapes)]
         for f in sorted(fams):
-            ls = rest(); pack(f"{len(ls)} Hoecken lines, curves by {f}", hl(ls) + [FR.piece_by_family(sh, per[sh][f]) for sh in shapes])
+            cps = [FR.piece_by_family(sh, per[sh][f]) for sh in shapes]
+            ls = [snap(a, b, [p[2] for p in cps]) for a, b in rest()]
+            pack(f"{len(ls)} Hoecken lines, curves by {f}", hl(ls) + cps)
     if c in WHOLE:
         for r in FR.fits(WHOLE[c]):
             p = FR.piece_by_family(WHOLE[c], r); out.append(dict(name=f"the whole {c}, one linkage: {r['family']}", parts=p[0], ink=[p[2]], sym=True, whole=True, specs=[p[5]]))
@@ -208,6 +250,14 @@ def candidates(c):
         if d["name"].startswith(("stem, top bowl by", "the corner by")):
             out.append(dict(name=d["name"], parts=d["parts"], ink=[p[1] for p in d["pens"]], sym=True, specs=[p[3] for p in d["pens"]]))
     if c == "S": out += symmetric_S(out)
+    out += reuse(c)
+    for d in out:                              # (what the build needs: the pen's speed even, Hoecken's pen clear of its collar)
+        d["phys"] = []
+        for sp in d.get("specs", []):
+            if sp["kind"] in ("fam", "line"):
+                ev, col = PHYS.setdefault(json.dumps(sp, sort_keys=True), PC.physical(sp))
+                if ev > FF.EVEN: d["phys"].append("pen bursts")
+                if col > 0.002: d["phys"].append("pen in the collar's way")      # (more than 0.16 mm into the margin)
     return out
 
 if __name__ == "__main__":
@@ -218,7 +268,7 @@ if __name__ == "__main__":
     RES = {}
     for c in letters:
         cands = candidates(c)
-        for d in cands: d.update(judge(c, d["ink"]))
+        for d in cands: d.update(judge(c, d["ink"])); d["fails"] = d["fails"] + sorted(set(d["phys"]))
         ok = [d for d in cands if not d["fails"]]
         fewest = min([d for d in ok if d["curve"] <= CURVE], key=lambda d: (len(d["ink"]), d["parts"], d["curve"]), default=None)     # (William: fewest linkages, then fewest parts: one linkage, one go)
         exact = min(ok, key=lambda d: (max(round(d["curve"], 3), FLOOR), d["parts"]), default=None)
@@ -258,7 +308,7 @@ if __name__ == "__main__":
             if "curves by" in n: out.append(fam(n.split("curves by ")[1]) + " curves")
             return "\n+ ".join(out)
         return n[:24]
-    why = {"bend": "lines bend", "place": "lines off", "join": "seams", "cover": "misses"}
+    why = {"bend": "lines bend", "place": "lines off", "join": "seams", "cover": "misses", "pen bursts": "pen bursts", "pen in the collar's way": "collar"}
     cols = 4; rows = -(-len(letters) // cols)
     fig, axs = plt.subplots(rows, 3 * cols, figsize=(8.8 * cols, 5.6 * rows)); axs = np.atleast_2d(axs)
     for ax in axs.flat: ax.axis("off")

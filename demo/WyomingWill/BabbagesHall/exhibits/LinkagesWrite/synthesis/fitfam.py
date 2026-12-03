@@ -23,6 +23,7 @@ from scipy.optimize import differential_evolution, minimize
 import families as FM
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAXSPAN, MAXSPEED, TRANS, LONGER = 2.5, 20.0, 25.0, 1.15        # (William: 2.5 letter heights, the linkages near their strokes' size)
+EVEN, COLLAR = 3.0, 0.04                                          # (William, 2026-12-02: see evaluate)
 MINSWEEP = math.pi                                                # (William: every crank turns at least half a turn while it draws)
 NSTEPS = 48
 OUT = os.path.join(HERE, "famfit")
@@ -52,6 +53,13 @@ SHAPES["S whole"] = [list(map(float, q)) for q in _S[0]]
 # (William, 2026-12-02: a letter drawn whole by one linkage in one stroke; the corners' letters too, to see how near)
 for _c in "JUVNZMW":
     SHAPES[_c + " whole"] = [list(map(float, q)) for q in _LT.LETTERS[_c][0]]
+# (William, 2026-12-02: the V's linkage, or its like, for part of M, N, W, Y, Z: each corner one pen rounds)
+SHAPES["M half"] = [[0.0, 0.0], [0.0, 1.0], [0.4, 0.3]]          # (the stem and the first diagonal; the other half its mirror)
+SHAPES["M V"] = [[0.0, 1.0], [0.4, 0.3], [0.8, 1.0]]
+SHAPES["N V"] = [[0.0, 0.0], [0.0, 1.0], [0.7, 0.0]]             # (the stem and the diagonal)
+SHAPES["W V"] = [[0.0, 1.0], [0.2, 0.0], [0.45, 0.7]]            # (the left half; the right its mirror)
+SHAPES["Y V"] = [[0.0, 1.0], [0.35, 0.5], [0.7, 1.0]]
+SHAPES["Z corner"] = [[0.0, 1.0], [0.7, 1.0], [0.0, 0.0]]        # (the top bar and the diagonal)
 
 def segdist(P, A_, B_):
     """distances from points P (..., n, 2) to segments A_-B_ (..., m, 2): (..., n, m)"""
@@ -156,10 +164,19 @@ def evaluate(fam, shape, X, detail=False):
             sn = np.abs(u[..., 0] * w[..., 1] - u[..., 1] * w[..., 0]) / np.maximum(np.hypot(u[..., 0], u[..., 1]) * np.hypot(w[..., 0], w[..., 1]), 1e-12)
             tr = np.minimum(tr, np.degrees(np.arcsin(np.clip(sn.min(1), 0, 1))))
     small = np.zeros(n, bool)
-    pen = (np.maximum(0, span - MAXSPAN) + np.maximum(0, speed - MAXSPEED) / 10 + np.maximum(0, TRANS - tr) / 30 + long_)
+    # (William, 2026-12-02: the pen's speed even, no burst over EVEN times its usual (the whole S whipped through its hook);
+    # Hoecken's pen on the rod clear of the collar's travel along it, else the collar runs into the pen's bracket)
+    vp = np.hypot(*np.diff(Ps, axis=1).transpose(2, 0, 1)); even = vp.max(1) / np.maximum(np.median(vp, 1), 1e-9)
+    collar = np.zeros(n)
+    if fam.f["chain"] == "Hoecken":
+        A_, C_ = Js[:, :, 1], Js[:, :, 2]; dd = np.hypot(*(C_ - A_).transpose(2, 0, 1)); u_ = (C_[:, 0] - A_[:, 0]) / np.maximum(dd[:, :1], 1e-9)
+        s_ = ((Ps[:, 0] - A_[:, 0]) * u_).sum(1)
+        collar = np.maximum(0, np.minimum(s_ - (dd.min(1) - COLLAR), dd.max(1) + COLLAR - s_))
+    pen = (np.maximum(0, span - MAXSPAN) + np.maximum(0, speed - MAXSPEED) / 10 + np.maximum(0, TRANS - tr) / 30 + long_
+           + np.maximum(0, even - EVEN) / 5 + 20 * collar + 0.05 * (collar > 0))
     cost = h + pen + 10 * (~ok) + 10 * small
     cost = np.where(np.isfinite(cost), cost, 99.0)
-    if detail: return cost, dict(h=h, span=span, speed=speed, trans=tr, long=L / shape.length, ok=ok, sweep=np.degrees(Xb[:, -1])), Xb
+    if detail: return cost, dict(h=h, span=span, speed=speed, trans=tr, long=L / shape.length, ok=ok, sweep=np.degrees(Xb[:, -1]), even=even, collar=collar), Xb
     return cost
 
 def bounds(fam, shape):

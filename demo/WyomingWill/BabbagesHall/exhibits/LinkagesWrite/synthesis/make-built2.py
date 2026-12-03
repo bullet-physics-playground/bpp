@@ -14,43 +14,20 @@ the fewest collisions over its sweep, then the fewest posts from the frame, by
 built.lua's own test. Each pen's planned path goes with it, for built.lua's check.
   python3 make-built2.py      (after judge.py)"""
 import os, json, math, itertools, numpy as np
-import families as FM, stacking2 as S2, linkage_synthesis as ls, letters as LT
+import frontier as FR
+import families as FM, stacking2 as S2, linkage_synthesis as ls, letters as LT, pieces as PC
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAMS = {f["label"]: f for f in FM.families()}
 PICKS = json.load(open(os.path.join(HERE, "judge-picks.json")))
 TU = json.load(open(os.path.join(HERE, "stacking_turns.json")))
-LINE = [json.loads(l) for l in open(os.path.join(HERE, "famfit", "line.jsonl")) if "Hoecken" in l][0]
-import fitfam as FF
-LINE_S = np.array(FF.SHAPES["line"], float)
 W, R = 0.04, 0.015                           # (built.lua's bar width, pin and post radius, in letter heights)
 NS = 90                                      # (samples over a sweep, for the collision test)
 
 def f5(x): return "%.5f" % x
 def pt(q): return "{" + f5(q[0]) + ", " + f5(q[1]) + "}"
 
-# ---------------------------------------------------------------- members
-def similarity(x, m, b, nj):
-    """a member's joints and pen moved by z -> m z + b (letter units as complex)"""
-    x = np.array(x, float); P = x[:2 * nj + 2].reshape(-1, 2); z = m * (P[:, 0] + 1j * P[:, 1]) + b
-    return np.r_[np.c_[z.real, z.imag].ravel(), x[-1]]
-
-def member(spec):
-    """(family record, x) of a line, fam or arc spec"""
-    if spec["kind"] == "line":
-        f = FAMS[LINE["family"]]; a, b = complex(*spec["a"]), complex(*spec["b"])
-        s0, s1 = complex(*LINE_S[0]), complex(*LINE_S[-1]); m = (b - a) / (s1 - s0)
-        return f, similarity(LINE["x"], m, a - m * s0, 3)
-    if spec["kind"] == "fam":
-        f = FAMS[spec["family"]]; x = np.array(spec["x"], float)
-        if spec.get("turned"):
-            c0 = complex(*spec["turned"]); nj = 3 if f["chain"] == "Hoecken" else f["nj"]
-            x = similarity(x, -1, 2 * c0, nj)                       # (half a turn about c0: z -> 2 c0 - z)
-        return f, x
-    if spec["kind"] == "arc":
-        P = np.array(spec["pts"], float); A = np.c_[2 * P, np.ones(len(P))]; s = np.linalg.lstsq(A, (P ** 2).sum(1), rcond=None)[0]
-        c = s[:2]; ang = np.unwrap(np.arctan2(P[:, 1] - c[1], P[:, 0] - c[0])); sw = ang[-1] - ang[0]
-        return FAMS["arm"], np.r_[c, P[0], P[0], sw]
-    raise ValueError(spec)
+# ---------------------------------------------------------------- members (pieces.py: laid on the letter, turned or mirrored)
+member = PC.member
 
 def trace(f, x, n=NS):
     fam = FM.make(f, n); Js, Ps, ok = fam.trace(np.array(x)[None])
@@ -94,8 +71,9 @@ def pin_layout(f, x):
     Js, Ps = trace(f, x); J0 = Js[0]; P0 = Ps[0]
     names = {k: ("crank" if k == f["input"] else f"l{k}") for k in range(len(L)) if k != g}
     bodies = {}
+    shared = {j for j in range(nj) if sum(j in l for l in L) >= 2}          # (a joint nothing else holds, as the arm's far end: no point to its bar)
     for k, nm in names.items():
-        idx = list(L[k]); pts_t = [Js[:, j] for j in idx]
+        idx = [j for j in L[k] if j in shared]; pts_t = [Js[:, j] for j in idx]
         if k == f["pen"]: pts_t.append(Ps)
         P0s = np.array([p[0] for p in pts_t]); E = mst(P0s)
         bodies[nm] = dict(pts=P0s, segs=[(pts_t[a], pts_t[b]) for a, b in E])
@@ -138,7 +116,8 @@ def hoecken_layout(f, x):
     u = (C - A) / np.hypot(*(C - A).T)[:, None]
     s = ((Ps - A) * u).sum(1); back = 0.03; reach = max(np.hypot(*(C - A).T).max(), s.max()) + 0.04
     back = max(back, -s.min() + 0.03)
-    rod = [(A - back * u, A + reach * u)]; crank = [(O, A)]; col = [(C - 0.03 * u, C + 0.03 * u)]
+    foot = A + s[0] * u                                     # (the pen's bracket, from the rod at foot out to the pen, clear of the collar's travel)
+    rod = [(A - back * u, A + reach * u)] + ([(foot, Ps)] if np.hypot(*(Ps[0] - foot[0])) > 1e-3 else []); crank = [(O, A)]; col = [(C - 0.03 * u, C + 0.03 * u)]
     best = None
     for cl, rl in ((1, 2), (2, 1)):
         for upc in (False, True):
@@ -149,7 +128,7 @@ def hoecken_layout(f, x):
                 sc = (count(links, verts, 2), upc + ups, cl)
                 if best is None or sc[:2] < best[0][:2]: best = (sc, cl, rl, upc, ups)
     (ncol, _, _), cl, rl, upc, ups = best
-    return dict(kind="hoecken", links=2, collisions=ncol, O=O[0], A=A[0], C=C[0], pen=dict(p=Ps[0]), path=Ps,
+    return dict(kind="hoecken", links=2, collisions=ncol, O=O[0], A=A[0], C=C[0], pen=dict(p=Ps[0]), foot=foot[0], path=Ps,
                 sweep=float(x[-1]), crank_layer=cl, rod_layer=rl, up=upc, shaft_up=ups, back=back, reach=reach)
 
 def exhibit_layout(spec):
@@ -165,12 +144,17 @@ def exhibit_layout(spec):
         hl += [(prev, prevpt, f"l5_{d}"), (f"l5_{d}", f"C{d}", f"l6_{d}"), (f"l6_{d}", f"G{d}", "ground")]
         prev, prevpt = f"l5_{d}", f"Q{d}"
     layers = r.get("layers", {}); up = r.get("up", {})
-    Pp = np.asarray(pts[pp]); idx = [(i + k) % S2.NT for k in range(r["sweep"] + 1)]
-    mech = ls.unpack(np.array(z["params"]), D)
-    return dict(kind="pin", links=r["links"], collisions=r["collisions"], k=int(mech.k),
-                bodies=[dict(name=n, layer=layers.get(n, 0), pts=np.array([P[q] for q in qs])) for n, qs in bl],
-                hinges=[dict(a=a, p=P[q], b=b, up=(b == "ground" and bool(up.get(a)))) for a, q, b in hl],
-                pen=dict(body=prev, p=P[pp]), path=Pp[idx], sweep=None, sweep_deg=360 * r["sweep"] / S2.NT)
+    # (a closed loop, as the D's one four-bar: the whole turn, back to where it started; William: D1 must close)
+    w = LT.walk(z["strokes"])
+    closed = all(np.hypot(*(np.array(q[0]) - np.array(q[-1]))) < 1e-6 for q in z["strokes"]) or \
+             (len(z["strokes"]) > 1 and np.hypot(*(np.array(w[0]) - np.array(w[len(w) // 2]))) > 1e-6 and FR._loop(z["strokes"]))
+    n = S2.NT if closed else r["sweep"]
+    Pp = np.asarray(pts[pp]); idx = [(i + k) % S2.NT for k in range(n + 1)]
+    mech = ls.unpack(np.array(z["params"]), D); mv = lambda q: PC.move_pts(q, spec)
+    return dict(kind="pin", links=r["links"], collisions=r["collisions"], k=int(mech.k) * (-1 if PC.moves(spec)[2] else 1),
+                bodies=[dict(name=n_, layer=layers.get(n_, 0), pts=mv(np.array([P[q] for q in qs]))) for n_, qs in bl],
+                hinges=[dict(a=a, p=mv(P[q]), b=b, up=(b == "ground" and bool(up.get(a)))) for a, q, b in hl],
+                pen=dict(body=prev, p=mv(P[pp])), path=mv(Pp[idx]), sweep=None, sweep_deg=360 * n / S2.NT)
 
 def layout(spec):
     if spec["kind"] == "exhibit": return exhibit_layout(spec)
@@ -191,7 +175,7 @@ def lua_linkage(Lk):
     else:
         s.append(f"        O = {pt(Lk['O'])}, A = {pt(Lk['A'])}, C = {pt(Lk['C'])}, crank_layer = {Lk['crank_layer']}, rod_layer = {Lk['rod_layer']},"
                  f" up = {'true' if Lk['up'] else 'false'}, shaft_up = {'true' if Lk['shaft_up'] else 'false'}, back = {f5(Lk['back'])}, reach = {f5(Lk['reach'])},")
-        s.append(f"        pen = {{ body = \"rod\", p = {pt(Lk['pen']['p'])},")
+        s.append(f"        pen = {{ body = \"rod\", p = {pt(Lk['pen']['p'])}, foot = {pt(Lk['foot'])},")
     s.append("          stroke = { " + ", ".join(pt(q) for q in path) + " } },")
     s.append("       },")
     return s
