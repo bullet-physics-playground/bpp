@@ -626,6 +626,104 @@ finely as these); the picks through the build check (`stacking2.py`) and
 into `built.lua`; and a pen lift between strokes, which writing a whole
 word needs (item 5).
 
+### The alphabet of linkages' way (2026-12-03)
+
+William asked for the capitals' newer analysis (HANDOFF §7, the alphabet
+of linkages) on the same cursive letters: the families instead of the old
+exhibit's one chain, the pen one way over its piece instead of out and
+back, the judge's two levels instead of three tolerances.
+
+**The pieces and the fits** (`../synthesis/curfit.py`). The same tree of
+274 pieces. Each is fitted as `fitfam.py` fits a capital's stroke, with
+its rules: one crank turning at least half a turn, the pen one way, its
+path at most 1.15 times the piece's, reach 2.5 l heights, the pen's
+speed even, Hoecken's pen clear of its collar. Fitting all 24 families
+to every piece would have taken about 100 hours here, so it ran in two
+stages (William's choice). First the screening families, Hoecken's
+slider, the four-bar (pen on the coupler) and the arm, on every piece:
+822 fits, 2.3 hours on two cores. Then the three six-bars with the least
+median error over the capitals' curves (Watt I, driven binary, pen on
+binary (1) and (2); Stephenson I, driven ternary, pen on binary (2)),
+only where one could change a most exact pick: a piece still above 0.6%
+and the nodes above it, and any node above two or more picked pieces
+(76 nodes, 228 fits, 2.5 hours). Watt's linkage is offered on any piece
+within 2% of its chord; the old exhibit's pens (the old search's, cur2)
+stay as level-1 candidates, as for the capitals.
+
+**The judge** (`../synthesis/curjudge.py`). A drawing is a cut through
+the letter's tree, each piece by one linkage taking its turn. The
+capitals' rules and numbers: curves within 7% at level 1; the font's own
+straight strokes (the lead-ins of i, u, v, y, the t's cross) bend at
+most 1.2% and sit within 2%; seams at most 1% where a halving joins two
+pens (a smooth run), 2% at a cusp. Level 1, fewest linkages: the fewest
+pens, then the fewest moving parts, Watt's lines at a tie. Level 2, most
+exact: the families only, the least error (below 0.6% all counts as
+exact), then the fewest parts. And the whole letter by one linkage, where
+the letter is one stroke.
+
+| letter | 1: fewest linkages | 2: most exact | whole, one linkage |
+|---|---|---|---|
+| a | 2 (8' a), 8 parts, 6.3% | 3 (H H H), 9 parts, 0.5% | 9.8% (fails) |
+| b | 3 (H H a), 7 parts, 4.1% | 5 (6 H H H H), 17 parts, 0.6% | 16.3% (fails) |
+| c | 1 (H), 3 parts, 1.9% | 3 (4 H H), 9 parts, 0.3% | 1.6% |
+| d | 2 (4 a), 4 parts, 5.7% | 5 (H H H H H), 15 parts, 0.5% | two or more strokes |
+| e | 1 (4), 3 parts, 1.6% | 3 (H H H), 9 parts, 0.3% | 1.1% |
+| f | 3 (4 H H), 9 parts, 5.9% | 5 (4 H H H H), 15 parts, 0.6% | 29.9% (fails) |
+| g | 3 (H H a), 7 parts, 3.6% | 4 (H H H H), 12 parts, 0.5% | two or more strokes |
+| h | 4 (4 H H H), 12 parts, 3.1% | 6 (6 H H H H H), 20 parts, 0.6% | two or more strokes |
+| i | 2 (4 a), 4 parts, 5.5% | 3 (H H a), 7 parts, 0.6% | two or more strokes |
+| j | 3 (H H a), 7 parts, 3.4% | 6 (4 H H H H a), 16 parts, 0.6% | two or more strokes |
+| k | 4 (4 4 H a), 10 parts, 6.1% | 6 (6 H H H H H), 20 parts, 0.6% | two or more strokes |
+| l | 2 (4 H), 6 parts, 1.5% | 4 (H H H H), 12 parts, 0.9% | 17.0% (fails) |
+| m | 4 (H H H a), 10 parts, 5.1% | 5 (4 H H H H), 15 parts, 0.6% | two or more strokes |
+| n | 3 (H H H), 9 parts, 1.1% | 4 (4 H H H), 12 parts, 0.6% | two or more strokes |
+| o | 1 (6), 5 parts, 5.8% | 3 (H H H), 9 parts, 0.5% | 5.8% |
+| p | 3 (4 H a), 7 parts, 2.8% | 5 (4 H H H H), 15 parts, 0.7% | two or more strokes |
+| q | 3 (4 H a), 7 parts, 3.0% | 6 (4 H H H H H), 18 parts, 0.6% | two or more strokes |
+| r | 2 (H W), 6 parts, 4.1% | 4 (H H H H), 12 parts, 0.4% | 10.1% (fails) |
+| s | 2 (4 H), 6 parts, 3.2% | 4 (H H H H), 12 parts, 0.3% | two or more strokes |
+| t | 3 (H W W), 9 parts, 2.7% | 4 (H H H H), 12 parts, 0.5% | two or more strokes |
+| u | 2 (4 a), 4 parts, 4.9% | 3 (H H H), 9 parts, 0.4% | two or more strokes |
+| v | 2 (4 a), 4 parts, 5.1% | 3 (H H H), 9 parts, 0.5% | two or more strokes |
+| w | 3 (H a a), 5 parts, 4.0% | 3 (H H H), 9 parts, 0.4% | two or more strokes |
+| x | 2 (4 6), 8 parts, 6.2% | 4 (H H H H), 12 parts, 0.6% | two or more strokes |
+| y | 3 (4 H H), 9 parts, 4.9% | 6 (4 H H H H H), 18 parts, 0.6% | two or more strokes |
+| z | 2 (4 a), 4 parts, 5.4% | 3 (6 H H), 11 parts, 0.7% | 20.8% (fails) |
+
+(H Hoecken's slider, 4 four-bar, 6 six-bar, a arm, W Watt's linkage, 8' the
+old exhibit's eight-bar. Errors in % of the l's height.)
+
+![The cursive letters judged: level 1, level 2, and the whole letter by one linkage; each linkage in its family's colour, the old exhibit's dashed; red where it fails.](../synthesis/fig-curjudge.png)
+
+**The findings:**
+
+- **Far fewer parts than the old exhibit's way, and closer.** Level 1:
+  65 linkages, 173 moving parts, every letter within 6.3% (median 4.1%);
+  the old way at sloppy (8%) used 80 pens and 306 moving parts. Level 2:
+  110 linkages, 334 moving parts, every letter within 0.94% (median
+  0.55%; only l, p, z above 0.6%); the old way at very good (2%) used 161
+  pens and 595 moving parts. The one-way pen is what does it: a coupler
+  curve drawn out and back makes a fat loop of a thin hook, so the old
+  search had to halve pieces down to their bends.
+- **Hoecken's slider again.** 96 of the 110 linkages at level 2 are
+  Hoecken's (8 four-bars, 4 six-bars, 2 arms); at level 1 the mix is
+  wider (28 Hoecken's, 16 four-bars, 15 arms, 3 Watt's lines, 2 six-bars,
+  one old eight-bar), as the capitals' level 1 means it to be.
+- **Three letters whole by one linkage:** the c (one Hoecken's slider,
+  1.9%, or one six-bar, 1.6%), the e (one four-bar, 1.6%; one six-bar,
+  1.1%) and the o (one Watt I six-bar, 5.8%: level 1). Every other
+  one-stroke letter is 9.8% (a) to 30% (f) off as one linkage: a loop
+  that crosses itself (b, f, l) is beyond one crank's coupler curve, as
+  the capitals' corners were.
+- **Six-bars helped six letters a little:** b, h, k, z at level 2 (a
+  linkage fewer, or under the floor), and o, x at level 1 (one or two
+  linkages fewer). They are on a short list of pieces only (William's
+  choice for time); the other 21 six-bars were not tried on cursive.
+
+Not yet done: the picks laid out and played in bpp (make-built2.py and
+built.lua for cursive), the dots and crosses joined in (pen lifts: here
+each is its own linkage), and words.
+
 ## 7. The story
 
 For the hall, the ways make one arc:
@@ -673,3 +771,4 @@ In this folder (`exhibits/LinkagesWrite/study/`):
 | `figs_fourier.py`, `figs_kempe.py` | the figures |
 | `../synthesis/cursive.py`, `cursive_search.py`, `cursive_pick.py` | cursive the exhibit's way (§6): the letters (Hershey scripts), the tree of pieces and its search (`cur2.tar.xz`, a line a node), the picks (`cursive.json`) |
 | `figs_cursive.py`, `cursive-check.py` | its figure; every pick played in bpp |
+| `../synthesis/curfit.py`, `curjudge.py` | cursive the alphabet of linkages' way (§6): every piece fitted with the families (`curfit/`, a line a piece and family), and the two levels judged (`curjudge.md`, `fig-curjudge.png`, `curjudge-picks.json`) |

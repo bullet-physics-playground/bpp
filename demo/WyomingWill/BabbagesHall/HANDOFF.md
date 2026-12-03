@@ -114,6 +114,7 @@ git push
 | `exhibits/LinkagesWrite/manual/make-figures.py` | Its manual's figures: a linkage's anatomy, the alphabet at each setting |
 | `exhibits/LinkagesWrite/study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
 | `exhibits/LinkagesWrite/built.lua`, `synthesis/make-built.py` | The letters built as real parts, collisions marked and named; it starts with the linkages taking turns, one at a time, straight pens (`synthesis/stacking_turns.py`); Tab for the older all-at-once builds (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
+| `exhibits/LinkagesWrite/synthesis/curfit.py`, `curjudge.py` | Cursive the alphabet of linkages' way: every piece of the cursive tree fitted with the families (`curfit/`), the two levels judged (`curjudge.md`, `fig-curjudge.png`, `curjudge-picks.json`) |
 | `exhibits/LinkagesWrite/make-legend.py`, `legend/` | The alphabet's families: each one's name, colour and line (`legend/families.lua`, read by `built.lua`) and the legend's pictures |
 | `exhibits/WritingCam/source/` | William's writing-cam code as he sent it (sources and data only; `New2D/V3` made the printed Daisy cam; `paper` moves the sheet) |
 | `exhibits/LinkagesWrite/synthesis/onecrank_stack.py`, `make-onecrank-built.py` | The study's one-crank linkages built the same way; `BU_FILE=onecrank-built-data.lua BU_SET="X 1" bpp built.lua` to watch |
@@ -1808,9 +1809,37 @@ there, in `release/`, or on the path; or set `BPP`.
     shows round the black ink. Asked why "the arm": step 1's name for the
     family whose pen is on the crank itself; renaming it "the crank" is
     open, his call.
-    **After that, in no set order:** the hall exhibit
-    (`linkages-write.lua`) moved to the two levels; cursive the same way;
-    William's list below. Also open: a level-1 S by one linkage needs a
+  - **Cursive the same way, steps 2 and 3 (done, 2026-12-03; William
+    chose it before the hall exhibit; STUDY §6, "The alphabet of
+    linkages' way").** The same Hershey letters and tree of 274 pieces
+    (`cur2.tar.xz`), each piece fitted one way under fitfam.py's rules
+    (`synthesis/curfit.py`, into `curfit/`). All 24 families on every
+    piece was about 100 hours, so (William's choice) Hoecken's slider,
+    the four-bar and the arm on every piece (822 fits, 2.3 hours), then
+    three six-bars (the best on the capitals' curves) only where one
+    could change a most exact pick (228 fits, 2.5 hours). Watt's linkage
+    on pieces within 2% of their chord; the old exhibit's pens kept as
+    level-1 candidates (William: yes, as for the capitals).
+    `synthesis/curjudge.py` judges every cut of each tree by the
+    capitals' rules (curves 7%; the font's straight strokes bend 1.2%,
+    placed 2%; seams 1% at a halving, 2% at a cusp; floor 0.6%):
+    `curjudge.md`, `fig-curjudge.png`, `curjudge-picks.json`. **Level 1:
+    65 linkages, 173 moving parts, all within 6.3%; level 2: 110
+    linkages, 334 moving parts, all within 0.94% (median 0.55%).** The
+    old exhibit's way: 80 pens, 306 moving parts at 8%; 161 pens, 595 at
+    2%. The one-way pen does it (out and back, a coupler curve draws a
+    fat loop). Hoecken's slider is 96 of level 2's 110; level 1 mixes
+    Hoecken's, four-bars, arms, Watt's (the t's cross and lead-in, the r's lead-in),
+    two six-bars and one old eight-bar (the a's bowl). **Whole by one
+    linkage: c (1.9%), e (1.6%), o (one Watt I six-bar, 5.8%)**; the other
+    one-stroke letters 9.8-30% (a loop crossing itself is beyond one
+    coupler curve). Six-bars changed b, h, k, z (level 2) and o, x (level
+    1). Not done: the other 21 six-bars on cursive; the picks laid out
+    and played in bpp (`make-built2.py`, `built.lua`); dots and crosses
+    joined (pen lifts); words. Not yet seen by William.
+    **After that, in no set order:** cursive in `built.lua` (step 4 for
+    cursive); the hall exhibit (`linkages-write.lua`) moved to the two
+    levels; William's list below. Also open: a level-1 S by one linkage needs a
     linkage whose pen moves evenly (one Hoecken can't: 32% off).
   - **How to rerun (each a few minutes):** `python3 judge.py A B ... Z`
     (about 15 minutes with the Watt's twins) writes judge.md,
@@ -2110,7 +2139,7 @@ there, in `release/`, or on the path; or set `BPP`.
 > test-harness, and read demo/WyomingWill/BabbagesHall/HANDOFF.md, then
 > MACHINES.md and README.md there. Build bpp as described, run
 > tools/check-all.sh, and continue with HANDOFF.md section 7: the
-> alphabet of linkages, after step 5 (each family its colour and name in
-> built.lua, and a legend): what William said when he saw it, then the
-> next step he chooses. Deliver each step as a patch on test-harness,
+> alphabet of linkages, after cursive the same way (steps 2 and 3:
+> curjudge.md, fig-curjudge.png): what William said when he saw it,
+> then the next step he chooses. Deliver each step as a patch on test-harness,
 > with its documents and PDFs, and the git commands.

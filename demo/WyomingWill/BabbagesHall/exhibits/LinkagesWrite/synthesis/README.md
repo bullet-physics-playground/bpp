@@ -93,6 +93,14 @@ bpp a dyad snapped to its other assembly halfway round (`../FINDINGS.md`).
   with each (`fitfam.py SHAPE`, into `famfit/`), and the table
   (`famtable.py` -> `famtable.md`, `fig-famfit.png`). In bpp:
   `../study/families-check.py`.
+- `curfit.py`, `curjudge.py` (2026-12-03): **cursive the alphabet of
+  linkages' way** (HANDOFF §7). The cursive tree's 274 pieces fitted
+  with the families, one way, under `fitfam.py`'s rules (`curfit.py`:
+  Hoecken's slider, the four-bar and the arm on every piece; `SIX=1`, three
+  six-bars where they could change a most exact pick; into `curfit/`),
+  and the two levels chosen by the capitals' judge over every cut of the
+  tree (`curjudge.py` -> `curjudge.md`, `fig-curjudge.png`,
+  `curjudge-picks.json`). The findings in `../study/STUDY.md` §6.
 
 ## Again
 
@@ -104,6 +112,8 @@ and for the cursive letters
 
     tar xJf cur2.tar.xz && python3 cursive_pick.py     # -> cursive.json, and the table
     GENS=120 MAXDEPTH=3 python3 cursive_search.py a b  # (to search again: about 10 nodes a letter, a minute each)
+    python3 curjudge.py                                # -> the alphabet of linkages' way: curjudge.md (14 minutes; with cur2/ out)
+    python3 curfit.py; python3 curjudge.py; SIX=1 python3 curfit.py; python3 curjudge.py   # (to fit again: about 5 hours on 2 cores)
 
 or, to search the capitals again from nothing, `THREADS=16 ./search.sh` (hours on 2
 cores), then the last two lines.
