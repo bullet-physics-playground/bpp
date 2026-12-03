@@ -15,19 +15,26 @@
 -- Each crank turns only as far as its pen needs: from where its stroke
 -- starts to where it ends (less what earlier linkages drew), not out and
 -- back. Posts stand on the floor where they can.
---   bpp built.lua           to watch (BU_SET="H 3", BU_MODE=turns|straight|bent|shaped, BU_SPEED=10,
---                            BU_FILE=onecrank-built-data.lua: the one-crank linkages, several pens on one linkage);
+-- THE ALPHABET OF LINKAGES (the default, alphabet-built-data.lua, 2026-12-02): two levels, 1 the
+-- fewest linkages and 2 the most exact (synthesis/judge.py, make-built2.py); lines by Hoecken's
+-- slider (a crank, a rod on its pin sliding through a collar that swivels on a post), arcs by an
+-- arm, bowls by the families, and a few of the exhibit's old linkages.
+--   bpp built.lua           to watch (BU_SET="H 2", BU_MODE=turns|straight|bent|shaped, BU_SPEED=10,
+--                            BU_FILE=built-data.lua: the exhibit's three levels; onecrank-built-data.lua: the
+--                            one-crank linkages, several pens on one linkage);
 --   bpp -f built.lua -n N   the check without a window (BU_ALL=1: every letter; BU_LOG=file)
 local common = require "common"
 local DIR
-local DATA = os.getenv("BU_FILE") or "built-data.lua"     -- (or onecrank-built-data.lua: one linkage, several pens)
+local DATA = os.getenv("BU_FILE") or "alphabet-built-data.lua"     -- (or built-data.lua, onecrank-built-data.lua)
 for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/LinkagesWrite/" }) do
   local f = io.open(d .. DATA, "r")
   if f then f:close(); DIR = d; break end
 end
 assert(DIR, "built.lua: can't find " .. DATA .. " (synthesis/make-built.py, make-onecrank-built.py make them)")
 local BUILT = dofile(DIR .. DATA)
-local LEVELS = { "sloppy", "ok", "very good" }
+local LEVELS = BUILT.LEVELS or { "sloppy", "ok", "very good" }     -- (the alphabet: fewest linkages, most exact)
+local TOL = BUILT.TOL                                 -- (the alphabet: each pen against its planned path)
+BUILT.LEVELS, BUILT.TOL = nil, nil
 local CMH = 8.0                                       -- (the letter's height, cm)
 local W, R = 0.04 * CMH, 0.015 * CMH                 -- (a bar's width; a pin's, post's, pen's radius)
 local DY = 0.5                                        -- (a layer apart)
@@ -76,6 +83,7 @@ do
   -- (a start this data doesn't have: its first letter that has one, at its best level)
   if not (BUILT[S.letter] and BUILT[S.letter][S.level]) then
     local done = false
+    for lv = 3, 1, -1 do if not done and BUILT[S.letter] and BUILT[S.letter][lv] then S.level, done = lv, true end end   -- (the letter, at its best level here)
     for i = 0, 25 do local c = string.char(65 + i)
       for lv = 3, 1, -1 do if not done and BUILT[c] and BUILT[c][lv] then S.letter, S.level, done = c, lv, true end end
     end
@@ -114,12 +122,13 @@ local function build(letter, level, mode, turn)
     base[li] = #STROKES
     for pi, PEN in ipairs(P.pens or { P.pen }) do STROKES[#STROKES + 1] = PEN.stroke or SB.pens[li].stroke end
   end
+  local GUIDE = E.guide or STROKES                    -- (the alphabet: the letter itself, under the pens' paths)
   local x0, x1, y0, y1 = 1e9, -1e9, 1e9, -1e9
-  for _, st in ipairs(STROKES) do for _, q in ipairs(st) do x0, x1, y0, y1 = math.min(x0, q[1]), math.max(x1, q[1]), math.min(y0, q[2]), math.max(y1, q[2]) end end
+  for _, st in ipairs(GUIDE) do for _, q in ipairs(st) do x0, x1, y0, y1 = math.min(x0, q[1]), math.max(x1, q[1]), math.min(y0, q[2]), math.max(y1, q[2]) end end
   local bx, by = (x0 + x1) / 2, (y0 + y1) / 2
   B.bx, B.by = bx, by
   local function Wp(p) return CMH * (p[1] - bx), -CMH * (p[2] - by) end
-  for _, s in ipairs((turn or 1) == 1 and STROKES or {}) do        -- (in turns, drawn once, at the first)
+  for _, s in ipairs((turn or 1) == 1 and GUIDE or {}) do          -- (in turns, drawn once, at the first)
     for i = 1, #s - 1 do
       local xa, za = Wp(s[i]); local xb, zb = Wp(s[i + 1]); local dx, dz = xb - xa, zb - za; local len = math.sqrt(dx * dx + dz * dz)
       if len > 1e-4 then local c = keep(Cube(len + 0.4, 0.01, 0.4, 0)); c.collides = false; c.col = "#d9c9a3"
@@ -133,8 +142,80 @@ local function build(letter, level, mode, turn)
   local TOP = BOARD_T + DY * (J + K + 1)
   B.TOP = TOP
   local nb = 0
+  -- Hoecken's slider: the crank; the rod, hinged to its pin, sliding through the collar; the collar on
+  -- its post, free to turn (a btSliderConstraint along the rod, as William's Walkers/Hoecken_slider_parts.lua)
+  local function hoecken(P, j, col)
+    local yc, yr = yL(P.crank_layer), yL(P.rod_layer)
+    local Ox, Oz = Wp(P.O); local Ax, Az = Wp(P.A); local Cx, Cz = Wp(P.C); local Px, Pz = Wp(P.pen.p)
+    local ux, uz = Cx - Ax, Cz - Az; local LC = math.sqrt(ux * ux + uz * uz); ux, uz = ux / LC, uz / LC
+    local back, reach = CMH * P.back, CMH * P.reach
+    local m = RHO * math.max(back + reach, 0.5)          -- (every part as heavy as the rod: Bullet's joints go soft between very unequal bodies)
+    local function bar(name, x1, z1, x2, z2, y, colr)
+      local dx, dz = x2 - x1, z2 - z1; local len = math.sqrt(dx * dx + dz * dz); local cx, cz = (x1 + x2) / 2, (z1 + z2) / 2
+      local yaw = math.atan2(-dz, dx); local tr = btTransform(btQuaternion(AXIS, yaw), btVector3(cx, y, cz))
+      local I = m * math.max(len, 0.5) ^ 2 / 12
+      local b = btRigidBody(m, btDefaultMotionState(tr), btBoxShape(btVector3(len / 2, 0.15, W)), btVector3(I, I, I))
+      local o = Cube(0.02, 0.02, 0.02, 0); o.body = b; o.collides = false; add(o); o.trans = tr
+      b:setActivationState(4)
+      if os.getenv("BU_LOCK") ~= "0" then
+        pcall(function() b:setAngularFactor(btVector3(0, 1, 0)) end)
+        pcall(function() b:setLinearFactor(btVector3(1, 0, 1)) end)
+      end
+      local L = { body = b, y = y, c = { cx, cz }, yaw = yaw, name = j .. ":" .. name, pen = j, segs = {} }
+      function L.loc(x, z) return rot(-yaw, x - cx, z - cz) end
+      local lx1, lz1 = L.loc(x1, z1); local lx2, lz2 = L.loc(x2, z2)
+      L.segs[1] = { lx1, lz1, lx2, lz2 }
+      local e = add(Cube(len + W, 0.2, W, 0)); e.collides = false; e.col = colr
+      B.drawn[#B.drawn + 1] = { obj = e, body = b, mx = (lx1 + lx2) / 2, mz = (lz1 + lz2) / 2, a = math.atan2(-(lz2 - lz1), lx2 - lx1), y = y }
+      B.links[#B.links + 1] = L
+      return L
+    end
+    local crank = bar("crank", Ox, Oz, Ax, Az, yc, CRANK_COL)
+    local rod = bar("rod", Ax - back * ux, Az - back * uz, Ax + reach * ux, Az + reach * uz, yr, col)
+    local collar = bar("collar", Cx - 0.15 * ux, Cz - 0.15 * uz, Cx + 0.15 * ux, Cz + 0.15 * uz, yr, "#555555")       -- (short: the pin may pass within 3 mm of it)
+    local function hinge(a, b, x, z)
+      local pa
+      if a == nil then pa = btVector3(x, b.y, z) else local lx, lz = a.loc(x, z); pa = btVector3(lx, b.y - a.y, lz) end
+      local lx, lz = b.loc(x, z); local c = btHingeConstraint(a and a.body or anchor.body, b.body, pa, btVector3(lx, 0, lz), AXIS, AXIS)
+      v:addConstraint(c); B.cons[#B.cons + 1] = c
+      B.joints = B.joints or {}
+      local la = a and { a.loc(x, z) } or nil
+      B.joints[#B.joints + 1] = { a = a or { ground = true }, b = b, la = la, lb = { b.loc(x, z) }, fixed = { x, z },
+                                  name = (a and a.name or "post") .. "-" .. b.name .. " of linkage " .. j, worst = 0 }
+      return c
+    end
+    local crankH = hinge(nil, crank, Ox, Oz)
+    hinge(crank, rod, Ax, Az)
+    hinge(nil, collar, Cx, Cz)
+    do local bx, bz = collar.loc(Cx, Cz); local rx, rz = rod.loc(Cx, Cz)
+      local c = btSliderConstraint(collar.body, rod.body, btTransform(ident, btVector3(bx, 0, bz)), btTransform(ident, btVector3(rx, 0, rz)), true)
+      v:addConstraint(c); B.cons[#B.cons + 1] = c end
+    local slo, shi = BOARD_T - 3, yc; if P.shaft_up then slo, shi = yc, TOP end       -- (from under the table; or, the crank on top, down from its motor on the frame)
+    local sh = add(Cylinder(R, shi - slo, 0)); sh.collides = false; sh.col = "#111111"
+    sh.trans = btTransform(ZTOY, btVector3(Ox, (slo + shi) / 2, Oz))
+    B.verts[#B.verts + 1] = { kind = "shaft", fixed = { Ox, Oz }, lo = math.max(slo, BOARD_T), hi = shi, own = { [crank] = true }, li = j,
+                              name = "the shaft of linkage " .. j .. (P.shaft_up and " (from the frame)" or "") }
+    local lo, hi = BOARD_T, yr; if P.up then lo, hi = yr, TOP end
+    local po = add(Cylinder(R, hi - lo, 0)); po.collides = false; po.col = "#555555"
+    po.trans = btTransform(ZTOY, btVector3(Cx, (lo + hi) / 2, Cz))
+    B.verts[#B.verts + 1] = { kind = "post", fixed = { Cx, Cz }, lo = lo, hi = hi, own = { [collar] = true }, li = j,
+                              name = "the collar's post of linkage " .. j .. (P.up and " (from the frame)" or " (from the board)") }
+    local plo, phi = math.min(yc, yr), math.max(yc, yr)
+    local pin = add(Cylinder(R, phi - plo + 0.2, 0)); pin.collides = false; pin.col = "#9aa3ad"
+    B.verts[#B.verts + 1] = { kind = "pin", body = crank.body, l = { crank.loc(Ax, Az) }, lo = plo, hi = phi, own = { [crank] = true, [rod] = true }, li = j,
+                              name = "the crank pin of linkage " .. j, obj = pin, ymid = (plo + phi) / 2 }
+    local pj = base[j] + 1
+    local drop = add(Cylinder(R, yr - BOARD_T, 0)); drop.collides = false; drop.col = PEN_COL
+    local pl = { rod.loc(Px, Pz) }
+    B.verts[#B.verts + 1] = { kind = "pen", body = rod.body, l = pl, lo = BOARD_T, hi = yr, own = { [rod] = true }, li = j, pen = pj, name = "pen " .. pj, obj = drop, ymid = (yr + BOARD_T) / 2 }
+    local st = {}
+    for i, q in ipairs(STROKES[pj]) do local x, z = Wp(q); st[i] = { x, z } end
+    B.pens = B.pens or {}; B.pens[#B.pens + 1] = { body = rod.body, l = pl, path = {}, stroke = st }
+    B.cranks[#B.cranks + 1] = { h = crankH, k = P.k, body = crank.body }
+  end
   for j, P in ipairs(E.pens) do
-   if not turn or j == turn then
+   if (not turn or j == turn) and P.kind == "hoecken" then hoecken(P, j, LINK_COL[(j - 1) % #LINK_COL + 1])
+   elseif not turn or j == turn then
     local col = LINK_COL[(j - 1) % #LINK_COL + 1]
     local bodies = { ground = { ground = true, body = anchor.body } }
     for _, bd in ipairs(P.bodies) do
@@ -265,7 +346,7 @@ local function build(letter, level, mode, turn)
   -- (the frame overhead, that the posts "from the frame" hang from: a beam from each such post's top,
   -- back to a crossbeam on two legs at the board's back corners; all above every moving part)
   local ups = {}
-  for _, e in ipairs(B.verts) do if e.kind == "post" and e.hi >= B.TOP - 1e-6 then ups[#ups + 1] = e.fixed end end
+  for _, e in ipairs(B.verts) do if (e.kind == "post" or e.kind == "shaft") and e.hi >= B.TOP - 1e-6 then ups[#ups + 1] = e.fixed end end
   if #ups > 0 then
     local FR, ZB, XE = "#555555", -21.5, 21.5
     local function beam(x1, z1, x2, z2)
@@ -282,7 +363,7 @@ local function build(letter, level, mode, turn)
   end
   B.exempt = {}
   for i, e in ipairs(B.verts) do for k2, f in ipairs(B.verts) do
-    if k2 > i and e.kind == "pin" and f.kind == "pin" then
+    if k2 > i and (e.kind == "pin" or e.kind == "pen") and (f.kind == "pin" or f.kind == "pen") and e.body and f.body then      -- (a pen at a pin of its link: one stud)
       local share = false; for L in pairs(e.own) do if f.own[L] then share = true end end
       if share then
         local ex, ez = worldXZ(e.body, e.l[1], e.l[2]); local fx, fz = worldXZ(f.body, f.l[1], f.l[2])
@@ -294,7 +375,9 @@ local function build(letter, level, mode, turn)
   B.dir = (B.cranks[1].k >= 0 and 1 or -1)
   B.W = -2 * math.pi / PERIOD * B.dir
   if turn then
-    print(string.format("  built %s, %s, turns: linkage %d of %d, %d links in %d layers, its pen straight", letter, LEVELS[level], turn, #E.pens, K, K))
+    if turn == 1 and BUILT[letter][level].name then say(string.format("  %s, %s: %s", letter, LEVELS[level], BUILT[letter][level].name)) end
+    print(string.format("  built %s, %s, turns: linkage %d of %d (%s), %d links in %d layers, its pen straight", letter, LEVELS[level], turn, #E.pens,
+      E.pens[turn].kind == "hoecken" and "Hoecken's slider" or "pin-jointed", K, K))
   else
   print(string.format("  built %s, %s, %s pens: %d linkages, %d links in %d layers%s", letter, LEVELS[level], mode, #E.pens, K, K,
     bent and string.format(", %d foot layers", J) or ""))
@@ -455,7 +538,7 @@ v:preSim(function()
     if stuck then say(string.format("  STUCK: %s %s (%s): the crank stopped at %.0f deg", B.letter, LEVELS[B.level], B.mode, math.deg(math.abs(master.turned)))) end
     local wj
     for _, J in ipairs(B.joints or {}) do if not wj or J.worst > wj.worst then wj = J end end
-    local tol = ({ 0.08, 0.04, 0.02 })[B.level] + 0.01
+    local tol = TOL or (({ 0.08, 0.04, 0.02 })[B.level] + 0.01)
     if B.turn then
       -- (one linkage's turn done: its tally into the letter's, then the next linkage, or the letter's result)
       local P = B.E.pens[B.turn]
@@ -514,7 +597,7 @@ pcall(function() v:setHelpText(table.concat({
   "brackets on their links (bent: an arm of the link, a drop, a foot under the links, a tip;",
   "straight where nothing is in the way). Grey overhead: the frame some posts hang from. Gold: the cranks. Black: what each pen draws, over",
   "its stroke (tan). Red: a collision, where it happened; the console names each.",
-  "KEYS: A-Z a letter; 1 2 3 sloppy, ok, very good; Tab: turns, then all at once: straight pens, bent pens,",
-  "bent pens and bent links; Space again. The speed slider (Parameters): physics steps a frame." }, "\n")) end)
+  "KEYS: A-Z a letter; 1 2: fewest linkages, most exact (BU_FILE=built-data.lua: 1 2 3 sloppy, ok, very good; Tab: turns, then all at once: straight pens, bent pens,",
+  "bent pens and bent links); Space again. The speed slider (Parameters): physics steps a frame." }, "\n")) end)
 if not nextAll() then start() end
 common.setCamera(btVector3(0, 20, 27), btVector3(0, 3.5, 0))

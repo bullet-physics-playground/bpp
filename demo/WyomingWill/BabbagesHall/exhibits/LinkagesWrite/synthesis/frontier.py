@@ -86,7 +86,7 @@ def exhibit(c):
                      (len(z["strokes"]) > 1 and np.hypot(*(np.array(w[0]) - np.array(w[len(w) // 2]))) > 1e-6 and _loop(z["strokes"]))
             n = S2.NT if closed else r["sweep"] + 1
             idx = [(r["start"] + k) % S2.NT for k in range(n)] + ([r["start"]] if closed else [])
-            path = P[idx]; pens.append((shape_error(path, z["strokes"]), path, z["strokes"])); parts += 3 + 2 * z["D"]
+            path = P[idx]; pens.append((shape_error(path, z["strokes"]), path, z["strokes"], dict(kind="exhibit", letter=c, level=lv, index=li))); parts += 3 + 2 * z["D"]
         out.append(dict(name=f"the exhibit, {L}", parts=parts, pens=pens))
     return out
 
@@ -116,16 +116,16 @@ def piece_by_family(shape, r):
     """a fitted member drawn and judged by shape: (parts, (shape, placement), path, strokes)"""
     f = FAMS[r["family"]]; fam = FM.make(f, 480); Js, Ps, ok = fam.trace(np.array(r["x"])[None])
     path = Ps[0]; strokes = [FF.SHAPES[shape]]
-    return PARTS[f["chain"]], shape_error(path, strokes), path, strokes, r["family"]
+    return PARTS[f["chain"]], shape_error(path, strokes), path, strokes, r["family"], dict(kind="fam", family=r["family"], x=r["x"])
 
 def line_piece(a, b):
     """a line by Hoecken's slider, its error as the line's length (0.04% of it, the half-turn member: below the floor)"""
     L = math.hypot(b[0] - a[0], b[1] - a[1])
     ink = np.array(a, float) + np.linspace(0, 1, 60)[:, None] * (np.array(b, float) - np.array(a, float))      # (dense: a crossing in its middle is on its ink, as X's)
-    return 3, (0.000378 * L, 0.0), ink, [[list(a), list(b)]], "Hoecken's slider (line)"
+    return 3, (0.000378 * L, 0.0), ink, [[list(a), list(b)]], "Hoecken's slider (line)", dict(kind="line", a=list(map(float, a)), b=list(map(float, b)))
 
 def arc_piece(pts):
-    return 1, (0.0, 0.0), np.array(pts, float), [pts], "arm (arc)"
+    return 1, (0.0, 0.0), np.array(pts, float), [pts], "arm (arc)", dict(kind="arc", pts=[list(map(float, q)) for q in pts])
 
 def combos(c):
     """drawings made of family pieces: [(name, [pieces])]"""
@@ -166,7 +166,7 @@ def combos(c):
             for b in hb:
                 if t[4] == b[4]: D.append((f"two halves by {t[4]}", [t, b]))
         for p in best_of("S whole"): D.append((f"the whole S, one linkage: {p[4]}", [p]))
-    return [dict(name=n, parts=sum(p[0] for p in ps), pens=[(p[1], p[2], p[3]) for p in ps]) for n, ps in D]
+    return [dict(name=n, parts=sum(p[0] for p in ps), pens=[(p[1], p[2], p[3], p[5]) for p in ps]) for n, ps in D]
 
 def score(d):
     e = max(max(p[0][0] for p in d["pens"]), FLOOR)
@@ -213,7 +213,7 @@ if __name__ == "__main__":
         ax.set_title(f"{c}: grey the exhibit's picks, blue the families' (filled: on the frontier), purple one-crank (old measure)", fontsize=8)
         for ax2, d, lab in ((row[1], pf, "fewest"), (row[2], pe, "most exact")):
             for s in LT.LETTERS[c]: S = np.array(s); ax2.plot(S[:, 0], S[:, 1], color="0.85", lw=6)
-            for k, (e, path, st) in enumerate(d["pens"]):
+            for k, (e, path, st, *_) in enumerate(d["pens"]):
                 if path is not None: ax2.plot(path[:, 0], path[:, 1], lw=1.4, color=plt.cm.tab10(k % 10))
             ax2.set_title(f"{lab}: {d['name']}\n{d['parts']} parts, {100 * d['err']:.2f}%", fontsize=7); ax2.set_aspect("equal"); ax2.axis("off")
     plt.tight_layout(); plt.savefig(os.path.join(HERE, "fig-frontier.png"), dpi=95)

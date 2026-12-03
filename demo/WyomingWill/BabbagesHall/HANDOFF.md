@@ -1687,10 +1687,32 @@ there, in `release/`, or on the path; or set `BPP`.
     lines at both levels. Long lines running into a curve (U's, J's
     stems) stay counted as curve: William keeps the one-Hoecken J (fine)
     and U ("somewhat off, but looks reasonably like a U").
-    Then **Step 4:** build
-    the result into `built.lua`, taking turns, every letter checked in
-    bpp; each family its colour and name, said as each linkage takes its
-    turn, and a legend. Cursive after.
+  - **Step 4, built (2026-12-02):** `built.lua` now opens the alphabet
+    (`alphabet-built-data.lua`, keys 1 fewest linkages, 2 most exact;
+    `BU_FILE=built-data.lua` the exhibit's three levels as before). The
+    judge writes each pick's linkages to `synthesis/judge-picks.json`;
+    `synthesis/make-built2.py` lays them out: a line is
+    `famfit/line.jsonl`'s Hoecken member laid on it; layers and posts
+    for each new pin-jointed linkage from every order tried against
+    built.lua's own collision test; Hoecken's crank below or above its
+    rod, its collar's post from the floor or the frame, and, the crank on
+    top, its shaft down from a motor on the frame (the S's halves: the
+    rod passes over the shaft, the pen over the crank). Hoecken's slider
+    in bpp: crank, rod on its pin, a short collar on a post, the rod
+    through it (btSliderConstraint), every part as heavy as the rod. Each
+    pen is checked against its planned path, within 3% (the exhibit
+    allowed its level plus 1%). `BU_ALL=1`: **51 of 52 pass, no
+    collisions anywhere**; Hoecken lines and arms within 0.1-0.8%, the
+    old exhibit four-bars to 2.0%. **The failure: the whole S by one
+    Hoecken** (fewest): kinematically right, but 23% of the S (its bottom
+    hook) falls in 10 degrees of crank, its pen 16 times its usual speed
+    where the crank pin passes 3 mm from the collar; bpp lags (18.5%;
+    2.4% turning four times slower with steps four times finer). Refit
+    with the speed held: 6.0% at 5 crank lengths a radian (still 8.8
+    times its usual speed; bpp 10.8%), 17.9% at 3. Asked William (two
+    arms for the S's fewest instead, or keep it and slow its crank).
+    Still to do: each family its colour and name, said as each linkage
+    takes its turn, and a legend. Cursive after.
   - **William's list (for later):** (1) sometimes several linkages may
     draw a letter at once, each driven on its own, collisions not a
     concern; (2) show how a linkage is built up, top down or bottom up;

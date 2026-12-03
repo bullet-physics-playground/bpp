@@ -150,7 +150,9 @@ def symmetric_S(cands):
     for r in FR.fits("S top half"):
         f = FR.FAMS[r["family"]]; fam = FM.make(f, 120); path = fam.trace(np.array(r["x"])[None])[1][0]
         c0 = np.array([0.32, 0.5]); turned = 2 * c0 - path                     # (the half a turn: point symmetry)
-        out.append(dict(name=f"two halves, one linkage turned: {r['family']}", parts=2 * FR.PARTS[f["chain"]], ink=[path, turned], sym=True))
+        sp = dict(kind="fam", family=r["family"], x=r["x"])
+        out.append(dict(name=f"two halves, one linkage turned: {r['family']}", parts=2 * FR.PARTS[f["chain"]], ink=[path, turned], sym=True,
+                        specs=[sp, dict(sp, turned=c0.tolist())]))
     return out
 
 # (all 26, 2026-12-02: each letter's curves by the shapes fitted to them, and the letter whole by one linkage where it is one stroke)
@@ -178,7 +180,7 @@ def general(c):
                 if s1 < (b - a) @ u - 1e-6 and s2 > 1e-6:
                     lines[i] = (tuple(a + t[0] * u), tuple(a + t[-1] * u)); lines[k] = None
     lines = [l for l in lines if l is not None]
-    def pack(name, ps): out.append(dict(name=name, parts=sum(p[0] for p in ps), ink=[p[2] for p in ps], sym=True))
+    def pack(name, ps): out.append(dict(name=name, parts=sum(p[0] for p in ps), ink=[p[2] for p in ps], sym=True, specs=[p[5] for p in ps]))
     def circular(cv):
         P = np.array(cv); A = np.c_[2 * P, np.ones(len(P))]; x = np.linalg.lstsq(A, (P ** 2).sum(1), rcond=None)[0]
         return np.abs(np.hypot(*(P - x[:2]).T) - math.sqrt(x[2] + x[:2] @ x[:2])).max() < 1e-3
@@ -195,16 +197,16 @@ def general(c):
             ls = rest(); pack(f"{len(ls)} Hoecken lines, curves by {f}", hl(ls) + [FR.piece_by_family(sh, per[sh][f]) for sh in shapes])
     if c in WHOLE:
         for r in FR.fits(WHOLE[c]):
-            p = FR.piece_by_family(WHOLE[c], r); out.append(dict(name=f"the whole {c}, one linkage: {r['family']}", parts=p[0], ink=[p[2]], sym=True, whole=True))
+            p = FR.piece_by_family(WHOLE[c], r); out.append(dict(name=f"the whole {c}, one linkage: {r['family']}", parts=p[0], ink=[p[2]], sym=True, whole=True, specs=[p[5]]))
     return out
 
 def candidates(c):
     out = []
-    for d in FR.exhibit(c): out.append(dict(name=d["name"], parts=d["parts"], ink=[p[1] for p in d["pens"]], sym=False))
+    for d in FR.exhibit(c): out.append(dict(name=d["name"], parts=d["parts"], ink=[p[1] for p in d["pens"]], sym=False, specs=[p[3] for p in d["pens"]]))
     out += [d for d in general(c) if not (c == "S" and not d.get("whole"))]
     for d in (FR.combos(c) if c in "BE" else []):                            # (the hand-made mixes: B's bowls by two families, E's corner)
         if d["name"].startswith(("stem, top bowl by", "the corner by")):
-            out.append(dict(name=d["name"], parts=d["parts"], ink=[p[1] for p in d["pens"]], sym=True))
+            out.append(dict(name=d["name"], parts=d["parts"], ink=[p[1] for p in d["pens"]], sym=True, specs=[p[3] for p in d["pens"]]))
     if c == "S": out += symmetric_S(out)
     return out
 
@@ -234,6 +236,12 @@ if __name__ == "__main__":
         say1 = lambda d: (say(d) + ("" if not d["fails"] else " fails " + ",".join(d["fails"]))) if d else "none"
         print(f"{c}: fewest {say(fewest)} | most exact {say(exact)} | one linkage {say1(one)}", flush=True)
     open(os.path.join(HERE, "judge.md"), "w").write("\n".join(md).rstrip() + "\n")
+    # (the picks' linkages, for make-built2.py: each a spec)
+    import json
+    pick = lambda d: d and dict(name=d["name"], parts=d["parts"], specs=d["specs"])
+    old = json.load(open(os.path.join(HERE, "judge-picks.json"))) if os.path.exists(os.path.join(HERE, "judge-picks.json")) else {}
+    old.update({c: dict(fewest=pick(RES[c][1]), exact=pick(RES[c][2]), one=pick(RES[c][3])) for c in letters})
+    json.dump(old, open(os.path.join(HERE, "judge-picks.json"), "w"), indent=1)
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
     def fam(n):
         for k, v in (("Hoecken", "Hoecken"), ("four-bar", "4-bar"), ("Stephenson", "6-bar"), ("Watt", "6-bar"), ("arm", "arm")):
