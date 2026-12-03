@@ -1,7 +1,7 @@
 {
  "A": {
   "fewest": {
-   "name": "the V's Hoecken's slider: driven crank, pen on the rod turned, a Hoecken bar",
+   "name": "the V's Hoecken's slider: driven crank, pen on the rod turned, a Watt's bar",
    "parts": 6,
    "specs": [
     {
@@ -24,7 +24,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.122,
       0.35
@@ -79,11 +79,11 @@
  },
  "B": {
   "fewest": {
-   "name": "1 Hoecken lines, curves by Hoecken's slider: driven crank, pen on the rod",
+   "name": "1 Watt's lines, curves by Hoecken's slider: driven crank, pen on the rod",
    "parts": 9,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       0.0
@@ -1039,7 +1039,7 @@
  },
  "F": {
   "fewest": {
-   "name": "the L's linkage turned over, a Hoecken bar",
+   "name": "the L's linkage turned over, a Watt's bar",
    "parts": 12,
    "specs": [
     {
@@ -1050,7 +1050,7 @@
      "mirror_y": 0.5
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       0.5
@@ -1105,11 +1105,11 @@
  },
  "G": {
   "fewest": {
-   "name": "1 Hoecken lines, 1 arms",
+   "name": "1 Watt's lines, 1 arms",
    "parts": 4,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       1.0,
       0.5
@@ -1504,11 +1504,11 @@
  },
  "H": {
   "fewest": {
-   "name": "3 Hoecken lines",
+   "name": "3 Watt's lines",
    "parts": 9,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       0.0
@@ -1519,7 +1519,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.7,
       0.0
@@ -1530,7 +1530,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       0.5
@@ -1585,11 +1585,11 @@
  },
  "I": {
   "fewest": {
-   "name": "3 Hoecken lines",
+   "name": "3 Watt's lines",
    "parts": 9,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       1.0
@@ -1600,7 +1600,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.2,
       1.0
@@ -1611,7 +1611,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       0.0
@@ -1828,11 +1828,11 @@
  },
  "K": {
   "fewest": {
-   "name": "3 Hoecken lines",
+   "name": "3 Watt's lines",
    "parts": 9,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       0.0
@@ -1843,7 +1843,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.6,
       1.0
@@ -1854,7 +1854,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.15,
       0.55
@@ -1963,11 +1963,11 @@
  },
  "M": {
   "fewest": {
-   "name": "4 Hoecken lines",
+   "name": "4 Watt's lines",
    "parts": 12,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       0.0
@@ -1978,7 +1978,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       1.0
@@ -1989,7 +1989,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.4,
       0.3
@@ -2000,7 +2000,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.8,
       1.0
@@ -2086,11 +2086,11 @@
  },
  "N": {
   "fewest": {
-   "name": "3 Hoecken lines",
+   "name": "3 Watt's lines",
    "parts": 9,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       0.0
@@ -2101,7 +2101,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       1.0
@@ -2112,7 +2112,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.7,
       0.0
@@ -2264,11 +2264,11 @@
  },
  "P": {
   "fewest": {
-   "name": "1 Hoecken lines, curves by Hoecken's slider: driven crank, pen on the rod",
+   "name": "1 Watt's lines, curves by Hoecken's slider: driven crank, pen on the rod",
    "parts": 6,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       0.0
@@ -2439,11 +2439,11 @@
  },
  "Q": {
   "fewest": {
-   "name": "1 Hoecken lines, curves by arm",
+   "name": "1 Watt's lines, curves by arm",
    "parts": 4,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.5,
       0.3
@@ -2512,11 +2512,11 @@
  },
  "R": {
   "fewest": {
-   "name": "2 Hoecken lines, curves by Hoecken's slider: driven crank, pen on the rod",
+   "name": "2 Watt's lines, curves by Hoecken's slider: driven crank, pen on the rod",
    "parts": 9,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       0.0
@@ -2527,7 +2527,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.2136,
       0.483
@@ -2816,11 +2816,11 @@
  },
  "T": {
   "fewest": {
-   "name": "2 Hoecken lines",
+   "name": "2 Watt's lines",
    "parts": 6,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       1.0
@@ -2831,7 +2831,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.35,
       1.0
@@ -3238,11 +3238,11 @@
  },
  "X": {
   "fewest": {
-   "name": "2 Hoecken lines",
+   "name": "2 Watt's lines",
    "parts": 6,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       0.0
@@ -3253,7 +3253,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       1.0
@@ -3297,11 +3297,11 @@
  },
  "Y": {
   "fewest": {
-   "name": "3 Hoecken lines",
+   "name": "3 Watt's lines",
    "parts": 9,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       1.0
@@ -3312,7 +3312,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.35,
       0.5
@@ -3323,7 +3323,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.35,
       0.5
@@ -3378,11 +3378,11 @@
  },
  "Z": {
   "fewest": {
-   "name": "3 Hoecken lines",
+   "name": "3 Watt's lines",
    "parts": 9,
    "specs": [
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       1.0
@@ -3393,7 +3393,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.7,
       1.0
@@ -3404,7 +3404,7 @@
      ]
     },
     {
-     "kind": "line",
+     "kind": "watt",
      "a": [
       0.0,
       0.0

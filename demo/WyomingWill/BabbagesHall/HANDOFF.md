@@ -1736,6 +1736,22 @@ there, in `release/`, or on the path; or set `BPP`.
     0.6; a linkage scales only as a whole) and is two lines already.
     William: level 1 may show less accurate, not optimal design; level 2
     the optimal. BU_ALL=1: 52 of 52 pass, no collisions.
+    **Level 1's lines by Watt's linkage (William, 2026-12-02), for
+    contrast:** two equal rockers and a coupler, the pen at its middle
+    (`pieces.py`: the four-bar family, pen on the coupler). Neither rocker
+    turns round, so **its motor turns less than a half turn, once**
+    (William: "that's ok"; Watt's only). Each line's Watt's is the
+    straightest within 2.5 letter heights: 0.002% (serifs) to 0.65% (the
+    1.22 diagonals), its motor 20 to 60 degrees. The judge gives every
+    drawing with Hoecken lines a Watt's twin; level 1 takes the twin at a
+    tie, level 2 keeps Hoecken's. `synthesis/pairs.py` draws the two
+    levels side by side (`fig-pairs.png`). BU_ALL=1: 52 of 52, no
+    collisions; Watt's draw within 0.9% of their plans in bpp, joints
+    0.2 mm. (Watt's own rule-keeping cousins, for later: a crank and a
+    rod driving a rocker, the Watt II six-bar; Chebyshev's lambda four-bar.)
+    Euler's count of odd points gives each letter's fewest strokes
+    without retracing: 1 for C D J L M N O S U V W Z, 2 for A B G P Q R
+    T X, 3 for E F H I K Y; H1, I1, K1, Y1 and the 2s are at it.
     Still to do: each family its colour and name, said as each linkage
     takes its turn, and a legend. Cursive after.
   - **William's list (for later):** (1) sometimes several linkages may

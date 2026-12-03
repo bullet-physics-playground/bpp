@@ -124,6 +124,12 @@ def line_piece(a, b):
     ink = np.array(a, float) + np.linspace(0, 1, 60)[:, None] * (np.array(b, float) - np.array(a, float))      # (dense: a crossing in its middle is on its ink, as X's)
     return 3, (0.000378 * L, 0.0), ink, [[list(a), list(b)]], "Hoecken's slider (line)", dict(kind="line", a=list(map(float, a)), b=list(map(float, b)))
 
+def watt_piece(a, b):
+    """a line by Watt's linkage (pieces.py): its pen's real path, the level-1 lines (William, 2026-12-02)"""
+    import pieces as PC
+    sp = dict(kind="watt", a=list(map(float, a)), b=list(map(float, b))); f, x = PC.member(sp); P = PC.trace(f, x, 240)[1]
+    return 3, (0.0, 0.0), P, [[list(a), list(b)]], "Watt's linkage (line)", sp
+
 def arc_piece(pts):
     return 1, (0.0, 0.0), np.array(pts, float), [pts], "arm (arc)", dict(kind="arc", pts=[list(map(float, q)) for q in pts])
 

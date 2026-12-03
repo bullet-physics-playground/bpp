@@ -37,6 +37,7 @@ def member(spec):
         f = FAMS[LINE["family"]]; a, b = complex(*spec["a"]), complex(*spec["b"])
         s0, s1 = complex(*LINE_S[0]), complex(*LINE_S[-1]); m = (b - a) / (s1 - s0)
         return f, similarity(LINE["x"], m, a - m * s0, 3)
+    if spec["kind"] == "watt": return watt_member(spec["a"], spec["b"])
     if spec["kind"] == "arc":
         P = np.array(spec["pts"], float); A = np.c_[2 * P, np.ones(len(P))]; s = np.linalg.lstsq(A, (P ** 2).sum(1), rcond=None)[0]
         c = s[:2]; ang = np.unwrap(np.arctan2(P[:, 1] - c[1], P[:, 0] - c[0]))
@@ -58,3 +59,44 @@ def physical(spec):
         A, C = Js[:, 1], Js[:, 2]; d = np.hypot(*(C - A).T); u = (C[0] - A[0]) / d[0]; s = float((Ps[0] - A[0]) @ u)
         collar = max(0.0, min(s - (d.min() - FF.COLLAR), d.max() + FF.COLLAR - s))
     return even, collar
+
+# ---------------------------------------------------------------- Watt's linkage (William, 2026-12-02: the level-1 lines)
+# Two equal rockers, their pivots O1 = (-1, -h) and O2 = (1, h), joined by a coupler 2h long; the pen at its middle
+# draws a near-straight line as the rockers swing. Neither rocker turns round, so its motor turns only as far as the
+# line needs, about 50 degrees, once (William: less than a half turn for Watt's is ok). Sized for each line: the
+# straightest whose linkage stays within fitfam.MAXSPAN letter heights.
+WATT = FAMS["four-bar: driven binary, pen on binary (1)"]           # (links: ground 0-1, rocker 0-2, coupler 2-3, rocker 1-3; the pen on the coupler)
+
+def _watt_canon(h, swing):
+    """the canonical member (rockers 1 long), its rocker from -swing to +swing: x for families' tracer"""
+    O1, O2 = np.array([-1.0, -h]), np.array([1.0, h]); c = 2 * h
+    A = O1 + np.array([math.cos(-swing), math.sin(-swing)]); d = np.hypot(*(O2 - A))
+    a = (c * c - 1 + d * d) / (2 * d); hh = math.sqrt(max(c * c - a * a, 0)); u = (O2 - A) / d; n = np.array([-u[1], u[0]])
+    ref = O2 + np.array([-1.0, 0.0]); B = min((A + a * u + hh * n, A + a * u - hh * n), key=lambda q: np.hypot(*(q - ref)))
+    return np.r_[O1, O2, A, B, (A + B) / 2, 2 * swing]
+
+_WG = {}
+def watt_geom(L):
+    """(h, swing, bend) of the straightest Watt's for a line L letter heights long within the reach"""
+    key = round(L, 3)
+    if key in _WG: return _WG[key]
+    best = None
+    for sw in np.radians(np.arange(10, 70, 2)):
+        for h in np.linspace(0.2, 3.0, 57):
+            x = _watt_canon(h, sw); Js, Ps, ok = FM.make(WATT, 120).trace(x[None])
+            if not ok[0]: continue
+            P = Ps[0]; ln = np.hypot(*(P[-1] - P[0])); s = L / ln
+            span = s * np.ptp(np.vstack([Js[0].reshape(-1, 2), P]), 0).max()
+            if span > FF.MAXSPAN: continue
+            c = P.mean(0); _, _, Vt = np.linalg.svd(P - c); nn = np.array([-Vt[0][1], Vt[0][0]]); r = (P - c) @ nn
+            bend = (r.max() - r.min()) / 2 / ln
+            if best is None or bend < best[2]: best = (h, sw, bend)
+    _WG[key] = best
+    return best
+
+def watt_member(a, b):
+    """Watt's linkage laid on the line a-b: its pen's path from end to end"""
+    L = math.hypot(b[0] - a[0], b[1] - a[1]); h, sw, _ = watt_geom(L); x = _watt_canon(h, sw)
+    Js, Ps, ok = FM.make(WATT, 120).trace(x[None]); P = Ps[0]
+    p0, p1 = complex(*P[0]), complex(*P[-1]); A, B = complex(*a), complex(*b); m = (B - A) / (p1 - p0)
+    return WATT, similarity(x, m, A - m * p0, WATT["nj"])

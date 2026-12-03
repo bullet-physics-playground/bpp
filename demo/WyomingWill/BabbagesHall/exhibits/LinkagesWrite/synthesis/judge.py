@@ -251,10 +251,15 @@ def candidates(c):
             out.append(dict(name=d["name"], parts=d["parts"], ink=[p[1] for p in d["pens"]], sym=True, specs=[p[3] for p in d["pens"]]))
     if c == "S": out += symmetric_S(out)
     out += reuse(c)
+    for d in list(out):                        # (William, 2026-12-02: level 1's lines by Watt's linkage, for contrast: each drawing with Hoecken lines, its twin)
+        if any(sp["kind"] == "line" for sp in d.get("specs", [])):
+            ps = [FR.watt_piece(sp["a"], sp["b"]) if sp["kind"] == "line" else None for sp in d["specs"]]
+            out.append(dict(d, name=d["name"].replace("Hoecken lines", "Watt's lines").replace("Hoecken bar", "Watt's bar").replace("Hoecken stem", "Watt's stem"),
+                            ink=[p[2] if p else q for p, q in zip(ps, d["ink"])], specs=[p[5] if p else q for p, q in zip(ps, d["specs"])], watt=True))
     for d in out:                              # (what the build needs: the pen's speed even, Hoecken's pen clear of its collar)
         d["phys"] = []
         for sp in d.get("specs", []):
-            if sp["kind"] in ("fam", "line"):
+            if sp["kind"] in ("fam", "line", "watt"):
                 ev, col = PHYS.setdefault(json.dumps(sp, sort_keys=True), PC.physical(sp))
                 if ev > FF.EVEN: d["phys"].append("pen bursts")
                 if col > 0.002: d["phys"].append("pen in the collar's way")      # (more than 0.16 mm into the margin)
@@ -270,8 +275,8 @@ if __name__ == "__main__":
         cands = candidates(c)
         for d in cands: d.update(judge(c, d["ink"])); d["fails"] = d["fails"] + sorted(set(d["phys"]))
         ok = [d for d in cands if not d["fails"]]
-        fewest = min([d for d in ok if d["curve"] <= CURVE], key=lambda d: (len(d["ink"]), d["parts"], d["curve"]), default=None)     # (William: fewest linkages, then fewest parts: one linkage, one go)
-        exact = min(ok, key=lambda d: (max(round(d["curve"], 3), FLOOR), d["parts"]), default=None)
+        fewest = min([d for d in ok if d["curve"] <= CURVE], key=lambda d: (len(d["ink"]), d["parts"], not d.get("watt"), d["curve"]), default=None)     # (William: fewest linkages, then fewest parts: one linkage, one go)
+        exact = min([d for d in ok if not d.get("watt")], key=lambda d: (max(round(d["curve"], 3), FLOOR), d["parts"]), default=None)    # (level 2: Hoecken's lines)
         # (William: the letter whole, one linkage, one stroke: the best there is, passing or not; worst rule overshoot first)
         over = lambda d: max(d["bend"] / BEND, d["place"] / PLACE, d["curve"] / CURVE, d["join"] / SEAM_CORNER, 1.0 if not d["fails"] else 1.01)
         one = min([d for d in cands if len(d["ink"]) == 1], key=lambda d: (over(d), d["parts"], d["curve"]) if d["fails"] or d["curve"] > CURVE else (0, d["parts"], d["curve"]), default=None)
