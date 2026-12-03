@@ -301,6 +301,13 @@ public slots:
   void helpChat();
 
   /**
+   * @brief Opens the user folder, the one v:dataDir() gives scripts, in the
+   * system's file manager (Explorer, Finder, Dolphin...); made first if
+   * missing.
+   */
+  void helpOpenUserFolder();
+
+  /**
    * @brief Shows the preferences dialog.
    *
    * The dialog is created per invocation and deletes itself when closed. Its
