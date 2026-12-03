@@ -1802,6 +1802,12 @@ there, in `release/`, or on the path; or set `BPP`.
     In software drawing here, bpp's light brightens a card's picture: the
     first dim ink (a light grey-brown) vanished, so the legend's inks are
     dark; William's screen may show the card darker than ours.
+    **William, 2026-12-03:** the planned strokes under the ink, tan, hard
+    to see: now grey (no family uses it; sky blue and orange were tried
+    and looked like Hoecken's rod and the six-bar) and 0.7 cm wide, so it
+    shows round the black ink. Asked why "the arm": step 1's name for the
+    family whose pen is on the crank itself; renaming it "the crank" is
+    open, his call.
     **After that, in no set order:** the hall exhibit
     (`linkages-write.lua`) moved to the two levels; cursive the same way;
     William's list below. Also open: a level-1 S by one linkage needs a

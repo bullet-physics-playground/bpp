@@ -56,6 +56,8 @@ local ZTOY = btQuaternion(btVector3(1, 0, 0), -math.pi / 2)
 local LINK_COL = { "#2b6cb0", "#6b8e23", "#d35400", "#8e44ad", "#16a085", "#7f6a3a", "#b03060" }
 local PEN_COL = "#e0218a"
 local CRANK_COL = "#f1c40f"          -- (every crank gold, so it stands out from its linkage's links)
+local GUIDE_COL = "#8a8a8a"          -- (the letter's planned strokes, under the ink: grey, which no family uses, wider than the ink so it shows round it)
+local GUIDE_W = 0.7
 local TRACE_COL = "#1a1a1a"          -- (each pen's path over the turn, ink on the paper over its stroke)
 -- THE FAMILIES (step 5, William, 2026-12-03): in the alphabet each linkage is drawn in its family's colour
 -- (legend/families.lua, made by make-legend.py with the legend's pictures), its name on the legend behind
@@ -211,7 +213,7 @@ local function build(letter, level, mode, turn)
   for _, s in ipairs((turn or 1) == 1 and GUIDE or {}) do          -- (in turns, drawn once, at the first)
     for i = 1, #s - 1 do
       local xa, za = Wp(s[i]); local xb, zb = Wp(s[i + 1]); local dx, dz = xb - xa, zb - za; local len = math.sqrt(dx * dx + dz * dz)
-      if len > 1e-4 then local c = keep(Cube(len + 0.4, 0.01, 0.4, 0)); c.collides = false; c.col = "#d9c9a3"
+      if len > 1e-4 then local c = keep(Cube(len + GUIDE_W, 0.01, GUIDE_W, 0)); c.collides = false; c.col = GUIDE_COL
         c.trans = btTransform(btQuaternion(AXIS, math.atan2(-dz, dx)), btVector3((xa + xb) / 2, BOARD_T + 0.005, (za + zb) / 2)) end
     end
   end
@@ -689,7 +691,7 @@ pcall(function() v:setHelpText(table.concat({
   "Every link a bar in its own layer; crank shafts from under the table; posts; pins; pens as",
   "brackets on their links (bent: an arm of the link, a drop, a foot under the links, a tip;",
   "straight where nothing is in the way). Grey overhead: the frame some posts hang from. Gold: the cranks. Black: what each pen draws, over",
-  "its stroke (tan). Red: a collision, where it happened; the console names each.",
+  "its stroke (grey). Red: a collision, where it happened; the console names each.",
   "THE TWO LEVELS: the same letter, two sets of design decisions.",
   "1, FEWEST LINKAGES: as few linkages as can be, and the variety of classic linkages, each in its natural",
   "motion: Watt's linkage draws the straight lines (its motor turns less than half a turn), curves may be loose.",
