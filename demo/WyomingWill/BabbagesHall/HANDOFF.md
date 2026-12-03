@@ -1627,10 +1627,67 @@ there, in `release/`, or on the path; or set `BPP`.
     the arm), so they may not look like its line members; the results
     are a screening; and only lines and arcs of it have been played in
     bpp.
-  - **Step 3:** choose the families: fewest that cover every shape within
-    each level's tolerance, then fewest bars; run both ways, lengths free
-    and members kept close to their family's base design, and show
-    William both (families, bars, accuracy, pictures). **Step 4:** build
+  - **Step 3, two levels and a judge (William, 2026-12-02; started).**
+    Hoecken's slider draws every straight line at every level (0.04%), so
+    levels differ only on curves, and **three levels became two:
+    fewest linkages and most exact.** The old max-distance measure mixed
+    a line's bend with where it sat (A3 looked worse and scored better),
+    so it gave way to **the judge** (`synthesis/judge.py`, `judge.md`,
+    `fig-judge.png`), built from what William says the eye picks up and
+    calibrated on his picks among three candidates each of D, B, E, H, S
+    (`frontier.py`, `frontier.md`, `fig-frontier.png`). All in letter
+    heights:
+    1. **Straight lines look straight:** a stem, crossbar or free line
+       bends at most **1.2%** (off its own best line, middle 80%) and
+       sits within **2%** of its place, so crossbars stay centred (H, E,
+       A, F).
+    2. **Curves may be loose** (a person draws them many ways): at most
+       **7%**. Short lines running smoothly into a bowl (D's, B's tops
+       and bottoms) count as curve.
+    3. **Joins look seamless:** where separate pens meet, at most **1%**
+       in a smooth run, **2%** at a corner or T; a corner one pen draws
+       through counts as curve.
+    4. **Symmetry is enforced by construction:** symmetric parts are one
+       linkage, copied (the S's bottom half is its top turned 180°); a
+       symmetric stroke drawn by one linkage is fitted symmetric
+       (`synthesis/symfit.py`: Hoecken's pivots on the letter's axis, the
+       pen on the rod, the sweep even; William caught the U lopsided by
+       7.8%; symmetric it is 6.1% off, was 4.9%).
+
+    **Fewest:** the fewest linkages that pass, then the fewest moving
+    parts (four-bar or Hoecken 3, six-bar 5, arm 1); William,
+    2026-12-02: one linkage is one go, so the one-stroke L (the old
+    exhibit's ten-bar) and the whole S by one Hoecken win, and the E
+    takes the L's ten-bar for its stem and bottom bar, plus two
+    four-bars. **The old exhibit's linkages are kept as candidates
+    though they break the turn and reach rules** (William accepts it):
+    the L's and E's ten-bar turns 153° and reaches 2.9 letter heights,
+    the E's four-bars turn 123° and 126°, the D's four-bar reaches 3.5,
+    the Q's 4.0 (one of them turning 132°). The families' own fits keep
+    the limits. (Reach: the longer side of the upright box holding every
+    joint and the pen over the sweep, in letter heights; 2.5 is 20 cm on
+    an 8 cm letter.) **Most exact:** least curve error, then, below
+    0.6% (unseen on an 8 cm letter), fewest parts.
+    **William's notes for the 26 (2026-12-02):** a letter drawn whole by
+    **one linkage in one stroke has an elegance**, because of time:
+    show it wherever there is one; he may just pick it. And parts that
+    can draw **at the same time** (the S's two arms, each its own motor)
+    are nice too (not yet scored).
+    **All 26 judged (2026-12-02; William likes them):** `python3
+    judge.py A B ... Z` (about 5 minutes) -> `judge.md` and
+    `fig-judge.png`, three pictures a letter: fewest, most exact, and the
+    best one-linkage drawing, passing or not (red where it fails).
+    Whole-letter fits for J U V N Z M W were added to `fitfam.py`. One
+    linkage passes for C (one arm: C and G's curve are true arcs), D (the
+    exhibit's four-bar), J, S, U, V (one Hoecken each), O (one arm, a
+    circle 5.2% off the oval) and L (the exhibit's ten-bar); M, N, W, Z
+    cannot (corners: every try loops). Only Hoecken's slider, the arm, a
+    four-bar and one six-bar (Stephenson I, for the exact D, O, Q) are
+    used, besides the exhibit's old linkages; 14 letters are Hoecken
+    lines at both levels. Long lines running into a curve (U's, J's
+    stems) stay counted as curve: William keeps the one-Hoecken J (fine)
+    and U ("somewhat off, but looks reasonably like a U").
+    Then **Step 4:** build
     the result into `built.lua`, taking turns, every letter checked in
     bpp; each family its colour and name, said as each linkage takes its
     turn, and a legend. Cursive after.

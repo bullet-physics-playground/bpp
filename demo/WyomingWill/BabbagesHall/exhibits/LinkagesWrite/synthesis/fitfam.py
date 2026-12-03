@@ -43,6 +43,15 @@ SHAPES = {
     "S top half":  stroke("S", "sloppy", 0),
     "S bottom half": stroke("S", "sloppy", 1),
 }
+# (for the frontiers, 2026-12-02: D's bowl, the whole D as one closed curve, the whole S as one stroke)
+import letters as _LT
+_D = _LT.LETTERS["D"]; _S = _LT.LETTERS["S"]
+SHAPES["D bowl"] = [list(map(float, q)) for q in _D[1]]
+SHAPES["D whole"] = [list(map(float, q)) for q in _D[1]] + [list(map(float, q)) for q in _D[0][1:]]     # (the bowl, then up the stem: closed)
+SHAPES["S whole"] = [list(map(float, q)) for q in _S[0]]
+# (William, 2026-12-02: a letter drawn whole by one linkage in one stroke; the corners' letters too, to see how near)
+for _c in "JUVNZMW":
+    SHAPES[_c + " whole"] = [list(map(float, q)) for q in _LT.LETTERS[_c][0]]
 
 def segdist(P, A_, B_):
     """distances from points P (..., n, 2) to segments A_-B_ (..., m, 2): (..., n, m)"""
