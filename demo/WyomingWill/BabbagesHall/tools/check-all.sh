@@ -113,6 +113,7 @@ check Linkages alone "Linkages, Kempe's, alone"     1300 $H/exhibits/Linkages/li
 check LinkagesWrite alone "Linkages that write, alone"  2200 $H/exhibits/LinkagesWrite/linkages-write.lua
 check LinkagesWrite alone "Linkages that write, built"  12000 $H/exhibits/LinkagesWrite/built.lua
 check LinkagesWrite alone "One crank, several pens, built" 4600 $H/exhibits/LinkagesWrite/built.lua BU_FILE=onecrank-built-data.lua BU_SET=T1
+check LinkagesWrite alone "Cursive, built"              2400 $H/exhibits/LinkagesWrite/built.lua BU_FILE=cursive-built-data.lua
 check LehmerSieve alone "Lehmer's sieve, on its own"  2600 $H/exhibits/LehmerSieve/lehmer-sieve.lua
 check GaltonBoard alone "Galton board, on its own"   6000 $H/exhibits/GaltonBoard/galton.lua
 check GaltonBoard alone "Splitter board, on its own" 7000 $H/exhibits/GaltonBoard/splitter-board.lua

@@ -8,7 +8,7 @@ import sys, os, json, subprocess, re, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "synthesis")); sys.path.insert(0, HERE)
 import onecrank as OC, export
 level = sys.argv[1]; which = sys.argv[2] if len(sys.argv) > 2 else None
-bpp = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, "../../../../../../build/release/bpp")
+import findbpp; bpp = findbpp.bpp(sys.argv[3] if len(sys.argv) > 3 else None)
 picks = json.load(open(os.path.join(HERE, "..", "synthesis", "cursive.json")))
 worst = 0.0
 for c in sorted(picks):

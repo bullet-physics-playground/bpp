@@ -15,7 +15,9 @@ Watt's linkage on a piece that looks straight, and the old exhibit's pen
   - seams: where two pens meet, at most 1% in a smooth run (a halving), 2% at
     a cusp (a corner);
   - the pen's speed even and Hoecken's pen clear of its collar (curfit's fits
-    keep them; Watt's checked here).
+    keep them; Watt's checked here); every linkage traced at 480 steps over
+    its sweep and dropped if lost there (the fit looks at 48: five of
+    Hoecken's crank pins passed within GAP of the collar between them).
   fewest linkages: the fewest pens that pass, then the fewest moving parts
                    (old exhibit's pens and Watt's lines allowed; Watt's at a tie)
   most exact:      the least error, then the fewest parts; families only
@@ -89,6 +91,7 @@ def options(c):
         for r in fits.get(nid, []):
             if not r["ok"] or r["cost"] - r["h"] > 1e-9: continue           # (a rule broken: its penalty in the cost)
             f = FAMS[r["family"]]; Js, Ps, ok = FM.make(f, 480).trace(np.array(r["x"])[None])
+            if not ok[0]: continue                                            # (lost between the fit's samples: Hoecken's pin within GAP of its collar, 2026-12-03)
             add("fam", chain_family(r["family"]), PARTS[f["chain"]], Ps[0], dict(kind="fam", family=r["family"], x=r["x"]), label=r["family"])
         if chord_off(piece) <= WATTOK:
             sp = dict(kind="watt", a=list(piece[0]), b=list(piece[-1]))

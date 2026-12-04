@@ -7,7 +7,9 @@ legend/families.lua (read by built.lua: the colours of the links, the names in
 the console and the status line) and the legend's pictures, legend/*.png: a
 card on a stand behind the board, a row for each family (lit while one of its
 linkages takes its turn, dim where the letter has none), the level, and the
-name of the linkage drawing now with "linkage j of n"."""
+name of the linkage drawing now with "linkage j of n". It reads the
+capitals' data and the cursive letters' (cursive-built-data.lua), so the one
+legend names every family either uses."""
 import os, re
 from PIL import Image, ImageDraw, ImageFont
 
@@ -85,10 +87,14 @@ def now(key, name, col, old):
     save(im, f"now-{key}")
 
 
+DATA = ["alphabet-built-data.lua", "cursive-built-data.lua"]      # (the capitals', and the cursive letters' (2026-12-03): one legend for both)
+
+
 def used():
-    """the families alphabet-built-data.lua uses: {(key, old): [variants]}"""
+    """the families the data uses: {(key, old): [variants]}"""
     out = {}
-    for m in re.finditer(r'family = "(\w+)"(?:, variant = "([^"]+)")?(, old = true)?', open("alphabet-built-data.lua").read()):
+    text = "".join(open(f).read() for f in DATA if os.path.exists(f))
+    for m in re.finditer(r'family = "(\w+)"(?:, variant = "([^"]+)")?(, old = true)?', text):
         vs = out.setdefault((m.group(1), bool(m.group(3))), [])
         if m.group(2) and m.group(2) not in vs: vs.append(m.group(2))
     return out

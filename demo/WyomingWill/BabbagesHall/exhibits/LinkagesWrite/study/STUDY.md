@@ -665,23 +665,23 @@ the letter is one stroke.
 |---|---|---|---|
 | a | 2 (8' a), 8 parts, 6.3% | 3 (H H H), 9 parts, 0.5% | 9.8% (fails) |
 | b | 3 (H H a), 7 parts, 4.1% | 5 (6 H H H H), 17 parts, 0.6% | 16.3% (fails) |
-| c | 1 (H), 3 parts, 1.9% | 3 (4 H H), 9 parts, 0.3% | 1.6% |
+| c | 1 (4), 3 parts, 1.9% | 3 (4 H H), 9 parts, 0.3% | 1.6% |
 | d | 2 (4 a), 4 parts, 5.7% | 5 (H H H H H), 15 parts, 0.5% | two or more strokes |
 | e | 1 (4), 3 parts, 1.6% | 3 (H H H), 9 parts, 0.3% | 1.1% |
 | f | 3 (4 H H), 9 parts, 5.9% | 5 (4 H H H H), 15 parts, 0.6% | 29.9% (fails) |
 | g | 3 (H H a), 7 parts, 3.6% | 4 (H H H H), 12 parts, 0.5% | two or more strokes |
-| h | 4 (4 H H H), 12 parts, 3.1% | 6 (6 H H H H H), 20 parts, 0.6% | two or more strokes |
+| h | 4 (4 H H H), 12 parts, 3.1% | 6 (4 6 H H H H), 20 parts, 0.6% | two or more strokes |
 | i | 2 (4 a), 4 parts, 5.5% | 3 (H H a), 7 parts, 0.6% | two or more strokes |
 | j | 3 (H H a), 7 parts, 3.4% | 6 (4 H H H H a), 16 parts, 0.6% | two or more strokes |
-| k | 4 (4 4 H a), 10 parts, 6.1% | 6 (6 H H H H H), 20 parts, 0.6% | two or more strokes |
+| k | 4 (4 4 H a), 10 parts, 6.1% | 6 (4 4 6 H H H), 20 parts, 0.8% | two or more strokes |
 | l | 2 (4 H), 6 parts, 1.5% | 4 (H H H H), 12 parts, 0.9% | 17.0% (fails) |
-| m | 4 (H H H a), 10 parts, 5.1% | 5 (4 H H H H), 15 parts, 0.6% | two or more strokes |
-| n | 3 (H H H), 9 parts, 1.1% | 4 (4 H H H), 12 parts, 0.6% | two or more strokes |
-| o | 1 (6), 5 parts, 5.8% | 3 (H H H), 9 parts, 0.5% | 5.8% |
+| m | 4 (H H H a), 10 parts, 5.1% | 5 (4 4 H H H), 15 parts, 0.6% | two or more strokes |
+| n | 3 (H H H), 9 parts, 1.1% | 4 (4 4 H H), 12 parts, 0.6% | two or more strokes |
+| o | 1 (6), 5 parts, 5.8% | 3 (4 H H), 9 parts, 0.5% | 5.8% |
 | p | 3 (4 H a), 7 parts, 2.8% | 5 (4 H H H H), 15 parts, 0.7% | two or more strokes |
 | q | 3 (4 H a), 7 parts, 3.0% | 6 (4 H H H H H), 18 parts, 0.6% | two or more strokes |
-| r | 2 (H W), 6 parts, 4.1% | 4 (H H H H), 12 parts, 0.4% | 10.1% (fails) |
-| s | 2 (4 H), 6 parts, 3.2% | 4 (H H H H), 12 parts, 0.3% | two or more strokes |
+| r | 2 (H W), 6 parts, 4.1% | 4 (4 H H H), 12 parts, 0.4% | 10.1% (fails) |
+| s | 2 (4 H), 6 parts, 3.2% | 4 (4 4 H H), 12 parts, 0.3% | two or more strokes |
 | t | 3 (H W W), 9 parts, 2.7% | 4 (H H H H), 12 parts, 0.5% | two or more strokes |
 | u | 2 (4 a), 4 parts, 4.9% | 3 (H H H), 9 parts, 0.4% | two or more strokes |
 | v | 2 (4 a), 4 parts, 5.1% | 3 (H H H), 9 parts, 0.5% | two or more strokes |
@@ -701,15 +701,15 @@ old exhibit's eight-bar. Errors in % of the l's height.)
   65 linkages, 173 moving parts, every letter within 6.3% (median 4.1%);
   the old way at sloppy (8%) used 80 pens and 306 moving parts. Level 2:
   110 linkages, 334 moving parts, every letter within 0.94% (median
-  0.55%; only l, p, z above 0.6%); the old way at very good (2%) used 161
+  0.55%; only k, l, p, z above 0.6%); the old way at very good (2%) used 161
   pens and 595 moving parts. The one-way pen is what does it: a coupler
   curve drawn out and back makes a fat loop of a thin hook, so the old
   search had to halve pieces down to their bends.
-- **Hoecken's slider again.** 96 of the 110 linkages at level 2 are
-  Hoecken's (8 four-bars, 4 six-bars, 2 arms); at level 1 the mix is
-  wider (28 Hoecken's, 16 four-bars, 15 arms, 3 Watt's lines, 2 six-bars,
+- **Hoecken's slider again.** 87 of the 110 linkages at level 2 are
+  Hoecken's (17 four-bars, 4 six-bars, 2 arms); at level 1 the mix is
+  wider (27 Hoecken's, 17 four-bars, 15 arms, 3 Watt's lines, 2 six-bars,
   one old eight-bar), as the capitals' level 1 means it to be.
-- **Three letters whole by one linkage:** the c (one Hoecken's slider,
+- **Three letters whole by one linkage:** the c (one four-bar,
   1.9%, or one six-bar, 1.6%), the e (one four-bar, 1.6%; one six-bar,
   1.1%) and the o (one Watt I six-bar, 5.8%: level 1). Every other
   one-stroke letter is 9.8% (a) to 30% (f) off as one linkage: a loop
@@ -720,9 +720,30 @@ old exhibit's eight-bar. Errors in % of the l's height.)
   linkages fewer). They are on a short list of pieces only (William's
   choice for time); the other 21 six-bars were not tried on cursive.
 
-Not yet done: the picks laid out and played in bpp (make-built2.py and
-built.lua for cursive), the dots and crosses joined in (pen lifts: here
-each is its own linkage), and words.
+**Lost between samples (found laying them out, 2026-12-03).** fitfam.py
+keeps Hoecken's crank pin 0.05 clear of its collar at its 48 samples over
+the sweep; traced at 720, five picked pins passed as close as 0.014
+between them (c's whole letter, pieces of h, k, m, n). curjudge.py now
+traces every linkage at 480 steps and drops one lost there; the judge
+again changed eight letters' picks, mostly a four-bar for a Hoecken's
+slider at level 2, and no totals (above, as now). The capitals' 80
+family linkages, traced at 720: none lost.
+
+**Built (step 4, 2026-12-03).** `../synthesis/make-curbuilt.py` lays the
+picks out as make-built2.py lays out the capitals (layers and posts by
+built.lua's test; the a's old eight-bar from the old search's mechanism,
+`onecrank_stack.parts_of`), into `cursive-built-data.lua`;
+`BU_FILE=cursive-built-data.lua` plays them in built.lua, the letters
+lowercase (A-Z keys type them), each family its colour, the legend
+naming it. `BU_ALL=1`: all 52 pass, the pens within 1.3% of their paths,
+joints within 0.32 mm. Collisions: the d's level 1 (2), the o's six-bar
+(2) and the z's (1), all three planned by the layout; and the i's and
+j's dots (1 each), where the arm circles its pen 2.30 mm from its own
+shaft (2.40 needed). At level 2 the linkages are small beside the board,
+framed for the capitals' reach: the mouse wheel brings them closer.
+
+Not yet done: the dots and crosses joined in (pen lifts: here each is
+its own linkage), and words.
 
 ## 7. The story
 
@@ -771,4 +792,6 @@ In this folder (`exhibits/LinkagesWrite/study/`):
 | `figs_fourier.py`, `figs_kempe.py` | the figures |
 | `../synthesis/cursive.py`, `cursive_search.py`, `cursive_pick.py` | cursive the exhibit's way (§6): the letters (Hershey scripts), the tree of pieces and its search (`cur2.tar.xz`, a line a node), the picks (`cursive.json`) |
 | `figs_cursive.py`, `cursive-check.py` | its figure; every pick played in bpp |
+| `../synthesis/make-curbuilt.py`, `../cursive-built-data.lua` | the cursive picks laid out for built.lua (`BU_FILE=cursive-built-data.lua`) |
+| `findbpp.py` | where bpp is, for the scripts here that play in it (`$BPP`, the repository's builds, the PATH) |
 | `../synthesis/curfit.py`, `curjudge.py` | cursive the alphabet of linkages' way (§6): every piece fitted with the families (`curfit/`, a line a piece and family), and the two levels judged (`curjudge.md`, `fig-curjudge.png`, `curjudge-picks.json`) |

@@ -4,7 +4,7 @@ search's. python3 onecrank-check.py RUNS[,RUNS2] [BPP]"""
 import sys, os, json, subprocess, re, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "synthesis")); sys.path.insert(0, HERE)
 import figs_onecrank as FO, onecrank as OC, export
-runs = sys.argv[1]; bpp = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "../../../../../../build/release/bpp")
+runs = sys.argv[1]; import findbpp; bpp = findbpp.bpp(sys.argv[2] if len(sys.argv) > 2 else None)
 R = FO.load(runs)
 for c in sorted(R):
     r, st, split = min(R[c], key=lambda q: max(q[0]["h"]))

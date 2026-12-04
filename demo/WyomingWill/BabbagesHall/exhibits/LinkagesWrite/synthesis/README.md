@@ -101,6 +101,9 @@ bpp a dyad snapped to its other assembly halfway round (`../FINDINGS.md`).
   and the two levels chosen by the capitals' judge over every cut of the
   tree (`curjudge.py` -> `curjudge.md`, `fig-curjudge.png`,
   `curjudge-picks.json`). The findings in `../study/STUDY.md` §6.
+  `make-curbuilt.py`: the picks laid out for built.lua, as
+  `make-built2.py` lays out the capitals (`../cursive-built-data.lua`;
+  `BU_FILE=cursive-built-data.lua`).
 
 ## Again
 
@@ -113,6 +116,7 @@ and for the cursive letters
     tar xJf cur2.tar.xz && python3 cursive_pick.py     # -> cursive.json, and the table
     GENS=120 MAXDEPTH=3 python3 cursive_search.py a b  # (to search again: about 10 nodes a letter, a minute each)
     python3 curjudge.py                                # -> the alphabet of linkages' way: curjudge.md (14 minutes; with cur2/ out)
+    python3 make-curbuilt.py; cd .. && python3 make-legend.py   # -> cursive-built-data.lua, and the legend for it (a minute)
     python3 curfit.py; python3 curjudge.py; SIX=1 python3 curfit.py; python3 curjudge.py   # (to fit again: about 5 hours on 2 cores)
 
 or, to search the capitals again from nothing, `THREADS=16 ./search.sh` (hours on 2

@@ -9,7 +9,7 @@ import sys, os, re, subprocess, tempfile, math, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "synthesis")); sys.path.insert(0, HERE)
 import families as FM, export
 from linksolve import Mech
-bpp = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "../../../../../../build/release/bpp")
+import findbpp; bpp = findbpp.bpp(sys.argv[1] if len(sys.argv) > 1 else None)
 
 def to_mech(fam, X):
     """a member as bodies and pins: each moving link a body, the ground body 0, a pin at every shared joint"""

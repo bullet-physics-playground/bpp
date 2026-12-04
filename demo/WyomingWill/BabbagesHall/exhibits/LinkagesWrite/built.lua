@@ -22,11 +22,12 @@
 -- name on the legend behind the board as each linkage takes its turn (step 5, 2026-12-03).
 --   bpp built.lua           to watch (BU_SET="H 2", BU_MODE=turns|straight|bent|shaped, BU_SPEED=10,
 --                            BU_FILE=built-data.lua: the exhibit's three levels; onecrank-built-data.lua: the
---                            one-crank linkages, several pens on one linkage);
+--                            one-crank linkages, several pens on one linkage; cursive-built-data.lua: the
+--                            cursive letters, lowercase, at the alphabet's two levels: A-Z keys type them);
 --   bpp -f built.lua -n N   the check without a window (BU_ALL=1: every letter; BU_LOG=file)
 local common = require "common"
 local DIR
-local DATA = os.getenv("BU_FILE") or "alphabet-built-data.lua"     -- (or built-data.lua, onecrank-built-data.lua)
+local DATA = os.getenv("BU_FILE") or "alphabet-built-data.lua"     -- (or built-data.lua, onecrank-built-data.lua, cursive-built-data.lua)
 for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/LinkagesWrite/" }) do
   local f = io.open(d .. DATA, "r")
   if f then f:close(); DIR = d; break end
@@ -98,8 +99,11 @@ local function segd(px, pz, ax, az, bx, bz)
   local qx, qz = ax + t * dx - px, az + t * dz - pz; return math.sqrt(qx * qx + qz * qz)
 end
 local S = { letter = "H", level = 3, mode = "turns" }
+-- (a letter as this data has it: the capitals' upper case, cursive's lower; a key or BU_SET gives either)
+local function pick(c) if BUILT[c] then return c end; if BUILT[c:lower()] then return c:lower() end; if BUILT[c:upper()] then return c:upper() end; return c end
 do
-  local s = os.getenv("BU_SET"); if s then local c, lv = s:match("^%s*(%a)%s*(%d?)"); if c then S.letter = c:upper(); S.level = tonumber(lv) or 3 end end
+  local s = os.getenv("BU_SET"); if s then local c, lv = s:match("^%s*(%a)%s*(%d?)"); if c then S.letter = c; S.level = tonumber(lv) or 3 end end
+  S.letter = pick(S.letter)
   if os.getenv("BU_MODE") then S.mode = os.getenv("BU_MODE") end
   -- (data without turns, the one-crank linkages': bent pens)
   do local L1 = next(BUILT); if L1 and BUILT[L1] then local any = BUILT[L1][1] or BUILT[L1][2] or BUILT[L1][3]
@@ -108,7 +112,7 @@ do
   if not (BUILT[S.letter] and BUILT[S.letter][S.level]) then
     local done = false
     for lv = 3, 1, -1 do if not done and BUILT[S.letter] and BUILT[S.letter][lv] then S.level, done = lv, true end end   -- (the letter, at its best level here)
-    for i = 0, 25 do local c = string.char(65 + i)
+    for i = 0, 25 do local c = pick(string.char(65 + i))
       for lv = 3, 1, -1 do if not done and BUILT[c] and BUILT[c][lv] then S.letter, S.level, done = c, lv, true end end
     end
   end
@@ -550,7 +554,7 @@ v:onParamChanged(function(N, name, value) if name == "speed" then setSpeed(tonum
 local ALL, ai = nil, 0
 if os.getenv("BU_ALL") == "1" then
   ALL = {}
-  for i = 0, 25 do for lv = 1, 3 do local c = string.char(65 + i); if BUILT[c] and BUILT[c][lv] then ALL[#ALL + 1] = { c, lv } end end end
+  for i = 0, 25 do for lv = 1, 3 do local c = pick(string.char(65 + i)); if BUILT[c] and BUILT[c][lv] then ALL[#ALL + 1] = { c, lv } end end end
 end
 local function nextAll()
   if not ALL then return false end
@@ -670,7 +674,7 @@ v:preSim(function()
 end)
 v:postSim(function() place() end)
 -- keys
-for i = 0, 25 do local c = string.char(65 + i); v:addShortcut(c, function() S.letter = c; start() end) end
+for i = 0, 25 do local c = string.char(65 + i); v:addShortcut(c, function() S.letter = pick(c); start() end) end
 for lv = 1, 3 do v:addShortcut(tostring(lv), function() S.level = lv; start() end) end
 local MODES = { "turns", "straight", "bent", "shaped" }
 pcall(function() v:addShortcut("Tab", function()              -- (the next mode this data has for the letter)
