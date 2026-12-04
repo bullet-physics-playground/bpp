@@ -74,7 +74,14 @@ git push
 - **Before sending a patch:** check it applies to the current
   `origin/test-harness` (fetch first; a patch built on one he hasn't
   applied fails, as the first `MACHINES.md` patch did); no trailing spaces (`git diff --check`);
-  `tools/check-all.sh` passes; the visuals looked at (`tools/shots.sh`). A
+  `tools/check-all.sh` passes (it runs only the lines the changes since
+  `origin/test-harness` can reach, and says which and why: a change to bpp
+  (`src/`), `demo/module/`, `exhibit-table.lua`, `open-manual.lua` or
+  check-all itself runs every line; `hall.lua` or its meshes every line in
+  the hall; a file in `exhibits/<Name>/` that exhibit's lines, alone and in
+  the hall; documents and an exhibit's `study/`, `synthesis/`, `manual/`
+  nothing. `DRY=1` lists the lines, `ALL=1` runs them all: William,
+  2026-12-03); the visuals looked at (`tools/shots.sh`). A
   re-sent patch gets a new file name, so a stale download can't be applied.
 - Commits are authored `William M. Spears <williammspears@gmail.com>`, with
   the Co-Authored-By trailer for Claude. Stage only the files you changed.
@@ -100,7 +107,7 @@ git push
 | `HANDOFF.md` | This file |
 | `make-pdfs.sh`, `tools/md2pdf.py` | The PDFs |
 | `make-labels.py`, `make-lecterns.py`, `hall-meshes/` | The placards' lettering (Pillow, NumPy, DejaVu fonts); the lecterns' cards (PNG) |
-| `tools/check-all.sh` | Every exhibit's tour, on its own and in the hall |
+| `tools/check-all.sh` | Every exhibit's tour, on its own and in the hall: the lines a change can reach (`DRY=1` lists them; `ALL=1` every line) |
 | `tools/shots.sh`, `tools/keys.sh` | Screenshots on a virtual screen; with keys, hover, camera flights |
 | `tools/check-lua52.sh` | The Lua 5.2 sandbox check |
 | `tools/rope-test.lua` | The rope experiment (for the tide predictor) |
@@ -601,7 +608,9 @@ there, in `release/`, or on the path; or set `BPP`.
    (`make-labels.py`; a new key needs its line in `labels.lua` first), the
    lectern card (`make-lecterns.py`; more than a card's worth of text goes
    on pages, a list of cards, turned by PgDn), `tools/check-all.sh` (add it
-   there), screenshots. An exhibit that can be built more than one way
+   there: its folder's name first, `alone` or `hall`, so a change in the
+   folder runs its lines; a file it loads from outside its folder joins
+   check-all's shared list), screenshots. An exhibit that can be built more than one way
    (by environment variables, as the splitter board's `SB_WALLS`) can show
    them all: its EXHIBITS entry's `modes`, each a stop Tab steps through
    (`]` and `[` pass them by), each with a label of its own.
@@ -2137,8 +2146,9 @@ there, in `release/`, or on the path; or set `BPP`.
 
 > Clone github.com/bullet-physics-playground/bpp, check out the branch
 > test-harness, and read demo/WyomingWill/BabbagesHall/HANDOFF.md, then
-> MACHINES.md and README.md there. Build bpp as described, run
-> tools/check-all.sh, and continue with HANDOFF.md section 7: the
+> MACHINES.md and README.md there. Build bpp as described, and run
+> tools/check-all.sh before each patch (it runs the lines the patch's
+> changes reach), and continue with HANDOFF.md section 7: the
 > alphabet of linkages, after cursive the same way (steps 2 and 3:
 > curjudge.md, fig-curjudge.png): what William said when he saw it,
 > then the next step he chooses. Deliver each step as a patch on test-harness,
