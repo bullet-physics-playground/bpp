@@ -27,7 +27,8 @@
 --   bpp -f built.lua -n N   the check without a window (BU_ALL=1: every letter; BU_LOG=file)
 local common = require "common"
 local DIR
-local DATA = os.getenv("BU_FILE") or "alphabet-built-data.lua"     -- (or built-data.lua, onecrank-built-data.lua, cursive-built-data.lua)
+local DATA = os.getenv("BU_FILE") or BU_FILE or "alphabet-built-data.lua"     -- (or built-data.lua, onecrank-built-data.lua, cursive-built-data.lua;
+                                     -- BU_FILE as a global: the launchers built-*.lua set it, so bpp's menus can open each)
 for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/LinkagesWrite/" }) do
   local f = io.open(d .. DATA, "r")
   if f then f:close(); DIR = d; break end
