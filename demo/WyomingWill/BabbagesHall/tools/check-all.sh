@@ -15,7 +15,7 @@
 # since BASE, committed or not, and new files git doesn't ignore:
 #   - bpp itself (src/, bpp.pro, *.pri), the module every exhibit requires
 #     (demo/module/), or this script            -> every line
-#   - exhibit-table.lua or open-manual.lua (every exhibit loads them)
+#   - lib/exhibit-table.lua or lib/open-manual.lua (every exhibit loads them)
 #                                                -> every line
 #   - hall.lua, hall-meshes/, make-labels.py, make-lecterns.py
 #                                                -> every line in the hall
@@ -23,7 +23,7 @@
 #     its study/, synthesis/, manual/ and photos/ folders (searches, figures
 #     (LinkagesWrite's study/ and synthesis/ moved to writing-machines, 2026-12-04)
 #     and pictures: no exhibit script loads them; what a search makes for
-#     the exhibit, as alphabet-built-data.lua, lies in the folder itself)
+#     the exhibit, as data/alphabet-built-data.lua, lies in the folder itself)
 #                                                -> that exhibit's lines, alone and in the hall
 #   - anything else (documents, other demos, tests/)  -> nothing to run
 # No exhibit loads another's files (each finds its own with its DIR loop),
@@ -58,7 +58,7 @@ else
     case "$f" in
       src/*|bpp.pro|*.pri|demo/module/*|$H/tools/check-all.sh)
         EVERY=1; why+=("$f (bpp, a shared module or this script)") ;;
-      $H/exhibit-table.lua|$H/open-manual.lua)
+      $H/lib/*)
         EVERY=1; why+=("$f (every exhibit loads it)") ;;
       $H/hall.lua|$H/hall-meshes/*|$H/make-labels.py|$H/make-lecterns.py)
         HALLALL=1; why+=("$f (the hall)") ;;

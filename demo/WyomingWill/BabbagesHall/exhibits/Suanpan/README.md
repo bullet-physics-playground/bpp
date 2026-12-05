@@ -126,8 +126,8 @@ held upright: if they are loose, a 3.2 mm hole holds them better.
 | File | |
 |---|---|
 | `suanpan.lua` | the exhibit |
-| `plan.lua` | the rules for adding, taking away and multiplying, as moves of beads |
-| `plan-test.lua` | the rules checked against plain arithmetic (`lua plan-test.lua`) |
+| `lib/plan.lua` | the rules for adding, taking away and multiplying, as moves of beads |
+| `lib/plan-test.lua` | the rules checked against plain arithmetic (`cd lib; lua plan-test.lua`) |
 | `parts/suanpan.scad` | every part's shape |
 | `make-slate.py`, `slate/` | the slate's pictures (Pillow), and the rules' words |
 | `make-stls.sh` | the STL files (not kept in the repository) |

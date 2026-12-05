@@ -33,7 +33,7 @@ FW = int(W * PX)
 
 def lua(expr):
     """a value worked by bones.lua"""
-    code = 'local B = dofile("bones.lua"); ' + expr
+    code = 'local B = dofile("lib/bones.lua"); ' + expr
     return subprocess.run(["lua", "-e", code], cwd=EX, capture_output=True, text=True, check=True).stdout.strip()
 
 

@@ -58,12 +58,12 @@ local function envnum(n, d) return tonumber(os.getenv(n) or "") or d end
 -- ---------------------------------------------------------------------
 local DIR
 for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/DominoAdder/" }) do
-  local f = io.open(d .. "domino-lines.lua", "r")
+  local f = io.open(d .. "lib/domino-lines.lua", "r")
   if f then f:close(); DIR = d; break end
 end
 assert(DIR, "Domino Half Adder: can't find its folder")
-local L = dofile(DIR .. "domino-lines.lua")
-local LINES, STARTS, INFO = dofile(DIR .. "domino-layout.lua")(L).machine()
+local L = dofile(DIR .. "lib/domino-lines.lua")
+local LINES, STARTS, INFO = dofile(DIR .. "lib/domino-layout.lua")(L).machine()
 local W, H, T = L.W, L.H, L.T
 local MASS = 0.008
 local G = 981
@@ -195,7 +195,7 @@ local TABLE
 do
   -- (into this exhibit's own environment: Lua 5.1 sets it after loading,
   -- 5.2 and later give it to loadfile)
-  local path, f = DIR .. "../../exhibit-table.lua"
+  local path, f = DIR .. "../../lib/exhibit-table.lua"
   if setfenv then f = assert(loadfile(path)); setfenv(f, getfenv(1))
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
@@ -502,7 +502,7 @@ v:addShortcut("R", function() tour = nil; setUp(); goPending = false end)
 -- H (or F1): this exhibit's manual (MANUAL.pdf) in the PDF viewer; in the
 -- hall, the hall's own H and F1 do it
 if not hallPath then
-  local MANUAL = dofile(DIR .. "../../open-manual.lua")
+  local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   for _, k in ipairs({ "H", "F1" }) do v:addShortcut(k, function() MANUAL.open(DIR, "the Domino Half Adder's manual") end) end
 end
 v:addShortcut("Z", function()

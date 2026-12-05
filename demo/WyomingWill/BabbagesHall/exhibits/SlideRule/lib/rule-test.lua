@@ -1,6 +1,6 @@
 --
 -- rule-test.lua -- the slide rule's plans against plain arithmetic, with
--- no physics (Babbage's Hall). From this folder: lua rule-test.lua
+-- no physics (Babbage's Hall). From this folder (lib/): lua rule-test.lua
 --
 -- Each plan is worked with the parts put exactly where it says, and then
 -- with each move off by a random amount up to so many tenths of a

@@ -29,11 +29,11 @@ local DIR
 local DATA = os.getenv("BU_FILE") or BU_FILE or "alphabet-built-data.lua"     -- (or built-data.lua, cursive-built-data.lua;
                                      -- BU_FILE as a global: the launchers built-*.lua set it, so bpp's menus can open each)
 for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/LinkagesWrite/" }) do
-  local f = io.open(d .. DATA, "r")
+  local f = io.open(d .. "data/" .. DATA, "r")
   if f then f:close(); DIR = d; break end
 end
-assert(DIR, "built.lua: can't find " .. DATA .. " (writing-machines' synthesis/make-built2.py, make-built.py, make-curbuilt.py make them)")
-local BUILT = dofile(DIR .. DATA)
+assert(DIR, "built.lua: can't find data/" .. DATA .. " (writing-machines' synthesis/make-built2.py, make-built.py, make-curbuilt.py make them)")
+local BUILT = dofile(DIR .. "data/" .. DATA)
 local LEVELS = BUILT.LEVELS or { "sloppy", "ok", "very good" }     -- (the alphabet: fewest linkages, most exact)
 local TOL = BUILT.TOL                                 -- (the alphabet: each pen against its planned path)
 BUILT.LEVELS, BUILT.TOL = nil, nil

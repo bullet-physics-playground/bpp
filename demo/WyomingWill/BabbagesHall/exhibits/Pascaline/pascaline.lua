@@ -51,11 +51,11 @@ local function envnum(n, d) return tonumber(os.getenv(n) or "") or d end
 -- ---------------------------------------------------------------------
 local DIR
 for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/Pascaline/" }) do
-  local f = io.open(d .. "pascaline-geometry.lua", "r")
+  local f = io.open(d .. "lib/pascaline-geometry.lua", "r")
   if f then f:close(); DIR = d; break end
 end
 assert(DIR, "The Pascaline: can't find its folder")
-local G = dofile(DIR .. "pascaline-geometry.lua")
+local G = dofile(DIR .. "lib/pascaline-geometry.lua")
 -- (PA_DET_T_MM: the detents' leaves this thick instead, in mm, for trying)
 if os.getenv("PA_DET_T_MM") then G.DET_T = tonumber(os.getenv("PA_DET_T_MM")) / 10 end
 local ND = G.ND
@@ -195,7 +195,7 @@ local TABLE
 do
   -- (into this exhibit's own environment: Lua 5.1 sets it after loading,
   -- 5.2 and later give it to loadfile)
-  local path, f = DIR .. "../../exhibit-table.lua"
+  local path, f = DIR .. "../../lib/exhibit-table.lua"
   if setfenv then f = assert(loadfile(path)); setfenv(f, getfenv(1))
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
@@ -610,7 +610,7 @@ v:addShortcut("D", function() reset(); chosen = nil; tour = 1; fails = 0; starte
 -- F1: this exhibit's manual (MANUAL.pdf) in the PDF viewer (H is the
 -- hundreds here); in the hall, the hall's own F1 does it
 if not hallPath then
-  local MANUAL = dofile(DIR .. "../../open-manual.lua")
+  local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   v:addShortcut("F1", function() MANUAL.open(DIR, "the Pascaline's manual") end)
 end
 v:addShortcut("Z", function()

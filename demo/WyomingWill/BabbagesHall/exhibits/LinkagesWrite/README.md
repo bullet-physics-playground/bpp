@@ -49,7 +49,7 @@ links 19, 17, 18. A, B, P, S and X have no clean all-at-once version yet
 |---|---|
 | `built.lua` | the letters built as real parts (FINDINGS §8); `bpp -f built.lua -n N` checks without a window (`BU_ALL=1` every letter; `BU_FILE`, `BU_SET="M 1"`, `BU_MODE`, `BU_LOG`) |
 | `built-capitals.lua`, `built-cursive.lua`, `built-old.lua` | the launchers above |
-| `alphabet-built-data.lua`, `cursive-built-data.lua`, `built-data.lua` | the linkages laid out, made by writing-machines' `synthesis/make-built2.py`, `make-curbuilt.py`, `make-built.py` (`BPP_DIR=/path/to/bpp`) |
+| `data/alphabet-built-data.lua`, `data/cursive-built-data.lua`, `data/built-data.lua` | the linkages laid out, made by writing-machines' `synthesis/make-built2.py`, `make-curbuilt.py`, `make-built.py` (`BPP_DIR=/path/to/bpp`) |
 | `make-legend.py`, `legend/` | the families' names and colours and the legend's pictures |
 | `fig-built-M.png`, `fig-stack-H.png` | FINDINGS's figures |
 | `FINDINGS.md` | what was measured, the first exhibit's included |

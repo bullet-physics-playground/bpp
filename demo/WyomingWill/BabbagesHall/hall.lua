@@ -75,7 +75,7 @@ local function findDir(cands, file)
   error("Babbage's Hall: can't find " .. file)
 end
 local HERE = findDir({ "./", "demo/WyomingWill/BabbagesHall/" }, "hall.lua")
-local MANUAL = dofile(HERE .. "open-manual.lua")   -- (H: the manual, in the PDF viewer)
+local MANUAL = dofile(HERE .. "lib/open-manual.lua")   -- (H: the manual, in the PDF viewer)
 local MESH = HERE .. "hall-meshes/"
 local LABELS = dofile(MESH .. "labels.lua")
 

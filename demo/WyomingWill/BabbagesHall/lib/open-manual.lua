@@ -3,7 +3,7 @@
 -- viewer (Babbage's Hall). The hall's H key uses it, and each exhibit run
 -- on its own:
 --
---   local MANUAL = dofile(<the hall's folder> .. "open-manual.lua")
+--   local MANUAL = dofile(<the hall's folder> .. "lib/open-manual.lua")
 --   MANUAL.open(<the exhibit's folder>)       -- its MANUAL.pdf, or README.pdf
 --   MANUAL.open(<folder>, what, "MANUAL-splitter.pdf")   -- an exhibit that
 --          shares its folder with another names its own manual file

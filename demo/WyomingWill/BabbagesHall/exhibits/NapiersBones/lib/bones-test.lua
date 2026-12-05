@@ -1,6 +1,6 @@
 --
 -- bones-test.lua -- Napier's bones and Genaille's rods against plain
--- arithmetic, with no physics (Babbage's Hall). From this folder:
+-- arithmetic, with no physics (Babbage's Hall). From this folder (lib/):
 -- lua bones-test.lua
 --
 local B = dofile("bones.lua")

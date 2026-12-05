@@ -59,7 +59,7 @@ for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/Suanpan/" }) do
   if f then f:close(); DIR = d; break end
 end
 assert(DIR, "The Suanpan: can't find its folder")
-local plan = dofile(DIR .. "plan.lua")
+local plan = dofile(DIR .. "lib/plan.lua")
 local RULES = dofile(DIR .. "slate/rules.lua")
 local WAY = os.getenv("SU_WAY") or "add"
 if WAY ~= "subtract" and WAY ~= "multiply" then WAY = "add" end
@@ -160,7 +160,7 @@ local function W(x, s, h) return btVector3(x, h, AZ - s) end
 
 local TABLE
 do
-  local path, f = DIR .. "../../exhibit-table.lua"
+  local path, f = DIR .. "../../lib/exhibit-table.lua"
   if setfenv then f = assert(loadfile(path)); setfenv(f, getfenv(1))
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
@@ -713,7 +713,7 @@ v:addShortcut("T", function() tourStart() end)
 -- H (or F1): this exhibit's manual (MANUAL.pdf) in the PDF viewer; in the
 -- hall, the hall's own H and F1 do it
 if not hallPath then
-  local MANUAL = dofile(DIR .. "../../open-manual.lua")
+  local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   for _, k in ipairs({ "H", "F1" }) do v:addShortcut(k, function() MANUAL.open(DIR, "the suanpan's manual") end) end
 end
 v:onParamChanged(function(N, name, value)

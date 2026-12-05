@@ -118,11 +118,11 @@ local function envnum(n, d) return tonumber(os.getenv(n) or "") or d end
 -- ---------------------------------------------------------------------
 local DIR
 for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/DigiComp2/" }) do
-  local f = io.open(d .. "digicomp2-geometry.lua", "r")
+  local f = io.open(d .. "lib/digicomp2-geometry.lua", "r")
   if f then f:close(); DIR = d; break end
 end
 assert(DIR, "Digi-Comp II: can't find its folder")
-local G = dofile(DIR .. "digicomp2-geometry.lua")
+local G = dofile(DIR .. "lib/digicomp2-geometry.lua")
 if os.getenv("DC_TH") then G.TH = envnum("DC_TH", G.TH) end
 local F, WH = G.FLIP, G.WHEEL
 do
@@ -248,7 +248,7 @@ local TABLE
 do
   -- (into this exhibit's own environment: Lua 5.1 sets it after loading,
   -- 5.2 and later give it to loadfile)
-  local path, f = DIR .. "../../exhibit-table.lua"
+  local path, f = DIR .. "../../lib/exhibit-table.lua"
   if setfenv then f = assert(loadfile(path)); setfenv(f, getfenv(1))
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
@@ -2451,7 +2451,7 @@ v:addShortcut("D", byHand(setD, "D"))
 -- F1: this exhibit's manual (MANUAL.pdf) in the PDF viewer (H is the
 -- memory's 1s here); in the hall, the hall's own F1 does it
 if not hallPath then
-  local MANUAL = dofile(DIR .. "../../open-manual.lua")
+  local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   v:addShortcut("F1", function() MANUAL.open(DIR, "the Digi-Comp II's manual") end)
 end
 v:addShortcut("U", byHand(function() local on = not isAuto(); hand.auto(on); PR.setStatus(on and "AUTO: the thread hooked into the START lever; Space starts it, and it runs until a ball drops through STOP" or "MANUAL: the thread off; Space, one ball") end, "U"))

@@ -2,8 +2,8 @@
 --
 -- The machine's layout: every domino's place, as named lines of poses (see
 -- domino-lines.lua for the conventions). Pure Lua. Used as
---   local L = dofile("domino-lines.lua")
---   local lines, starts, info = dofile("domino-layout.lua")(L).machine()
+--   local L = dofile("lib/domino-lines.lua")
+--   local lines, starts, info = dofile("lib/domino-layout.lua")(L).machine()
 --
 -- THE MACHINE (drawn with the start at the bottom, as you see it):
 --   GO       the start domino; a fork sends the wave to both inputs

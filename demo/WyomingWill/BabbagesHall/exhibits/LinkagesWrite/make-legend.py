@@ -87,7 +87,7 @@ def now(key, name, col, old):
     save(im, f"now-{key}")
 
 
-DATA = ["alphabet-built-data.lua", "cursive-built-data.lua"]      # (the capitals', and the cursive letters' (2026-12-03): one legend for both)
+DATA = ["data/alphabet-built-data.lua", "data/cursive-built-data.lua"]      # (the capitals', and the cursive letters' (2026-12-03): one legend for both)
 
 
 def used():

@@ -10,7 +10,7 @@
 -- in the Galton board's format (u = 2x/S at a level in each row's necks),
 -- for paths.py:
 --
---   SP_PATHS=/tmp/sp.txt SP_BALLS=600 bpp -f splitter-test.lua -n 30000
+--   SP_PATHS=/tmp/sp.txt SP_BALLS=600 bpp -f tests/splitter-test.lua -n 30000
 --   python3 paths.py /tmp/sp.txt
 --
 -- SP_LOG=1 prints, for each ball leaving a neck, the row, the way it came

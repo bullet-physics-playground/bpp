@@ -1,5 +1,5 @@
 -- plan-test.lua -- the suanpan's rules (plan.lua) checked against plain
--- arithmetic, without the beads. Run from this folder with any Lua:
+-- arithmetic, without the beads. Run from this folder (lib/) with any Lua:
 --
 --   lua plan-test.lua
 --

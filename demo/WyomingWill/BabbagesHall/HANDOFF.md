@@ -76,7 +76,7 @@ git push
   applied fails, as the first `MACHINES.md` patch did); no trailing spaces (`git diff --check`);
   `tools/check-all.sh` passes (it runs only the lines the changes since
   `origin/test-harness` can reach, and says which and why: a change to bpp
-  (`src/`), `demo/module/`, `exhibit-table.lua`, `open-manual.lua` or
+  (`src/`), `demo/module/`, `lib/exhibit-table.lua`, `lib/open-manual.lua` or
   check-all itself runs every line; `hall.lua` or its meshes every line in
   the hall; a file in `exhibits/<Name>/` that exhibit's lines, alone and in
   the hall; documents and an exhibit's `study/`, `synthesis/`, `manual/`
@@ -98,6 +98,8 @@ git push
 
 ## 3. Where everything is
 
+**Tidied (2026-12-04, William): each folder shows only what opens in bpp.** Every helper an exhibit loads went into a `lib/` with a `.nomenu`, data into `data/`, tests into `tests/`; `slate/`, `parts/` (Differential), `hall-meshes/` and `tools/` got a `.nomenu`. The hall's `exhibit-table.lua` and `open-manual.lua` are now `lib/`; so are the Suanpan's `plan.lua`, the slide rule's `rule.lua`, Napier's `bones.lua`, the lock's `lock.lua` (each with its `-test.lua`, run with `lua` from `lib/`), and the geometry of the Pascaline, the sieve, the Galton and splitter boards, the domino adder and the Digi-Comp. LinkagesWrite's three data files are in `data/` (`BU_FILE` still names just the file); the Galton board's `splitter-test.lua` is in `tests/`. Generated `.scad` files came out byte-identical, their headers unchanged, so nothing printed needs making again. The Demos menu now lists the hall, its exhibits, the splitter board, the spaghetti sort and LinkagesWrite's `built.lua` and launchers. Older entries below name files where they were then. README, "Notes for exhibit authors", has the rule.
+
 **Moved (2026-12-04): the linkages that write's `synthesis/` and `study/` (and `make-alphabet.py`) are now their own repository, writing-machines (https://github.com/WyomingWill/writing-machines), with their history; below, `synthesis/...` and `study/...` mean its folders.** The exhibit stays here (`linkages-write.lua`, `built.lua`, the data files, `legend/`, `make-legend.py`, `make-slate.py`, FINDINGS, MANUAL); writing-machines' scripts write the data files into this checkout (`BPP_DIR=/path/to/bpp`). Its README.md sums up every experiment.
 
 **Out of bpp (2026-12-04, William):** `linkages-write.lua`, the hall's west bay 5 (its linkages drawn flat, passing through one another: collisions were never part of it), with its `alphabet.lua`, `slate/`, `make-slate.py` and manual, and the one-crank linkages (`built-onecrank.lua`, `onecrank-built-data.lua`); all kept in writing-machines' `exhibit/`. Bay 5 is a covered bay (its EXHIBITS entry stays, so the bays after it keep their places); check-all lost its three lines. What remains: `built.lua` and its launchers `built-capitals.lua`, `built-cursive.lua`, `built-old.lua` (Tab: all at once, bent pens). Measured: the old linkages all at once, A, B, P, S, X have no clean version yet; every other letter has one.
@@ -105,7 +107,7 @@ git push
 | Path | What |
 |---|---|
 | `hall.lua` | The hall: architecture, the EXHIBITS list (walking order, placards, `floorY`), sandboxes, walking and camera flights, resting, the cost meter |
-| `exhibit-table.lua` | The standard exhibit table (README "Exhibit standard") |
+| `lib/exhibit-table.lua`, `lib/open-manual.lua` | The standard exhibit table (README "Exhibit standard"); opening an exhibit's manual |
 | `MACHINES.md` | All 51 machines considered, in walking order (five tiers), scored for interest and complexity, with how each would go in bpp and be printed; the rope test |
 | `README.md` | The hall: bays, keys, how it works, the cost meter, the exhibit standard, notes for exhibit authors |
 | `HANDOFF.md` | This file |
@@ -115,9 +117,9 @@ git push
 | `tools/shots.sh`, `tools/keys.sh` | Screenshots on a virtual screen; with keys, hover, camera flights |
 | `tools/check-lua52.sh` | The Lua 5.2 sandbox check |
 | `tools/rope-test.lua` | The rope experiment (for the tide predictor) |
-| `exhibits/NapiersBones/bones-test.lua` | Napier's set (every four-digit number laid), and both ways (Napier's, Genaille's) against plain arithmetic (`lua bones-test.lua`, from its folder) |
-| `exhibits/SlideRule/rule-test.lua` | The slide rule's plans against arithmetic, with the parts placed exactly and off by up to 0.2 mm (`lua rule-test.lua`, from its folder) |
-| `exhibits/CombinationLock/lock-test.lua` | The lock's model against all 1,000,000 combinations: which the dialling rules set, the forbidden zone, the tolerance, the 27 that open a lock; the safecracker's method on 40 random locks (`lua lock-test.lua`, from its folder, 3.5 minutes) |
+| `exhibits/NapiersBones/lib/bones-test.lua` | Napier's set (every four-digit number laid), and both ways (Napier's, Genaille's) against plain arithmetic (`lua bones-test.lua`, from its `lib/`) |
+| `exhibits/SlideRule/lib/rule-test.lua` | The slide rule's plans against arithmetic, with the parts placed exactly and off by up to 0.2 mm (`lua rule-test.lua`, from its `lib/`) |
+| `exhibits/CombinationLock/lib/lock-test.lua` | The lock's model against all 1,000,000 combinations: which the dialling rules set, the forbidden zone, the tolerance, the 27 that open a lock; the safecracker's method on 40 random locks (`lua lock-test.lua`, from its folder, 3.5 minutes) |
 | `exhibits/DigiComp2/tests/toggle.lua`, `tests/switch.lua`, `tests/junction.lua` | One Digi-Comp flip-flop alone (with its foot, done hole and clear lane); one switch; the piece of board where the memory meets the accumulator |
 | `exhibits/DigiComp2/MANUAL.md`, `manual/` | The Digi-Comp's illustrated manual; `manual/make-figures.sh` redraws its figures from the geometry (lua, python3, matplotlib). `tools/md2pdf.py` puts a `.md` file's images into its PDF |
 | `exhibits/SlideAdder/manual/make-figures.py` | The slide adder's manual figures, from its sizes |
@@ -125,7 +127,7 @@ git push
 | `exhibits/LinkagesWrite/manual/make-figures.py` | Its manual's figures: a linkage's anatomy, the alphabet at each setting |
 | writing-machines' `study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
 | `exhibits/LinkagesWrite/built.lua` (its data by writing-machines' `synthesis/make-built*.py`) | The letters built as real parts, collisions marked and named; it starts with the linkages taking turns, one at a time, straight pens (`synthesis/stacking_turns.py`); Tab for the older all-at-once builds (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
-| writing-machines' `synthesis/make-curbuilt.py`, `cursive-built-data.lua` | The cursive picks laid out for `built.lua` (`BU_FILE=cursive-built-data.lua`) |
+| writing-machines' `synthesis/make-curbuilt.py`, `data/cursive-built-data.lua` | The cursive picks laid out for `built.lua` (`BU_FILE=cursive-built-data.lua`) |
 | writing-machines' `synthesis/curfit.py`, `curjudge.py` | Cursive the alphabet of linkages' way: every piece of the cursive tree fitted with the families (`curfit/`), the two levels judged (`curjudge.md`, `fig-curjudge.png`, `curjudge-picks.json`) |
 | `exhibits/LinkagesWrite/make-legend.py`, `legend/` | The alphabet's families: each one's name, colour and line (`legend/families.lua`, read by `built.lua`) and the legend's pictures |
 | `exhibits/WritingCam/source/` | William's writing-cam code as he sent it (sources and data only; `New2D/V3` made the printed Daisy cam; `paper` moves the sheet) |
@@ -630,6 +632,8 @@ there, in `release/`, or on the path; or set `BPP`.
    the square test is Lua's).
 
 ## 7. Where things stand and what's next
+
+**Tidied (2026-12-04, William): each folder shows only what opens in bpp.** Every helper an exhibit loads went into a `lib/` with a `.nomenu`, data into `data/`, tests into `tests/`; `slate/`, `parts/` (Differential), `hall-meshes/` and `tools/` got a `.nomenu`. The hall's `exhibit-table.lua` and `open-manual.lua` are now `lib/`; so are the Suanpan's `plan.lua`, the slide rule's `rule.lua`, Napier's `bones.lua`, the lock's `lock.lua` (each with its `-test.lua`, run with `lua` from `lib/`), and the geometry of the Pascaline, the sieve, the Galton and splitter boards, the domino adder and the Digi-Comp. LinkagesWrite's three data files are in `data/` (`BU_FILE` still names just the file); the Galton board's `splitter-test.lua` is in `tests/`. Generated `.scad` files came out byte-identical, their headers unchanged, so nothing printed needs making again. The Demos menu now lists the hall, its exhibits, the splitter board, the spaghetti sort and LinkagesWrite's `built.lua` and launchers. Older entries below name files where they were then. README, "Notes for exhibit authors", has the rule.
 
 **Moved (2026-12-04): the linkages that write's `synthesis/` and `study/` (and `make-alphabet.py`) are now their own repository, writing-machines (https://github.com/WyomingWill/writing-machines), with their history; below, `synthesis/...` and `study/...` mean its folders.** The exhibit stays here (`linkages-write.lua`, `built.lua`, the data files, `legend/`, `make-legend.py`, `make-slate.py`, FINDINGS, MANUAL); writing-machines' scripts write the data files into this checkout (`BPP_DIR=/path/to/bpp`). Its README.md sums up every experiment.
 

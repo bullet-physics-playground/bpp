@@ -153,8 +153,8 @@ rule on the feet, their pegs in the holes behind the lower stator.
 |---|---|
 | `MANUAL.md`, `manual/` | the manual and its figures (`python3 manual/make-figures.py` redraws them, but for `fig-exhibit.png`, a screenshot) |
 | `slide-rule.lua` | the exhibit |
-| `rule.lua` | the scales, and how each problem is worked: the moves, the reading, the decimal point |
-| `rule-test.lua` | the plans against plain arithmetic, with the parts exactly placed and off by up to 0.2 mm (`lua rule-test.lua`) |
+| `lib/rule.lua` | the scales, and how each problem is worked: the moves, the reading, the decimal point |
+| `lib/rule-test.lua` | the plans against plain arithmetic, with the parts exactly placed and off by up to 0.2 mm (`cd lib; lua rule-test.lua`) |
 | `parts/slide-rule.scad` | every part's shape |
 | `make-scales.py`, `scales/`, `scales.pdf` | the scales: textures for the simulation, and the sheet to print (`--svg` also keeps it as SVG) |
 | `make-slate.py`, `slate/` | the slate's pictures, and the steps' words |

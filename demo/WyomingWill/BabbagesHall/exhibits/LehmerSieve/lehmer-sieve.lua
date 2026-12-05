@@ -71,11 +71,11 @@ local function envnum(n, d) return tonumber(os.getenv(n) or "") or d end
 -- ---------------------------------------------------------------------
 local DIR
 for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/LehmerSieve/" }) do
-  local f = io.open(d .. "sieve-geometry.lua", "r")
+  local f = io.open(d .. "lib/sieve-geometry.lua", "r")
   if f then f:close(); DIR = d; break end
 end
 assert(DIR, "Lehmer's sieve: can't find its folder")
-local G = dofile(DIR .. "sieve-geometry.lua")
+local G = dofile(DIR .. "lib/sieve-geometry.lua")
 local NW = #G.MODS
 
 local SCAD
@@ -155,7 +155,7 @@ local TABLE
 do
   -- (into this exhibit's own environment: Lua 5.1 sets it after loading,
   -- 5.2 and later give it to loadfile)
-  local path, f = DIR .. "../../exhibit-table.lua"
+  local path, f = DIR .. "../../lib/exhibit-table.lua"
   if setfenv then f = assert(loadfile(path)); setfenv(f, getfenv(1))
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
@@ -894,7 +894,7 @@ v:addShortcut("T", function() restart(N, true) end)       -- (the tour for the n
 -- H (or F1): this exhibit's manual (MANUAL.pdf) in the PDF viewer; in the
 -- hall, the hall's own H and F1 do it
 if not hallPath then
-  local MANUAL = dofile(DIR .. "../../open-manual.lua")
+  local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   for _, k in ipairs({ "H", "F1" }) do v:addShortcut(k, function() MANUAL.open(DIR, "the sieve's manual") end) end
 end
 v:addShortcut("Z", function()

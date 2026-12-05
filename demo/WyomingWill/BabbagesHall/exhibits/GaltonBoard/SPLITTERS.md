@@ -12,7 +12,7 @@ before any bay is designed around it.
 
 ## The test bed
 
-`splitter-test.lua`, run on its own (not in the hall). Rows of "teeth":
+`tests/splitter-test.lua`, run on its own (not in the hall). Rows of "teeth":
 each a 4 mm pin on top of a solid wedge whose sides slope down (60 degrees)
 into vertical necks; each neck drops a ball onto the pin below, half a
 pitch to the side, its foot 8 mm above that pin's centre (as the board's
@@ -22,7 +22,7 @@ down a neck onto the first pin, with a random offset of up to 0.3 mm; each
 ball's path is recorded in the board's format and measured with
 `paths.py`. Eight rows.
 
-    SP_PATHS=/tmp/sp.txt SP_BALLS=600 bpp -f splitter-test.lua -n 24000
+    SP_PATHS=/tmp/sp.txt SP_BALLS=600 bpp -f tests/splitter-test.lua -n 24000
     python3 paths.py /tmp/sp.txt
 
 Sizes and contacts are set from the environment (`SP_S` the pitch,

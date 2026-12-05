@@ -3,7 +3,7 @@
 `FINDINGS.pdf` beside this file is a typeset copy of it.
 
 How the carry was made to work in the simulation, in the order the
-problems turned up. All the numbers live in `pascaline-geometry.lua`.
+problems turned up. All the numbers live in `lib/pascaline-geometry.lua`.
 
 ## The tuning history
 

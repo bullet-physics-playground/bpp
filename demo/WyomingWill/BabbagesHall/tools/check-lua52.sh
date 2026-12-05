@@ -6,7 +6,7 @@
 # own environment. Needs lua5.2 (apt-get install lua5.2).
 H=$(cd "$(dirname "$0")/.." && pwd)
 D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
-mkdir -p "$D/exhibits/X"; cp "$H/exhibit-table.lua" "$D/"
+mkdir -p "$D/exhibits/X" "$D/lib"; cp "$H/lib/exhibit-table.lua" "$D/lib/"
 # an exhibit's loader, copied from the Pascaline
 awk '/^local TABLE$/,/^end$/' "$H/exhibits/Pascaline/pascaline.lua" > "$D/exhibits/X/exhibit.lua"
 cat >> "$D/exhibits/X/exhibit.lua" <<'LUA'

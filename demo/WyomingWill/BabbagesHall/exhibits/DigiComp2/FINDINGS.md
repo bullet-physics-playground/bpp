@@ -109,7 +109,7 @@ only out of sight, so that what runs is what a machine built only that
 far would do (a wrong setting sends a ball off where a missing wall was).
 
 **Which part each thing belongs to.** Every wall and peg is tagged as it is
-made in `digicomp2-geometry.lua` (`part`), and the script tags the moving
+made in `lib/digicomp2-geometry.lua` (`part`), and the script tags the moving
 parts and the shutters; `manual/fig-parts.png` is drawn from the same
 tags. The names are MANUAL section 7's: A, CLEAR, COUNT, MULTIPLY (with
 D, MQ and STOP), MEMORY, COMPLEMENT, OVERFLOW, AUTO. Some things are
@@ -239,7 +239,7 @@ flange 24 mm long with holes 19 mm apart, a body 15 mm across, 5.4 mm high
 with its shaft, the shaft 3.6 mm across with flats 2.5 mm apart. The
 bracket's holes and the coupler's socket are drawn to that. **The socket is
 the one guess that matters:** measure the shaft of the damper in hand
-before printing the coupler (`DR.DAMP` in `digicomp2-geometry.lua`; the
+before printing the coupler (`DR.DAMP` in `lib/digicomp2-geometry.lua`; the
 socket is 0.1 mm larger all round).
 
 **The ratchet** drives the drum's way only: the teeth rise slowly
@@ -963,7 +963,7 @@ through the anchor, which already worked. That is the next thing to try.
 **Third attempt (2026-10-27): a wound weight, a fly, and straight fingers.**
 The wheel driven by a steady torque (the weight) with a top speed (a fly,
 the air brake on a clock's striking train), and held by the anchor
-(digicomp2-geometry.lua, G.ANCHOR; tests/escapement.lua). It works: at
+(lib/digicomp2-geometry.lua, G.ANCHOR; tests/escapement.lua). It works: at
 rest nothing comes out, and each trip, from a tenth of a second to two
 seconds long, lets out exactly one ball and the anchor comes back home.
 What it took:
