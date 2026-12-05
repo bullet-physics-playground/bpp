@@ -34,8 +34,7 @@ pdf exhibits/Linkages/MANUAL.md        --sub "East bay 4: how Peaucellier's link
 pdf exhibits/LinkagesWrite/README.md   --sub "West bay 5: type a letter; linkages of hinged bars draw it"
 pdf exhibits/LinkagesWrite/FINDINGS.md --sub "West bay 5: the linkages that write"
 pdf exhibits/LinkagesWrite/MANUAL.md   --sub "West bay 5: how bars and pins draw a letter"
-pdf exhibits/LinkagesWrite/synthesis/README.md --sub "West bay 5: the alphabet's search"
-pdf exhibits/LinkagesWrite/study/STUDY.md --sub "West bay 5: one crank, a kit, Kempe, gears: a study"
+# (the alphabet's search and the study moved to github.com/WyomingWill/writing-machines, 2026-12-04: their PDFs are made there)
 pdf exhibits/WritingCam/README.md   --sub "Spears's writing cam: his code, as he sent it"
 pdf exhibits/WritingCam/BUILD.md    --sub "Spears's writing cam: how he built it"
 pdf exhibits/Differential/README.md    --sub "East bay 5: bevel gears that add and subtract"

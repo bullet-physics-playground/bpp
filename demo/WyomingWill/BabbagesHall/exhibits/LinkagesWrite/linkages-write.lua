@@ -13,7 +13,7 @@
 --   2 ok         within 4%
 --   3 very good  within 2%
 -- For each, the cheapest split and linkages (fewest bars, then fewest pens)
--- that do it: synthesis/final2.py, alphabet.lua.
+-- that do it: writing-machines' synthesis/final2.py, alphabet.lua.
 --
 -- KEYS
 --   A - Z   a letter: its linkages go on the board and draw it

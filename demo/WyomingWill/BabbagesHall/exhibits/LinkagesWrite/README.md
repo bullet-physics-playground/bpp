@@ -46,13 +46,13 @@ Each pen's linkage is the synthesizer's: a **four-bar** (two fixed
 pivots; the crank, turned by the motor; the coupler; the rocker) carrying a
 point, and up to four (for one pen alone, five) **dyads** hung on it: two
 bars from the last point to a new fixed pivot, carrying a new point. The
-last point is the pen. Four bars to fourteen. `synthesis/README.md`
+last point is the pen. Four bars to fourteen. writing-machines' `synthesis/README.md`
 says how they were found, and how to find them again.
 
 `alphabet.lua` holds every letter at every setting: each pen's linkage
 posed at the start of the turn, in the letter's units, and the stroke it
 draws, with how far the pen strays from it as computed.
-`make-alphabet.py` makes it from `synthesis/alphabet.json`.
+writing-machines' `synthesis/make-alphabet.py` makes it from `synthesis/alphabet.json`.
 
 ## What is simulated, and what is the script's
 
@@ -85,9 +85,8 @@ script's; every dot is where a pen was.
 |---|---|
 | `MANUAL.md`, `manual/` | the manual and its figures (`python3 manual/make-figures.py`, but for `fig-exhibit.png`, a screenshot) |
 | `linkages-write.lua` | the exhibit |
-| `alphabet.lua`, `make-alphabet.py` | every letter's linkages, and what makes them |
-| `synthesis/` | the synthesizer, the letters, the search, its results (`runs.tar.xz`), the picks |
+| `alphabet.lua` | every letter's linkages (made by writing-machines' `synthesis/make-alphabet.py`) |
+| `synthesis/`, `study/` | **moved to their own repository, https://github.com/WyomingWill/writing-machines (2026-12-04)**: the synthesizer, the letters, the searches and their results, the alphabet of linkages' families and judge, and the study beyond the exhibit (one crank, a kit of textbook parts, Kempe, gears, Daisy and William's cam, cursive). Its scripts write this folder's data files (`BPP_DIR=/path/to/bpp`) |
 | `make-slate.py`, `slate/` | the slate's pictures |
 | `FINDINGS.md` | what was measured |
 | `built.lua`, `built-data.lua` | the letters built as real parts (FINDINGS §8): every link in its layer, shafts from under the table, posts, pins, pens; collisions marked red and named. It starts with the linkages taking turns, one on the board at a time, every pen straight, each crank turning only as far as its pen needs (`synthesis/stacking_turns.py`); a speed slider (Parameters; `BU_SPEED`). `bpp built.lua` to watch, `bpp -f built.lua` without a window; keys A–Z, 1 2 3, Tab (turns, then all at once: straight pens, bent pens, bent links); `BU_SET="M 1"`, `BU_ALL=1`; cranks gold, each pen's path drawn in black over its stroke, the overhead frame some posts hang from in grey; a `JOINTS` line says how well every joint held; `BU_FILE=onecrank-built-data.lua`: the study's one-crank linkages, several pens on one linkage (study/STUDY.md §4) |
-| `study/` | a study beyond the exhibit (`study/STUDY.md`): one crank with pens on several links; a kit of textbook parts; Kempe's "Bill", braced; turning arms on gears; a solver that knows only bodies and pins, and `mech-play.lua`, which plays any mechanism in bpp |

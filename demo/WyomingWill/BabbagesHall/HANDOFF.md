@@ -98,6 +98,8 @@ git push
 
 ## 3. Where everything is
 
+**Moved (2026-12-04): the linkages that write's `synthesis/` and `study/` (and `make-alphabet.py`) are now their own repository, writing-machines (https://github.com/WyomingWill/writing-machines), with their history; below, `synthesis/...` and `study/...` mean its folders.** The exhibit stays here (`linkages-write.lua`, `built.lua`, the data files, `legend/`, `make-legend.py`, `make-slate.py`, FINDINGS, MANUAL); writing-machines' scripts write the data files into this checkout (`BPP_DIR=/path/to/bpp`). Its README.md sums up every experiment.
+
 | Path | What |
 |---|---|
 | `hall.lua` | The hall: architecture, the EXHIBITS list (walking order, placards, `floorY`), sandboxes, walking and camera flights, resting, the cost meter |
@@ -117,17 +119,17 @@ git push
 | `exhibits/DigiComp2/tests/toggle.lua`, `tests/switch.lua`, `tests/junction.lua` | One Digi-Comp flip-flop alone (with its foot, done hole and clear lane); one switch; the piece of board where the memory meets the accumulator |
 | `exhibits/DigiComp2/MANUAL.md`, `manual/` | The Digi-Comp's illustrated manual; `manual/make-figures.sh` redraws its figures from the geometry (lua, python3, matplotlib). `tools/md2pdf.py` puts a `.md` file's images into its PDF |
 | `exhibits/SlideAdder/manual/make-figures.py` | The slide adder's manual figures, from its sizes |
-| `exhibits/LinkagesWrite/make-alphabet.py` | The linkages that write's `alphabet.lua`, from `synthesis/alphabet.json` (`synthesis/final2.py`'s picks; `synthesis/README.md`) |
+| writing-machines' `synthesis/make-alphabet.py` | The linkages that write's `alphabet.lua`, from `synthesis/alphabet.json` (`synthesis/final2.py`'s picks; `synthesis/README.md`) |
 | `exhibits/LinkagesWrite/manual/make-figures.py` | Its manual's figures: a linkage's anatomy, the alphabet at each setting |
-| `exhibits/LinkagesWrite/study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
-| `exhibits/LinkagesWrite/built.lua`, `synthesis/make-built.py` | The letters built as real parts, collisions marked and named; it starts with the linkages taking turns, one at a time, straight pens (`synthesis/stacking_turns.py`); Tab for the older all-at-once builds (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
-| `exhibits/LinkagesWrite/synthesis/make-curbuilt.py`, `cursive-built-data.lua` | The cursive picks laid out for `built.lua` (`BU_FILE=cursive-built-data.lua`) |
-| `exhibits/LinkagesWrite/synthesis/curfit.py`, `curjudge.py` | Cursive the alphabet of linkages' way: every piece of the cursive tree fitted with the families (`curfit/`), the two levels judged (`curjudge.md`, `fig-curjudge.png`, `curjudge-picks.json`) |
+| writing-machines' `study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
+| `exhibits/LinkagesWrite/built.lua` (its data by writing-machines' `synthesis/make-built*.py`) | The letters built as real parts, collisions marked and named; it starts with the linkages taking turns, one at a time, straight pens (`synthesis/stacking_turns.py`); Tab for the older all-at-once builds (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
+| writing-machines' `synthesis/make-curbuilt.py`, `cursive-built-data.lua` | The cursive picks laid out for `built.lua` (`BU_FILE=cursive-built-data.lua`) |
+| writing-machines' `synthesis/curfit.py`, `curjudge.py` | Cursive the alphabet of linkages' way: every piece of the cursive tree fitted with the families (`curfit/`), the two levels judged (`curjudge.md`, `fig-curjudge.png`, `curjudge-picks.json`) |
 | `exhibits/LinkagesWrite/make-legend.py`, `legend/` | The alphabet's families: each one's name, colour and line (`legend/families.lua`, read by `built.lua`) and the legend's pictures |
 | `exhibits/WritingCam/source/` | William's writing-cam code as he sent it (sources and data only; `New2D/V3` made the printed Daisy cam; `paper` moves the sheet) |
-| `exhibits/LinkagesWrite/synthesis/onecrank_stack.py`, `make-onecrank-built.py` | The study's one-crank linkages built the same way; `BU_FILE=onecrank-built-data.lua BU_SET="X 1" bpp built.lua` to watch |
-| `exhibits/LinkagesWrite/synthesis/cursive.py`, `cursive_search.py`, `cursive_pick.py` | Cursive the exhibit's way: the Hershey-script a-z, the tree of pieces and its search (`cur2.tar.xz`), the picks (`cursive.json`); `study/cursive-check.py` plays them in bpp, `study/figs_cursive.py` draws them |
-| `exhibits/LinkagesWrite/synthesis/onecrank.py` | One crank, one linkage, several pens: the search (`study/onecrank-check.py` plays every letter's best in bpp) |
+| writing-machines' `synthesis/onecrank_stack.py`, `make-onecrank-built.py` | The study's one-crank linkages built the same way; `BU_FILE=onecrank-built-data.lua BU_SET="X 1" bpp built.lua` to watch |
+| writing-machines' `synthesis/cursive.py`, `cursive_search.py`, `cursive_pick.py` | Cursive the exhibit's way: the Hershey-script a-z, the tree of pieces and its search (`cur2.tar.xz`), the picks (`cursive.json`); `study/cursive-check.py` plays them in bpp, `study/figs_cursive.py` draws them |
+| writing-machines' `synthesis/onecrank.py` | One crank, one linkage, several pens: the search (`study/onecrank-check.py` plays every letter's best in bpp) |
 | `exhibits/Linkages/manual/make-figures.py` | The linkages' manual figures (the cell, the line, the multiplier's triangles), from their sizes |
 | `exhibits/BeadSort/spaghetti-sort.lua` | The bead sort's second way (`BS_WAY=spaghetti`: `bead-sort.lua` hands over to it); `BS_TILT` tilts its palm, a test |
 | `exhibits/<Name>/` | One folder per exhibit: its script, `parts/` (OpenSCAD), `make-stls.sh`, `README.md`/`.pdf`, `FINDINGS.md`/`.pdf` |
@@ -626,6 +628,8 @@ there, in `release/`, or on the path; or set `BPP`.
    the square test is Lua's).
 
 ## 7. Where things stand and what's next
+
+**Moved (2026-12-04): the linkages that write's `synthesis/` and `study/` (and `make-alphabet.py`) are now their own repository, writing-machines (https://github.com/WyomingWill/writing-machines), with their history; below, `synthesis/...` and `study/...` mean its folders.** The exhibit stays here (`linkages-write.lua`, `built.lua`, the data files, `legend/`, `make-legend.py`, `make-slate.py`, FINDINGS, MANUAL); writing-machines' scripts write the data files into this checkout (`BPP_DIR=/path/to/bpp`). Its README.md sums up every experiment.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to
@@ -1436,7 +1440,7 @@ there, in `release/`, or on the path; or set `BPP`.
   a third surface, less magnified play, a moving paper). The `zzz.stl` he sent first
   is `2D_CAM`'s, an earlier design these formulas don't fit.
 - **Done (2026-11-28): the linkages that write** (MACHINES.md 9, west 5),
-  William's idea and his synthesizer (`exhibits/LinkagesWrite/synthesis/`:
+  William's idea and his synthesizer (writing-machines' `synthesis/`:
   his `linkage_native.c`, with a warm start, a result for every size and
   `LK_BOUND` added). Type a letter: each pen's linkage goes on the board,
   one crank turns once, the others kept in step (each crank's hinge drives
@@ -1465,7 +1469,7 @@ there, in `release/`, or on the path; or set `BPP`.
   lectern page tells William's cursive "Bill" by Kempe's method (about
   340 bars and braces, built). FINDINGS 8, MANUAL 5, a figure.
 - **Done (2026-11-28): a study of more ways to write**, in
-  `exhibits/LinkagesWrite/study/` (`STUDY.md`, its scripts and figures):
+  writing-machines' `study/` (`STUDY.md`, its scripts and figures):
   - **One crank, pens on several links**, as William meant multi-pen:
     `synthesis/onecrank.py`. For a given linkage shape, a pen's placement
     on the letter is one linear least squares; differential evolution
@@ -1915,7 +1919,7 @@ there, in `release/`, or on the path; or set `BPP`.
   items below are steps on this ladder or the means to them (the exact-
   lines kit and Hoecken's slider in 2 and 3, the yokes in 3 and 5,
   taking turns and pen lifts, buildability everywhere). The study so far
-  (`exhibits/LinkagesWrite/study/STUDY.md`, its Daisy comparison) is a
+  (writing-machines' `study/STUDY.md`, its Daisy comparison) is a
   first draft of it.
 
   The items, in William's order, with what came up beside them:
@@ -2174,8 +2178,12 @@ there, in `release/`, or on the path; or set `BPP`.
 > test-harness, and read demo/WyomingWill/BabbagesHall/HANDOFF.md, then
 > MACHINES.md and README.md there. Build bpp as described, and run
 > tools/check-all.sh before each patch (it runs the lines the patch's
-> changes reach), and continue with HANDOFF.md section 7: the
-> alphabet of linkages, after cursive in built.lua (step 4 for cursive,
-> BU_FILE=cursive-built-data.lua): what William said when he saw it,
-> then the next step he chooses. Deliver each step as a patch on test-harness,
-> with its documents and PDFs, and the git commands.
+> changes reach). For the linkages that write's searches and studies,
+> also clone github.com/WyomingWill/writing-machines beside bpp (its
+> README.md sums up every experiment; BPP_DIR=/path/to/bpp lets its
+> scripts write the exhibit's data into bpp). Continue with HANDOFF.md
+> section 7: the alphabet of linkages, after cursive in built.lua (step 4
+> for cursive, BU_FILE=cursive-built-data.lua): what William said when
+> he saw it, then the next step he chooses. Deliver each step as a patch
+> on test-harness (bpp) or on main (writing-machines), whichever it
+> changes, with its documents and PDFs, and the git commands.

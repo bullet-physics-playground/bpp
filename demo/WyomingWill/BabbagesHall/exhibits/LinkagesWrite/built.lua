@@ -16,7 +16,7 @@
 -- starts to where it ends (less what earlier linkages drew), not out and
 -- back. Posts stand on the floor where they can.
 -- THE ALPHABET OF LINKAGES (the default, alphabet-built-data.lua, 2026-12-02): two levels, 1 the
--- fewest linkages and 2 the most exact (synthesis/judge.py, make-built2.py); lines by Hoecken's
+-- fewest linkages and 2 the most exact (writing-machines' synthesis/judge.py, make-built2.py); lines by Hoecken's
 -- slider (a crank, a rod on its pin sliding through a collar that swivels on a post), arcs by an
 -- arm, bowls by the families, and a few of the exhibit's old linkages. Each family its colour, its
 -- name on the legend behind the board as each linkage takes its turn (step 5, 2026-12-03).
@@ -32,7 +32,7 @@ for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/LinkagesWrite/"
   local f = io.open(d .. DATA, "r")
   if f then f:close(); DIR = d; break end
 end
-assert(DIR, "built.lua: can't find " .. DATA .. " (synthesis/make-built.py, make-onecrank-built.py make them)")
+assert(DIR, "built.lua: can't find " .. DATA .. " (writing-machines' synthesis/make-built.py, make-onecrank-built.py make them)")
 local BUILT = dofile(DIR .. DATA)
 local LEVELS = BUILT.LEVELS or { "sloppy", "ok", "very good" }     -- (the alphabet: fewest linkages, most exact)
 local TOL = BUILT.TOL                                 -- (the alphabet: each pen against its planned path)

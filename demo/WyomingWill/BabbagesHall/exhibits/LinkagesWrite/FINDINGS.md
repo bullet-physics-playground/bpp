@@ -1,7 +1,7 @@
 # Linkages That Write: findings
 
 What was found while building the linkages that write (2026-11-28). The
-searches ran William Spears's synthesizer (`synthesis/`), 2 cores, a
+searches ran William Spears's synthesizer (`synthesis/`, now in the repository writing-machines: https://github.com/WyomingWill/writing-machines), 2 cores, a
 population of 40 a parameter, 1500 generations; the simulations at 600
 steps a second, the solver at 80 iterations.
 
@@ -221,13 +221,13 @@ stretch up to 5 mm and G's first linkage strays 22%; it needs about 0.12°
 of crank a step (4,800 steps a second at that speed), and more solver
 iterations do not help.
 
-![H, very good, built: three linkages, fifteen layers, bent pens.](synthesis/fig-stack-H.png)
+![H, very good, built: three linkages, fifteen layers, bent pens.](fig-stack-H.png)
 
 ![M, sloppy, built in bpp: its two collisions marked red, where linkage 3's shaft meets linkage 1's crank and coupler.](fig-built-M.png)
 
 ## 9. Beyond the exhibit: one crank, and other ways (2026-11-28)
 
-`study/STUDY.md` takes the letters further, each claim checked by a
+`study/STUDY.md` (in writing-machines) takes the letters further, each claim checked by a
 solver that knows only bodies and pins (`study/linksolve.py`), and the
 linkages in bpp too:
 

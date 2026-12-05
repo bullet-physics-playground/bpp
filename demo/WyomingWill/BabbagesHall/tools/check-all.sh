@@ -21,6 +21,7 @@
 #                                                -> every line in the hall
 #   - a file in exhibits/<Name>/, other than its .md and .pdf documents and
 #     its study/, synthesis/, manual/ and photos/ folders (searches, figures
+#     (LinkagesWrite's study/ and synthesis/ moved to writing-machines, 2026-12-04)
 #     and pictures: no exhibit script loads them; what a search makes for
 #     the exhibit, as alphabet-built-data.lua, lies in the folder itself)
 #                                                -> that exhibit's lines, alone and in the hall
