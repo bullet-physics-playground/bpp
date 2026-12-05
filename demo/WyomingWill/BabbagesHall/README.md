@@ -26,7 +26,7 @@ comes to life.
 | east 3 | **The Domino Half Adder**: dominoes that add two bits | `exhibits/DominoAdder/` |
 | west 4 | **The slide adder**: Troncet's arithmographe and the Addiator: a stylus moves banded columns, and carries round a hook at the top; Tab: adding, subtracting (borrowing round the bottom) | `exhibits/SlideAdder/` |
 | east 4 | **Linkages that compute**: hinged bars flat on a board. Peaucellier's inverter puts Q at 100 / x; Tab: his straight line, drawn by a pen; a slotted-lever multiplier (a × b, and squares); Kempe's reversor, which doubles an angle, and an adder whose pen draws a limaçon | `exhibits/Linkages/` |
-| west 5 | **Linkages that write**: type a letter, and linkages draw it: each pen its own one-crank linkage, found in advance by William Spears's synthesizer; a letter with junctions split among pens. 1, 2, 3: sloppy, ok, very good: a better letter takes more bars, and more pens | `exhibits/LinkagesWrite/` |
+| west 5 | **Linkages that write**, covered (2026-12-04): the first exhibit's linkages collided, and the bay waits for a buildable one. Meanwhile `exhibits/LinkagesWrite/built-capitals.lua`, `built-cursive.lua` and `built-old.lua` show the letters built as real parts | `exhibits/LinkagesWrite/` |
 | east 5 | **The Differential**: bevel gears that add and subtract | `exhibits/Differential/` |
 | west 6 | **The Pascaline**: Pascal's adding machine, with his falling-weight carry | `exhibits/Pascaline/` |
 | east 6 | Amsler's planimeter | in preparation |

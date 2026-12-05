@@ -21,19 +21,18 @@
 -- arm, bowls by the families, and a few of the exhibit's old linkages. Each family its colour, its
 -- name on the legend behind the board as each linkage takes its turn (step 5, 2026-12-03).
 --   bpp built.lua           to watch (BU_SET="H 2", BU_MODE=turns|straight|bent|shaped, BU_SPEED=10,
---                            BU_FILE=built-data.lua: the exhibit's three levels; onecrank-built-data.lua: the
---                            one-crank linkages, several pens on one linkage; cursive-built-data.lua: the
+--                            BU_FILE=built-data.lua: the old exhibit's three levels; cursive-built-data.lua: the
 --                            cursive letters, lowercase, at the alphabet's two levels: A-Z keys type them);
 --   bpp -f built.lua -n N   the check without a window (BU_ALL=1: every letter; BU_LOG=file)
 local common = require "common"
 local DIR
-local DATA = os.getenv("BU_FILE") or BU_FILE or "alphabet-built-data.lua"     -- (or built-data.lua, onecrank-built-data.lua, cursive-built-data.lua;
+local DATA = os.getenv("BU_FILE") or BU_FILE or "alphabet-built-data.lua"     -- (or built-data.lua, cursive-built-data.lua;
                                      -- BU_FILE as a global: the launchers built-*.lua set it, so bpp's menus can open each)
 for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/LinkagesWrite/" }) do
   local f = io.open(d .. DATA, "r")
   if f then f:close(); DIR = d; break end
 end
-assert(DIR, "built.lua: can't find " .. DATA .. " (writing-machines' synthesis/make-built.py, make-onecrank-built.py make them)")
+assert(DIR, "built.lua: can't find " .. DATA .. " (writing-machines' synthesis/make-built2.py, make-built.py, make-curbuilt.py make them)")
 local BUILT = dofile(DIR .. DATA)
 local LEVELS = BUILT.LEVELS or { "sloppy", "ok", "very good" }     -- (the alphabet: fewest linkages, most exact)
 local TOL = BUILT.TOL                                 -- (the alphabet: each pen against its planned path)
@@ -64,7 +63,7 @@ local TRACE_COL = "#1a1a1a"          -- (each pen's path over the turn, ink on t
 -- THE FAMILIES (step 5, William, 2026-12-03): in the alphabet each linkage is drawn in its family's colour
 -- (legend/families.lua, made by make-legend.py with the legend's pictures), its name on the legend behind
 -- the board and in the status line as it takes its turn, so that a visitor learns the alphabet of linkages
--- by sight. Data without families (built-data.lua, onecrank-built-data.lua) keeps a colour a linkage.
+-- by sight. Data without families (built-data.lua) keeps a colour a linkage.
 local FAM = {}
 do
   local ok, F = pcall(dofile, DIR .. "legend/families.lua")

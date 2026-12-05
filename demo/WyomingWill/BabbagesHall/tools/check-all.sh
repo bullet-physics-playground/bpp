@@ -111,9 +111,7 @@ check Linkages alone "Linkages, the inverter, alone" 1400 $H/exhibits/Linkages/l
 check Linkages alone "Linkages, the straight line"  1200 $H/exhibits/Linkages/linkages.lua LN_WAY=line
 check Linkages alone "Linkages, multiplying, alone" 1800 $H/exhibits/Linkages/linkages.lua LN_WAY=multiply
 check Linkages alone "Linkages, Kempe's, alone"     1300 $H/exhibits/Linkages/linkages.lua LN_WAY=kempe
-check LinkagesWrite alone "Linkages that write, alone"  2200 $H/exhibits/LinkagesWrite/linkages-write.lua
 check LinkagesWrite alone "Linkages that write, built"  12000 $H/exhibits/LinkagesWrite/built.lua
-check LinkagesWrite alone "One crank, several pens, built" 4600 $H/exhibits/LinkagesWrite/built.lua BU_FILE=onecrank-built-data.lua BU_SET=T1
 check LinkagesWrite alone "Cursive, built"              2400 $H/exhibits/LinkagesWrite/built.lua BU_FILE=cursive-built-data.lua
 check LehmerSieve alone "Lehmer's sieve, on its own"  2600 $H/exhibits/LehmerSieve/lehmer-sieve.lua
 check GaltonBoard alone "Galton board, on its own"   6000 $H/exhibits/GaltonBoard/galton.lua
@@ -140,7 +138,6 @@ check Linkages hall "Linkages, in the hall"       2000 $H/hall.lua HALL_START=li
 check Linkages hall "Linkages straight line, hall" 1800 $H/hall.lua "HALL_START=straight line"
 check Linkages hall "Linkages multiplying, hall"  2400 $H/hall.lua "HALL_START=linkages: mult"
 check Linkages hall "Linkages Kempe's, hall"       1900 $H/hall.lua "HALL_START=kempe's reversor"
-check LinkagesWrite hall "Linkages that write, hall"   2800 $H/hall.lua "HALL_START=that write"
 check LehmerSieve hall "Lehmer's sieve, in the hall" 3000 $H/hall.lua HALL_START=lehmer
 check GaltonBoard hall "Galton board, in the hall"  6600 $H/hall.lua HALL_START=galton
 check GaltonBoard hall "Splitter board, in the hall" 7600 $H/hall.lua HALL_START=splitter

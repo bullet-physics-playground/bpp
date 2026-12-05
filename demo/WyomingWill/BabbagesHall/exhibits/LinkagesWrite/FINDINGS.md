@@ -1,5 +1,10 @@
 # Linkages That Write: findings
 
+> **2026-12-04:** the first exhibit, `linkages-write.lua` (with its
+> manual, slate and `alphabet.lua`), and the one-crank linkages are out of
+> bpp, kept in writing-machines' `exhibit/` (https://github.com/WyomingWill/writing-machines). These
+> findings stay as their record; `built.lua` and its launchers remain.
+
 What was found while building the linkages that write (2026-11-28). The
 searches ran William Spears's synthesizer (`synthesis/`, now in the repository writing-machines: https://github.com/WyomingWill/writing-machines), 2 cores, a
 population of 40 a parameter, 1500 generations; the simulations at 600
