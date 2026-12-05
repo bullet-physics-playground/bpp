@@ -58,6 +58,10 @@ Select your operating system:
  * [Build on Windows](https://github.com/bullet-physics-playground/bpp/wiki/Build-on-Windows)
  * [Build on Mac OS-X](https://github.com/bullet-physics-playground/bpp/wiki/Build-on-Mac-OS-X)
 
+The normal build uses the Bullet installed on the system. For physics on
+more than one core (`v:setThreads`), see [THREADS.md](THREADS.md): run
+`scripts/bullet-threads.sh` once, then `qmake CONFIG+=bundled_bullet`.
+
 To change the code, start with [HACKING.md](HACKING.md): where things are,
 how a script runs, and how to add a feature with its test.
 

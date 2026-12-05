@@ -472,9 +472,11 @@ bundled_bullet {
   BULLET_MT_DYNAMICS   = $$first(BULLET_MT_DYNAMICS_FILES)
   BULLET_MT_COLLISION  = $$first(BULLET_MT_COLLISION_FILES)
   BULLET_MT_LINEARMATH = $$first(BULLET_MT_LINEARMATH_FILES)
-  !exists($$BULLET_MT_DYNAMICS) | !exists($$BULLET_MT_COLLISION) | \
-  !exists($$BULLET_MT_SOFTBODY) | !exists($$BULLET_MT_LINEARMATH) {
-    error("bundled_bullet: run scripts/bullet-threads.sh first")
+  # ($$files lists only files that are there, so a missing one leaves its
+  # name empty; isEmpty, not exists, which warns when given nothing.)
+  isEmpty(BULLET_MT_DYNAMICS) | isEmpty(BULLET_MT_COLLISION) | \
+  isEmpty(BULLET_MT_SOFTBODY) | isEmpty(BULLET_MT_LINEARMATH) {
+    error("bundled_bullet: no Bullet with threads in $${BULLET_MT}. Run scripts/bullet-threads.sh once to build it (THREADS.md), or leave out CONFIG+=bundled_bullet to use the system Bullet. lib/ is not in git: a new checkout needs it built or copied again.")
   }
   message(Using Bullet with threads from $$BULLET_MT)
   PKGCONFIG -= bullet
