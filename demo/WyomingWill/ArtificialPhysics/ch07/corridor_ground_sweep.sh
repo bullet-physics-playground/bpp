@@ -25,7 +25,7 @@
 # then kill any bpp left by PID) and start it again at will. Each run
 # appends one line (Kerr's log line plus Bumps, RobotBumps, WallBumps,
 # Moved, BackOff, BackOffs, Wall) to ch07/corridor_ground_runs.txt;
-#   luajit ch07/kerr2005_figs.lua ch07/corridor_ground_runs.txt
+#   luajit ch07/lib/kerr2005_figs.lua ch07/corridor_ground_runs.txt
 # prints the figures against his logs ("code" is the robots). Run from the
 # ArtificialPhysics folder:
 #   bash ch07/corridor_ground_sweep.sh [JOBS]      (default: nproc)

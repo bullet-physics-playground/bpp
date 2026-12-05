@@ -1,5 +1,5 @@
 --
--- checks/ch02.lua -- Ch. 2's results (book/ch02.md) on ch02/models.lua
+-- checks/ch02.lua -- Ch. 2's results (book/ch02.md) on ch02/lib/models.lua
 --
 -- spring1D (2.1), spring2D (2.2) and solar_system (2.3), with the book's
 -- slider values. Each line says what the book reports and what we get.
@@ -21,7 +21,7 @@
 local here = (arg and arg[0] and arg[0]:match("^(.*)[/\\]checks[/\\][^/\\]*$"))
 if here then package.path = here .. "/?.lua;" .. package.path
 else package.path = "./?.lua;../?.lua;" .. package.path end
-local ch = require "ch02.models"
+local ch = require "ch02.lib.models"
 
 local fails, count = 0, 0
 local function check(name, ok, detail)

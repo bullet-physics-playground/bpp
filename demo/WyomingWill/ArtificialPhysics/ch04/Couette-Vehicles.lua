@@ -9,10 +9,10 @@
 --      units (position / metersPerUnit; velocity / (metersPerUnit apHz),
 --      units per tick);
 --   2. adds the ACTUAL velocities to the 13-column profile
---      (ch04/couette.lua's monitor: mean vy per column, mean speed);
+--      (ch04/lib/couette.lua's monitor: mean vy per column, mean speed);
 --   3. runs one tick of kt.nlogo's collisions and walls on the actual
 --      positions and on KT's OWN velocities, the ones it commanded
---      (ch04/couette.lua's collide, with the same switches);
+--      (ch04/lib/couette.lua's collide, with the same switches);
 --   4. commands each vehicle its new velocity, in m/s, plus a pull back to
 --      the plane's height (vy = planeY - y, per s; drones only drift).
 -- The first command, when all are deployed, is kt.nlogo's setup velocity.
@@ -42,14 +42,14 @@
 --   particles   N, vehicles at the next Setup (R)
 --   wallVelocity  V, units per tick (x metersPerUnit x apHz = m/s)
 --   temperature   T, units^2 per tick^2
---   inward      ch04/couette.lua's switch: walls thermalise only vehicles
+--   inward      ch04/lib/couette.lua's switch: walls thermalise only vehicles
 --               moving into them (Kerr's rule, the default; F85); false
 --               = kt.nlogo's wall (the runs in ch04/README.md used false)
 --   senseVelocity  collide the vehicles' sensed velocities instead of
 --               KT's own (above); false = KT's own
 --   separate    collisions always end with the pair moving apart (the
 --               random angle's relative velocity flipped if it would
---               close them; ch04/couette.lua, F90); false = kt.nlogo's
+--               close them; ch04/lib/couette.lua, F90); false = kt.nlogo's
 --   collisionRange  the collision distance, units (2 = kt.nlogo's)
 --   lost        vehicles that failed (drones: prop strike or tilt
 --               failsafe), at the end
@@ -77,11 +77,11 @@
 --   without the GUI; it stops stepping after KT_TICKS, Resample at half)
 --
 
-package.path = "./?.lua;" .. package.path
+package.path = "./?.lua;../?.lua;" .. package.path   -- (from ArtificialPhysics/, or from ch04/ as bpp's menu opens it)
 local common = require "common"
 local rng    = require "lib.rng"
 local status = require "lib.status"
-local C      = require "ch04.couette"
+local C      = require "ch04.lib.couette"
 
 local VEHICLE = os.getenv("VEHICLE")
 if not VEHICLE or VEHICLE == "" then VEHICLE = "lib.pointmass" end

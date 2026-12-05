@@ -13,11 +13,11 @@
 -- Status line: t time, sep separation, |P| total linear momentum (should
 -- stay 0), L angular momentum about the centre of mass (negative =
 -- clockwise), KE / PE / E kinetic, potential and total energy. Full
--- definitions in ch02/scene.lua.
+-- definitions in ch02/lib/scene.lua.
 --
 package.path = "../?.lua;" .. package.path
-local scene = require "ch02.scene"
-local ch = require "ch02.models"
+local scene = require "ch02.lib.scene"
+local ch = require "ch02.lib.models"
 
 v:addParam("Mass_Ratio", 1, 1, 10, 1, "mass of the right particle (the left is 1); applies on R")
 v:addParam("Spring_Constant", 10, 1, 20, 0.5, "k")

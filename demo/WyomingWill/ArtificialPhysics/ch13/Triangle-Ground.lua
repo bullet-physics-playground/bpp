@@ -3,7 +3,7 @@
 -- PDF 454-456, Figs. 13.9-13.11; book/ch13.md E6; HANDOFF.md §7, Ch. 13
 -- step 3) on BPP's Pioneer 3-ATs (ground/vehicle.lua, in Bullet)
 --
--- THE SETUP AND THE CONTROLLER are ch13/triangle.lua's (stated there):
+-- THE SETUP AND THE CONTROLLER are ch13/lib/triangle.lua's (stated there):
 -- three robots on an equilateral triangle of side D = 1 m, axles through
 -- its centre, Fig. 13.8's law between their particles, the point-mass
 -- controller of Eqs. 13.7-13.8 with the book's stop threshold, and a
@@ -50,11 +50,11 @@
 --
 
 local function exists(f) local h = io.open(f); if h then h:close() end; return h ~= nil end
-local HOME = exists("ch13/triangle.lua") and "." or ".."
+local HOME = exists("ch13/lib/triangle.lua") and "." or ".."
 package.path = HOME .. "/?.lua;" .. package.path
 local common = require "common"
 local status = require "lib.status"
-local T      = require "ch13.triangle"
+local T      = require "ch13.lib.triangle"
 local Veh    = require "ground.vehicle"
 
 local function env(name, default)

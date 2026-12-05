@@ -1,10 +1,10 @@
 --
--- checks/dumbbell.lua -- Ch. 13's dumbbell agent (ch13/dumbbell.lua,
+-- checks/dumbbell.lua -- Ch. 13's dumbbell agent (ch13/lib/dumbbell.lua,
 -- Eqs. 13.19-13.23, 13.25) on the kinematic Pioneer (the wheels of
 -- ground/vehicle.lua, no contacts): the equations, the three-point turn
 -- and the camera ring (book/ch13.md E10, E11b; ch13/README.md)
 --
--- DEFINITIONS (metres, seconds, degrees; as ch13/dumbbell.lua):
+-- DEFINITIONS (metres, seconds, degrees; as ch13/lib/dumbbell.lua):
 --   radius, point, gap   dumbbell.lua's measures at the end of a run
 --   segments  the runs of travel: B backwards, F forwards (|u| > 1 mm/s)
 --   passes    changes of sign of u
@@ -40,7 +40,7 @@
 local here = (arg and arg[0] and arg[0]:match("^(.*)[/\\]checks[/\\][^/\\]*$"))
 if here then package.path = here .. "/?.lua;" .. package.path
 else package.path = "./?.lua;../?.lua;" .. package.path end
-local DB = require "ch13.dumbbell"
+local DB = require "ch13.lib.dumbbell"
 local Veh = require "ground.vehicle"
 local rng = require "lib.rng"
 

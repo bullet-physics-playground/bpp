@@ -531,7 +531,7 @@ and against Horizons, a month, a year and five years in:
 
 ## Where it starts: the data
 
-`solar-data.lua` is made by `make-data.py` (Python, with NumPy, jplephem
+`lib/solar-data.lua` is made by `make-data.py` (Python, with NumPy, jplephem
 and Pillow) and holds the starting positions and velocities, the masses,
 the flattenings and poles, and the checkpoints:
 
@@ -563,23 +563,24 @@ km³/s² (DE440: 975.5). DE421's 977.0 takes Charon 20,000 km off in a year.
 ## Files
 
 * `solar-system.lua`: the exhibit. It also stands in Euler's Gallery (`../../`).
-* `solar-engine.lua`: the integrations.
-* `solar-rotation.lua`: how each body turns (the IAU's models).
-* `solar-data.lua`, `solar-meshes/`: made by `make-data.py`, except the
+* `lib/`: what the exhibit loads (out of bpp's Demos menu):
+* `lib/solar-engine.lua`: the integrations.
+* `lib/solar-rotation.lua`: how each body turns (the IAU's models).
+* `lib/solar-data.lua`, `solar-meshes/`: made by `make-data.py`, except the
   maps, `solar-meshes/tex-*.jpg`, made by `make-textures.py` (NumPy,
   Pillow; it fetches Natural Earth's `ne_110m_land.geojson` from GitHub
   if it isn't beside it).
 * `fetch-horizons.sh`: the Horizons data.
-* `solar-belt.lua`: the asteroid belt's elements, sizes and discoveries,
+* `lib/solar-belt.lua`: the asteroid belt's elements, sizes and discoveries,
   made by `make-belt.py` from `belt/sbdb-largest-40.txt` (JPL SBDB: which
   thirty, and their diameters) and `belt/ssystem_minor-excerpt.ini`
   (Stellarium's copy of the Minor Planet Center's elements; it fetches
   Stellarium's file if an entry is missing).
 * `belt/rings-nssdc.txt`: the NSSDC ring fact sheets' numbers, as fetched.
-* `solar-rings.lua`, `solar-meshes/rings-*.obj`: the rings, made by
+* `lib/solar-rings.lua`, `solar-meshes/rings-*.obj`: the rings, made by
   `make-rings.py`. (`solar-meshes/saturn-ring-*.obj`, Saturn's old rings
   made by `make-data.py`, aren't used any more.)
-* `solar-music.lua`: the music (Holst's *The Planets*): asking, fetching,
+* `lib/solar-music.lua`: the music (Holst's *The Planets*): asking, fetching,
   playing, following the mouse.
 
 Headless testing: `SS_RATE` (days a second), `SS_YEARS` (years before it

@@ -170,7 +170,7 @@ ticks, 0–10% from 1800.
 William's NetLogo runs; below a mean free path of 17 the runs are noise**
 — 2026-10-25, Confirmed. `ch04/README.md`, `checks/ch04.lua`. On a
 line-for-line copy of `uniform.nlogo` and `uniform_mfpl.nlogo`
-(`ch04/coverage.lua`), every run stopped by one rule (doubling blocks of
+(`ch04/lib/coverage.lua`), every run stopped by one rule (doubling blocks of
 agent steps from 2 × 10⁷, stop within 1%, at most 2 × 10⁸, the book's
 budget): Table 4.2's 0.027 / 0.026 / 0.016 / 0.004 for 1 / 10 / 100 /
 1000 particles come out 0.0272 / 0.0265 / 0.0168 / 0.0045; Fig. 4.17's
@@ -193,7 +193,7 @@ deviation is sampling noise falling as ~1/√(steps) (one agent at MFP 4:
 simulator; the large environments have not settled** — 2026-10-26,
 Confirmed. `ch11/README.md`, `checks/ch11.lua`. Maxim's simulator and
 environments (`ch11/maxim/`) and a Lua copy of his C that matches it
-visit for visit (`ch11/maxim.lua`). The KL of the counts in his own
+visit for visit (`ch11/lib/maxim.lua`). The KL of the counts in his own
 result files gives every entry of Table 11.1 (F80 has the exceptions).
 Every run of the C draws the same random numbers (the seed time(NULL) is
 above the generator's limit, so it falls back to (1802, 9373)), and his
@@ -214,7 +214,7 @@ environments (82cell, 84cell, 22cell, 35cell) stay the least uniform.
 **F82. Ch. 4.1: perfect square and triangular lattices reproduced, with
 the book's momentum signature** — 2026-10-26, Confirmed. `ch04/README.md`,
 `checks/ch04_perfect.lua`. `formation_perfect.nlogo` as plain Lua
-(`ch04/perfect.lua`) at its defaults (100 particles, G 1000, p 2.5, D 25).
+(`ch04/lib/perfect.lua`) at its defaults (100 particles, G 1000, p 2.5, D 25).
 "Perfect" measured by fitting the attributes' ideal lattice (moved,
 turned, scaled) and asking every particle to be within 0.25 D of its own
 slot: from the model's start the square forms in 120–200 ticks (9 of 10
@@ -260,7 +260,7 @@ response range short of a wall.
 **F86. Ch. 4.4: Couette flow's linear profile and conserved momentum
 reproduced; V/6 holds to a few percent** — 2026-10-27, Confirmed.
 `ch04/README.md`, `checks/ch04_couette.lua`. `kt.nlogo` as plain Lua
-(`ch04/couette.lua`) and, bit for bit, in C (`ch04/couette1.c`), at its
+(`ch04/lib/couette.lua`) and, bit for bit, in C (`ch04/couette1.c`), at its
 defaults (1000 particles, T 0.010). With the walls moving at ±V the left
 half of the corridor sweeps down and the right half up, the 13 bars rise
 linearly (correlation 0.998–0.9995 at the book's 5,000 samples,
@@ -283,7 +283,7 @@ seed. Run with his drivers' settings it gives his output files' numbers:
 mean speed +3.7 to +4.0% of √(πkT/2m) (his file +3.7 to +4.0%), density
 error 0.184–0.192 of his kind (0.186–0.191), profile error 0.160, 0.110,
 0.091 of his kind at Mach 0.65, 1.2, 1.792 (0.150, 0.115, 0.088).
-`ch07/kerr.lua` repeats it operation for operation: four runs from fixed
+`ch07/lib/kerr.lua` repeats it operation for operation: four runs from fixed
 seeds end with the Java's collision counts and states, bit for bit or
 within 10⁻¹² (Lua 5.1–5.4). Without obstacles, and with the three
 departures of F93 switched off, the chapter's three theories hold on his
@@ -1145,7 +1145,7 @@ from an eighth to a third.
 **F106. Ch. 13's dumbbell agent on the Pioneer: the three-point turn
 emerges; a robot on the camera ring cannot move along it, so the ring
 spreads only if the robots spread before they point** — 2026-11-04,
-Confirmed and New. `ch13/README.md`, `ch13/dumbbell.lua`,
+Confirmed and New. `ch13/README.md`, `ch13/lib/dumbbell.lua`,
 `ch13/Ring-Ground.lua`, `ch13/ring_runs.txt`, `checks/dumbbell.lua`.
 Eqs. 13.19–13.23 (m = I = 1, the book's 1 : 1; k_more/k_less 12.5) at
 10 Hz drive BPP's Pioneer (wheels 0 or 0.1–0.5 m/s) through a new
@@ -1186,7 +1186,7 @@ are off by default.
 **F107. Ch. 13's triangle of death on the Pioneer: the stop threshold
 traps the robot; the particle's offset only narrows the escape** —
 2026-11-04, Confirmed (in part) and New. `ch13/README.md`,
-`ch13/triangle.lua`, `ch13/Triangle-Ground.lua`,
+`ch13/lib/triangle.lua`, `ch13/Triangle-Ground.lua`,
 `ch13/triangle_runs.txt` (375 runs), `checks/triangle.lua`. Three
 Pioneers on a triangle of side D = 1 m, axles through its centre
 (Fig. 13.9), Fig. 13.8's law, the point-mass controller of Eqs.
@@ -1211,7 +1211,7 @@ and 8°).
 **F108. Ch. 13's design procedure on a torpedo-shaped AUV: the UAV's
 three outcomes hold; slowing down saves energy but does not tighten a
 loop** — 2026-11-05, New. `ch13/README.md`, `auv/README.md`,
-`auv/model.lua`, `ch13/auv.lua`, `checks/auv.lua`. The book has no
+`auv/model.lua`, `ch13/lib/auv.lua`, `checks/auv.lua`. The book has no
 underwater vehicle; §13.5's four steps were followed on the REMUS of
 Prestero's thesis (2001; 1.33 m, 30.5 kg, cruise 1.54 m/s; top speed
 2.3 m/s, the maker's). Its smallest turn radius, 6.03 m, is the steady
@@ -1239,7 +1239,7 @@ zone at R/2).
 ## 3. Errors and discrepancies in the book
 
 **F14. Listing 11.4's printed result** — 2026-10-17, Book discrepancy.
-`ch11/listing_11_4.lua`, `ch11/README.md`.
+`ch11/lib/listing_11_4.lua`, `ch11/README.md`.
 The listing's entry is at x₂ = 1.001 (exact mean 0.652501); the text prints
 0.6517. With the book's generator (glibc, srandom(1), Lua 5.1) the listing
 gives 0.652454, 9 standard errors away, but 0.651711 = "0.6517" at x₂ = 1, so
@@ -1276,7 +1276,7 @@ his files). Three values are cut rather than rounded to five places
 
 **F93. Kerr's theory numbers are his own error measures on a gas that
 misses the theory in three ways his code does not show** — 2026-10-29,
-Book error. `ch07/README.md`, `ch07/kerr.lua` (fixes `iso`, `walls`,
+Book error. `ch07/README.md`, `ch07/lib/kerr.lua` (fixes `iso`, `walls`,
 `garcia`, `rest`), `ch07/theory_runs.txt`, `checks/ch07.lua`. The paper
 and the book define the error as |theory − simulation| / theory
 (FAABS p. 121, PDF 239); his drivers divide the speed error by the
@@ -1340,7 +1340,7 @@ from a version not in the archive. In a steady channel the walls must
 give what the obstacles take, and a particle flying with the flow meets
 one of side s every s / (−ln(1 − φ)) at coverage φ (280″ at 30% for
 100″ squares, less than the channel's width). Measured
-(`ch07/obstacles.lua`, `theory.lua flow`, added 2026-10-29): Kerr's 2005
+(`ch07/lib/obstacles.lua`, `theory.lua flow`, added 2026-10-29): Kerr's 2005
 generator's layouts in his gas made Garcia's and periodic, V = Mach 4,
 8 subcorridors, three rules at the faces (thermal at rest; faces
 parallel to the flow moving at V, as his robots treat them; a mirror),
@@ -1377,7 +1377,7 @@ shows the way clear. The chapter note's "KT ≈ 10 000 steps at 0%" (Fig.
 
 **F98. Kerr's 2005 simulator in Lua, run for run; his KT robot as coded
 differs from the chapter's text in three ways** — 2026-10-30, Book
-discrepancy. `ch07/README.md`, `ch07/kerr2005.lua`, `checks/ch07.lua`.
+discrepancy. `ch07/README.md`, `ch07/lib/kerr2005.lua`, `checks/ch07.lua`.
 The port rounds every float operation of his Java to a float and draws
 Java's own random numbers; five reference runs of his Java (KT, Ant,
 Default, 0–20% obstacles, to the end or 500–2,000 steps) end in the same
@@ -1447,7 +1447,7 @@ BPP ports take their 2D defaults from the Android app's `MyPanel.java`: G
 (2368). Ch. 13's damping is in none of them.
 
 **F81. Maxim's simulator: the robot can get stuck on a wall** —
-2026-10-26, Divergence (kept: his simulator as it is). `ch11/wedge.lua`,
+2026-10-26, Divergence (kept: his simulator as it is). `ch11/lib/wedge.lua`,
 `ch11/README.md`. The C checks the way ahead with the sensor's end point
 (float)(cos h + x), rounded once, and moves to x + (float)cos h, which
 rounds cos h first; the two differ in the last bit, so a move can land

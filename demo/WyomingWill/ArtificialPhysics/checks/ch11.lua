@@ -1,7 +1,7 @@
 --
 -- checks/ch11.lua -- Ch. 11's Table 11.1 (book/ch11.md, Sec. 11.8): Maxim's
 -- coverage simulator (ch11/maxim/src/coverage_simulation.c) and its Lua
--- copy, ch11/maxim.lua
+-- copy, ch11/lib/maxim.lua
 --
 -- 1. The Lua copy reproduces the C exactly: the visit counts of five short
 --    runs of the C (2 x 10^5 steps each, ch11/c_reference.txt) to the last
@@ -31,7 +31,7 @@
 local here = (arg and arg[0] and arg[0]:match("^(.*)[/\\]checks[/\\][^/\\]*$"))
 if here then package.path = here .. "/?.lua;" .. package.path
 else package.path = "./?.lua;../?.lua;" .. package.path; here = "." end
-local X = require "ch11.maxim"
+local X = require "ch11.lib.maxim"
 
 local fails, count = 0, 0
 local function check(name, ok, detail)

@@ -126,7 +126,7 @@ def main():
                     d["orbit_AscendingNode"], d["orbit_ArgOfPericenter"], d["orbit_MeanAnomaly"],
                     d["discovery"], d["discoverer"], ", engine = true" if name in IN_ENGINE else ""))
     L += ["  },", "}", ""]
-    with open(os.path.join(HERE, "solar-belt.lua"), "w", encoding="utf-8") as fo:
+    with open(os.path.join(HERE, "lib", "solar-belt.lua"), "w", encoding="utf-8") as fo:
         fo.write("\n".join(L))
     print("solar-belt.lua: %d asteroids; SBDB's against the MPC's: a within %.4f AU (%s), e %.4f, i %.3f deg"
           % (len(BIG), worst, max(WORST)[3], max(w[1] for w in WORST), max(w[2] for w in WORST)))

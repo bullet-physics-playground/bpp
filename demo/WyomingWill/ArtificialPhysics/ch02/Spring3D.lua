@@ -18,11 +18,11 @@
 -- Status line: t time, sep separation, |P| total linear momentum, |L| size
 -- of the angular momentum about the centre of mass, tilt the angle between
 -- L now and at the start (degrees), KE / PE / E kinetic, potential and total
--- energy. Full definitions in ch02/scene.lua.
+-- energy. Full definitions in ch02/lib/scene.lua.
 --
 package.path = "../?.lua;" .. package.path
-local scene = require "ch02.scene"
-local ch = require "ch02.models"
+local scene = require "ch02.lib.scene"
+local ch = require "ch02.lib.models"
 
 v:addParam("Angular_Motion", 200, 0, 400, 1, "x velocity of the light mass (the heavy one gets -AM / Mass_Ratio); applies on R")
 v:addParam("Angular_Motion_Z", 0, 0, 400, 1, "z velocity of the light mass (the heavy one gets -AMz / Mass_Ratio); applies on R")

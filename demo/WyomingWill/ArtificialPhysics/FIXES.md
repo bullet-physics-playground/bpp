@@ -509,7 +509,7 @@ physically modelled quadcopter; see `quadcopter/README.md`).
     characters), and the line used a proportional font.
     - `src/gui.cpp`: the script status label (`v.statusText`) uses the
       system's fixed-pitch font. Needs a rebuild (no qmake).
-    - `ch02/scene.lua`: every number in a fixed-width field
+    - `ch02/lib/scene.lua`: every number in a fixed-width field
       (now `lib/status.lua`): plain decimals while they fit, scientific notation
       only when too small or too large to show; signed only where a value
       can change sign.

@@ -78,7 +78,7 @@ energy and angular momentum, relative to the start:
   anything (its outline is there for the mouse); Bullet only turns each
   handle as its spin says.
 * Bullet's own handling of free rotation isn't good enough here.
-  `bullet-rotation-test.lua` spins a body with moments 1:2:3 about its
+  `tests/bullet-rotation-test.lua` spins a body with moments 1:2:3 about its
   middle axis for a minute, 600 steps a second, and logs the spin; against
   the exact solution (21 flips, the first at 1.437 s):
   * its gyroscopic term off: nothing flips;
@@ -100,7 +100,7 @@ energy and angular momentum, relative to the start:
 * `dzhanibekov.lua`: the exhibit. It also stands in Euler's Gallery (`../../`).
 * `dzhanibekov-meshes/`: the handle (`t-handle.obj`) and
   `t-handle-data.lua`, its mass and moments of inertia.
-* `bullet-rotation-test.lua`: the test of Bullet's own free rotation
+* `tests/bullet-rotation-test.lua`: the test of Bullet's own free rotation
   above. It prints nothing; it logs time and the body-frame spin to
   `DZ_LOG` (which it needs). `DZ_FLAGS` (0, 2, 4 or 8: off, explicit,
   implicit in the world's frame, implicit in the body's, the default), `DZ_HZ` (steps a second), `DZ_NUDGE`

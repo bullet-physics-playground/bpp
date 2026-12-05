@@ -1,5 +1,5 @@
 /*
- * ch04/couette1.c -- ch04/couette.lua (kt.nlogo, Ch. 4.4) in C, for the
+ * ch04/couette1.c -- ch04/lib/couette.lua (kt.nlogo, Ch. 4.4) in C, for the
  * long runs of Figs. 4.23 and 4.24: the same model, the same random
  * numbers (lib/rng.lua's multiply-with-carry, seeded the same way) drawn
  * in the same order, so it gives the Lua's numbers to the last bit

@@ -127,7 +127,7 @@ def shade(hue, albedo):
 
 
 def reach_of(planet):
-    txt = open(os.path.join(HERE, "solar-data.lua")).read()
+    txt = open(os.path.join(HERE, "lib", "solar-data.lua")).read()
     m = re.search(r'planet = "%s".*?reach = ([0-9.e+-]+)' % planet, txt)
     return float(m.group(1))
 
@@ -205,7 +205,7 @@ def main():
                         files["orrery"], files["vitrine"], (', note = "%s"' % note.replace('"', "'")) if note else ""))
         L.append('  },')
     L += ["}", ""]
-    with open(os.path.join(HERE, "solar-rings.lua"), "w") as fo:
+    with open(os.path.join(HERE, "lib", "solar-rings.lua"), "w") as fo:
         fo.write("\n".join(L))
     print("solar-rings.lua and %d meshes" % (2 * sum(len(b) for b in RINGS.values())))
 

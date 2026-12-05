@@ -18,7 +18,7 @@
 --   top     symmetric top, I = (2, 2, 1), spin (2, 0, 8) rad/s in the body:
 --           the spin precesses in the body at (I3 - I1)/I1 w3 = -4 rad/s
 --   dzh     I = (1, 2, 3), 10 rad/s about the middle axis, nudged 0.01
---           about the first (Dzhanibekov/bullet-rotation-test.lua; GT_NUDGE
+--           about the first (Dzhanibekov/tests/bullet-rotation-test.lua; GT_NUDGE
 --           sets it: so near the unstable path, single-precision rounding
 --           alone moves the flips, so 1.0 is the better-conditioned test)
 --   gomboc  Gomboc C (gomboc-drop-c.lua): 0.3225 kg, I = (1.870, 2.189,

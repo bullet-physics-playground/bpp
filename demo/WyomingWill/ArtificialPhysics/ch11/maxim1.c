@@ -1,7 +1,7 @@
 /*
  * ch11/maxim1.c -- Maxim's coverage simulator without the window: one robot
  * in one of his environments, run as long as you like, its coverage printed
- * as it goes. The same steps as ch11/maxim.lua, which is his C operation for
+ * as it goes. The same steps as ch11/lib/maxim.lua, which is his C operation for
  * operation (ch11/maxim/src/coverage_simulation.c), with FINDINGS F81's fix
  * and a seed (ch11/maxim_fixed.diff): checkpoints for checkpoint, it gives
  * the same counts as his fixed, seeded C (checks/ch11.lua tests the Lua copy

@@ -1,6 +1,6 @@
 --
 -- checks/ch04.lua -- Ch. 4.3's uniform coverage (book/ch04.md, PDF
--- 139-147) on ch04/coverage.lua, uniform.nlogo and uniform_mfpl.nlogo's
+-- 139-147) on ch04/lib/coverage.lua, uniform.nlogo and uniform_mfpl.nlogo's
 -- own step
 --
 -- Table 4.2 (the deviation falls with more agents), Fig. 4.17 (one agent
@@ -26,7 +26,7 @@
 local here = (arg and arg[0] and arg[0]:match("^(.*)[/\\]checks[/\\][^/\\]*$"))
 if here then package.path = here .. "/?.lua;" .. package.path
 else package.path = "./?.lua;../?.lua;" .. package.path end
-local U = require "ch04.coverage"
+local U = require "ch04.lib.coverage"
 
 local fails, count = 0, 0
 local function check(name, ok, detail)

@@ -24,8 +24,8 @@
 -- Measured: ch02/README.md, FINDINGS F57.
 --
 package.path = "../?.lua;" .. package.path
-local scene = require "ch02.scene"
-local ch = require "ch02.models"
+local scene = require "ch02.lib.scene"
+local ch = require "ch02.lib.models"
 local status = require "lib.status"
 
 v:addParam("Spin", 0.5, 0.05, 1.5, 0.05, "starting spin rate, radians per unit time; applies on R")

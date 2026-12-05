@@ -13,9 +13,9 @@ in this folder as he left it, and ported to Lua operation for operation.
 | `kerr_seed.diff` | One line in each `ktphysics/CouettePhysics.java`: the seed from `-Dkerr.seed` instead of the clock (his runs cannot be repeated otherwise) |
 | `KerrReference.java` | Ours: runs his gas from a seed and prints the state |
 | `kerr_reference.sh` | Builds his Java with the diff (in a temporary copy) and writes `kerr_reference.txt`, four runs that `../checks/ch07.lua` compares the Lua with (needs a JDK) |
-| `kerr.lua` | His gas in Lua, with five fixes as switches, all off (his code) by default |
-| `obstacles.lua` | Ours: obstacles for his gas (his 2005 generator's layouts; three face rules), for the flow runs |
-| `theory.lua` | One run of one experiment, measured as his drivers measured it and as the book defines its error; one line out (the protocols are at its top) |
+| `lib/kerr.lua` | His gas in Lua, with five fixes as switches, all off (his code) by default |
+| `lib/obstacles.lua` | Ours: obstacles for his gas (his 2005 generator's layouts; three face rules), for the flow runs |
+| `lib/theory.lua` | One run of one experiment, measured as his drivers measured it and as the book defines its error; one line out (the protocols are at its top) |
 | `sweep.sh` | The sweeps into `theory_runs.txt` (the tables below) |
 | `../checks/ch07.lua` | 15 checks, about 30 s (any Lua 5.1–5.4, and BPP) |
 
@@ -41,7 +41,7 @@ for the rest of the step). Units are Garcia's: argon in SI, a channel
 Java of Garcia's original (its wall-speed start `vwall * 2*(x/L)-0.5`
 has a bracket lost; Garcia's is `vwall*2*(x/L - 0.5)`).
 
-**The port is exact.** `kerr.lua` repeats his Java's arithmetic in the
+**The port is exact.** `lib/kerr.lua` repeats his Java's arithmetic in the
 same order, with his random numbers (Park and Miller's minimal standard).
 Four runs from fixed seeds, one per experiment, 200–1,000 steps, end with
 the same number of collisions and the same positions and velocities, bit
@@ -50,7 +50,7 @@ logarithms) — `checks/ch07.lua` 1–4 on Lua 5.1–5.4.
 
 ## What his code does that the book does not say
 
-Read from his Java and measured on the Lua (`kerr.lua`'s header has
+Read from his Java and measured on the Lua (`lib/kerr.lua`'s header has
 them line by line):
 
 1. **The collision angle** is Garcia's 3D draw with its azimuth dropped:
@@ -101,7 +101,7 @@ them line by line):
 ### Speed (Exp. 2, Fig. 7.6)
 
 500 particles in the L × L box, 2,000 steps, the mean speed over every
-particle and step against √(πkT/2m) (3 seeds; `theory.lua speed`). In
+particle and step against √(πkT/2m) (3 seeds; `lib/theory.lua speed`). In
 Garcia's units every run is the same at any temperature, scaled: T = 25,
 273 and 350 K give the same relative numbers to the last digit (so his
 file's spread over T is his clock seeds, nothing else).
@@ -127,7 +127,7 @@ speed is the theory's to 0.3%.
 
 N particles in the L × L box (20 × 20 cells), started uniform in the
 square [L/2, 3L/4]²; the counts in a 5 × 5 grid over the last 199 steps
-(`theory.lua density`). His runs: N = 10,000, 12,000 and 15,000, 30,000
+(`lib/theory.lua density`). His runs: N = 10,000, 12,000 and 15,000, 30,000
 steps; his file (`UniformDistribution/experiments/ktphysics.txt`) has
 0.186–0.191 by his measure.
 
@@ -159,7 +159,7 @@ N = 10,000; the other two fixes add little (1.2–1.6% with all three).
 500 particles in the channel L wide (7 cells across), one-sided (the
 wall at x = L moving at Mach M, the other at rest) or two-sided (both at
 M the same way); the mean vy in 7 columns, averaged over a window of
-steps; in Mach (`theory.lua profile`, 3 seeds each). His window is steps
+steps; in Mach (`lib/theory.lua profile`, 3 seeds each). His window is steps
 1–2,000 from his start (Garcia's gradient); "rest" is the same window
 from a start at rest; "settled" is steps 5,001–10,000. His measure
 divides each column's error by the largest possible there; the book's
@@ -203,11 +203,11 @@ profile across the channel does not depend on where along it the gas is.
 
 The code behind Fig. 7.8's obstacles is not in the archive, so we built
 them: Kerr's own 2005 layout (`ObstacleGenerator`: blocks on a 40 × 40
-grid, pockets cut off from the free space filled; `obstacles.lua`) in
+grid, pockets cut off from the free space filled; `lib/obstacles.lua`) in
 his gas made Garcia's (`iso`, `walls`, `garcia`, `rest`) and periodic
 along the flow (`periodic`: an L × L channel, 500 particles, 7 × 7 cells),
 V = Mach 4, 8 subcorridors as the book's, steps 3,001–8,000, 3 layouts
-and seeds each (`theory.lua flow`). Three rules at the obstacles' faces:
+and seeds each (`lib/theory.lua flow`). Three rules at the obstacles' faces:
 `rest` (a thermal wall at rest, as his 2004 `SquareObstacle`), `couette`
 (faces parallel to the flow move at V, as his robots treat them, PDF
 229) and `specular` (a mirror). The flow's mean over the subcorridors,
@@ -397,8 +397,8 @@ has the first and two of the KT robot's as switches):
 
 | File | What |
 | --- | --- |
-| `kerr2005.lua` | His world, sensors and the three controllers (`KTRobot`, `AntRobot`, `Simple2`) in Lua, operation for operation, every float operation of his Java rounded to a float; Java's random numbers (`java.util.Random`) exactly; three switches (below), off by default (his code) |
-| `kerr2005_run.lua` | One run from his drivers' seed, printing his log line |
+| `lib/kerr2005.lua` | His world, sensors and the three controllers (`KTRobot`, `AntRobot`, `Simple2`) in Lua, operation for operation, every float operation of his Java rounded to a float; Java's random numbers (`java.util.Random`) exactly; three switches (below), off by default (his code) |
+| `lib/kerr2005_run.lua` | One run from his drivers' seed, printing his log line |
 | `KerrTrace.java`, `kerr2005_reference.sh`, `kerr2005_reference.txt` | Ours: five runs of his Java from fixed seeds, the state at their last step, which `../checks/ch07.lua` compares the Lua with (needs a JDK) |
 | `kerr2005_port.sh`, `kerr2005_lua_runs.txt` | A sample of `kerr2005_runs.txt` (his Java, rerun) rerun on the Lua, line for line |
 | `kerr2005_fixes.sh`, `kerr2005_fix_runs.txt` | The switches on KT at 20% obstacles, his 10 courses |
@@ -429,7 +429,7 @@ Ant at 0% and 20%; 60 runs, up to 64,552 steps) gives his lines exactly,
 the same sweep times and the same cells. So the Lua stands in for his
 code, and his logs' agreement with it (F96) carries over.
 
-**Switches** (`o.fix`; `kerr2005_run.lua`'s last argument):
+**Switches** (`o.fix`; `lib/kerr2005_run.lua`'s last argument):
 `seeds` gives each KT and Ant robot its own random numbers (seed + id, as
 Default); `messages` lets a told robot read the velocity it was told;
 `wallfit` fits the wall from the leftmost and rightmost sonars within
@@ -463,9 +463,9 @@ in `kerr2005_sweep_runs.txt` are skipped; a run done twice counts once):
 
     sudo apt install luajit                      # once
     bash ch07/kerr2005_sweep.sh                  # all cores; Ctrl-C and rerun at will
-    luajit ch07/kerr2005_figs.lua                # Figs. 7.11-7.13 so far
+    luajit ch07/lib/kerr2005_figs.lua                # Figs. 7.11-7.13 so far
 
-`kerr2005_figs.lua` prints the three figures as tables: his logs' mean,
+`lib/kerr2005_figs.lua` prints the three figures as tables: his logs' mean,
 ours with his code (± the 95% interval, as the book's error bars, with
 the number of runs and z against his logs) and ours with the book's
 version.
@@ -574,13 +574,13 @@ Ant and Default by waypoints, contacts counted as bumps.
 
 | File | What |
 | --- | --- |
-| `Corridor-Ground.lua` | The scene: his world (walls, his course's rectangles as boxes 1 m tall), his robots on the Pioneer, his step (`kerr2005.lua`'s `R.step(w, true)`: his move order, controllers and messages, without the move); every definition at its top |
+| `Corridor-Ground.lua` | The scene: his world (walls, his course's rectangles as boxes 1 m tall), his robots on the Pioneer, his step (`lib/kerr2005.lua`'s `R.step(w, true)`: his move order, controllers and messages, without the move); every definition at its top |
 | `corridor_ground_sweep.sh` | The sweep, resumable and parallel: his two experiments, one run per course (10 per setting), KT first; about 290 CPU-hours, so it runs on William's machine |
 | `corridor_ground_runs.txt` | Its runs, Kerr's log line plus bumps, moved, back-offs and wall time; `luajit kerr2005_figs.lua corridor_ground_runs.txt` gives the figures against his logs |
 
 Also new for it: `v:rayTest(from, to [, obj])` in BPP (`src/viewer.cpp`;
 a rebuild), `velocity()` for the ground robot (G4) and its `backOff`
-(below). `kerr2005.lua` gained only hooks, unused by the port: a sonar
+(below). `lib/kerr2005.lua` gained only hooks, unused by the port: a sonar
 the caller supplies (`w.sonar`), the step without the move, the cover
 function, and a robot the caller marks `bumped` (a wall collision for
 KT); `../checks/ch07.lua` passes unchanged.

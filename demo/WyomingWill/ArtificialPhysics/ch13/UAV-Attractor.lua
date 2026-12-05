@@ -13,12 +13,12 @@
 --           never closer than 101 - 51 = 50 m
 --   law 0 gravity (point-mass), 1 torque (as UAV-Targets.lua)
 --
--- The status line is ch13/uavscene.lua's; "spread" is the distance to the
+-- The status line is ch13/lib/uavscene.lua's; "spread" is the distance to the
 -- attractor. R restarts.
 --
 package.path = "../?.lua;" .. package.path
-local scene = require "ch13.uavscene"
-local U = require "ch13.uav"
+local scene = require "ch13.lib.uavscene"
+local U = require "ch13.lib.uav"
 local FW = require "fixedwing.model"
 local CASES = { { -200, 0 }, { 150, 150 }, { 0, 50 } }
 v:addParam("case", 1, 1, 3, 1, "1 behind, 2 outside the unreachable zones, 3 inside one")

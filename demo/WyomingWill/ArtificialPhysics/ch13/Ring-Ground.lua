@@ -4,7 +4,7 @@
 -- (§13.4.1.2, PDF 464; book/ch13.md E10, E11b; HANDOFF.md §7, Ch. 13
 -- step 2)
 --
--- THE AGENT is ch13/dumbbell.lua (Eqs. 13.19-13.23, the forces and
+-- THE AGENT is ch13/lib/dumbbell.lua (Eqs. 13.19-13.23, the forces and
 -- torques of the ring, our choices stated there). Ten times a second (the
 -- book's outer loop) each robot senses its own pose (its rotation centre
 -- and heading, exactly) and the others' cameras, runs the dumbbell and
@@ -61,12 +61,12 @@
 --
 
 local function exists(f) local h = io.open(f); if h then h:close() end; return h ~= nil end
-local HOME = exists("ch13/dumbbell.lua") and "." or ".."
+local HOME = exists("ch13/lib/dumbbell.lua") and "." or ".."
 package.path = HOME .. "/?.lua;" .. package.path
 local common = require "common"
 local status = require "lib.status"
 local rng    = require "lib.rng"
-local DB     = require "ch13.dumbbell"
+local DB     = require "ch13.lib.dumbbell"
 local Veh    = require "ground.vehicle"
 
 local function env(name, default)

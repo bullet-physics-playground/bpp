@@ -27,7 +27,7 @@ outer loop can only command a turn rate.
 A coordinated turn would allow g tan Φ / v = 0.275 rad/s (47 m). The book's
 factor 2 is unexplained, but its figures use it, so we do (FINDINGS F76).
 
-Two laws steer it (`uav.lua`; θ is the bearing of a particle relative to
+Two laws steer it (`lib/uav.lua`; θ is the bearing of a particle relative to
 the heading, in (−π, π], 0 dead ahead):
 
 - **Gravity (point-mass) law.** Targets attract with G/r², UAVs within 50 m
@@ -83,7 +83,7 @@ on a 400 m circle heading for it (±30°), measured from 120 to 600 s, seeds
 
 ## The dumbbell agent on the Pioneer (§13.4, §13.4.1.2)
 
-`dumbbell.lua`: the agent of Eqs. 13.19–13.23 (and 13.25, off by
+`lib/dumbbell.lua`: the agent of Eqs. 13.19–13.23 (and 13.25, off by
 default), plain Lua; `Ring-Ground.lua` drives it on BPP's Pioneer 3-AT
 (`../ground/vehicle.lua`, Bullet physics, its new `drive(u, Ω)`). Two
 particles on the heading axis, the front one (the camera) 0.25 m ahead of
@@ -187,7 +187,7 @@ the ring over the even gap, 1 = even; point and radius the worst robot's):
 
 ## The triangle of death (§13.2.2, Figs. 13.9–13.11)
 
-`triangle.lua` (plain Lua) and `Triangle-Ground.lua` (the Pioneers in
+`lib/triangle.lua` (plain Lua) and `Triangle-Ground.lua` (the Pioneers in
 Bullet). Three robots on an equilateral triangle of side D = 1 m, axles
 through its centre (Fig. 13.9), under the book's point-mass controller:
 Fig. 13.8's law between their particles (100/r N with η, D = 1 m,
@@ -272,7 +272,7 @@ speed the fins steer at, 0.5 m/s, is assumed. The book's four steps:
 ### One AUV, one attractor (`AUV-Attractor.lua`; the UAV's Fig. 13.13)
 
 Starting at the origin heading east at cruise speed; 600 s, measured from
-60 s (`ch13/auv.lua`'s run):
+60 s (`ch13/lib/auv.lua`'s run):
 
 | Case | Law | Speed fixed | Speed channel |
 | --- | --- | --- | --- |
@@ -324,26 +324,26 @@ targets' layout, the starts or the run length (`../book/ch13.md` E12):
 ## Files
 
 - `../fixedwing/model.lua`: the aircraft (plain Lua).
-- `uav.lua`: the two laws, worlds and measures (plain Lua).
-- `uavscene.lua`, `UAV-Targets.lua`, `UAV-Attractor.lua`: the scenes. Open
+- `lib/uav.lua`: the two laws, worlds and measures (plain Lua).
+- `lib/uavscene.lua`, `UAV-Targets.lua`, `UAV-Attractor.lua`: the scenes. Open
   them in BPP's GUI (sliders `law`, `seed`, `case`, `ticksPerFrame`; R
   restarts). The status line shows the measures above.
 - `../checks/fixedwing.lua`: the turn limit, the three single-attractor
   outcomes, and the torque law's advantage over the targets (7 tests,
   ~4 s).
-- `dumbbell.lua`: the dumbbell agent, the ring's forces and torques, its
+- `lib/dumbbell.lua`: the dumbbell agent, the ring's forces and torques, its
   measures, and a kinematic Pioneer for checks (plain Lua).
 - `Ring-Ground.lua`: the dumbbell on BPP's Pioneers, the camera ring
   (case 0) and the three-point turn (case 1); sliders `case`, `robots`,
   `seed`, `start`, `spread`, `behind`; R restarts. Headless:
   `RING_N=4 RING_SEED=1 RING_SPREAD=60 RING_EXIT=1 bpp -f ch13/Ring-Ground.lua -n 100000`.
-- `../auv/model.lua`, `auv.lua`, `AUV-Attractor.lua`: the AUV, the
+- `../auv/model.lua`, `lib/auv.lua`, `AUV-Attractor.lua`: the AUV, the
   laws on it and its scene (sliders `case`, `law`, `speed`,
-  `ticksPerFrame`; R restarts; `uavscene.lua` draws it). Plain Lua but
+  `ticksPerFrame`; R restarts; `lib/uavscene.lua` draws it). Plain Lua but
   the scene.
 - `../checks/auv.lua`: the limits, the same circle at every speed, the
   three cases, and the speed channel's share and power (5 tests, ~1 s).
-- `triangle.lua`, `Triangle-Ground.lua`: the triangle of death in plain
+- `lib/triangle.lua`, `Triangle-Ground.lua`: the triangle of death in plain
   Lua and on the Pioneers in Bullet (sliders `offset`, `angle`, `pull`,
   `stop`, `roundDown`; R restarts). Headless:
   `TRI_OFFSET=0.2 TRI_PULL=12 TRI_EXIT=1 bpp -f ch13/Triangle-Ground.lua -n 100000`.

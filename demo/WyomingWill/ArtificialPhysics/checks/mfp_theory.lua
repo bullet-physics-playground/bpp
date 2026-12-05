@@ -1,7 +1,7 @@
 --
 -- checks/mfp_theory.lua -- Listing 11.4's simulation against the exact
 -- mean free path, in 2D and 3D, with and without the 5% buffer
--- (ch11/mfp_theory.lua, ch11/README.md). Passes if every simulated mean
+-- (ch11/lib/mfp_theory.lua, ch11/README.md). Passes if every simulated mean
 -- is within 4 standard errors of the exact value for the same entry
 -- point (x2 = 1.001, as in the book).
 --
@@ -16,7 +16,7 @@
 local here = (arg and arg[0] and arg[0]:match("^(.*)[/\\]checks[/\\][^/\\]*$"))
 if here then package.path = here .. "/?.lua;" .. package.path
 else package.path = "./?.lua;../?.lua;" .. package.path end
-local mfp = require "ch11.mfp_theory"
+local mfp = require "ch11.lib.mfp_theory"
 
 local n = tonumber(os.getenv("N") or "") or 1000000
 local fails = 0

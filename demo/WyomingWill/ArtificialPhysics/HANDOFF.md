@@ -94,6 +94,8 @@ is updated at the end of every milestone.
 
 ## 3. Where everything is
 
+**Tidied (2026-12-05, William): bpp's Demos menu shows only what opens.** A folder holding an empty `.nomenu` is left out of the menu and of the CI's smoke run, with everything below it. Each chapter folder keeps its scenes; its plain-Lua models and command-line scripts moved into its own `lib/` (with a `.nomenu`), so `require "ch07.kerr"` is now `require "ch07.lib.kerr"` and `lua5.4 ch11/wedge.lua` is `lua5.4 ch11/lib/wedge.lua`: `ch02/lib/` models, scene; `ch04/lib/` couette, coverage, perfect, sweep; `ch07/lib/` kerr, kerr2005, kerr2005_figs, kerr2005_run, obstacles, theory; `ch11/lib/` listing_11_4, maxim, mfp_sweep, mfp_theory, table11_1, wedge; `ch13/lib/` auv, dumbbell, triangle, uav, uavscene. `ch03/`, `auv/`, `boat/`, `fixedwing/`, `ground/` and `quadcopter/` hold only modules and have a `.nomenu`. Code, checks, scripts and the other documents use the new names; older entries in this file name files where they were then. `ch04/Couette-Vehicles.lua` also looks in `../` now, so it opens from the menu (it needed the ArtificialPhysics folder as the working folder before). The menu lists the ten top-level scenes, ch02's seven, ch04's Couette-Vehicles, ch07's Corridor-Ground and ch13's five.
+
 | Path | What |
 | --- | --- |
 | `BOOK.md`, `BOOK.pdf` | The map of all 182 book entries, ideas, groundwork G1–G21, the capstone, the chain-fountain escape, the build order. Also the progress tracker |

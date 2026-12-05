@@ -105,7 +105,7 @@ print(mon.format(t:drift()))   -- com= dp= dl= de= relE=
   triangle); the momentum monitor then shows the drift.
 - **`bonds`** limits the pairs to a list `{ {i, j, ...}, ... }` (springs in a
   structure); each bond table is passed to `pair` and `potential` as a
-  fourth argument, e.g. its own rest length (`ch02/models.lua`'s lattice).
+  fourth argument, e.g. its own rest length (`ch02/lib/models.lua`'s lattice).
 - **`forceMax`** caps |F| per pair (Ch. 2.3's Force_Maximum); **`speedMax`**
   caps each speed (Velocity_Maximum), keeping the direction, or clips each
   component with **`speedCapPerAxis`**; **`external(p)`** adds a force.

@@ -1,6 +1,6 @@
 --
 -- checks/ch07.lua -- Ch. 7's theory checks (book/ch07.md, PDF 239-243) on
--- Kerr's own simulator: ch07/kerr.lua, his 2004 Java (ch07/kerr/) in Lua
+-- Kerr's own simulator: ch07/lib/kerr.lua, his 2004 Java (ch07/kerr/) in Lua
 --
 -- 1. The Lua is his Java: four runs (one per experiment, from fixed seeds)
 --    end in the state ch07/kerr_reference.txt has from the Java, the same
@@ -18,13 +18,13 @@
 --    its flow at 10% coverage, where Fig. 7.8 loses 6%.
 -- 5. The corridor sweep: Kerr's 2005 thesis logs give Figs. 7.11-7.13, and
 --    his Java, rerun, gives his logs (F96, F97).
--- 6. His 2005 simulator in Lua (ch07/kerr2005.lua) is his Java, run for run
+-- 6. His 2005 simulator in Lua (ch07/lib/kerr2005.lua) is his Java, run for run
 --    (F98).
 -- 7. The full corridor sweep on it gives his logs; the book's version differs
 --    only in KT's speed without obstacles (F101).
 -- The full sweeps are ch07/sweep.sh's (ch07/theory_runs.txt, ch07/README.md).
 --
--- DEFINITIONS (printed values): those of ch07/theory.lua (err, kerr, v2,
+-- DEFINITIONS (printed values): those of ch07/lib/theory.lua (err, kerr, v2,
 -- book), and
 --   ref      largest |Lua - Java| / max(|Java|, 1e-300) over x, y, vx, vy
 --   out      share of the channel's particles beyond its cells (y > 10 L)
@@ -36,8 +36,8 @@
 local here = (arg and arg[0] and arg[0]:match("^(.*)[/\\]checks[/\\][^/\\]*$"))
 if here then package.path = here .. "/?.lua;" .. package.path
 else package.path = "./?.lua;../?.lua;" .. package.path; here = "." end
-local K = require "ch07.kerr"
-local T = require "ch07.theory"
+local K = require "ch07.lib.kerr"
+local T = require "ch07.lib.theory"
 
 local fails, count = 0, 0
 local function check(name, ok, detail)
@@ -128,7 +128,7 @@ check("profile: the open channel's gas has left its cells", out / m.n > 0.8,
 
 -- obstacles (ours; F94): Kerr's 2005 layouts in his gas, put right and
 -- periodic; Fig. 7.8's setting, V = Mach 4, steps 2,001-4,000
-local O = require "ch07.obstacles"
+local O = require "ch07.lib.obstacles"
 local lay = O.generate(0.3, 1, 40)
 local f0 = T.flow("one", 4, 0, "none", 1, 1, 4000, 2001)
 check("flow: no obstacles, one-sided linear, slope ~Fig. 7.8's 0.80", f0.slope > 0.7 and f0.slope < 0.85,
@@ -205,14 +205,14 @@ end
 check("his Java rerun agrees with his logs (all settings, < 3 SE)", worst < 3 and nset == 25,
       fmt("%d settings, %d runs; worst %.1f SE (%s)", nset, #ours, worst, worstName))
 
--- 6. The Lua port of his 2005 simulator (ch07/kerr2005.lua; F98): the
+-- 6. The Lua port of his 2005 simulator (ch07/lib/kerr2005.lua; F98): the
 --    reference runs of his Java (ch07/kerr2005_reference.sh) end in the
 --    same state, every position and bearing to 1e-9 (mostly bit for bit;
 --    the maths libraries' cos and sin can differ in a double's last bit),
 --    the same cells covered at the same step; the sample of his Java's
 --    reruns rerun on the Lua (ch07/kerr2005_port.sh) gives the same lines;
 --    the switches that put his code right leave the sweep within its noise.
-local R5 = require "ch07.kerr2005"
+local R5 = require "ch07.lib.kerr2005"
 local refs, rc = {}, nil
 f = io.open(here .. "/ch07/kerr2005_reference.txt") or io.open("ch07/kerr2005_reference.txt")
 for line in f:lines() do

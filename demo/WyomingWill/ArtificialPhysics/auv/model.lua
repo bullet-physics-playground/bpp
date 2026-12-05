@@ -50,7 +50,7 @@
 --                              (rad) and speed u: sway v (m/s), yaw rate r
 --                              (rad/s, his sign: + = right), radius u / |r|
 --
--- Plain Lua 5.1-5.4, no BPP: used by ch13/auv.lua, its scene and
+-- Plain Lua 5.1-5.4, no BPP: used by ch13/lib/auv.lua, its scene and
 -- checks/auv.lua.
 --
 

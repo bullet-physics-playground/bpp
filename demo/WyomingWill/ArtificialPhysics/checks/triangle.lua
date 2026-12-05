@@ -1,10 +1,10 @@
 --
--- checks/triangle.lua -- Ch. 13's triangle of death (ch13/triangle.lua,
+-- checks/triangle.lua -- Ch. 13's triangle of death (ch13/lib/triangle.lua,
 -- book/ch13.md E6, PDF 454-456) on the kinematic Pioneer (the wheels of
 -- ground/vehicle.lua, no contacts); the Bullet runs are in
 -- ch13/triangle_runs.txt (ch13/README.md)
 --
--- DEFINITIONS (as ch13/triangle.lua; metres, degrees, 120 s runs, the
+-- DEFINITIONS (as ch13/lib/triangle.lua; metres, degrees, 120 s runs, the
 -- pull parallel to robot 3's axle):
 --   moved     robot 3's move toward the pull's point, m
 --   turned    robot 3's heading change, deg
@@ -30,7 +30,7 @@
 local here = (arg and arg[0] and arg[0]:match("^(.*)[/\\]checks[/\\][^/\\]*$"))
 if here then package.path = here .. "/?.lua;" .. package.path
 else package.path = "./?.lua;../?.lua;" .. package.path end
-local T = require "ch13.triangle"
+local T = require "ch13.lib.triangle"
 
 local fails, count = 0, 0
 local function check(name, ok, detail)

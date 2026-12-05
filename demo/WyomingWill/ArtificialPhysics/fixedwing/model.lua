@@ -29,7 +29,7 @@
 --                           an exact circular arc (a straight line at 0)
 --   M.radius()              the smallest turn radius, SPEED / OMEGA_MAX
 --
--- Plain Lua (5.1-5.4), no BPP: used by ch13/uav.lua, its scenes and
+-- Plain Lua (5.1-5.4), no BPP: used by ch13/lib/uav.lua, its scenes and
 -- checks/fixedwing.lua.
 --
 

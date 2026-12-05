@@ -57,7 +57,7 @@
 -- warns about. The sensed position is the rotation centre (the book's
 -- offset particle is not modelled).
 -- drive(d, u, Omega) (below) takes Ch. 13's dumbbell agent's commands
--- (ch13/dumbbell.lua) instead: forward speed and turn rate, to the
+-- (ch13/lib/dumbbell.lua) instead: forward speed and turn rate, to the
 -- wheels by the same rules.
 --
 -- No 3D (can3D false), nothing breaks on contact (fragile false: bumps
@@ -217,7 +217,7 @@ function V.wheels(u, omega)
   return cr, cl
 end
 
--- Ch. 13's dumbbell agent (ch13/dumbbell.lua) commands the forward speed
+-- Ch. 13's dumbbell agent (ch13/lib/dumbbell.lua) commands the forward speed
 -- u (m/s, + = forwards) and turn rate omega (rad/s, + = left) itself, at
 -- its own rate: Omega within Omega_max, then |u| within u_max -
 -- |Omega| r_diff (Eq. 13.6), then the wheels as above. Call it instead of
