@@ -1,10 +1,10 @@
 --
 -- ch07/Corridor-Ground.lua -- Ch. 7's corridor sweep (entries 7.5-7.6,
 -- Figs. 7.11-7.13) on BPP's ground robots (ground/vehicle.lua, the
--- Pioneer 3-AT): Kerr's 2005 controllers (ch07/kerr2005.lua: KT, Ant,
+-- Pioneer 3-AT): Kerr's 2005 controllers (ch07/lib/kerr2005.lua: KT, Ant,
 -- Default) drive real wheels through Bullet (HANDOFF.md §7, step 3b)
 --
--- THE GEOMETRY is Kerr's (ch07/kerr2005.lua) scaled to the Pioneer: his
+-- THE GEOMETRY is Kerr's (ch07/lib/kerr2005.lua) scaled to the Pioneer: his
 -- 6" robot is 0.5 m, so every length is x 3.28 and one of his inches is
 -- S = 0.5 / 6 m (1/12 m). His corridor 1000" x 5000" is 83.3 x 416.7 m,
 -- his sonar range 60" is 5 m, his move 6" a step is 0.5 m, his cells 20"
@@ -89,7 +89,7 @@
 --               the run (1 = every step's distance driven in the step;
 --               less when they turn first; a back-off counts as driven)
 --   result line, at the end (every robot done, or 150,000 steps), his
---   log line (kerr2005.lua's R.line; ch07/kerr2005_figs.lua reads it) and:
+--   log line (kerr2005.lua's R.line; ch07/lib/kerr2005_figs.lua reads it) and:
 --     Bumps b RobotBumps rr WallBumps rw Moved m BackOff 0|1 BackOffs n Wall s
 --   (n = back-offs, all robots; s = wall seconds)
 --   and every 1,000 steps, on stderr (BPP holds its printed lines until
@@ -108,11 +108,11 @@
 -- the ArtificialPhysics folder: here (headless runs) or one up (the GUI
 -- runs a script from its own folder)
 local function exists(f) local h = io.open(f); if h then h:close() end; return h ~= nil end
-local HOME = exists("ch07/kerr2005.lua") and "." or ".."
+local HOME = exists("ch07/lib/kerr2005.lua") and "." or ".."
 package.path = HOME .. "/?.lua;" .. package.path
 local common = require "common"
 local status = require "lib.status"
-local K      = require "ch07.kerr2005"
+local K      = require "ch07.lib.kerr2005"
 local Veh    = require "ground.vehicle"
 
 local function env(name, default)

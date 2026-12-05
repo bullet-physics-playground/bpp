@@ -4,8 +4,8 @@
 -- Prints  line|x|z|h  for every domino, then  switch|line|i  and
 -- tell|name|x|z|h: the same layout the simulation stands up.
 --
-local L = dofile("domino-lines.lua")
-local LINES, STARTS, INFO = dofile("domino-layout.lua")(L).machine()
+local L = dofile("lib/domino-lines.lua")
+local LINES, STARTS, INFO = dofile("lib/domino-layout.lua")(L).machine()
 for _, n in ipairs({ "GO", "Ain", "Bin", "A", "B", "C", "Tl", "Tr", "SUM", "INH", "A3" }) do
   for _, p in ipairs(LINES[n]) do print(string.format("%s|%.3f|%.3f|%.4f", n, p.x, p.z, p.h)) end
 end

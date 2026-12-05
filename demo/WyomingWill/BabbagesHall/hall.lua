@@ -75,7 +75,7 @@ local function findDir(cands, file)
   error("Babbage's Hall: can't find " .. file)
 end
 local HERE = findDir({ "./", "demo/WyomingWill/BabbagesHall/" }, "hall.lua")
-local MANUAL = dofile(HERE .. "open-manual.lua")   -- (H: the manual, in the PDF viewer)
+local MANUAL = dofile(HERE .. "lib/open-manual.lua")   -- (H: the manual, in the PDF viewer)
 local MESH = HERE .. "hall-meshes/"
 local LABELS = dofile(MESH .. "labels.lua")
 
@@ -211,10 +211,10 @@ EXHIBITS = EXHIBITS or {
     } },
   { dir = "exhibits/LinkagesWrite/", file = "linkages-write.lua", name = "the linkages that write", label = "linkages-write",
     prefix = "Write: ", floorY = -100,
-    about = "Linkages that write: type a letter, and one crank turns once while each pen, on its own\n" ..
-            "linkage of hinged bars, draws a stroke of it. The linkages were found by William Spears's\n" ..
-            "synthesizer; a letter with junctions is split among pens. 1, 2, 3: sloppy, ok, very good:\n" ..
-            "a better letter takes more bars, and more pens. Space: again; 0: the tour; PgDn turns pages." },
+    -- (covered, 2026-12-04: linkages-write.lua is out of bpp, its linkages collided, and this bay
+    -- waits for a buildable one; the entry stays so the bays after it keep their places)
+    about = "Linkages that write, in preparation: type a letter, and linkages of hinged bars draw it.\n" ..
+            "Until it is ready: exhibits/LinkagesWrite/built-capitals.lua and built-cursive.lua." },
   { dir = "exhibits/Differential/", file = "differential.lua", name = "the Differential", label = "differential",
     prefix = "Differential: ", floorY = -100,
     about = "The Differential: gears that add. The carrier turns (A + B) / 2, and its\n" ..

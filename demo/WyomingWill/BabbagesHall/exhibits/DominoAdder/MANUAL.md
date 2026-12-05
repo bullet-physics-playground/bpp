@@ -7,7 +7,7 @@ How a few hundred dominoes standing on a table can add: what a half adder
 is, the three tricks it is built from, how to read it, and how to set one
 up on your own table. Then the exhibit in the hall.
 
-The plans are drawn from the exhibit's own layout (`domino-layout.lua`),
+The plans are drawn from the exhibit's own layout (`lib/domino-layout.lua`),
 every domino where the simulation stands it, and the pictures of the four
 sums show which dominoes the simulation reported fallen at the end of each
 (`manual/make-figures.py`).

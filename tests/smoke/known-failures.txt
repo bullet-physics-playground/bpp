@@ -3,24 +3,3 @@
 # Listed so a new failure stands out; remove a line when the demo
 # is fixed. Written by tests/harness.py --update smoke, which keeps
 # the 'skip' lines: scripts that are not run at all.
-
-demo/WyomingWill/ArtificialPhysics/ch04/Couette-Vehicles.lua  error: [string "--..."]:82: module 'lib.rng' not found:
-demo/WyomingWill/ArtificialPhysics/ch04/sweep.lua  error: [string "--..."]:19: module 'ch04.coverage' not found:
-demo/WyomingWill/ArtificialPhysics/ch07/kerr2005_figs.lua  error: [string "--..."]:24: attempt to index global 'arg' (a nil value)
-demo/WyomingWill/ArtificialPhysics/ch07/kerr2005_run.lua  error: [string "--..."]:18: module 'ch07.kerr2005' not found:
-demo/WyomingWill/ArtificialPhysics/ch07/obstacles.lua  error: [string "--..."]:45: module 'ch07.kerr' not found:
-demo/WyomingWill/ArtificialPhysics/ch07/theory.lua  error: [string "--..."]:67: module 'ch07.kerr' not found:
-demo/WyomingWill/ArtificialPhysics/ch11/mfp_sweep.lua  error: [string "--..."]:31: module 'ch11.maxim' not found:
-demo/WyomingWill/ArtificialPhysics/ch11/table11_1.lua  error: [string "--..."]:27: module 'ch11.maxim' not found:
-demo/WyomingWill/ArtificialPhysics/ch11/wedge.lua  error: [string "--..."]:24: module 'ch11.maxim' not found:
-demo/WyomingWill/ArtificialPhysics/ch13/auv.lua  error: [string "--..."]:44: module 'auv.model' not found:
-demo/WyomingWill/ArtificialPhysics/ch13/dumbbell.lua  error: [string "--..."]:79: module 'lib.ch13' not found:
-demo/WyomingWill/ArtificialPhysics/ch13/triangle.lua  error: [string "--..."]:61: module 'ch13.dumbbell' not found:
-demo/WyomingWill/ArtificialPhysics/ch13/uav.lua  error: [string "--..."]:61: module 'fixedwing.model' not found:
-demo/WyomingWill/ArtificialPhysics/quadcopter/sound.lua  error: [string "--..."]:35: module 'quadcopter.flight' not found:
-demo/WyomingWill/ArtificialPhysics/quadcopter/vehicle.lua  error: [string "--..."]:40: module 'quadcopter.flight' not found:
-demo/WyomingWill/EulersGallery/exhibits/Bille/reconstruction/pla/sim/pla-drop.lua  error: [string "--..."]:127: meshes/ not found
-demo/WyomingWill/EulersGallery/exhibits/Bille/reconstruction/w37/sim/w37-drop.lua  error: [string "--..."]:129: meshes/ not found
-demo/WyomingWill/EulersGallery/exhibits/BrazilNut/reconstruction/monitor/monitor.lua  skip: a batch run (180 simulated seconds) that writes CSV files into its directory
-demo/WyomingWill/EulersGallery/exhibits/Dzhanibekov/bullet-rotation-test.lua  error: [string "-- Bullet's handling of free rigid-body rot..."]:17: bad argument #1 to 'open' (string expected, got nil)
-demo/WyomingWill/EulersGallery/exhibits/Rattleback/reference/rattleback-test.lua  error: [string "-- rattleback feasibility test (headless)..."]:89: bad argument #1 to 'open' (string expected, got nil)

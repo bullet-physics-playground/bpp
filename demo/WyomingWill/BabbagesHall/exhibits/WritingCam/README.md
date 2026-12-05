@@ -10,7 +10,7 @@ How he built it, from his photos and video: `BUILD.md`. How it works,
 as read from this code: HANDOFF.md, "William's writing cam
 (2022; MACHINES.md 30), as read from his code". In the linkages' study, its
 profiles are compared with gears, Kempe and the kit
-(`../LinkagesWrite/study/STUDY.md` §5, `../LinkagesWrite/study/daisy/`).
+(writing-machines, `study/STUDY.md` §5 and `study/daisy/`: https://github.com/WyomingWill/writing-machines).
 
 ## `source/`: William's code, as he sent it (`cam.zip`)
 
@@ -24,7 +24,7 @@ animation frames, `.gif`, `.avi`, `.mkv` and the G-code (621 MB in all).
 |---|---|
 | `New/` | the genetic algorithm that evolves the two profiles for a word (`myeval.c`: the evaluation; `ga.c`, `cross.c`, `mutate.c`, `select.c`, `fitness.c`) |
 | `New2D/` | the profiles made into a printable cam: a point cloud from C, then MeshLab (`NOTES` gives the steps), `daisy_cam.stl` |
-| `New2D/V3/` | **the version that made the printed Daisy cam**; its `camh`, `camv` are the study's (`../LinkagesWrite/study/daisy/`) |
+| `New2D/V3/` | **the version that made the printed Daisy cam**; its `camh`, `camv` are the study's (writing-machines' `study/daisy/`) |
 | `2D_CAM/` | an earlier design (its `zzz.stl` doesn't fit the later formulas) |
 | `Closed/`, `Closed1/`, `Daisy/`, `evolve/` to `evolve11/` | earlier stages and experiments |
 

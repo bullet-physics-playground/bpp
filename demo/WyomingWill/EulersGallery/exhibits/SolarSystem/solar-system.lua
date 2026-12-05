@@ -78,15 +78,15 @@ local common = require "common"
 
 local DIR = ""
 for _, d in ipairs({ "", "demo/WyomingWill/EulersGallery/exhibits/SolarSystem/" }) do
-  local f = io.open(d .. "solar-data.lua", "r")
+  local f = io.open(d .. "lib/solar-data.lua", "r")
   if f then f:close(); DIR = d; break end
 end
-local D = dofile(DIR .. "solar-data.lua")
-local makeEngine = dofile(DIR .. "solar-engine.lua")
-local ROT = dofile(DIR .. "solar-rotation.lua")
-local BELT = dofile(DIR .. "solar-belt.lua")         -- the asteroid belt (make-belt.py)
-local RINGS = dofile(DIR .. "solar-rings.lua")       -- the giant planets' rings (make-rings.py)
-local makeMusic = dofile(DIR .. "solar-music.lua")
+local D = dofile(DIR .. "lib/solar-data.lua")
+local makeEngine = dofile(DIR .. "lib/solar-engine.lua")
+local ROT = dofile(DIR .. "lib/solar-rotation.lua")
+local BELT = dofile(DIR .. "lib/solar-belt.lua")         -- the asteroid belt (make-belt.py)
+local RINGS = dofile(DIR .. "lib/solar-rings.lua")       -- the giant planets' rings (make-rings.py)
+local makeMusic = dofile(DIR .. "lib/solar-music.lua")
 local MESH = DIR .. "solar-meshes/"
 local here = galleryPath or function(p) return p end      -- (in the hall, found from there)
 

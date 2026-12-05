@@ -194,7 +194,7 @@ leaves a line for the real one.
    Everything else in `demo/` together is about 11 MB and stays in the base
    download: `basic/`, `constraint/`, `mesh/`, `module/`, `sound/`,
    `koppi/`, `claude/`, `jr/`, `jaimevives/`, and in `WyomingWill/` the
-   `Clocks/`, `Walkers/`, `Hover/` and `tests/` folders, the loose scripts
+   `Clocks/`, `Walkers/` and `tests/` folders, the loose scripts
    and the two shortcut PDFs. Is the Artificial Physics room a gallery? Is
    the Rec Room big enough to be worth a pack?
 

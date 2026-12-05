@@ -149,7 +149,7 @@ local SX, SZ = 19.5, -2.5                 -- the slate: its middle across, its f
 
 local TABLE
 do
-  local path, f = DIR .. "../../exhibit-table.lua"
+  local path, f = DIR .. "../../lib/exhibit-table.lua"
   if setfenv then f = assert(loadfile(path)); setfenv(f, getfenv(1))
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
@@ -748,7 +748,7 @@ v:addShortcut("R", function()
 end)
 v:addShortcut("T", function() tourStart() end)
 if not hallPath then
-  local MANUAL = dofile(DIR .. "../../open-manual.lua")
+  local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   for _, k in ipairs({ "H", "F1" }) do v:addShortcut(k, function() MANUAL.open(DIR, "the slide adder's manual") end) end
 end
 v:onParamChanged(function(N, name, value)

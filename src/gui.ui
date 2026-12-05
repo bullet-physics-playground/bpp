@@ -102,6 +102,8 @@
     <addaction name="action_Issues"/>
     <addaction name="action_Wiki"/>
     <addaction name="separator"/>
+    <addaction name="action_OpenUserFolder"/>
+    <addaction name="separator"/>
     <addaction name="actionAbout"/>
    </widget>
    <widget class="QMenu" name="menuView">
@@ -382,6 +384,14 @@
   <action name="action_Chat">
    <property name="text">
     <string>&amp;Chat</string>
+   </property>
+  </action>
+  <action name="action_OpenUserFolder">
+   <property name="text">
+    <string>Open &amp;user folder</string>
+   </property>
+   <property name="toolTip">
+    <string>Open the folder v:dataDir() gives scripts, in the file manager</string>
    </property>
   </action>
   <action name="action_RenderFrame">
@@ -736,6 +746,22 @@
    </hints>
   </connection>
   <connection>
+   <sender>action_OpenUserFolder</sender>
+   <signal>triggered()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>helpOpenUserFolder()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>224</x>
+     <y>185</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
    <sender>action_Chat</sender>
    <signal>triggered()</signal>
    <receiver>MainWindow</receiver>
@@ -851,6 +877,7 @@
   <slot>helpIssues()</slot>
   <slot>helpWiki()</slot>
   <slot>helpChat()</slot>
+  <slot>helpOpenUserFolder()</slot>
   <slot>toggleFullscreen()</slot>
   <slot>toggleShowConstraints(bool)</slot>
   <slot>toggleShowLights(bool)</slot>

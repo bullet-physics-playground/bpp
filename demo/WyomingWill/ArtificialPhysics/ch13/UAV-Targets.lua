@@ -13,12 +13,12 @@
 -- What to see: with the torque law the UAVs settle into overlapping loops
 -- that cross the target area once per orbit; with the gravity law they
 -- wander more widely, chasing the force. The status line measures it
--- (ch13/uavscene.lua defines the fields; ch13/README.md has 20 seeds).
+-- (ch13/lib/uavscene.lua defines the fields; ch13/README.md has 20 seeds).
 -- seed picks the targets and starts (0: a new one each R). R restarts.
 --
 package.path = "../?.lua;" .. package.path
-local scene = require "ch13.uavscene"
-local U = require "ch13.uav"
+local scene = require "ch13.lib.uavscene"
+local U = require "ch13.lib.uav"
 v:addParam("law", 1, 0, 1, 1, "0 = point-mass (gravity) law, 1 = torque law")
 v:addParam("seed", 1, 0, 1000, 1, "targets and starts (0 = a new one each R)")
 scene.run({

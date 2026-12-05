@@ -1,6 +1,6 @@
 #!/bin/bash
 # ch07/sweep.sh -- the runs behind ch07/README.md and FINDINGS F92-F95, on
-# ch07/theory.lua (Kerr's simulator as ch07/kerr.lua, his fixes switched on
+# ch07/lib/theory.lua (Kerr's simulator as ch07/lib/kerr.lua, his fixes switched on
 # or off). Writes ch07/theory_runs.txt, one line per run. Run from the
 # ArtificialPhysics folder; PART picks a part (speed, density, profile, or
 # fig75, flow, or all), JOBS the parallel runs:
@@ -46,5 +46,5 @@ runs() {
       echo "density $N $s $f 5000"; done; done; done
   fi
 }
-runs | xargs -P "$JOBS" -L 1 lua5.1 ch07/theory.lua >> "$OUT"
+runs | xargs -P "$JOBS" -L 1 lua5.1 ch07/lib/theory.lua >> "$OUT"
 echo "appended to $OUT"

@@ -14,7 +14,7 @@ OPENSCAD=${OPENSCAD:-openscad}
 mkdir -p stl
 if command -v "$BPP" >/dev/null 2>&1; then
   DC_EXPORT=1 DC_TOUR=0 HOLD_S=0 "$BPP" -f digicomp2.lua -n 1 >/dev/null 2>&1 \
-    && echo "geometry: parts/geometry.scad, from digicomp2-geometry.lua" \
+    && echo "geometry: parts/geometry.scad, from lib/digicomp2-geometry.lua" \
     || echo "geometry: bpp didn't run; using the parts/geometry.scad that is there"
 else
   echo "geometry: no bpp; using the parts/geometry.scad that is there"

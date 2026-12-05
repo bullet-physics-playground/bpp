@@ -141,7 +141,7 @@ screenshot.
   holes, the locking discs (a disc, less wherever its star passes in a turn),
   the cranks, the cam's profile and the detents. It writes them to
   `parts/geometry.scad`, which `parts/lehmer-sieve.scad` builds the printed
-  parts from, and to `sieve-geometry.lua`, the same outlines cut into convex
+  parts from, and to `lib/sieve-geometry.lua`, the same outlines cut into convex
   pieces for the simulation. What is printed is what was simulated.
 - **Bodies.** Each wheel is one body on a hinge about the axle; its pegs are
   part of it (a peg not wanted is moved into the wheel's hub, where it

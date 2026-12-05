@@ -848,6 +848,12 @@ void Gui::helpChat() {
       QUrl("https://gitter.im/bullet-physics-playground/bpp"));
 }
 
+void Gui::helpOpenUserFolder() {
+  const QString dir = userDataDir();
+  QDir().mkpath(dir);
+  QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
+}
+
 QString Gui::strippedName(const QString &fullFileName) {
   return QFileInfo(fullFileName).fileName();
 }

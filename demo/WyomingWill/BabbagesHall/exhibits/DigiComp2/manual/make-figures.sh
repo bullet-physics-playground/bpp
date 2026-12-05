@@ -5,6 +5,6 @@ set -e
 cd "$(dirname "$0")"
 LUA=${LUA:-$(command -v lua5.2 || command -v lua5.1 || command -v lua)}
 T=$(mktemp)
-"$LUA" dump-geometry.lua ../digicomp2-geometry.lua "$T"
+"$LUA" dump-geometry.lua ../lib/digicomp2-geometry.lua "$T"
 python3 figures.py "$T" .
 rm -f "$T"

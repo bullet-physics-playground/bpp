@@ -145,7 +145,7 @@ local TABLE
 do
   -- (into this exhibit's own environment: Lua 5.1 sets it after loading,
   -- 5.2 and later give it to loadfile)
-  local path, f = DIR .. "../../exhibit-table.lua"
+  local path, f = DIR .. "../../lib/exhibit-table.lua"
   if setfenv then f = assert(loadfile(path)); setfenv(f, getfenv(1))
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
@@ -483,7 +483,7 @@ v:addShortcut("T", function() tour = 1; fails = 0; print("\nthe tour"); tourStep
 -- H (or F1): this exhibit's manual (MANUAL.pdf) in the PDF viewer; in the
 -- hall, the hall's own H and F1 do it
 if not hallPath then
-  local MANUAL = dofile(DIR .. "../../open-manual.lua")
+  local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   for _, k in ipairs({ "H", "F1" }) do v:addShortcut(k, function() MANUAL.open(DIR, "the Differential's manual") end) end
 end
 v:onParamChanged(function(N, name, value)

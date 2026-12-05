@@ -34,8 +34,8 @@
 -- potential (sum of -G m1 m2 / r over all pairs) and total energy.
 --
 package.path = "../?.lua;" .. package.path
-local scene = require "ch02.scene"
-local ch = require "ch02.models"
+local scene = require "ch02.lib.scene"
+local ch = require "ch02.lib.models"
 
 v:addParam("Planets", 3, 1, 6, 1, "number of planets; applies on R")
 v:addParam("Eccentricity", 0.3, 0, 0.9, 0.05, "e of every orbit (0 = circles); applies on R")

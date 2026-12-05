@@ -1,6 +1,6 @@
 --
 -- checks/fixedwing.lua -- the fixed-wing UAV (fixedwing/model.lua) and
--- Ch. 13's UAV experiments (ch13/uav.lua) against the book
+-- Ch. 13's UAV experiments (ch13/lib/uav.lua) against the book
 --
 -- DEFINITIONS (metres, seconds, radians):
 --   Omega_max   Eq. 13.14, g sin(20 deg) / (2 x 13 m/s) = 0.1290 rad/s
@@ -8,7 +8,7 @@
 --   closest     the least distance from the UAV to the attractor, m
 --   pass        coming within 10 m of the attractor (counted again after
 --               moving 30 m away)
---   over, spread, |Omega|   ch13/uav.lua's measures, from 120 to 600 s,
+--   over, spread, |Omega|   ch13/lib/uav.lua's measures, from 120 to 600 s,
 --               20 seeds per law
 --
 -- Tests:
@@ -37,7 +37,7 @@ local here = (arg and arg[0] and arg[0]:match("^(.*)[/\\]checks[/\\][^/\\]*$"))
 if here then package.path = here .. "/?.lua;" .. package.path
 else package.path = "./?.lua;../?.lua;" .. package.path end
 local FW = require "fixedwing.model"
-local U = require "ch13.uav"
+local U = require "ch13.lib.uav"
 
 local fails, count = 0, 0
 local function check(name, ok, detail)

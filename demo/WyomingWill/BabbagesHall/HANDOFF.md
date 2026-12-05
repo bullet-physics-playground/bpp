@@ -74,7 +74,14 @@ git push
 - **Before sending a patch:** check it applies to the current
   `origin/test-harness` (fetch first; a patch built on one he hasn't
   applied fails, as the first `MACHINES.md` patch did); no trailing spaces (`git diff --check`);
-  `tools/check-all.sh` passes; the visuals looked at (`tools/shots.sh`). A
+  `tools/check-all.sh` passes (it runs only the lines the changes since
+  `origin/test-harness` can reach, and says which and why: a change to bpp
+  (`src/`), `demo/module/`, `lib/exhibit-table.lua`, `lib/open-manual.lua` or
+  check-all itself runs every line; `hall.lua` or its meshes every line in
+  the hall; a file in `exhibits/<Name>/` that exhibit's lines, alone and in
+  the hall; documents and an exhibit's `study/`, `synthesis/`, `manual/`
+  nothing. `DRY=1` lists the lines, `ALL=1` runs them all: William,
+  2026-12-03); the visuals looked at (`tools/shots.sh`). A
   re-sent patch gets a new file name, so a stale download can't be applied.
 - Commits are authored `William M. Spears <williammspears@gmail.com>`, with
   the Co-Authored-By trailer for Claude. Stage only the files you changed.
@@ -91,33 +98,42 @@ git push
 
 ## 3. Where everything is
 
+**Tidied (2026-12-04, William): each folder shows only what opens in bpp.** Every helper an exhibit loads went into a `lib/` with a `.nomenu`, data into `data/`, tests into `tests/`; `slate/`, `parts/` (Differential), `hall-meshes/` and `tools/` got a `.nomenu`. The hall's `exhibit-table.lua` and `open-manual.lua` are now `lib/`; so are the Suanpan's `plan.lua`, the slide rule's `rule.lua`, Napier's `bones.lua`, the lock's `lock.lua` (each with its `-test.lua`, run with `lua` from `lib/`), and the geometry of the Pascaline, the sieve, the Galton and splitter boards, the domino adder and the Digi-Comp. LinkagesWrite's three data files are in `data/` (`BU_FILE` still names just the file); the Galton board's `splitter-test.lua` is in `tests/`. Generated `.scad` files came out byte-identical, their headers unchanged, so nothing printed needs making again. The Demos menu now lists the hall, its exhibits, the splitter board, the spaghetti sort and LinkagesWrite's `built.lua` and launchers. Older entries below name files where they were then. README, "Notes for exhibit authors", has the rule.
+
+**Moved (2026-12-04): the linkages that write's `synthesis/` and `study/` (and `make-alphabet.py`) are now their own repository, writing-machines (https://github.com/WyomingWill/writing-machines), with their history; below, `synthesis/...` and `study/...` mean its folders.** The exhibit stays here (`linkages-write.lua`, `built.lua`, the data files, `legend/`, `make-legend.py`, `make-slate.py`, FINDINGS, MANUAL); writing-machines' scripts write the data files into this checkout (`BPP_DIR=/path/to/bpp`). Its README.md sums up every experiment.
+
+**Out of bpp (2026-12-04, William):** `linkages-write.lua`, the hall's west bay 5 (its linkages drawn flat, passing through one another: collisions were never part of it), with its `alphabet.lua`, `slate/`, `make-slate.py` and manual, and the one-crank linkages (`built-onecrank.lua`, `onecrank-built-data.lua`); all kept in writing-machines' `exhibit/`. Bay 5 is a covered bay (its EXHIBITS entry stays, so the bays after it keep their places); check-all lost its three lines. What remains: `built.lua` and its launchers `built-capitals.lua`, `built-cursive.lua`, `built-old.lua` (Tab: all at once, bent pens). Measured: the old linkages all at once, A, B, P, S, X have no clean version yet; every other letter has one.
+
 | Path | What |
 |---|---|
 | `hall.lua` | The hall: architecture, the EXHIBITS list (walking order, placards, `floorY`), sandboxes, walking and camera flights, resting, the cost meter |
-| `exhibit-table.lua` | The standard exhibit table (README "Exhibit standard") |
+| `lib/exhibit-table.lua`, `lib/open-manual.lua` | The standard exhibit table (README "Exhibit standard"); opening an exhibit's manual |
 | `MACHINES.md` | All 51 machines considered, in walking order (five tiers), scored for interest and complexity, with how each would go in bpp and be printed; the rope test |
 | `README.md` | The hall: bays, keys, how it works, the cost meter, the exhibit standard, notes for exhibit authors |
 | `HANDOFF.md` | This file |
 | `make-pdfs.sh`, `tools/md2pdf.py` | The PDFs |
 | `make-labels.py`, `make-lecterns.py`, `hall-meshes/` | The placards' lettering (Pillow, NumPy, DejaVu fonts); the lecterns' cards (PNG) |
-| `tools/check-all.sh` | Every exhibit's tour, on its own and in the hall |
+| `tools/check-all.sh` | Every exhibit's tour, on its own and in the hall: the lines a change can reach (`DRY=1` lists them; `ALL=1` every line) |
 | `tools/shots.sh`, `tools/keys.sh` | Screenshots on a virtual screen; with keys, hover, camera flights |
 | `tools/check-lua52.sh` | The Lua 5.2 sandbox check |
 | `tools/rope-test.lua` | The rope experiment (for the tide predictor) |
-| `exhibits/NapiersBones/bones-test.lua` | Napier's set (every four-digit number laid), and both ways (Napier's, Genaille's) against plain arithmetic (`lua bones-test.lua`, from its folder) |
-| `exhibits/SlideRule/rule-test.lua` | The slide rule's plans against arithmetic, with the parts placed exactly and off by up to 0.2 mm (`lua rule-test.lua`, from its folder) |
-| `exhibits/CombinationLock/lock-test.lua` | The lock's model against all 1,000,000 combinations: which the dialling rules set, the forbidden zone, the tolerance, the 27 that open a lock; the safecracker's method on 40 random locks (`lua lock-test.lua`, from its folder, 3.5 minutes) |
+| `exhibits/NapiersBones/lib/bones-test.lua` | Napier's set (every four-digit number laid), and both ways (Napier's, Genaille's) against plain arithmetic (`lua bones-test.lua`, from its `lib/`) |
+| `exhibits/SlideRule/lib/rule-test.lua` | The slide rule's plans against arithmetic, with the parts placed exactly and off by up to 0.2 mm (`lua rule-test.lua`, from its `lib/`) |
+| `exhibits/CombinationLock/lib/lock-test.lua` | The lock's model against all 1,000,000 combinations: which the dialling rules set, the forbidden zone, the tolerance, the 27 that open a lock; the safecracker's method on 40 random locks (`lua lock-test.lua`, from its folder, 3.5 minutes) |
 | `exhibits/DigiComp2/tests/toggle.lua`, `tests/switch.lua`, `tests/junction.lua` | One Digi-Comp flip-flop alone (with its foot, done hole and clear lane); one switch; the piece of board where the memory meets the accumulator |
 | `exhibits/DigiComp2/MANUAL.md`, `manual/` | The Digi-Comp's illustrated manual; `manual/make-figures.sh` redraws its figures from the geometry (lua, python3, matplotlib). `tools/md2pdf.py` puts a `.md` file's images into its PDF |
 | `exhibits/SlideAdder/manual/make-figures.py` | The slide adder's manual figures, from its sizes |
-| `exhibits/LinkagesWrite/make-alphabet.py` | The linkages that write's `alphabet.lua`, from `synthesis/alphabet.json` (`synthesis/final2.py`'s picks; `synthesis/README.md`) |
+| writing-machines' `synthesis/make-alphabet.py` | The linkages that write's `alphabet.lua`, from `synthesis/alphabet.json` (`synthesis/final2.py`'s picks; `synthesis/README.md`) |
 | `exhibits/LinkagesWrite/manual/make-figures.py` | Its manual's figures: a linkage's anatomy, the alphabet at each setting |
-| `exhibits/LinkagesWrite/study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
-| `exhibits/LinkagesWrite/built.lua`, `synthesis/make-built.py` | The letters built as real parts, collisions marked and named; its data from the stacking searches (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
+| writing-machines' `study/linksolve.py`, `mech-play.lua` | A planar solver that knows only bodies and pins (any mechanism, braced or not); and a bpp script that plays any mechanism exported by `export.py`, checking its pen(s) against Fourier terms or strokes (`study/STUDY.md`) |
+| `exhibits/LinkagesWrite/built.lua` (its data by writing-machines' `synthesis/make-built*.py`) | The letters built as real parts, collisions marked and named; it starts with the linkages taking turns, one at a time, straight pens (`synthesis/stacking_turns.py`); Tab for the older all-at-once builds (`synthesis/stacking.py`, `stacking2.py`, `reshape.py`) |
+| writing-machines' `synthesis/make-curbuilt.py`, `data/cursive-built-data.lua` | The cursive picks laid out for `built.lua` (`BU_FILE=cursive-built-data.lua`) |
+| writing-machines' `synthesis/curfit.py`, `curjudge.py` | Cursive the alphabet of linkages' way: every piece of the cursive tree fitted with the families (`curfit/`), the two levels judged (`curjudge.md`, `fig-curjudge.png`, `curjudge-picks.json`) |
+| `exhibits/LinkagesWrite/make-legend.py`, `legend/` | The alphabet's families: each one's name, colour and line (`legend/families.lua`, read by `built.lua`) and the legend's pictures |
 | `exhibits/WritingCam/source/` | William's writing-cam code as he sent it (sources and data only; `New2D/V3` made the printed Daisy cam; `paper` moves the sheet) |
-| `exhibits/LinkagesWrite/synthesis/onecrank_stack.py`, `make-onecrank-built.py` | The study's one-crank linkages built the same way; `BU_FILE=onecrank-built-data.lua BU_SET="X 1" bpp built.lua` to watch |
-| `exhibits/LinkagesWrite/synthesis/cursive.py`, `cursive_search.py`, `cursive_pick.py` | Cursive the exhibit's way: the Hershey-script a-z, the tree of pieces and its search (`cur2.tar.xz`), the picks (`cursive.json`); `study/cursive-check.py` plays them in bpp, `study/figs_cursive.py` draws them |
-| `exhibits/LinkagesWrite/synthesis/onecrank.py` | One crank, one linkage, several pens: the search (`study/onecrank-check.py` plays every letter's best in bpp) |
+| writing-machines' `synthesis/onecrank_stack.py`, `make-onecrank-built.py` | The study's one-crank linkages built the same way; `BU_FILE=onecrank-built-data.lua BU_SET="X 1" bpp built.lua` to watch |
+| writing-machines' `synthesis/cursive.py`, `cursive_search.py`, `cursive_pick.py` | Cursive the exhibit's way: the Hershey-script a-z, the tree of pieces and its search (`cur2.tar.xz`), the picks (`cursive.json`); `study/cursive-check.py` plays them in bpp, `study/figs_cursive.py` draws them |
+| writing-machines' `synthesis/onecrank.py` | One crank, one linkage, several pens: the search (`study/onecrank-check.py` plays every letter's best in bpp) |
 | `exhibits/Linkages/manual/make-figures.py` | The linkages' manual figures (the cell, the line, the multiplier's triangles), from their sizes |
 | `exhibits/BeadSort/spaghetti-sort.lua` | The bead sort's second way (`BS_WAY=spaghetti`: `bead-sort.lua` hands over to it); `BS_TILT` tilts its palm, a test |
 | `exhibits/<Name>/` | One folder per exhibit: its script, `parts/` (OpenSCAD), `make-stls.sh`, `README.md`/`.pdf`, `FINDINGS.md`/`.pdf` |
@@ -563,6 +579,11 @@ there, in `release/`, or on the path; or set `BPP`.
   `bpp.pro`), and when it must be remade gcc can take the binary for the
   header. Remove `release/bpp` and `release/bpp.gch` before `make` after
   header changes.
+- **A Lua file under `demo/` that needs an argument must stop quietly
+  without it** (2026-12-03): the CI's smoke run opens every `.lua` there
+  with no environment, and `study/hoecken-play.lua` (no `HP_FILE`) failed
+  it; it now prints how to use it and returns. Run the smoke run (above)
+  before pushing; check-all doesn't do it.
 ## 6. How to make an exhibit
 
 1. Pick it from `MACHINES.md`; it goes in its place in the list's walking
@@ -594,7 +615,9 @@ there, in `release/`, or on the path; or set `BPP`.
    (`make-labels.py`; a new key needs its line in `labels.lua` first), the
    lectern card (`make-lecterns.py`; more than a card's worth of text goes
    on pages, a list of cards, turned by PgDn), `tools/check-all.sh` (add it
-   there), screenshots. An exhibit that can be built more than one way
+   there: its folder's name first, `alone` or `hall`, so a change in the
+   folder runs its lines; a file it loads from outside its folder joins
+   check-all's shared list), screenshots. An exhibit that can be built more than one way
    (by environment variables, as the splitter board's `SB_WALLS`) can show
    them all: its EXHIBITS entry's `modes`, each a stop Tab steps through
    (`]` and `[` pass them by), each with a label of its own.
@@ -609,6 +632,12 @@ there, in `release/`, or on the path; or set `BPP`.
    the square test is Lua's).
 
 ## 7. Where things stand and what's next
+
+**Tidied (2026-12-04, William): each folder shows only what opens in bpp.** Every helper an exhibit loads went into a `lib/` with a `.nomenu`, data into `data/`, tests into `tests/`; `slate/`, `parts/` (Differential), `hall-meshes/` and `tools/` got a `.nomenu`. The hall's `exhibit-table.lua` and `open-manual.lua` are now `lib/`; so are the Suanpan's `plan.lua`, the slide rule's `rule.lua`, Napier's `bones.lua`, the lock's `lock.lua` (each with its `-test.lua`, run with `lua` from `lib/`), and the geometry of the Pascaline, the sieve, the Galton and splitter boards, the domino adder and the Digi-Comp. LinkagesWrite's three data files are in `data/` (`BU_FILE` still names just the file); the Galton board's `splitter-test.lua` is in `tests/`. Generated `.scad` files came out byte-identical, their headers unchanged, so nothing printed needs making again. The Demos menu now lists the hall, its exhibits, the splitter board, the spaghetti sort and LinkagesWrite's `built.lua` and launchers. Older entries below name files where they were then. README, "Notes for exhibit authors", has the rule.
+
+**Moved (2026-12-04): the linkages that write's `synthesis/` and `study/` (and `make-alphabet.py`) are now their own repository, writing-machines (https://github.com/WyomingWill/writing-machines), with their history; below, `synthesis/...` and `study/...` mean its folders.** The exhibit stays here (`linkages-write.lua`, `built.lua`, the data files, `legend/`, `make-legend.py`, `make-slate.py`, FINDINGS, MANUAL); writing-machines' scripts write the data files into this checkout (`BPP_DIR=/path/to/bpp`). Its README.md sums up every experiment.
+
+**Out of bpp (2026-12-04, William):** `linkages-write.lua`, the hall's west bay 5 (its linkages drawn flat, passing through one another: collisions were never part of it), with its `alphabet.lua`, `slate/`, `make-slate.py` and manual, and the one-crank linkages (`built-onecrank.lua`, `onecrank-built-data.lua`); all kept in writing-machines' `exhibit/`. Bay 5 is a covered bay (its EXHIBITS entry stays, so the bays after it keep their places); check-all lost its three lines. What remains: `built.lua` and its launchers `built-capitals.lua`, `built-cursive.lua`, `built-old.lua` (Tab: all at once, bent pens). Measured: the old linkages all at once, A, B, P, S, X have no clean version yet; every other letter has one.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to
@@ -1419,7 +1448,7 @@ there, in `release/`, or on the path; or set `BPP`.
   a third surface, less magnified play, a moving paper). The `zzz.stl` he sent first
   is `2D_CAM`'s, an earlier design these formulas don't fit.
 - **Done (2026-11-28): the linkages that write** (MACHINES.md 9, west 5),
-  William's idea and his synthesizer (`exhibits/LinkagesWrite/synthesis/`:
+  William's idea and his synthesizer (writing-machines' `synthesis/`:
   his `linkage_native.c`, with a warm start, a result for every size and
   `LK_BOUND` added). Type a letter: each pen's linkage goes on the board,
   one crank turns once, the others kept in step (each crank's hinge drives
@@ -1448,7 +1477,7 @@ there, in `release/`, or on the path; or set `BPP`.
   lectern page tells William's cursive "Bill" by Kempe's method (about
   340 bars and braces, built). FINDINGS 8, MANUAL 5, a figure.
 - **Done (2026-11-28): a study of more ways to write**, in
-  `exhibits/LinkagesWrite/study/` (`STUDY.md`, its scripts and figures):
+  writing-machines' `study/` (`STUDY.md`, its scripts and figures):
   - **One crank, pens on several links**, as William meant multi-pen:
     `synthesis/onecrank.py`. For a given linkage shape, a pen's placement
     on the letter is one linear least squares; differential evolution
@@ -1561,8 +1590,320 @@ there, in `release/`, or on the path; or set `BPP`.
   Next, if wanted: search O, F, P again with the build checked inside the
   search (the shaft must not rise through a link that circles it), and
   try X with slimmer pen parts.
+- **Now: an alphabet of linkages (William, 2026-12-02).** A new
+  conversation should start here. The letters are drawn by a small
+  alphabet of linkages, so that a visitor says "oh, right, it's that
+  linkage again; I recognize it; this is what it does". A **family** is
+  one topology with one choice of ground, one link driven and one
+  carrying the pen; its members differ only in their lengths. Fewest
+  families first, then fewest bars, at each quality level.
+  - **The rules (William):** every linkage has **one crank, driven by a
+    motor**: circular motion mapped to the stroke; **no guides**: nothing
+    slides along a fixed straight edge (a slide only through a collar
+    swivelling on a pivot, as in Hoecken's slider). So the plain
+    slider-crank and the Scotch yoke are out, and with them the yokes of
+    the ladder's rungs 3 and 5. **Each crank turns at least half a turn**
+    while its pen draws (else a big lever swinging a little does it), and
+    **a linkage reaches at most 2.5 letter heights**. Sliders other than
+    Hoecken's: held back for now.
+  - **Step 1, the families (done; `synthesis/families.py`, its figure
+    `fig-families.png`):** 35 that keep the rules: the arm (the pen on
+    the crank: an exact arc); the four-bar (pen on the coupler, or on the
+    rocker); the five six-bars, Watt I and II, Stephenson I, II and III
+    (Plecnik and McCarthy's naming: Watt I binary ground, II ternary;
+    Stephenson I binary ground joining both ternaries, II joining a
+    ternary and a binary, III ternary), 31 families once the driven link
+    and the pen's link are chosen (the exhibit's search only ever used
+    one, a Stephenson III); and Hoecken's slider (the 1867 inverted
+    slider-crank of William's walkers). One solver for all: every joint's
+    place at the start, followed through the sweep by Newton's method,
+    batched over a population; it reproduces the exhibit's four-bars and
+    six-bars to 1e-8 letter heights. A member of every family played in
+    bpp (`study/families-check.py`: `mech-play.lua` for the pin-jointed,
+    `study/hoecken-play.lua` for the slider) draws its path within 0.8%
+    of the path's size (Hoecken's within 0.07%; it needs equal light
+    parts and 50 solver iterations, or its joint goes soft). Hoecken's
+    line: within 0.0017% over 104 degrees, 0.043% over a half turn.
+  - **Step 2, every stroke shape fitted with every family (done;
+    `synthesis/fitfam.py`, results in `synthesis/famfit/`, the table
+    `synthesis/famtable.md` by `famtable.py`, the best member of each
+    shape in `synthesis/fig-famfit.png`):** twelve
+    shapes (the line, the corner, the half circle, the C, the G, the
+    ellipse; B's two bowls, R's bowl, the U, the S's halves). A member is
+    searched in its own frame and laid on the shape by a similarity (an
+    open stroke, its ends on the stroke's ends; a closed one, least
+    squares), its pen one way over its sweep, judged as the exhibit
+    judges, with the limits above, its path at most 1.15 times the
+    stroke's (no doubling back), pin speed 20 crank lengths a radian,
+    transmission 25 degrees (Hoecken's: its crank pin 0.05 clear of the
+    collar instead; an inverted slider-crank has no dead point). 24
+    families fitted (11 dropped: their pen on a link pinned to the
+    ground draws only arcs, as the arm does); 100 generations and a
+    short polish, a screening. **Hoecken's slider is first or near first
+    on nearly every shape:** within very good the line (0.04%), the half
+    circle, the C, the G (0.05-0.09%), the ellipse (0.70%) and the S's
+    halves (0.42%); within ok the bowls (2.3-2.6%: its whole turn is a D,
+    and a bowl is most of a D); within sloppy the U (4.9%) and the corner
+    (7.0%). The four-bar: lines 0.14%, arcs, the S's halves 0.71%, the
+    ellipse 1.75%, the bowls only within sloppy. The best six-bars beat
+    Hoecken's only on the ellipse (0.32%), the U (3.5%), the corner
+    (5.3%) and the S (0.29%). No smooth path turns the corner within ok:
+    beyond sloppy it is two lines (the alphabet splits it so already at
+    very good, and the bowls and U into lines and half circles). So one
+    family, Hoecken's slider, might draw every stroke at every level
+    (the U split at ok, the corner at ok and very good). To weigh: its
+    arc members are near-degenerate (the pen near the crank pin is just
+    the arm), so they may not look like its line members; the results
+    are a screening; and only lines and arcs of it have been played in
+    bpp.
+  - **Step 3, two levels and a judge (William, 2026-12-02; started).**
+    Hoecken's slider draws every straight line at every level (0.04%), so
+    levels differ only on curves, and **three levels became two:
+    fewest linkages and most exact.** The old max-distance measure mixed
+    a line's bend with where it sat (A3 looked worse and scored better),
+    so it gave way to **the judge** (`synthesis/judge.py`, `judge.md`,
+    `fig-judge.png`), built from what William says the eye picks up and
+    calibrated on his picks among three candidates each of D, B, E, H, S
+    (`frontier.py`, `frontier.md`, `fig-frontier.png`). All in letter
+    heights:
+    1. **Straight lines look straight:** a stem, crossbar or free line
+       bends at most **1.2%** (off its own best line, middle 80%) and
+       sits within **2%** of its place, so crossbars stay centred (H, E,
+       A, F).
+    2. **Curves may be loose** (a person draws them many ways): at most
+       **7%**. Short lines running smoothly into a bowl (D's, B's tops
+       and bottoms) count as curve.
+    3. **Joins look seamless:** where separate pens meet, at most **1%**
+       in a smooth run, **2%** at a corner or T; a corner one pen draws
+       through counts as curve.
+    4. **Symmetry is enforced by construction:** symmetric parts are one
+       linkage, copied (the S's bottom half is its top turned 180°); a
+       symmetric stroke drawn by one linkage is fitted symmetric
+       (`synthesis/symfit.py`: Hoecken's pivots on the letter's axis, the
+       pen on the rod, the sweep even; William caught the U lopsided by
+       7.8%; symmetric it is 6.1% off, was 4.9%).
+
+    **Fewest:** the fewest linkages that pass, then the fewest moving
+    parts (four-bar or Hoecken 3, six-bar 5, arm 1); William,
+    2026-12-02: one linkage is one go, so the one-stroke L (the old
+    exhibit's ten-bar) and the whole S by one Hoecken win, and the E
+    takes the L's ten-bar for its stem and bottom bar, plus two
+    four-bars. **The old exhibit's linkages are kept as candidates
+    though they break the turn and reach rules** (William accepts it):
+    the L's and E's ten-bar turns 153° and reaches 2.9 letter heights,
+    the E's four-bars turn 123° and 126°, the D's four-bar reaches 3.5,
+    the Q's 4.0 (one of them turning 132°). The families' own fits keep
+    the limits. (Reach: the longer side of the upright box holding every
+    joint and the pen over the sweep, in letter heights; 2.5 is 20 cm on
+    an 8 cm letter.) **Most exact:** least curve error, then, below
+    0.6% (unseen on an 8 cm letter), fewest parts.
+    **William's notes for the 26 (2026-12-02):** a letter drawn whole by
+    **one linkage in one stroke has an elegance**, because of time:
+    show it wherever there is one; he may just pick it. And parts that
+    can draw **at the same time** (the S's two arms, each its own motor)
+    are nice too (not yet scored).
+    **All 26 judged (2026-12-02; William likes them):** `python3
+    judge.py A B ... Z` (about 5 minutes) -> `judge.md` and
+    `fig-judge.png`, three pictures a letter: fewest, most exact, and the
+    best one-linkage drawing, passing or not (red where it fails).
+    Whole-letter fits for J U V N Z M W were added to `fitfam.py`. One
+    linkage passes for C (one arm: C and G's curve are true arcs), D (the
+    exhibit's four-bar), J, S, U, V (one Hoecken each), O (one arm, a
+    circle 5.2% off the oval) and L (the exhibit's ten-bar); M, N, W, Z
+    cannot (corners: every try loops). Only Hoecken's slider, the arm, a
+    four-bar and one six-bar (Stephenson I, for the exact D, O, Q) are
+    used, besides the exhibit's old linkages; 14 letters are Hoecken
+    lines at both levels. Long lines running into a curve (U's, J's
+    stems) stay counted as curve: William keeps the one-Hoecken J (fine)
+    and U ("somewhat off, but looks reasonably like a U").
+  - **Step 4, built (2026-12-02):** `built.lua` now opens the alphabet
+    (`alphabet-built-data.lua`, keys 1 fewest linkages, 2 most exact;
+    `BU_FILE=built-data.lua` the exhibit's three levels as before). The
+    judge writes each pick's linkages to `synthesis/judge-picks.json`;
+    `synthesis/make-built2.py` lays them out: a line is
+    `famfit/line.jsonl`'s Hoecken member laid on it; layers and posts
+    for each new pin-jointed linkage from every order tried against
+    built.lua's own collision test; Hoecken's crank below or above its
+    rod, its collar's post from the floor or the frame, and, the crank on
+    top, its shaft down from a motor on the frame (the S's halves: the
+    rod passes over the shaft, the pen over the crank). Hoecken's slider
+    in bpp: crank, rod on its pin, a short collar on a post, the rod
+    through it (btSliderConstraint), every part as heavy as the rod. Each
+    pen is checked against its planned path, within 3% (the exhibit
+    allowed its level plus 1%). `BU_ALL=1`: **51 of 52 pass, no
+    collisions anywhere**; Hoecken lines and arms within 0.1-0.8%, the
+    old exhibit four-bars to 2.0%. **The failure: the whole S by one
+    Hoecken** (fewest): kinematically right, but 23% of the S (its bottom
+    hook) falls in 10 degrees of crank, its pen 16 times its usual speed
+    where the crank pin passes 3 mm from the collar; bpp lags (18.5%;
+    2.4% turning four times slower with steps four times finer). Refit
+    with the speed held: 6.0% at 5 crank lengths a radian (still 8.8
+    times its usual speed; bpp 10.8%), 17.9% at 3. Asked William (two
+    arms for the S's fewest instead, or keep it and slow its crank).
+    **William's review of the build (2026-12-02), and what changed:**
+    D1 now turns its whole circle (an exhibit linkage drawing a closed
+    loop alone: the whole turn). O1's arm is one bar (a joint no other
+    link holds gets no point on its bar). Q's tail, kinked 2 degrees in
+    letters.py, is one line (lines within 3 degrees merge). R1's leg
+    poked past its Hoecken bowl's bottom (which sags 1.7%): a line
+    ending near a fitted curve's ink now ends on it. **Hoecken pens:**
+    the fitted curve members carry the pen off the rod (B's bottom bowl
+    1.1 letter heights off), so built.lua now draws the pen's bracket
+    from the rod; and two rules, in fitfam.py (EVEN, COLLAR) and checked
+    by the judge on every piece (`pieces.py`): **the pen's speed even**,
+    no burst over 3 times its usual, and **Hoecken's pen clear of the
+    collar's travel along the rod** (else the collar runs into the
+    bracket). The whole S by one Hoecken fails both (refit, even: 32%
+    off), so S1 is the two arms again; V refit 1.9%. **Linkages used
+    again** (judge.py `reuse`): A1 is the V's linkage turned over and a
+    bar; F1 the L's ten-bar turned over (stem and top bar) and a bar;
+    W1 a half by one Hoecken and its mirror (2 linkages, was 4). Tried
+    and failed (lines visibly wobble): M as a half and its mirror (bend
+    1.1%, off 2.3%), M as two stems and a V, N as stem-and-diagonal and
+    a stem, Y as a V and a stem, Z as top-and-diagonal and a bar. T
+    can't use the L's linkage (its corner is 1.0 by 0.35, the L's 1.0 by
+    0.6; a linkage scales only as a whole) and is two lines already.
+    William: level 1 may show less accurate, not optimal design; level 2
+    the optimal. BU_ALL=1: 52 of 52 pass, no collisions.
+    **The two levels' rules, side by side (William, 2026-12-03):** the
+    same letter, two sets of design decisions; what each buys shows.
+
+    | | **1: fewest linkages** | **2: most exact** |
+    |---|---|---|
+    | aim | the fewest linkages, then fewest parts; the variety of classic linkages on view | the least error, then fewest parts |
+    | linkages | any classic, each in its natural motion: Watt's linkage (its motor less than half a turn, once), Hoecken's slider, the arm, four- and six-bars, the old exhibit's linkages (their turn and reach as they are) | Hoecken's slider, the arm, the families; every crank at least half a turn, reach at most 2.5 letter heights |
+    | straight lines | Watt's linkage (chosen for contrast where it ties) | Hoecken's slider |
+    | curves | loose, within 7% | as exact as the families allow (below 0.6% counts as exact) |
+    | for both | lines straight (bend 1.2%, place 2%); seams 1% smooth, 2% at a corner; symmetric parts copies; the pen's speed even (no burst over 3 times); Hoecken's pen clear of its collar | |
+
+    So the exceptions are level 1's own rules, not loopholes. The help
+    screen of `built.lua` says it in short.
+    **Level 1's lines by Watt's linkage (William, 2026-12-02), for
+    contrast:** two equal rockers and a coupler, the pen at its middle
+    (`pieces.py`: the four-bar family, pen on the coupler). Neither rocker
+    turns round, so **its motor turns less than a half turn, once**
+    (William: "that's ok"; Watt's only). Each line's Watt's is the
+    straightest within 2.5 letter heights: 0.002% (serifs) to 0.65% (the
+    1.22 diagonals), its motor 20 to 60 degrees. The judge gives every
+    drawing with Hoecken lines a Watt's twin; level 1 takes the twin at a
+    tie, level 2 keeps Hoecken's. `synthesis/pairs.py` draws the two
+    levels side by side (`fig-pairs.png`). BU_ALL=1: 52 of 52, no
+    collisions; Watt's draw within 0.9% of their plans in bpp, joints
+    0.2 mm. (Watt's own rule-keeping cousins, for later: a crank and a
+    rod driving a rocker, the Watt II six-bar; Chebyshev's lambda four-bar.)
+    Euler's count of odd points gives each letter's fewest strokes
+    without retracing: 1 for C D J L M N O S U V W Z, 2 for A B G P Q R
+    T X, 3 for E F H I K Y; H1, I1, K1, Y1 and the 2s are at it.
+  - **Step 5, names, colours and a legend (done, 2026-12-03; not yet
+    seen by William).** `make-built2.py` writes each linkage's `family`
+    (with `variant` for a six-bar and `old` for the exhibit's own) into
+    `alphabet-built-data.lua`; nothing else in it changed. Families by
+    topology, as in step 1: **blue Hoecken's slider** (73 of the 130
+    linkages over both levels), **green Watt's linkage** (34), **gold the
+    arm** (14: it is a crank and nothing else, so it keeps the cranks'
+    gold), **purple the four-bar** (3, all the old exhibit's: D's and E's),
+    **orange the six-bar** (3, all Stephenson I), **brown the ten-bar** (3,
+    the old exhibit's: L's, and E's and F's stem). The old exhibit's
+    linkages are coloured by what they are, a four-bar or a ten-bar, and
+    named "(the old exhibit's)". Every crank stays gold, posts and collars
+    grey. `make-legend.py` holds each family's name, colour and line and
+    writes `legend/families.lua` (with a `.nomenu`) and the legend's
+    pictures, only for the families the data uses. **The legend** is a
+    card on a stand at the board's back edge, leaning back 15 degrees to
+    the visitor: on the left the title, the level, the name of the linkage
+    drawing now (big, over a bar of its colour) and "linkage j of n"; on
+    the right a row a family, lit with a pointer while one of its
+    linkages takes its turn, plain where the letter has one, dim where it
+    has none; when the letter is done, "The letter is drawn". The status
+    line says the same ("B, most exact: linkage 2 of 6, Hoecken's
+    slider"), and the console and log name each linkage's family. The
+    camera stands back a little to take in the legend (only with family
+    data; `built-data.lua` and `onecrank-built-data.lua` keep their colour
+    a linkage, no legend, the old camera). The help text lists the
+    colours. `BU_ALL=1`: 52 of 52 pass, no collisions, pens within 1.0%,
+    joints within 0.47 mm (colours only: the physics is as it was).
+    In software drawing here, bpp's light brightens a card's picture: the
+    first dim ink (a light grey-brown) vanished, so the legend's inks are
+    dark; William's screen may show the card darker than ours.
+    **William, 2026-12-03:** the planned strokes under the ink, tan, hard
+    to see: now grey (no family uses it; sky blue and orange were tried
+    and looked like Hoecken's rod and the six-bar) and 0.7 cm wide, so it
+    shows round the black ink. Asked why "the arm": step 1's name for the
+    family whose pen is on the crank itself; renaming it "the crank" is
+    open, his call.
+  - **Cursive the same way, steps 2 and 3 (done, 2026-12-03; William
+    chose it before the hall exhibit; STUDY §6, "The alphabet of
+    linkages' way").** The same Hershey letters and tree of 274 pieces
+    (`cur2.tar.xz`), each piece fitted one way under fitfam.py's rules
+    (`synthesis/curfit.py`, into `curfit/`). All 24 families on every
+    piece was about 100 hours, so (William's choice) Hoecken's slider,
+    the four-bar and the arm on every piece (822 fits, 2.3 hours), then
+    three six-bars (the best on the capitals' curves) only where one
+    could change a most exact pick (228 fits, 2.5 hours). Watt's linkage
+    on pieces within 2% of their chord; the old exhibit's pens kept as
+    level-1 candidates (William: yes, as for the capitals).
+    `synthesis/curjudge.py` judges every cut of each tree by the
+    capitals' rules (curves 7%; the font's straight strokes bend 1.2%,
+    placed 2%; seams 1% at a halving, 2% at a cusp; floor 0.6%):
+    `curjudge.md`, `fig-curjudge.png`, `curjudge-picks.json`. **Level 1:
+    65 linkages, 173 moving parts, all within 6.3%; level 2: 110
+    linkages, 334 moving parts, all within 0.94% (median 0.55%).** The
+    old exhibit's way: 80 pens, 306 moving parts at 8%; 161 pens, 595 at
+    2%. The one-way pen does it (out and back, a coupler curve draws a
+    fat loop). Hoecken's slider is 87 of level 2's 110; level 1 mixes
+    Hoecken's, four-bars, arms, Watt's (the t's cross and lead-in, the r's lead-in),
+    two six-bars and one old eight-bar (the a's bowl). **Whole by one
+    linkage: c (1.6%), e (1.1%), o (one Watt I six-bar, 5.8%)**; the other
+    one-stroke letters 9.8-30% (a loop crossing itself is beyond one
+    coupler curve). Six-bars changed b, h, k, z (level 2) and o, x (level
+    1). Not done: the other 21 six-bars on cursive; dots and crosses
+    joined (pen lifts); words. Seen by William in the figure.
+  - **Cursive in built.lua, step 4 (done, 2026-12-03; William: "the
+    command line way never works", so in bpp's window).**
+    `synthesis/make-curbuilt.py` lays the picks out as make-built2.py
+    does the capitals (the a's old eight-bar from the old search's
+    mechanism by `onecrank_stack.parts_of`) into
+    `cursive-built-data.lua`. **To watch: `BU_FILE=cursive-built-data.lua
+    bpp demo/WyomingWill/BabbagesHall/exhibits/LinkagesWrite/built.lua`**,
+    then A-Z for a letter (built.lua finds the lowercase ones), 1 and 2
+    the level, Space again. The legend reads both data files
+    (`make-legend.py`): cursive adds Watt I six-bars and the old
+    exhibit's eight-bar. `BU_ALL=1`: 52 of 52 pass, pens within 1.3%,
+    joints within 0.32 mm; collisions in the d's level 1 (2), the o's
+    six-bar (2) and the z's (1), all planned, and the i's and j's dots
+    (1 each: the arm's pen circles 2.30 mm from its own shaft, 2.40
+    needed). check-all has a line ("Cursive, built"). **Found laying
+    them out:** fitfam.py checks Hoecken's pin clear of its collar at 48
+    samples, and five picked pins passed within 0.014 between them;
+    curjudge.py now traces at 480 steps and drops a linkage lost there,
+    and the judge changed eight letters' picks (mostly a four-bar for a
+    Hoecken's at level 2; totals unchanged; STUDY §6). The capitals'
+    80 family linkages traced at 720 steps: none lost. Also:
+    `study/findbpp.py` finds bpp for `cursive-check.py`,
+    `families-check.py` and `onecrank-check.py` as check-all does
+    (William's `release/bpp` wasn't found). At level 2 the linkages are
+    small beside the board (the camera framed for the capitals' reach):
+    the mouse wheel brings them closer. Not yet seen by William.
+    **After that, in no set order:** a buildable exhibit for west bay
+    5 (covered since 2026-12-04, below); William's list below. Also open: a level-1 S by one linkage needs a
+    linkage whose pen moves evenly (one Hoecken can't: 32% off).
+  - **How to rerun (each a few minutes):** `python3 judge.py A B ... Z`
+    (about 15 minutes with the Watt's twins) writes judge.md,
+    fig-judge.png and judge-picks.json; `python3 make-built2.py` writes
+    alphabet-built-data.lua; then, from the folder above, `python3
+    make-legend.py` the legend; `python3 pairs.py` fig-pairs.png; `BU_ALL=1
+    BU_LOG=log bpp -f built.lua -n 600000` checks all 52 (52 pass).
+  - **William's list (for later):** (1) sometimes several linkages may
+    draw a letter at once, each driven on its own, collisions not a
+    concern; (2) show how a linkage is built up, top down or bottom up;
+    (3) when a letter's next linkage is of the same family, drag it into
+    place and change its lengths (M, W, N, I would be good at that).
+  - (B's bowls at sloppy, a case of it: the top's 6-bar, changed by at
+    most 1.6% of its size, draws the bottom within 6.3%, where the search
+    gave it a 10-bar.)
 - **Next: the plan for the linkages that write (William, 2026-11-30).**
-  A new conversation should start here.
+  (Before the alphabet of linkages, above; still the list of what else
+  to do.)
   **The theme that ties it together (William, 2026-11-30): the same
   writing, done again and again, each time with one more kind of part,
   and how much simpler it becomes.** Each step a possible exhibit, all
@@ -1585,7 +1926,7 @@ there, in `release/`, or on the path; or set `BPP`.
   items below are steps on this ladder or the means to them (the exact-
   lines kit and Hoecken's slider in 2 and 3, the yokes in 3 and 5,
   taking turns and pen lifts, buildability everywhere). The study so far
-  (`exhibits/LinkagesWrite/study/STUDY.md`, its Daisy comparison) is a
+  (writing-machines' `study/STUDY.md`, its Daisy comparison) is a
   first draft of it.
 
   The items, in William's order, with what came up beside them:
@@ -1651,7 +1992,25 @@ there, in `release/`, or on the path; or set `BPP`.
      linkage's pivot), which no stacking fixes. Also the physical rest:
      motors and belts under the table, footprint, joint slack (bpp shows
      up to 0.7 mm) against printed parts, part sizes (X misses by 0.4 mm).
-  5. **Separate linkages taking turns,** in place of all drawing at once,
+  5. **Separate linkages taking turns:** done for the capitals in
+     `built.lua` as a plain swap (2026-12-01; FINDINGS §8): one linkage
+     on the board at a time, each stacked alone, every pen straight
+     (`synthesis/stacking_turns.py`). After William looked: each crank
+     turns only as far as its pen needs, start to end, not out and back
+     (46% of a turn on average); what an earlier linkage drew is left
+     out (B's middle bar; B very good's fifth linkage not built); posts on
+     the floor where they can (53 of 327 hang, were 241); a speed slider
+     (physics steps a frame, 10 to start). 23/23/23 letters clean (were
+     19/17/18); in bpp all 78 draw, joints within 0.62 mm, the counts
+     match the search. Left: B S U at sloppy and ok (a pen over its own
+     crank's shaft), D G S at very good (a pen past its own pin). Not
+     yet: the hall exhibit (`linkages-write.lua`, all at once), the
+     cursive letters (William: if he likes the capitals'), the swing-up
+     hinge. Asked, not done: B's bottom bowl at sloppy is a 10-bar where
+     the top is a 6-bar; the top's 6-bar, changed by at most 1.6% of its
+     size (a warm start), draws the bottom within 6.3% (sloppy: 8%).
+     The plan as it was:
+     **Separate linkages taking turns,** in place of all drawing at once,
      held in step. Ways: a pen lift for each pen (a cam on the shaft); or
      (William) **the linkage that is done swings up sideways on a hinge,
      and the next swings down and draws.** Either lets linkages share the
@@ -1824,8 +2183,14 @@ there, in `release/`, or on the path; or set `BPP`.
 
 > Clone github.com/bullet-physics-playground/bpp, check out the branch
 > test-harness, and read demo/WyomingWill/BabbagesHall/HANDOFF.md, then
-> MACHINES.md and README.md there. Build bpp as described, run
-> tools/check-all.sh, and continue with HANDOFF.md section 7: [the next
-> step]. Deliver
-> each step as a patch on test-harness, with its documents and PDFs, and
-> the git commands.
+> MACHINES.md and README.md there. Build bpp as described, and run
+> tools/check-all.sh before each patch (it runs the lines the patch's
+> changes reach). For the linkages that write's searches and studies,
+> also clone github.com/WyomingWill/writing-machines beside bpp (its
+> README.md sums up every experiment; BPP_DIR=/path/to/bpp lets its
+> scripts write the exhibit's data into bpp). Continue with HANDOFF.md
+> section 7: the alphabet of linkages, after cursive in built.lua (step 4
+> for cursive, BU_FILE=cursive-built-data.lua): what William said when
+> he saw it, then the next step he chooses. Deliver each step as a patch
+> on test-harness (bpp) or on main (writing-machines), whichever it
+> changes, with its documents and PDFs, and the git commands.

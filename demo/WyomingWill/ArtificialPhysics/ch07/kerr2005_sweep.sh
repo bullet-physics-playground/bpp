@@ -1,7 +1,7 @@
 #!/bin/bash
 # ch07/kerr2005_sweep.sh -- the book's corridor sweep (entries 7.5-7.6,
 # Figs. 7.11-7.13) in full on the Lua port of Kerr's 2005 simulator
-# (ch07/kerr2005.lua), with his protocol: Exp. 1, 25 robots at 0-40%
+# (ch07/lib/kerr2005.lua), with his protocol: Exp. 1, 25 robots at 0-40%
 # obstacles; Exp. 2, 5-30 robots at 20% (his Thesis_2.java; the book says
 # 30%, FINDINGS F97); 10 courses x 10 runs per setting, his seeds. Twice:
 # "his" code (switches off) and the "book" version (KT: seeds, messages,
@@ -12,7 +12,7 @@
 # Resumable: runs already in the output are skipped, so stop it (Ctrl-C)
 # and start it again at will. Each run appends his log line (with
 # " Fix ..." for the book version) to ch07/kerr2005_sweep_runs.txt;
-# ch07/kerr2005_figs.lua summarises it against his logs. Run from the
+# ch07/lib/kerr2005_figs.lua summarises it against his logs. Run from the
 # ArtificialPhysics folder:
 #   bash ch07/kerr2005_sweep.sh [JOBS] [LUA]      (defaults: nproc, luajit)
 set -eu
@@ -46,5 +46,5 @@ todo=$(list | awk -v out="$OUT" 'BEGIN {
          !(($1" "$2" "$3" "$4" "$5" "$6) in done)')
 total=$(list | wc -l); left=$(printf '%s' "$todo" | grep -c . || true)
 echo "kerr2005 sweep: $((total - left)) of $total runs done, $left to go, $JOBS at a time ($LUA)"
-[ "$left" -eq 0 ] || printf '%s\n' "$todo" | xargs -P "$JOBS" -L 1 sh -c '"$0" ch07/kerr2005_run.lua "$@" >> ch07/kerr2005_sweep_runs.txt' "$LUA"
+[ "$left" -eq 0 ] || printf '%s\n' "$todo" | xargs -P "$JOBS" -L 1 sh -c '"$0" ch07/lib/kerr2005_run.lua "$@" >> ch07/kerr2005_sweep_runs.txt' "$LUA"
 echo "kerr2005 sweep: $(awk 'NF >= 17 { print $1, $5, $7, $9, $11, $19 }' "$OUT" | sort -u | wc -l) of $total runs in $OUT"

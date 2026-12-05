@@ -25,11 +25,11 @@ local common = require "common"
 local function envnum(n, d) return tonumber(os.getenv(n) or "") or d end
 local DIR
 for _, d in ipairs({ "", "../", "demo/WyomingWill/BabbagesHall/exhibits/DigiComp2/" }) do
-  local f = io.open(d .. "digicomp2-geometry.lua", "r")
+  local f = io.open(d .. "lib/digicomp2-geometry.lua", "r")
   if f then f:close(); DIR = d; break end
 end
 assert(DIR, "escapement test: can't find digicomp2-geometry.lua")
-local G = dofile(DIR .. "digicomp2-geometry.lua")
+local G = dofile(DIR .. "lib/digicomp2-geometry.lua")
 local F, Wh, A = G.FLIP, G.WHEEL, G.ANCHOR
 local TH = math.rad(envnum("ES_TH", 15))
 local R, MB = G.R, G.BALL_MASS

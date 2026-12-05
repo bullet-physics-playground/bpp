@@ -64,6 +64,8 @@ if branches diverged: `git pull --rebase`.
 
 ## 3. Where everything is
 
+**Tidied (2026-12-05, William): bpp's Demos menu shows only what opens.** A folder holding an empty `.nomenu` is left out of the menu (and of the CI's smoke run), with everything below it. Every `*-meshes/`, `reconstruction/`, Rattleback's `reference/`, `report/` and `gallery-meshes/` has one; the Solar System's six modules (`solar-data`, `-engine`, `-rotation`, `-belt`, `-rings`, `-music`) are in its `lib/` (the `make-*.py` write there), and Dzhanibekov's `bullet-rotation-test.lua` is in its `tests/`. The menu lists `gallery.lua` and the 22 exhibit scripts.
+
 | Path | What |
 |---|---|
 | `gallery.lua` | the hall: bays, lights, walking, separate worlds per exhibit (`v:newWorld`), onEnter/onLeave, the start pause |

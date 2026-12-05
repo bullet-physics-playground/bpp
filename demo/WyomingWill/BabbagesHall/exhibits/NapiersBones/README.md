@@ -137,8 +137,8 @@ needs two sets of rods, or the second strips wrapped over the first.
 | File | |
 |---|---|
 | `napiers-bones.lua` | the exhibit |
-| `bones.lua` | the set, choosing rods for a number, reading a row each way, adding the rows |
-| `bones-test.lua` | the set and both ways against plain arithmetic (`lua bones-test.lua`) |
+| `lib/bones.lua` | the set, choosing rods for a number, reading a row each way, adding the rows |
+| `lib/bones-test.lua` | the set and both ways against plain arithmetic (`cd lib; lua bones-test.lua`) |
 | `parts/napiers-bones.scad` | every part's shape |
 | `make-faces.py`, `faces/`, `napier-faces.pdf`, `genaille-faces.pdf` | the faces: textures for the simulation, and the strips to print |
 | `make-slate.py`, `slate/` | the slate's pictures, and the steps' words |

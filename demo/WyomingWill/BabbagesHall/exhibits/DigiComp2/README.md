@@ -317,7 +317,7 @@ what they showed.
 
 `./make-stls.sh` (needs OpenSCAD, and bpp to refresh `geometry.scad`)
 writes every part into `stl/`, each turned to lie on the bed. Every shape a
-ball, a rocker or a flap touches comes from `digicomp2-geometry.lua`, the
+ball, a rocker or a flap touches comes from `lib/digicomp2-geometry.lua`, the
 same numbers the simulation uses. The largest pieces are the tiles, 214 x 189 mm (on a 220 mm bed, or turned on a 250 x 210 one).
 
 | Part | Print | Size (mm) | Notes |

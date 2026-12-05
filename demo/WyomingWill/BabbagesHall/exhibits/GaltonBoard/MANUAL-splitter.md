@@ -158,7 +158,7 @@ On its own, outside the hall:
 ## 7. Making one
 
 The splitter board's printed parts are still to come: its sizes are all in
-`splitter-geometry.lua` and its shapes in `parts/splitter.scad`, but the
+`lib/splitter-geometry.lua` and its shapes in `parts/splitter.scad`, but the
 board (400 by 788 mm) has not yet been cut into printable tiles. The
 hopper, wheels, crank, slide and drawer are the Galton board's (its
 manual, section 9). `README.md`, "The splitter board", and `SPLITTERS.md`

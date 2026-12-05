@@ -14,7 +14,7 @@ one axis only, which breaks Newton's third law (PDF 128–130).
 
 | File | What |
 | --- | --- |
-| `perfect.lua` | The model: `init-m-n` as written, Listing 4.1's rules, Toggle Formation, One is Born, the momenta; the fit of the ideal lattice that measures "perfect"; and our third-law variant for the author's question (a) |
+| `lib/perfect.lua` | The model: `init-m-n` as written, Listing 4.1's rules, Toggle Formation, One is Born, the momenta; the fit of the ideal lattice that measures "perfect"; and our third-law variant for the author's question (a) |
 | `../checks/ch04_perfect.lua` | The results as 12 short checks, about 10 s (any Lua 5.1–5.4, and BPP) |
 
 **How "perfect" is measured** (the book shows pictures only). The ideal
@@ -118,14 +118,14 @@ Android runs (`uniform_data.txt`); and the BPP scene `../Uniform_Coverage.lua`
 
 | File | What |
 | --- | --- |
-| `coverage.lua` | The two models: the world, the agents' step and the deviation (Eq. 4.1) |
-| `sweep.lua` | The deviation over agents and mean free paths, with the stopping rule below |
+| `lib/coverage.lua` | The two models: the world, the agents' step and the deviation (Eq. 4.1) |
+| `lib/sweep.lua` | The deviation over agents and mean free paths, with the stopping rule below |
 | `uniform_data.txt` | William's runs, as he sent them (2026-10-25): NetLogo and Android deviations for 1–1000 agents, MFP 1–120, and two BPP columns (before and after FIXES 4–5). Run lengths were not recorded (tens of millions of ticks, depending on the agents) |
 | `Uniform.ods` | William's sheet (Nov–Dec 2025): NetLogo and Android, one agent, and NetLogo's 1000 agents at MFP 1–100, with a chart; its numbers are those in `uniform_data.txt` |
 | `../checks/ch04.lua` | The book's results as 8 short checks, about 40 s (any Lua 5.1–5.4) |
 | `../probes/coverage_sweep.lua` | The BPP scene under the same stopping rule, for `lib/batch.py` |
 
-**Where the book's text is silent, the `.nlogo` decides** (`coverage.lua`
+**Where the book's text is silent, the `.nlogo` decides** (`lib/coverage.lua`
 has the details): a world of patches −42…42 that wraps, with the border
 patches the yellow wall; agents start at 15/16 of a uniform position and
 a random integer heading; every tick they move one at a time in a new
@@ -146,7 +146,7 @@ without meeting the 1% test is marked \*.
 
 ### William's runs, reproduced
 
-Seed 1. "NetLogo copy" is `coverage.lua`; "BPP scene" is
+Seed 1. "NetLogo copy" is `lib/coverage.lua`; "BPP scene" is
 `Uniform_Coverage.lua` (the Android rule: turns only when the next step
 would cross the arena's ±40 edge; FIXES 36, FINDINGS F16), whose own
 MFP 120 is the "none" of its slider.
@@ -256,7 +256,7 @@ steps a second; `coverage1_sweep.sh` runs it for MFP 120 down to 1.
 
 ### The book's results
 
-| Book | Ours (`coverage.lua`) |
+| Book | Ours (`lib/coverage.lua`) |
 | --- | --- |
 | Table 4.2 (`uniform.nlogo`, no mean free path): 1, 10, 100, 1000, 10,000 particles give 0.027, 0.026, 0.016, 0.004, 0.003 | 0.0272, 0.0265, 0.0168, 0.0045 (10,000 not run) |
 | Fig. 4.17: one particle visits the corners most, then the edges, the centre least | Corners 0.1200, edges 0.1064, centre 0.0942 (mean shares, 5 × 10⁶ ticks) |
@@ -287,7 +287,7 @@ V 1.0, T 0.010.
 
 | File | What |
 | --- | --- |
-| `couette.lua` | The model (the world, the step, the 13-column histogram, compute-stats, Resample), with two switches of ours: `split` (measures, changes nothing) and `inward` (below) |
+| `lib/couette.lua` | The model (the world, the step, the 13-column histogram, compute-stats, Resample), with two switches of ours: `split` (measures, changes nothing) and `inward` (below) |
 | `couette1.c` | The same model in C, about 200 times faster, for the long runs: the same random numbers in the same order, so the same numbers to the last bit (checked on Lua 5.1, 5.2, 5.3 and 5.4) |
 | `couette1_reference.txt` | Two short runs of the C, which the check repeats in Lua |
 | `../checks/ch04_couette.lua` | 11 checks, about 75 s (any Lua 5.1–5.4, and BPP) |
@@ -322,7 +322,7 @@ particles away from the walls is the same as the mean of all.
 particle on its way out is left alone: the emission is then close to the
 Rayleigh (|vx| 1.27–1.28 √T, vx² 2.03–2.09 T). It is Kerr's rule
 (Garcia's DSMC wall, below) and, since 2026-10-28 (William), the default
-of `couette.lua`, `couette1.c` and `Couette-Vehicles.lua`; `inward =
+of `lib/couette.lua`, `couette1.c` and `Couette-Vehicles.lua`; `inward =
 false` is the `.nlogo`'s wall. The tables here name the rule each run
 used.
 
@@ -425,7 +425,7 @@ and 2, the `.nlogo`'s: it has the same wall, and the same heating.
 velocity commands (`velocity()`, G4): every KT tick (5 Hz) it senses the
 vehicles' actual positions and velocities, records the profile of the
 actual velocities, runs one tick of collisions and walls
-(`couette.lua`'s `collide`) and commands each vehicle its new velocity.
+(`lib/couette.lua`'s `collide`) and commands each vehicle its new velocity.
 The world is the model's (85 × 85 units, 1 unit = 0.5 m, so V = 1 is
 2.5 m/s and the collision range 1 m), wrapping along the corridor. KT
 keeps its own velocities, the ones it commanded, as the formation
@@ -476,7 +476,7 @@ velocity at sensing over the mean commanded speed.
 
 William's choice (2026-10-28) among the remedies for the drones' crashes:
 keep kinetic theory pure and make every collision end with the pair
-moving apart. `couette.lua`'s `separate` keeps the random collision angle
+moving apart. `lib/couette.lua`'s `separate` keeps the random collision angle
 but flips the new relative velocity if it would close the pair, which
 keeps momentum and relative speed (so energy) exactly, as before, and
 adds no force; `range` is the collision distance. The range follows from

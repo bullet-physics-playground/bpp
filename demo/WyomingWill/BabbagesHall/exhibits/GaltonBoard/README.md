@@ -42,7 +42,7 @@ about 1.9 to 2.0, against 1.73), with the mean bin within about 0.3 of 6.
 A deader ball remembers more, and taller rows let it jump more; no setting
 tried does much better than this board. See `FINDINGS.md`, section 6.
 A neck above every pin can cut the memory to nothing: see `SPLITTERS.md`
-and `splitter-test.lua`, a test bed for a second board.
+and `tests/splitter-test.lua`, a test bed for a second board.
 
 ## The board
 
@@ -132,7 +132,7 @@ the five walls worked exactly, a labelled screenshot).
 
 ## How it is built
 
-- **One source.** `galton-geometry.lua` holds every size. The simulation
+- **One source.** `lib/galton-geometry.lua` holds every size. The simulation
   builds its contact shapes from it, and `galton.lua` writes the sizes to
   `parts/geometry.scad`, from which `parts/galton.scad` builds the printed
   parts. What is printed is what is simulated.
@@ -211,7 +211,7 @@ its pins are independent fair coins, and with walls that swallow balls or
 send them back, to show the mathematics of fair coins exactly where the Galton board shows
 it roughly. The hopper, the mirror-image wheels, the crank, the slide and
 drawer, the hand and the sign are the Galton board's, and `galton.lua`
-runs it; what is its own is in `splitter-geometry.lua` and
+runs it; what is its own is in `lib/splitter-geometry.lua` and
 `parts/splitter.scad` (which includes `galton.scad` and overrides the
 board, the teeth and the marks).
 

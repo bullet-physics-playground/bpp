@@ -1,6 +1,6 @@
 --
 -- checks/ch04_couette.lua -- Ch. 4.4's Couette flow (book/ch04.md, PDF
--- 147-156) on ch04/couette.lua, kt.nlogo's own step
+-- 147-156) on ch04/lib/couette.lua, kt.nlogo's own step
 --
 -- 1. The Lua is ch04/couette1.c (the C used for the long runs) to the last
 --    bit: two short runs against ch04/couette1_reference.txt; the default
@@ -33,7 +33,7 @@
 local here = (arg and arg[0] and arg[0]:match("^(.*)[/\\]checks[/\\][^/\\]*$"))
 if here then package.path = here .. "/?.lua;" .. package.path
 else package.path = "./?.lua;../?.lua;" .. package.path; here = "." end
-local C = require "ch04.couette"
+local C = require "ch04.lib.couette"
 
 local fails, count = 0, 0
 local function check(name, ok, detail)

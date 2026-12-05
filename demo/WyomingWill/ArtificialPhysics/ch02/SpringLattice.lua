@@ -29,8 +29,8 @@
 -- kinetic, spring potential (sum of k (r - rest)^2 / 2) and total energy.
 --
 package.path = "../?.lua;" .. package.path
-local scene = require "ch02.scene"
-local ch = require "ch02.models"
+local scene = require "ch02.lib.scene"
+local ch = require "ch02.lib.models"
 local status = require "lib.status"
 local mon = require "lib.monitors"
 

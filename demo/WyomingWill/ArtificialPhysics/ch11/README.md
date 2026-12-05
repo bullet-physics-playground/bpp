@@ -16,15 +16,15 @@ floor(0.6 × cell size) steps; KL = Σ p_i ln(p_i C) over the C cells.
 | File | What |
 | --- | --- |
 | `maxim/` | Maxim's code and environments (`src/coverage_simulation.c`; `coverage_simulation.save.c` is an older version) |
-| `maxim.lua` | His C as plain Lua, operation for operation, single-precision positions included: exact against the C (any Lua 5.1–5.4) |
+| `lib/maxim.lua` | His C as plain Lua, operation for operation, single-precision positions included: exact against the C (any Lua 5.1–5.4) |
 | `maxim_counts.txt` | The visit counts in Maxim's own result files (every 10⁷ steps and the last sample), one line a sample |
 | `runs_counts.txt` | Ours: his C built as it is (`gcc -O2`, x86-64) and run for 40 million steps, then 160 million where 40 had not settled |
 | `c_reference.txt` | Five short runs of the C (2 × 10⁵ steps), the reference for `checks/ch11.lua` |
-| `table11_1.lua` | Prints the table below from the two counts files |
-| `wedge.lua` | Finds the step at which the robot gets stuck on a wall (below) |
+| `lib/table11_1.lua` | Prints the table below from the two counts files |
+| `lib/wedge.lua` | Finds the step at which the robot gets stuck on a wall (below) |
 | `maxim_fixed.diff`, `c_reference_fixed.txt` | His C with F81's fix and a seed argument (`./coverage_sim config.ini env.ini F SEED`), used for the mean free path sweep; a short run of it, the check's reference |
-| `mfp_sweep.lua`, `mfp_sweep_counts.txt` | The mean free path sweep on all 12 environments (below) and its counts |
-| `maxim1.c`, `maxim1_sweep.sh`, `maxim1_plot.py` | His simulator without the window, for long runs: one robot, the same steps as `maxim.lua` with F81's fix and a seed (it gives his fixed, seeded C's counts exactly, e.g. `c_reference_fixed.txt`), 1–5 × 10⁷ steps a second a core; the sweep runs all 12 environments over K with lengths BASE × (cells / 9) × max(1, 13 / K), longest first (`LIST=1` prints them: BASE 10⁸ is about 8 core-hours, 10⁹ about 56), and the plot draws every checkpoint |
+| `lib/mfp_sweep.lua`, `mfp_sweep_counts.txt` | The mean free path sweep on all 12 environments (below) and its counts |
+| `maxim1.c`, `maxim1_sweep.sh`, `maxim1_plot.py` | His simulator without the window, for long runs: one robot, the same steps as `lib/maxim.lua` with F81's fix and a seed (it gives his fixed, seeded C's counts exactly, e.g. `c_reference_fixed.txt`), 1–5 × 10⁷ steps a second a core; the sweep runs all 12 environments over K with lengths BASE × (cells / 9) × max(1, 13 / K), longest first (`LIST=1` prints them: BASE 10⁸ is about 8 core-hours, 10⁹ about 56), and the plot draws every checkpoint |
 | `plot_mfp_sweep.py`, `environments.png`, `mfp_sweep.png` | The figures: the 12 environments' walls and cells at cell size 20, and each one's KL against f after 4 × 10⁷ and 1.6 × 10⁸ steps (`python3 ch11/plot_mfp_sweep.py`, matplotlib) |
 | `../checks/ch11.lua` | 20 tests, 6 s |
 
@@ -161,8 +161,8 @@ differs, so his simulator is kept as it is.
 
 **Run it:**
 
-    lua5.4 ch11/table11_1.lua          # the table above, from the counts
-    lua5.4 ch11/wedge.lua 4cell.roll 10 7000000
+    lua5.4 ch11/lib/table11_1.lua          # the table above, from the counts
+    lua5.4 ch11/lib/wedge.lua 4cell.roll 10 7000000
     lua5.1 checks/ch11.lua
 
 To rerun the C (needs GLUT and an X display, e.g. `Xvfb :99`): `cd
@@ -183,14 +183,14 @@ environment and turn length (seed 1: the time average stands for the
 ensemble, Sec. 11.2.6), cell size 20, Maxim's C with F81's fix and a seed
 argument (`maxim_fixed.diff`; the Lua copy with `fixed = true` matches it,
 `checks/ch11.lua`), 1.6 × 10⁸ steps (the 3x3: every turn length 1–80, 3.2
-× 10⁸ steps). `mfp_sweep.lua` prints the tables from
+× 10⁸ steps). `lib/mfp_sweep.lua` prints the tables from
 `mfp_sweep_counts.txt`; f = turn length / 20.
 
 ![Maxim's 12 environments](environments.png)
 
 ![KL against the mean free path, all 12 environments](mfp_sweep.png)
 
-KL at the end of each run (`lua5.4 ch11/mfp_sweep.lua`; the book's target
+KL at the end of each run (`lua5.4 ch11/lib/mfp_sweep.lua`; the book's target
 for simulation is 0.001):
 
 | env | 0.05 | 0.10 | 0.15 | 0.20 | 0.30 | 0.40 | 0.50 | 0.60 | 0.65 | 0.70 | 0.80 | 0.90 | 0.95 | 1.00 | 1.10 | 1.20 | 1.30 | 1.50 | 1.80 | 2.00 | 2.40 | 3.00 | 4.00 | floor (f <= 0.5) |
@@ -216,7 +216,7 @@ for simulation is 0.001):
   and conservative elsewhere.
 - **Above the bound, coverage gets worse in every environment and stays
   so**: KL rises with f to the walls-only value (f = 4: 0.0035–0.014) and
-  is about the same at 4 × 10⁷ and 1.6 × 10⁸ steps (`mfp_sweep.lua kl 40000000`
+  is about the same at 4 × 10⁷ and 1.6 × 10⁸ steps (`lib/mfp_sweep.lua kl 40000000`
   for the earlier one). In the concave environments (4cellL, 4cellRoll,
   7cell, 15cell, 22cell, 35cell) the rise starts at small f: no flat
   region, the bias grows steadily with the path.
@@ -278,7 +278,7 @@ cube and the entry point uniform on a shared face.
 - **The book's printed 0.6517** (FINDINGS F14). Listing 11.4 puts the entry
   at x₂ = 1.001, which raises the mean to 0.6525 (exact, and our simulation
   agrees). The printed 0.6517 matches an entry at exactly 1 (0.65176).
-  `listing_11_4.lua` runs the listing line for line with the book's own
+  `lib/listing_11_4.lua` runs the listing line for line with the book's own
   generator and seed: x₂ = 1.001 gives 0.652454, about 9 standard errors
   from 0.6517, while x₂ = 1 gives 0.651711, which prints as 0.6517. So the
   run behind the text most likely used x₂ = 1 (our inference; the original
@@ -290,12 +290,12 @@ cube and the entry point uniform on a shared face.
   differences triangular on [−1, 1], the integral over u has a closed form,
   leaving a 1D integral (2D case) or 2D integral (3D case) of smooth
   functions. About 40 s.
-- `mfp_theory.lua`: Listing 11.4 as written, extended to 3D (a third
+- `lib/mfp_theory.lua`: Listing 11.4 as written, extended to 3D (a third
   coordinate pair z₁, z₂) and to the buffer, on the shared generator
-  (`lib/rng.lua`). `lua5.1 ch11/mfp_theory.lua`, about a minute.
-- `listing_11_4.lua`: Listing 11.4 exactly as printed, on the C library's
+  (`lib/rng.lua`). `lua5.1 ch11/lib/mfp_theory.lua`, about a minute.
+- `lib/listing_11_4.lua`: Listing 11.4 exactly as printed, on the C library's
   generator (glibc, srandom(1), as the book's C code), at x₂ = 1.001 and 1.
-  `lua5.1 ch11/listing_11_4.lua`, about 6 s; only Lua 5.1 gives the book's
+  `lua5.1 ch11/lib/listing_11_4.lua`, about 6 s; only Lua 5.1 gives the book's
   exact stream (5.2 and 5.3 discard the first number after seeding).
 - `checks/mfp_theory.lua`: the simulation within 4 standard errors of the
   exact values, 10⁶ samples per case, about 5 s.

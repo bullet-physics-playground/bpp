@@ -1,7 +1,12 @@
 # Linkages That Write: findings
 
+> **2026-12-04:** the first exhibit, `linkages-write.lua` (with its
+> manual, slate and `alphabet.lua`), and the one-crank linkages are out of
+> bpp, kept in writing-machines' `exhibit/` (https://github.com/WyomingWill/writing-machines). These
+> findings stay as their record; `built.lua` and its launchers remain.
+
 What was found while building the linkages that write (2026-11-28). The
-searches ran William Spears's synthesizer (`synthesis/`), 2 cores, a
+searches ran William Spears's synthesizer (`synthesis/`, now in the repository writing-machines: https://github.com/WyomingWill/writing-machines), 2 cores, a
 population of 40 a parameter, 1500 generations; the simulations at 600
 steps a second, the solver at 80 iterations.
 
@@ -164,8 +169,10 @@ drawn as grey beams above every moving part.
 | straight pens: bpp | 10 | 9 | 8 |
 | bent pens, phases: the search | 19 | 17 | 18 |
 | bent pens, phases: bpp | 18 | 16 | 18 |
-| **and bent links: bpp** | **19** | **17** | **18** |
+| and bent links: bpp | 19 | 17 | 18 |
 | not yet (bpp, bent links) | A B M P S T X | A B D M P R S T X | A B P R S U W X |
+| **taking turns, straight pens: the search and bpp** | **23** | **23** | **23** |
+| not yet (taking turns) | B S U | B S U | D G S |
 
 Where bpp and the search differ: with straight pens only at very good,
 where the old search counted the eccentric studs' pins as colliding. With
@@ -178,13 +185,54 @@ link, and in A, S and W a pen's own stroke running over another
 linkage's crank pivot. No stacking or shaping can fix those; their
 linkages must move.
 
-![H, very good, built: three linkages, fifteen layers, bent pens.](synthesis/fig-stack-H.png)
+**Taking turns** (2026-12-01; William). Most of those collisions are
+between a letter's separate linkages, so the linkages take turns: one on
+the board at a time. It draws its stroke, is taken away, and the next is
+built; the ink stays. Each linkage is stacked alone
+(`synthesis/stacking_turns.py`: `stacking2.Letter` with one linkage), and
+every pen is straight, one rod from its link to the paper: no feet, arms,
+bent links or phases. And, William again:
+
+- **Each crank turns only as far as its pen needs**, from where its
+  stroke starts to where it ends, not a whole turn out and back over it:
+  the shortest run of the turn whose path covers the stroke as closely as
+  the whole turn does (within 0.2% more). On average 46% of a turn; the
+  closed strokes (O, Q's bowl, the one-pen D) still nearly a whole one.
+- **What an earlier linkage drew is left out.** B's two bowls both draw
+  the middle bar; the bottom one now starts past it. At very good B's
+  fifth linkage draws nothing new and is not built (209 of 210).
+- **Posts stand on the floor where they can**; 53 of the 327 hang from
+  the frame (taking turns, before this: 241).
+- Collisions are counted over each range only, with 0.001 letter heights
+  to spare (bpp's joints give a few tenths of a millimetre: without it,
+  four near misses of 0.06 mm touched there).
+
+Of the 209 linkages, 200 have no collision of their own, and 23 letters
+are clean at every setting. In bpp (`built.lua`, now starting this way)
+all 78 letter-settings draw their strokes, every joint holds within
+0.62 mm, and bpp counts exactly the collisions the search counted, at
+speed 1 and at 10 alike. The nine left are within one linkage: in B, S
+and U at sloppy and ok, the pen sweeps over its own crank's shaft (or
+through its coupler in U), which no bracket fixes (a bent pen alone still
+meets it); in D, G and S at very good, the pen passes one of its
+linkage's pins, which a bent pen would clear.
+
+**Speed.** bpp takes one physics step a frame, so at 600 steps a second
+of physics a turn took about a minute on screen. A slider (Parameters,
+"speed"; `BU_SPEED`, 10 to start) takes that many steps a frame: the same
+physics, ten times as fast to watch, up to forty. Turning the cranks
+faster instead does not work: at ten times the crank's speed the joints
+stretch up to 5 mm and G's first linkage strays 22%; it needs about 0.12°
+of crank a step (4,800 steps a second at that speed), and more solver
+iterations do not help.
+
+![H, very good, built: three linkages, fifteen layers, bent pens.](fig-stack-H.png)
 
 ![M, sloppy, built in bpp: its two collisions marked red, where linkage 3's shaft meets linkage 1's crank and coupler.](fig-built-M.png)
 
 ## 9. Beyond the exhibit: one crank, and other ways (2026-11-28)
 
-`study/STUDY.md` takes the letters further, each claim checked by a
+`study/STUDY.md` (in writing-machines) takes the letters further, each claim checked by a
 solver that knows only bodies and pins (`study/linksolve.py`), and the
 linkages in bpp too:
 

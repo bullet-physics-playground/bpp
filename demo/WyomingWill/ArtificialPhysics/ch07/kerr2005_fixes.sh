@@ -1,5 +1,5 @@
 #!/bin/bash
-# ch07/kerr2005_fixes.sh -- the Lua port's switches (ch07/kerr2005.lua's
+# ch07/kerr2005_fixes.sh -- the Lua port's switches (ch07/lib/kerr2005.lua's
 # o.fix: seeds, messages, wallfit) on KT, 25 robots, into
 # ch07/kerr2005_fix_runs.txt:
 #   at 20% obstacles, each switch and the three together, the first run of
@@ -23,5 +23,5 @@ OUT=ch07/kerr2005_fix_runs.txt
   for f in seeds messages wallfit; do
     for k in 0 1 2 3 4 5 6 7 8 9; do for r in 0 1 2 3 4 5 6 7 8 9; do echo "KTRobot 25 0 $k $r $f"; done; done
   done
-} | xargs -P "$JOBS" -L 1 "$LUA" ch07/kerr2005_run.lua | sort -k7,7n -k19,19 -k9,9n -k11,11n > "$OUT"
+} | xargs -P "$JOBS" -L 1 "$LUA" ch07/lib/kerr2005_run.lua | sort -k7,7n -k19,19 -k9,9n -k11,11n > "$OUT"
 echo "wrote $OUT ($(wc -l < "$OUT") runs)"

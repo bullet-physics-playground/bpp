@@ -1,10 +1,10 @@
 --
 -- checks/auv.lua -- the torpedo-shaped AUV (auv/model.lua) and Ch. 13's
--- laws on it (ch13/auv.lua): one AUV, one attractor (ch13/README.md)
+-- laws on it (ch13/lib/auv.lua): one AUV, one attractor (ch13/README.md)
 --
 -- DEFINITIONS (metres, seconds, radians; R = R_MIN = 6.03 m; 600 s runs
--- measured from 60 s, as ch13/auv.lua's run):
---   closest, passes, near, speed, power   ch13/auv.lua's measures
+-- measured from 60 s, as ch13/lib/auv.lua's run):
+--   closest, passes, near, speed, power   ch13/lib/auv.lua's measures
 --
 -- Tests:
 --   prestero  his model's steady turn (auv/model.lua steadyTurn): at
@@ -35,7 +35,7 @@ local here = (arg and arg[0] and arg[0]:match("^(.*)[/\\]checks[/\\][^/\\]*$"))
 if here then package.path = here .. "/?.lua;" .. package.path
 else package.path = "./?.lua;../?.lua;" .. package.path end
 local A = require "auv.model"
-local U = require "ch13.auv"
+local U = require "ch13.lib.auv"
 
 local fails, count = 0, 0
 local function check(name, ok, detail)

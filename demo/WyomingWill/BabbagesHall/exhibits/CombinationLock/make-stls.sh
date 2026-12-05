@@ -10,7 +10,7 @@ OPENSCAD=${OPENSCAD:-openscad}
 LUA=${LUA:-$(command -v lua5.2 || command -v lua5.1 || command -v lua)}
 COMBO=${COMBO:-31-72-46}
 set -- $(echo "$COMBO" | tr -c '0-9\n' ' ')
-GATES=$("$LUA" lock.lua gates "$1" "$2" "$3")
+GATES=$("$LUA" lib/lock.lua gates "$1" "$2" "$3")
 set -- $GATES
 mkdir -p stl
 cd parts

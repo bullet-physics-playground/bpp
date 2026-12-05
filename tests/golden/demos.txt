@@ -63,7 +63,6 @@ demo/koppi/room.lua
 demo/koppi/studio.lua
 demo/claude/digicomp.lua
 demo/claude/jansen-walker3.lua
-demo/WyomingWill/Hover/hover-example.lua
 demo/WyomingWill/Walkers/Chebyshev_Spears_normalT.lua
 demo/WyomingWill/Walkers/Jansen_6LegT.lua
 demo/WyomingWill/Walkers/Klann_6LegT.lua

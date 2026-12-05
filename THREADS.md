@@ -18,6 +18,11 @@ make -j8
 
 - `scripts/bullet-threads.sh` downloads Bullet 3.24 and builds it with
   threads into `lib/` (git ignores it): about a minute. Needs git and cmake.
+  Because git ignores `lib/`, a new clone or a `git clean -fdx` doesn't
+  have it: run the script again there, or copy `lib/` over from another
+  checkout. Without it, qmake with `CONFIG+=bundled_bullet` stops and says
+  so; make then still finds the old Makefile and may report "Nothing to be
+  done", so watch qmake's output.
 - `qmake` should print "Using Bullet with threads from .../lib/bullet-mt".
   Add whatever else you pass to qmake.
 - The `rm` is needed whenever qmake's settings change: otherwise the old

@@ -2,10 +2,10 @@
 """Swallowing walls against the exact mathematics (SPLITTERS.md).
 
     SP_ROWS=12 SP_WALL_L=2 SP_WALL_R=4 SP_CAUGHT=/tmp/c.txt SP_PATHS=/tmp/p.txt \\
-        SP_BALLS=2000 bpp -f splitter-test.lua -n 76000
+        SP_BALLS=2000 bpp -f tests/splitter-test.lua -n 76000
     python3 walls.py /tmp/c.txt /tmp/p.txt 12 2 [4]
 
-    SP_ROWS=12 SP_REFL_L=3 SP_REFL_R=3 SP_PATHS=/tmp/p.txt ... bpp -f splitter-test.lua ...
+    SP_ROWS=12 SP_REFL_L=3 SP_REFL_R=3 SP_PATHS=/tmp/p.txt ... bpp -f tests/splitter-test.lua ...
     python3 walls.py - /tmp/p.txt 12 3r [3r]
 
 Walls a places left and b places right of the start (b left out or 0: no

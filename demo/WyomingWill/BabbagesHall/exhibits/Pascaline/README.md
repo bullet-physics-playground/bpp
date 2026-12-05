@@ -88,7 +88,7 @@ simulation reported); `fig-exhibit.png` is a screenshot.
 
 ## How it is built
 
-- **One source.** `pascaline-geometry.lua` holds every moving part's shape
+- **One source.** `lib/pascaline-geometry.lua` holds every moving part's shape
   as boxes, cylinders and convex hulls, with masses. The simulation builds
   its bodies from them, and writes them to `parts/geometry.scad`, which
   `parts/pascaline.scad` builds the printed parts from. What is printed is

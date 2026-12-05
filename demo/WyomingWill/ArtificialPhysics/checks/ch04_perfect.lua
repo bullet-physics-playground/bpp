@@ -1,6 +1,6 @@
 --
 -- checks/ch04_perfect.lua -- Ch. 4.1's perfect formations (book/ch04.md,
--- PDF 124-130) on ch04/perfect.lua, formation_perfect.nlogo's own step
+-- PDF 124-130) on ch04/lib/perfect.lua, formation_perfect.nlogo's own step
 --
 -- The (m, n) attributes; the square and the triangle forming perfectly
 -- from the model's start; linear momentum conserved by both, angular
@@ -30,7 +30,7 @@
 local here = (arg and arg[0] and arg[0]:match("^(.*)[/\\]checks[/\\][^/\\]*$"))
 if here then package.path = here .. "/?.lua;" .. package.path
 else package.path = "./?.lua;../?.lua;" .. package.path end
-local P = require "ch04.perfect"
+local P = require "ch04.lib.perfect"
 
 local fails, count = 0, 0
 local function check(name, ok, detail)

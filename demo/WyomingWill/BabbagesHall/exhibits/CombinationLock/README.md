@@ -115,7 +115,7 @@ bolt's own position at the end.
 `./make-stls.sh` makes the STLs (OpenSCAD), each turned to lie on the
 printer's bed; all are under 200 mm. `COMBO=12-34-56 ./make-stls.sh`
 cuts the wheels' gates for another combination (the wheels are the only
-parts that change; `lua lock.lua gates 12 34 56` gives their angles).
+parts that change; `lua lib/lock.lua gates 12 34 56` gives their angles).
 
 | Part | Print | Notes |
 |---|---|---|
@@ -171,9 +171,9 @@ fence (`FINDINGS.md`). Sand and wax the bolt, or use a stronger spring.
 
 | File | |
 |---|---|
-| `combination-lock.lua` | the exhibit |
-| `lock.lua` | the geometry, the convex pieces, the model of the wheels, the gates for a combination, the dialling rules; `lua lock.lua scad` writes `parts/lock-geometry.scad` |
-| `lock-test.lua` | every combination through the model: which the rules set, the forbidden zone, the tolerance, how many combinations open the lock; and the safecracker's method on 40 random locks (`lua lock-test.lua`, 3.5 minutes) |
+| `combination-lock.lua` | the exhibit (the one file to open: `lib/` and `slate/` hold what it loads, kept out of bpp's Demos menu by their `.nomenu`) |
+| `lib/lock.lua` | the geometry, the convex pieces, the model of the wheels, the gates for a combination, the dialling rules; `lua lib/lock.lua scad` writes `parts/lock-geometry.scad` |
+| `lib/lock-test.lua` | every combination through the model: which the rules set, the forbidden zone, the tolerance, how many combinations open the lock; and the safecracker's method on 40 random locks (`lua lib/lock-test.lua`, 3.5 minutes) |
 | `parts/combination-lock.scad`, `parts/lock-geometry.scad` | every part's shape; the sizes (written by `lock.lua`: don't edit) |
 | `make-slate.py`, `slate/` | the slate's pictures, and the steps' words |
 | `make-sounds.py`, `sounds/` | the safecracker's clicks, one for each notch wall, and a lighter one as a pin picks up a wheel (`python3 make-sounds.py`; numpy). The chalk on the dial is `chalkTick` and `chalkArc` in `parts/combination-lock.scad` |

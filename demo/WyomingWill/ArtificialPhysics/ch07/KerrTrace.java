@@ -1,6 +1,6 @@
 // ch07/KerrTrace.java -- ours, not Kerr's: one run of his 2005 corridor
 // sweep (ch07/kerr2005/, with ch07/kerr2005_seed.diff applied) from a seed,
-// printing the world's state every EVERY steps for ch07/kerr2005.lua to be
+// printing the world's state every EVERY steps for ch07/lib/kerr2005.lua to be
 // compared with (checks/ch07.lua): per robot its position and bearing
 // (Double.toString, which reads back exactly), then the covered cells.
 //

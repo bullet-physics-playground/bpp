@@ -60,7 +60,7 @@ for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/NapiersBones/" 
   if f then f:close(); DIR = d; break end
 end
 assert(DIR, "Napier's bones: can't find its folder")
-local B = dofile(DIR .. "bones.lua")
+local B = dofile(DIR .. "lib/bones.lua")
 local SAYS = dofile(DIR .. "slate/says.lua")
 local WAY = os.getenv("NB_WAY") or "napier"
 if WAY ~= "genaille" then WAY = "napier" end
@@ -184,7 +184,7 @@ local function slotX(k) return TX0 + TW + (k - 0.5) * TP end
 
 local TABLE
 do
-  local path, f = DIR .. "../../exhibit-table.lua"
+  local path, f = DIR .. "../../lib/exhibit-table.lua"
   if setfenv then f = assert(loadfile(path)); setfenv(f, getfenv(1))
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
@@ -998,7 +998,7 @@ end)
 -- H (or F1): this exhibit's manual (MANUAL.pdf) in the PDF viewer; in the
 -- hall, the hall's own H and F1 do it
 if not hallPath then
-  local MANUAL = dofile(DIR .. "../../open-manual.lua")
+  local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   for _, k in ipairs({ "H", "F1" }) do v:addShortcut(k, function() MANUAL.open(DIR, "the manual of Napier's bones") end) end
 end
 v:addShortcut("M", function()

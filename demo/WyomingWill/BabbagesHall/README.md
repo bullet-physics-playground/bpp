@@ -26,7 +26,7 @@ comes to life.
 | east 3 | **The Domino Half Adder**: dominoes that add two bits | `exhibits/DominoAdder/` |
 | west 4 | **The slide adder**: Troncet's arithmographe and the Addiator: a stylus moves banded columns, and carries round a hook at the top; Tab: adding, subtracting (borrowing round the bottom) | `exhibits/SlideAdder/` |
 | east 4 | **Linkages that compute**: hinged bars flat on a board. Peaucellier's inverter puts Q at 100 / x; Tab: his straight line, drawn by a pen; a slotted-lever multiplier (a × b, and squares); Kempe's reversor, which doubles an angle, and an adder whose pen draws a limaçon | `exhibits/Linkages/` |
-| west 5 | **Linkages that write**: type a letter, and linkages draw it: each pen its own one-crank linkage, found in advance by William Spears's synthesizer; a letter with junctions split among pens. 1, 2, 3: sloppy, ok, very good: a better letter takes more bars, and more pens | `exhibits/LinkagesWrite/` |
+| west 5 | **Linkages that write**, covered (2026-12-04): the first exhibit's linkages collided, and the bay waits for a buildable one. Meanwhile `exhibits/LinkagesWrite/built-capitals.lua`, `built-cursive.lua` and `built-old.lua` show the letters built as real parts | `exhibits/LinkagesWrite/` |
 | east 5 | **The Differential**: bevel gears that add and subtract | `exhibits/Differential/` |
 | west 6 | **The Pascaline**: Pascal's adding machine, with his falling-weight carry | `exhibits/Pascaline/` |
 | east 6 | Amsler's planimeter | in preparation |
@@ -198,7 +198,7 @@ with a page of further reading.
 it, step by step, with pictures, and the exhibit's keys; its README is the
 builder's reference and its FINDINGS the measurements. `H`, at the exhibit
 or running it on its own, opens the manual in your PDF viewer
-(`open-manual.lua`; where there is no manual yet, the README); `F1` does
+(`lib/open-manual.lua`; where there is no manual yet, the README); `F1` does
 too, everywhere, and is the key at the Pascaline and the Digi-Comp II,
 whose `H` is their own. Every machine on show has one (the splitter
 board's is `MANUAL-splitter.pdf`, beside the Galton board's in their
@@ -211,7 +211,7 @@ OpenSCAD sources.
 
 ## Exhibit standard
 
-Every exhibit stands on the same kind of table, drawn by `exhibit-table.lua`:
+Every exhibit stands on the same kind of table, drawn by `lib/exhibit-table.lua`:
 
 - **Height:** the table top is 100 cm above the floor, just above the
   placard's board (95 cm), so the machine stands above its label. The top
@@ -234,7 +234,7 @@ Every exhibit stands on the same kind of table, drawn by `exhibit-table.lua`:
 An exhibit builds its table with
 
 ```lua
-local path, f = DIR .. "../../exhibit-table.lua"
+local path, f = DIR .. "../../lib/exhibit-table.lua"
 if setfenv then f = assert(loadfile(path)); setfenv(f, getfenv(1))   -- (Lua 5.1)
 else f = assert(loadfile(path, "t", _ENV)) end                        -- (Lua 5.2 on)
 local TABLE = f()
@@ -271,5 +271,14 @@ Two things about bpp that cost time, and how the exhibits handle them:
 - **Centre of mass.** A Bullet body's origin is where gravity acts, so a
   lever built from an off-centre mesh must have its origin moved to its
   centre of mass (the Pascaline's `bodyOf` does this).
+- **Only what opens shows in the menu.** bpp's Demos menu lists every `.lua`
+  file it finds, except in a folder holding an empty `.nomenu` (and below
+  it); the CI's smoke run skips the same folders. So an exhibit's folder
+  keeps at its top only the scripts that open in bpp (the exhibit, and its
+  launchers or second board); what they load goes in `lib/` (geometry, rules,
+  plain-Lua tests run with `lua` from there), data in `data/`, bpp tests in
+  `tests/`, generated lettering in `slate/` or `parts/`, each with a
+  `.nomenu`. The hall's shared `exhibit-table.lua` and `open-manual.lua` are
+  in the hall's own `lib/`.
 - **Hinge angles.** `getHingeAngle` is clockwise-positive about the hinge's
   axis, the opposite of a right-handed turn.

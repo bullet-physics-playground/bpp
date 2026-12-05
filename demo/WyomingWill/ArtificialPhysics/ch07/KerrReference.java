@@ -1,7 +1,7 @@
 // ch07/KerrReference.java -- ours, not Kerr's: runs one of Kerr's 2004 gas
 // simulators (ch07/kerr/<experiment>/ktphysics, with ch07/kerr_seed.diff
 // applied) for a number of steps from a given seed, and prints the state, so
-// that ch07/kerr.lua can be checked against the Java (ch07/kerr_reference.sh
+// that ch07/lib/kerr.lua can be checked against the Java (ch07/kerr_reference.sh
 // builds and runs it; the output is ch07/kerr_reference.txt).
 //
 //   java -Dkerr.seed=SEED -cp OUT experiments.KerrReference \

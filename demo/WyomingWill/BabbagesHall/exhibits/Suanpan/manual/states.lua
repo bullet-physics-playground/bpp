@@ -7,7 +7,7 @@
 -- make-figures.py reads them, so the pictures show exactly what the
 -- exhibit's own rules do.
 --
-local P = dofile("plan.lua")
+local P = dofile("lib/plan.lua")
 local function clear() return { 0, 0, 0, 0, 0, 0, 0 } end
 local function set(n) local d = clear(); P.number(d, n); return d end
 local NAMES = { "A", "B", "C", "D", "E", "F", "G" }

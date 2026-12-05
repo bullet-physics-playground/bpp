@@ -8,13 +8,13 @@ every later port stands on.
 
 | File | What |
 | --- | --- |
-| `models.lua` | The three models as plain Lua, with the book's slider defaults |
+| `lib/models.lua` | The three models as plain Lua, with the book's slider defaults |
 | `Tetrahedron.lua` | Ours: four masses (1–4) on six springs, spinning about a chosen principal axis; about the middle one it flips over and over (the tennis-racket effect) |
 | `Planets.lua` | Ours: a sun and 1–6 planets on elliptical, slightly tilted orbits, solar_system's law without caps; spacing and Δt follow two rules that keep it stable |
 | `SpringLattice.lua` | Ours: a cube of 8, 27 or 64 masses on springs (edges and face diagonals), springs coloured by strain (blue compressed, white at rest, red stretched) and masses by layer; spins and rings, settles with friction |
 | `Spring3D.lua` | Ours, not in the book: spring2D with a third axis, seen at an angle. Each particle starts in a random direction on the sphere; Angular_Motion_Z adds z velocity. The status line shows \|L\| and the tilt of L from its start instead of L |
 | `Spring1D.lua`, `Spring2D.lua`, `SolarSystem.lua` | BPP scenes with the NetLogo sliders (same names; the solar system's caps get tick boxes instead of the book's huge "off" values), seen from above; the status line shows t, separation, \|P\|, L, KE, PE and E. They run as soon as they load; R resets, S stops and restarts |
-| `scene.lua` | Their shared drawing and running |
+| `lib/scene.lua` | Their shared drawing and running |
 | `../checks/ch02.lua` | The book's results and our 3D models as 47 numeric checks, about 8 s |
 
 ## The book's results and ours

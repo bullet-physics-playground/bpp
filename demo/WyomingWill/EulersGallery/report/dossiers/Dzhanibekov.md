@@ -35,7 +35,7 @@ Linearised instability rate (for context, not printed by the exhibit): lambda = 
 ```
 cd demo/WyomingWill/EulersGallery/exhibits/Dzhanibekov
 HOLD_S=0 DZ_LOG=dz.csv bpp -f dzhanibekov.lua -n 7200
-DZ_FLAGS={0,2,4,8} DZ_LOG=brt_N.csv bpp -f bullet-rotation-test.lua -n 3600   (plus DZ_FLAGS=8 DZ_HZ=9600; DZ_FLAGS=0 DZ_EULER=1)
+DZ_FLAGS={0,2,4,8} DZ_LOG=brt_N.csv bpp -f tests/bullet-rotation-test.lua -n 3600   (plus DZ_FLAGS=8 DZ_HZ=9600; DZ_FLAGS=0 DZ_EULER=1)
 15 Oct 2026 re-runs: HOLD_S=0 bpp -f dzhanibekov.lua -n 7200; DZ_FLAGS={0,2,4,8} and DZ_FLAGS=8 DZ_HZ=9600, -n 3600 (all as before)
 ```
 ```

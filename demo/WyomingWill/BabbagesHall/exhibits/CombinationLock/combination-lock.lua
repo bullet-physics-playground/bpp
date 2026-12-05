@@ -84,7 +84,7 @@ for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/CombinationLock
   if f then f:close(); DIR = d; break end
 end
 assert(DIR, "The Combination Lock: can't find its folder")
-local L = dofile(DIR .. "lock.lua")
+local L = dofile(DIR .. "lib/lock.lua")
 local SAYS = dofile(DIR .. "slate/says.lua")
 local G = L.G
 local function fullPath(path)
@@ -182,7 +182,7 @@ local LOCK_TR = btTransform(ident, P(0, 0, 0))
 
 local TABLE
 do
-  local path, f = DIR .. "../../exhibit-table.lua"
+  local path, f = DIR .. "../../lib/exhibit-table.lua"
   if setfenv then f = assert(loadfile(path)); setfenv(f, getfenv(1))
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
@@ -1384,7 +1384,7 @@ v:addShortcut("T", function() tourStart() end)
 v:addShortcut("M", function() viewOn("dial") end)
 v:addShortcut("G", function() viewOn("gates") end)
 if not hallPath then
-  local MANUAL = dofile(DIR .. "../../open-manual.lua")
+  local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   for _, k in ipairs({ "H", "F1" }) do v:addShortcut(k, function() MANUAL.open(DIR, "the combination lock's manual") end) end
 end
 pcall(function() v:onLeave(function() viewOff(false); EAR.hear(false) end) end)

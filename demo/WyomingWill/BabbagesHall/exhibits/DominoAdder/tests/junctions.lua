@@ -17,9 +17,9 @@
 local common = require "common"
 local HERE = "../"
 for _, d in ipairs({ "../", "demo/WyomingWill/BabbagesHall/exhibits/DominoAdder/" }) do
-  local f = io.open(d .. "domino-lines.lua", "r"); if f then f:close(); HERE = d; break end
+  local f = io.open(d .. "lib/domino-lines.lua", "r"); if f then f:close(); HERE = d; break end
 end
-local L = dofile(HERE .. "domino-lines.lua")
+local L = dofile(HERE .. "lib/domino-lines.lua")
 local W, H, T, SP = L.W, L.H, L.T, L.SP
 local MASS = 0.008
 local FR = tonumber(os.getenv("FR") or "0.4")
@@ -122,7 +122,7 @@ elseif GATE == "tap" then
   addLine("Br", (L.line(s0, { { "s", 25 } })))
   inputs.A = "M"
 elseif GATE == "xor" or GATE == "half" or GATE == "machine" then
-  local HA = dofile(HERE .. "domino-layout.lua")(L)
+  local HA = dofile(HERE .. "lib/domino-layout.lua")(L)
   local ls, ins, X = HA[GATE]({})
   -- switches: SW lists the inputs set to 1 ("AB", "A", "B", ""); an input
   -- at 0 has its two switch dominoes taken out

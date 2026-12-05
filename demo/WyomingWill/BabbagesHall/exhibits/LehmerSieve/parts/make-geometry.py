@@ -6,7 +6,7 @@ Writes
   geometry.scad      every moving part's outline, for lehmer-sieve.scad
                      (the printed parts) -- millimetres are its business:
                      the numbers here are in cm, as the simulation's
-  ../sieve-geometry.lua  the same parts as convex pieces, with their masses,
+  ../lib/sieve-geometry.lua  the same parts as convex pieces, with their masses,
                      centres of mass and moments, for the simulation
 
 So what is printed is what is simulated: the wheels' outlines, their holes,
@@ -494,5 +494,5 @@ print("probe: %.1f g" % (M * 1000))
 lua.append("return G")
 
 open("geometry.scad", "w").write("\n".join(scad) + "\n")
-open("../sieve-geometry.lua", "w").write("\n".join(lua) + "\n")
-print("wrote geometry.scad and ../sieve-geometry.lua")
+open("../lib/sieve-geometry.lua", "w").write("\n".join(lua) + "\n")
+print("wrote geometry.scad and ../lib/sieve-geometry.lua")

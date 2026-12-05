@@ -53,7 +53,7 @@ local LOG = os.getenv("GB_LOG")
 -- ---------------------------------------------------------------------
 local DIR
 for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/GaltonBoard/" }) do
-  local f = io.open(d .. "galton-geometry.lua", "r")
+  local f = io.open(d .. "lib/galton-geometry.lua", "r")
   if f then f:close(); DIR = d; break end
 end
 assert(DIR, "The Galton board: can't find its folder")
@@ -61,7 +61,7 @@ assert(DIR, "The Galton board: can't find its folder")
 -- splitter-board.lua. Its geometry, its OpenSCAD files, its words.)
 local BOARD = BOARD or {}
 local NAME = BOARD.name or "The Galton board"
-local G = dofile(DIR .. (BOARD.geometry or "galton-geometry.lua"))
+local G = dofile(DIR .. "lib/" .. (BOARD.geometry or "galton-geometry.lua"))
 if BOARD.options then G = G.build(BOARD.options) end
 do   -- (GB_GEO="S=13 PIN_D=3": sizes to try, headless; not for the printed board)
   local o, any = {}, false
@@ -221,7 +221,7 @@ local function boardXY(p) return (p.x - BASE.x) / MM, (p.y - BASE.y) / MM end
 -- and the sign
 local TABLE
 do
-  local path, f = DIR .. "../../exhibit-table.lua"
+  local path, f = DIR .. "../../lib/exhibit-table.lua"
   if setfenv then f = assert(loadfile(path)); setfenv(f, getfenv(1))
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
@@ -1120,7 +1120,7 @@ end)
 -- MANUAL.pdf, the splitter board's BOARD.manual: they share this folder);
 -- in the hall, the hall's own H and F1 do it
 if not hallPath then
-  local MANUAL = dofile(DIR .. "../../open-manual.lua")
+  local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   for _, k in ipairs({ "H", "F1" }) do
     v:addShortcut(k, function() MANUAL.open(DIR, NAME:gsub("^The", "the") .. "'s manual", BOARD.manual) end)
   end

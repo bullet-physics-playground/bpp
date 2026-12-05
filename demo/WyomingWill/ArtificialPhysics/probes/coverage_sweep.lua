@@ -1,6 +1,6 @@
 --
 -- probes/coverage_sweep.lua -- a lib/batch.py probe: Uniform_Coverage.lua's
--- deviation from uniformity, run under ch04/sweep.lua's stopping rule
+-- deviation from uniformity, run under ch04/lib/sweep.lua's stopping rule
 --
 -- DEFINITIONS: deviation as the scene defines it (Eq. 4.1, the 9 cells of
 -- its +-40 arena); agentSteps = agents x ticks. The rule: checkpoints at

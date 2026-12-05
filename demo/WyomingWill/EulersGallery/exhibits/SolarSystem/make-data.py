@@ -336,7 +336,7 @@ for k, v in sources.items():
     L('    "%s: %s",' % (k, v if isinstance(v, str) else ", ".join(v)))
 L("  },")
 L("}")
-open(os.path.join(HERE, "solar-data.lua"), "w").write("\n".join(out) + "\n")
+open(os.path.join(HERE, "lib", "solar-data.lua"), "w").write("\n".join(out) + "\n")
 for k, v in sources.items():
     print(k, v if isinstance(v, str) else ", ".join(v))
 print("solar-data.lua: %d lines" % len(out))

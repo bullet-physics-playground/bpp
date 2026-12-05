@@ -101,7 +101,7 @@ end
 out.g1, out.g2 = g1, g2
 print(J(out))
 '''
-code = DATA_LUA.replace("@LOCK@", os.path.join(TOP, "lock.lua"))
+code = DATA_LUA.replace("@LOCK@", os.path.join(TOP, "lib", "lock.lua"))
 D = json.loads(subprocess.run([LUA, "-e", code], capture_output=True, text=True, check=True).stdout)
 G = D["G"]
 DEG = 3.6

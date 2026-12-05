@@ -8,7 +8,7 @@ clear, add, multiply, complement, subtract and divide, and what follows
 from them, and running by itself (AUTO), with the parts each one needs, for
 anyone who wants to build only some of it.
 
-Every picture of the board is drawn from `digicomp2-geometry.lua`, the same
+Every picture of the board is drawn from `lib/digicomp2-geometry.lua`, the same
 numbers the simulation and the printed parts use (`manual/make-figures.sh`
 redraws them); only the arrows and labels are added. Where this board does
 a thing differently from E.S.R.'s, the original's way is given too, from its
@@ -472,10 +472,10 @@ Its README lists the parts to print and buy. Some other ways to build less:
 
 - **Without CLEAR**, clear by hand (set every rocker to 0). The feet are
   part of every rocker either way; the clear lane's walls would have to be
-  taken out of `digicomp2-geometry.lua` to leave them off the lower tiles.
+  taken out of `lib/digicomp2-geometry.lua` to leave them off the lower tiles.
 - **Fewer memory bits or a shorter MQ** limit the numbers (M up to 15, MQ
   up to 7 now). That would need the layout redrawn: it is set in
-  `digicomp2-geometry.lua` and has only been built and tested as it is.
+  `lib/digicomp2-geometry.lua` and has only been built and tested as it is.
 - **For adding only**, the MQ is still needed: it is what stops the fifth
   ball.
 - **Without COMPLEMENT**, leave out the shutters and their bar: the done

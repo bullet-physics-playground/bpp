@@ -57,8 +57,8 @@ tile: 0 on its front, 1 on its back, which faces up once it has fallen
 toward you. CARRY is on the left, SUM on the right, so together they read as
 the binary answer.
 
-The layout is in `domino-layout.lua`, built from the junctions in
-`domino-lines.lua`. Both are plain Lua, so the same layout drives the
+The layout is in `lib/domino-layout.lua`, built from the junctions in
+`lib/domino-lines.lua`. Both are plain Lua, so the same layout drives the
 simulation and the printed template.
 
 The manual's figures (`manual/`, `python3 manual/make-figures.py`) are

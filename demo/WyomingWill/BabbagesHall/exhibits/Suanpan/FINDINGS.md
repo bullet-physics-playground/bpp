@@ -53,7 +53,7 @@ four earth beads). How often each rule came up:
 | 345,409 | 124,999 | 69,321 | 100,083 | 50,044 | 94,081 |
 
 `plan-test.lua` checks all three ways against plain arithmetic, without the
-beads (`lua plan-test.lua`, from this folder: 7 s). Each step must start
+beads (`lua plan-test.lua`, from `lib/`: 7 s). Each step must start
 from what its rod then holds, and the rods must read the answer:
 
 | | Cases | Wrong | Rules that came up |

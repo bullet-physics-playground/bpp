@@ -2,7 +2,7 @@
 -- AUV-Attractor -- one torpedo-shaped AUV (auv/model.lua: Prestero's
 -- REMUS, 0.5-2.3 m/s, turn radius at least 6.03 m at every speed) and
 -- one attractor at its depth: the AUV's counterpart of the UAV's Fig. 13.13
--- (ch13/auv.lua; ch13/README.md). It starts at the origin heading east
+-- (ch13/lib/auv.lua; ch13/README.md). It starts at the origin heading east
 -- (+x) at cruise speed (1.54 m/s); its smallest turn circles (radius
 -- R = 6.03 m, centred R to its left and right) are the unreachable zones.
 --
@@ -22,8 +22,8 @@
 -- R restarts.
 --
 package.path = "../?.lua;" .. package.path
-local scene = require "ch13.uavscene"
-local U = require "ch13.auv"
+local scene = require "ch13.lib.uavscene"
+local U = require "ch13.lib.auv"
 local A = require "auv.model"
 local status = require "lib.status"
 local R = A.R_MIN
