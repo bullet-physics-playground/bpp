@@ -2,7 +2,7 @@
 -- lock.lua -- the combination lock's geometry and its working, with no
 -- physics (Babbage's Hall). The exhibit builds its bodies from these sizes
 -- and pieces; lock-test.lua tries every combination with the model here;
--- `lua lock.lua scad` writes parts/lock-geometry.scad, which every printed
+-- `lua lib/lock.lua scad` writes parts/lock-geometry.scad, which every printed
 -- part takes its sizes from; `lua lock.lua gates 31 72 46` gives the wheels'
 -- gate angles for a combination (make-stls.sh uses it).
 --
@@ -411,8 +411,8 @@ if arg and arg[0] and arg[0]:match("lock%.lua$") then
   local cmd = arg[1]
   if cmd == "scad" then
     local dir = arg[0]:gsub("lock%.lua$", "")
-    L.writeScad(dir .. "parts/lock-geometry.scad")
-    print("wrote " .. dir .. "parts/lock-geometry.scad")
+    L.writeScad(dir .. "../parts/lock-geometry.scad")          -- (lock.lua is in lib/, the parts beside it)
+    print("wrote " .. dir .. "../parts/lock-geometry.scad")
   elseif cmd == "gates" then
     local g = L.gates(tonumber(arg[2]), tonumber(arg[3]), tonumber(arg[4]))
     print(string.format("%.4f %.4f %.4f", g[1] * L.DEG, g[2] * L.DEG, g[3] * L.DEG))

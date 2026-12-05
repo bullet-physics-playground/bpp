@@ -84,7 +84,7 @@ for _, d in ipairs({ "", "demo/WyomingWill/BabbagesHall/exhibits/CombinationLock
   if f then f:close(); DIR = d; break end
 end
 assert(DIR, "The Combination Lock: can't find its folder")
-local L = dofile(DIR .. "lock.lua")
+local L = dofile(DIR .. "lib/lock.lua")
 local SAYS = dofile(DIR .. "slate/says.lua")
 local G = L.G
 local function fullPath(path)
