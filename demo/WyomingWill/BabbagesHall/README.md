@@ -29,7 +29,7 @@ comes to life.
 | west 5 | **Linkages that write**, covered (2026-12-04): the first exhibit's linkages collided, and the bay waits for a buildable one. Meanwhile `exhibits/LinkagesWrite/built-capitals.lua`, `built-cursive.lua` and `built-old.lua` show the letters built as real parts | `exhibits/LinkagesWrite/` |
 | east 5 | **The Differential**: bevel gears that add and subtract | `exhibits/Differential/` |
 | west 6 | **The Pascaline**: Pascal's adding machine, with his falling-weight carry | `exhibits/Pascaline/` |
-| east 6 | Amsler's planimeter | in preparation |
+| east 6 | **Amsler's planimeter**: lead a point round a figure, and a wheel rolling and sliding on the paper reads its area; Tab: the pole inside, and the zero circle | `exhibits/Planimeter/` |
 | west 7 | **The Galton board**: balls falling through pins pile up in the bell of the normal curve | `exhibits/GaltonBoard/` |
 | east 7 | **The splitter board**: a Galton board whose pins are independent coins, with a wall that swallows balls (first passage, exactly), or walls that send them back | `exhibits/GaltonBoard/` |
 | west 8 | **Lehmer's number sieve**: wheels with holes that sieve for factors | `exhibits/LehmerSieve/` |
@@ -60,7 +60,7 @@ runs on its own from its folder.
 
 An exhibit can have **ways of its own**: the suanpan has three (adding,
 taking away, multiplying), the slide rule, Napier's bones, the combination
-lock, the bead sort (the spaghetti sort) and the slide adder two each, and the splitter board five (a
+lock, the bead sort (the spaghetti sort), the slide adder and the planimeter two each, and the splitter board five (a
 wall that catches balls, gambler's ruin, a wall that sends balls back, the
 pile going flat, no walls). Each is a stop of its own, after the first's
 approach: Tab steps on through them, and the lectern's card changes to
@@ -223,7 +223,8 @@ Every exhibit stands on the same kind of table, drawn by `lib/exhibit-table.lua`
   100 x 80, Napier's bones' 110 x 90 and the combination lock's 100 x 80 (each with its slate), the Differential's 80 x 80, Lehmer's
   sieve's 120 x 80 (with its board), the Galton board's 110 x 70 and the
   splitter board's 130 x 70 (each with its sign), the Pascaline's 110 x 80,
-  the Domino Half Adder's 180 x 230, the Digi-Comp II's 110 x 220.
+  the Domino Half Adder's 180 x 230, the Digi-Comp II's 110 x 220, the
+  planimeter's 110 x 130 (130 x 140 with the pole inside).
 - **Place:** the hall moves each exhibit forward in its bay until the
   table's front edge is 60 cm behind the rail (`TABLE_GAP`), so the machine
   is seen close from the aisle. A table too deep for that stays in the

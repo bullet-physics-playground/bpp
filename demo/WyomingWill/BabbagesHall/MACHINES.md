@@ -52,6 +52,13 @@ Half Adder sixth, with the Pascaline and the Galton board (all scored 4),
 and Lehmer's sieve second, for its modest mechanism, though factoring by
 modular wheels asks far more of a visitor than adding does.
 
+**Changes (2026-12-09):** Amsler's planimeter (number 19) built, in its
+bay at east 6: the pole outside four figures of 100 cm² each, and (Tab)
+the pole inside, with the zero circle. Its year is 1854, when Amsler
+devised it and set up his workshop (the list had 1856). Its wheel, rolling
+across its arm while it slides along it, needed a change to bpp:
+`v:setSolverInfo("frictionDirections", 2)` and `("slipFriction", 0)`.
+
 **Changes (2026-11-28):** the linkages that write (number 9) built, in
 west 5: an alphabet of linkages from William's synthesizer, a pen to each
 stroke where one linkage can't draw the letter. The bays after it move on
@@ -126,7 +133,7 @@ its first part); *bay*: has a covered bay "in preparation"; blank: not yet plann
 | 16 | 2 | Leibniz's stepped reckoner | 1694 | the first four-function calculator: the stepped drum | the stepped drum is the heart of the next three machines | 4 | 3 |  |
 | 17 | 2 | Thomas Arithmometer | 1820 | the first mass-produced calculator: stepped drums, a sliding carriage | a stepped drum per digit and a carry; a fine follow-on to the Pascaline | 4 | 3 |  |
 | 18 | 2 | Odhner pinwheel calculator (Brunsviga, Facit) | 1873 | pinwheels with retractable pins set the figures; turn the crank | flat pinwheels print well; the carry is the work | 4 | 3 |  |
-| 19 | 2 | Planimeter (Amsler's polar) | 1856 | trace a shape's outline and a rolling wheel reads its area | one wheel rolling and slipping on paper; small and clear | 4 | 2 | bay |
+| 19 | 2 | Planimeter (Amsler's polar) | 1854 | trace a shape's outline and a rolling wheel reads its area | built: a pole arm and a tracer arm (20 cm each), printed, on a pole and a steel ball; a printed wheel and drum on an axle along the tracer arm, its rim on the paper (one turn, 100 cm²); the hand leads the tracer round four figures of 100 cm² (Tab: the pole inside, and the zero circle); the wheel's roll-and-slide needed two fixed friction directions, a bpp change (its FINDINGS) | 4 | 2 | built |
 | 20 | 2 | Integraph | 1880s | follows a curve and draws its integral | a wheel steering by its knife edge; a small step on from the planimeter | 4 | 3 |  |
 | 21 | 2 | Ball-and-disk integrator | 1876 | James Thomson's: a ball between a turning disc and a cylinder; the cylinder turns as the integral | the ball must roll without slipping; the integrator the tide predictor's brother and the analyser's ancestor | 4 | 2 |  |
 | 22 | 2 | "Basic Mechanisms" kit | 1953 | the US Navy fire-control course's set: differential, cam function generator, slide multiplier, component solver | each a small exhibit; together, one bay that explains the aiming machines | 4 | 2 |  |
@@ -237,4 +244,4 @@ add Bullet's own rope (`btSoftBodyHelpers::CreateRope`) to bpp, a C++
 change. The best candidates for new bays, for interest against effort,
 were the Galton board and the planimeter (quick and clear), and the Enigma
 and the Antikythera mechanism (striking, and within reach). The Galton
-board is built (2026-11-12) and the planimeter has its bay.
+board is built (2026-11-12), and the planimeter (2026-12-09).

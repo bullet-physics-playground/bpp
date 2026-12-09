@@ -227,8 +227,18 @@ EXHIBITS = EXHIBITS or {
             "on a dial's hole and press Space, or U/T/H to choose a wheel and 1-9." },
   { dir = "exhibits/Planimeter/", file = "planimeter.lua", name = "Amsler's planimeter", label = "planimeter",
     prefix = "Planimeter: ", floorY = -100,
-    about = "Amsler's polar planimeter (1856): trace round a shape and a wheel rolling\n" ..
-            "and slipping on the paper reads its area. In preparation." },
+    about = "Amsler's polar planimeter (1854): lead the tracer once round a figure, and a wheel on\n" ..
+            "the tracer arm, rolling as far as it is carried across the arm and sliding along it,\n" ..
+            "turns by the area: one turn, 100 cm^2. The pole stands outside the four figures, each\n" ..
+            "100 cm^2. 1 to 4: trace that figure; M: close up on the wheel; T: the tour.\n" ..
+            "Tab: the pole inside; PgDn turns its label's pages.",
+    modes = {
+      { key = "outside", name = "Amsler's planimeter", card = "planimeter", env = { PL_WAY = "outside" } },
+      { key = "inside", name = "Amsler's planimeter: the pole inside", card = "planimeter-inside", env = { PL_WAY = "inside" },
+        about = "The planimeter with its pole inside the figure: both arms go once round the pole too,\n" ..
+                "and the zero circle's area, 2010.6 cm^2, is added to what the wheel reads. Round the\n" ..
+                "zero circle itself (red) the wheel only slides. 1: a circle of 28 cm; 2: the zero circle." },
+    } },
   { dir = "exhibits/GaltonBoard/", file = "galton.lua", name = "the Galton board", label = "galton",
     prefix = "Galton: ", floorY = -100,
     about = "The Galton board (1873): 150 balls fall through twelve rows of pins, going\n" ..

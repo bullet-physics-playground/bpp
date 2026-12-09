@@ -104,6 +104,8 @@ check BeadSort alone "Bead sort, on its own"    4000 $H/exhibits/BeadSort/bead-s
 check BeadSort alone "Spaghetti sort, on its own" 5000 $H/exhibits/BeadSort/bead-sort.lua BS_WAY=spaghetti
 check Differential alone "Differential, on its own"  2400 $H/exhibits/Differential/differential.lua
 check Pascaline alone "Pascaline, on its own"     4200 $H/exhibits/Pascaline/pascaline.lua
+check Planimeter alone "Planimeter, on its own"   4400 $H/exhibits/Planimeter/planimeter.lua
+check Planimeter alone "Planimeter, the pole inside" 6200 $H/exhibits/Planimeter/planimeter.lua PL_WAY=inside
 check DominoAdder alone "Domino Half Adder, on its own" 1750 $H/exhibits/DominoAdder/domino-adder.lua
 check SlideAdder alone "Slide adder, on its own"   6500 $H/exhibits/SlideAdder/slide-adder.lua
 check SlideAdder alone "Slide adder, subtracting"  6500 $H/exhibits/SlideAdder/slide-adder.lua SA_WAY=subtract
@@ -131,6 +133,8 @@ check BeadSort hall "Bead sort, in the hall"   4600 $H/hall.lua HALL_START=bead
 check BeadSort hall "Spaghetti sort, in the hall" 5600 $H/hall.lua HALL_START=spaghetti
 check Differential hall "Differential, in the hall" 3000 $H/hall.lua HALL_START=differential
 check Pascaline hall "Pascaline, in the hall"    4000 $H/hall.lua HALL_START=pascaline
+check Planimeter hall "Planimeter, in the hall"   5000 $H/hall.lua HALL_START=planimeter
+check Planimeter hall "Planimeter, pole inside, hall" 6800 $H/hall.lua "HALL_START=pole inside"
 check DominoAdder hall "Domino Half Adder, in the hall" 2400 $H/hall.lua HALL_START=domino
 check SlideAdder hall "Slide adder, in the hall"  7200 $H/hall.lua "HALL_START=slide adder"
 check SlideAdder hall "Slide adder subtracting, hall" 7200 $H/hall.lua "HALL_START=adder: sub"

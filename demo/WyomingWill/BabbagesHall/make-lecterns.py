@@ -569,6 +569,51 @@ LABELS = {
         "Matt Parker's team built one of 10,000 dominoes that adds two "
         "four-bit numbers.",
     ),
+    "planimeter": [(                  # (Amsler 1854: Smithsonian NMAH, its planimeters and Amsler's leaflets)
+        "THE POLAR PLANIMETER",
+        "Jakob Amsler, Schaffhausen, 1854",
+        "The pole arm turns about the pole; the tracer arm is pivoted at its "
+        "other end. Lead the tracer point once round a figure, and the wheel "
+        "on the tracer arm turns by its area.\n"
+        "One turn is 100~cm²: the tracer arm, 20~cm, times the wheel's rim, "
+        "5~cm round. Every figure here is 100~cm². Press 1 to 4, and watch "
+        "the wheel turn once for each.",
+    ), (
+        "ROLLING AND SLIDING",
+        "What the wheel counts",
+        "The wheel's axle lies along the tracer arm. Carried across the arm, "
+        "its rim rolls; carried along it, the rim slides without turning. So "
+        "it adds up only the arm's sweep across the paper.\n"
+        "Swept out and back, the arm covers the strips inside the figure "
+        "once more going out than coming back: what is left is the area. "
+        "Press M to watch the wheel close up.",
+    ), (
+        "AN ENGINEER'S INSTRUMENT",
+        "Over 50,000 made by 1912",
+        "Amsler's workshop sold planimeters across Europe and America. "
+        "Engineers traced the indicator diagrams of steam engines, whose "
+        "area is the work of one stroke; surveyors measured land on maps, "
+        "and naval architects the sections of hulls.\n"
+        "It is Green's theorem in brass: a sum round the edge gives the "
+        "area inside.",
+    )],
+    "planimeter-inside": [(
+        "THE POLE INSIDE",
+        "The zero circle",
+        "Set the pole inside a large figure and both arms go once round it "
+        "too. The wheel then reads the area less a fixed amount: the area of "
+        "the zero circle, the circle the tracer goes round without turning "
+        "the wheel at all.\n"
+        "Press 1: round a circle of 28~cm, then add 2010.6~cm².",
+    ), (
+        "ROUND THE ZERO CIRCLE",
+        "The wheel only slides",
+        "Its radius squared is the pole arm's squared, plus the tracer "
+        "arm's, less twice the tracer arm times the wheel's distance from "
+        "the elbow: 400 + 400 − 160~cm².\n"
+        "Press 2: the tracer goes round it, the arms sweep the whole circle, "
+        "and the wheel only slides along its axle.",
+    )],
     "galton": (                       # (Tisley and Spiller made Galton's in 1873: UCL, LDUGC-063)
         "THE GALTON BOARD",
         "Francis Galton's quincunx, 1873",

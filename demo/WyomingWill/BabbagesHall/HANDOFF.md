@@ -32,8 +32,11 @@ next. The list of machines is `MACHINES.md`; the hall itself is described in
   2026-11-25), **the linkages** (east 4, facing it, since 2026-11-26:
   Peaucellier's inverter; Tab: his straight line, a multiplier),
   **the linkages that write** (west 5, since 2026-11-28: an alphabet of
-  one-crank linkages, a pen to each stroke), **the Differential** (east 5),
-  **the Pascaline** (west 6), **the Galton
+  one-crank linkages, a pen to each stroke; covered again since 2026-12-04,
+  below), **the Differential** (east 5),
+  **the Pascaline** (west 6), **Amsler's planimeter** (east 6, since
+  2026-12-09: the pole outside four figures of 100 cm²; Tab: the pole
+  inside, and the zero circle), **the Galton
   board** (west 7, since 2026-11-12), **the splitter board** (east 7,
   facing it, since 2026-11-14), **Lehmer's number sieve** (west 8), and
   the **Digi-Comp II** (east 8: it counts, adds, multiplies,
@@ -41,11 +44,11 @@ next. The list of machines is `MACHINES.md`; the hall itself is described in
   itself, or a division to OVERFLOW's halt; its weight and fly are parts:
   a cup of balls and a bought rotary damper; each program has only its
   parts on the board, and the operator's hand is shown).
-  Covered bays wait for Amsler's planimeter (east 6:
-  before the Galton board, so that it and the splitter board still face
-  each other), Kelvin's tide predictor (west 9), the Differential Analyser
-  (east 9) and the Difference Engine (west 10): nineteen bays, and one
-  empty at the end.
+  Covered bays wait for a buildable linkages that write (west 5), Kelvin's
+  tide predictor (west 9), the Differential Analyser (east 9) and the
+  Difference Engine (west 10): nineteen bays, and one empty at the end.
+  (The planimeter stands before the Galton board, out of MACHINES.md's
+  order, so that the Galton and splitter boards still face each other.)
 - William M. Spears (`williammspears@gmail.com`) owns the WyomingWill demos;
   Jakob (koppi) wrote bpp. Clocks are William's own separate collection.
 
@@ -135,6 +138,9 @@ git push
 | writing-machines' `synthesis/cursive.py`, `cursive_search.py`, `cursive_pick.py` | Cursive the exhibit's way: the Hershey-script a-z, the tree of pieces and its search (`cur2.tar.xz`), the picks (`cursive.json`); `study/cursive-check.py` plays them in bpp, `study/figs_cursive.py` draws them |
 | writing-machines' `synthesis/onecrank.py` | One crank, one linkage, several pens: the search (`study/onecrank-check.py` plays every letter's best in bpp) |
 | `exhibits/Linkages/manual/make-figures.py` | The linkages' manual figures (the cell, the line, the multiplier's triangles), from their sizes |
+| `exhibits/Planimeter/lib/planimeter-test.lua` | Amsler's theorem against the shoelace sum: the six figures and 400 random polygons, pole outside and inside (`lua planimeter-test.lua`, from its `lib/`) |
+| `exhibits/Planimeter/manual/make-figures.py` | The planimeter's manual figures and its true-size sheets of figures (`sheet-*.pdf`), from `lib/planimeter.lua` (lua, matplotlib) |
+| `tests/37-friction-directions.lua` (bpp's) | `v:setSolverInfo("frictionDirections", 2)`, `("slipFriction", 0)`: a wheel that rolls while it slides, against Bullet's default |
 | `exhibits/BeadSort/spaghetti-sort.lua` | The bead sort's second way (`BS_WAY=spaghetti`: `bead-sort.lua` hands over to it); `BS_TILT` tilts its palm, a test |
 | `exhibits/<Name>/` | One folder per exhibit: its script, `parts/` (OpenSCAD), `make-stls.sh`, `README.md`/`.pdf`, `FINDINGS.md`/`.pdf` |
 
@@ -584,6 +590,27 @@ there, in `release/`, or on the path; or set `BPP`.
   with no environment, and `study/hoecken-play.lua` (no `HP_FILE`) failed
   it; it now prints how to use it and returns. Run the smoke run (above)
   before pushing; check-all doesn't do it.
+- **A wheel that rolls one way while it slides the other** (the
+  planimeter, 2026-12-09; its FINDINGS): Bullet gives a slipping contact
+  one friction row, along its slip, and stopping the slip along that
+  mixed line it lets a light wheel take up the heavy slide: the wheel is
+  flung round (a printed wheel read 42 cm² wrong in 100). Anisotropic
+  friction (`setAnisotropicFriction(btVector3(0, 1, 1), 1)`, the axle the
+  body's x) takes the slide out of the friction, but the wheel then lags
+  (1 to 4%). What works: that, and two friction rows fixed on the contact,
+  `v:setSolverInfo("frictionDirections", 2)` and `("slipFriction", 0)`
+  (new in bpp, 2026-12-09: rebuild), for the world it is in. Then within
+  0.04 cm² in 100, whatever the wheel's inertia or friction. The
+  integrators to come (Kelvin's, the Differential Analyser) will need it.
+- **Bullet's sphere-on-box contact pushes a hair off the sphere's centre**
+  and turns a free sphere (a frictionless wheel on a box spun up by
+  itself); sphere on a `Plane` is exact. And **a hinge on a moving arm
+  leaks turning into a light wheel** on it (0.05 turns round the square,
+  frictionless); a `btGeneric6DofSpring2Constraint` free about the axle
+  only leaks none.
+- **Measure a rolling part against how far it was carried**, not only
+  against the answer: "carried across 5.00 cm, rolled 9.26" told at once
+  that the planimeter's theorem was right and its wheel was not.
 ## 6. How to make an exhibit
 
 1. Pick it from `MACHINES.md`; it goes in its place in the list's walking
@@ -638,6 +665,32 @@ there, in `release/`, or on the path; or set `BPP`.
 **Moved (2026-12-04): the linkages that write's `synthesis/` and `study/` (and `make-alphabet.py`) are now their own repository, writing-machines (https://github.com/WyomingWill/writing-machines), with their history; below, `synthesis/...` and `study/...` mean its folders.** The exhibit stays here (`linkages-write.lua`, `built.lua`, the data files, `legend/`, `make-legend.py`, `make-slate.py`, FINDINGS, MANUAL); writing-machines' scripts write the data files into this checkout (`BPP_DIR=/path/to/bpp`). Its README.md sums up every experiment.
 
 **Out of bpp (2026-12-04, William):** `linkages-write.lua`, the hall's west bay 5 (its linkages drawn flat, passing through one another: collisions were never part of it), with its `alphabet.lua`, `slate/`, `make-slate.py` and manual, and the one-crank linkages (`built-onecrank.lua`, `onecrank-built-data.lua`); all kept in writing-machines' `exhibit/`. Bay 5 is a covered bay (its EXHIBITS entry stays, so the bays after it keep their places); check-all lost its three lines. What remains: `built.lua` and its launchers `built-capitals.lua`, `built-cursive.lua`, `built-old.lua` (Tab: all at once, bent pens). Measured: the old linkages all at once, A, B, P, S, X have no clean version yet; every other letter has one.
+
+**Done (2026-12-09): Amsler's planimeter** (MACHINES.md 19, east 6, in its
+covered bay, facing the Pascaline). `exhibits/Planimeter/`. A pole arm and
+a tracer arm, 20 cm each, on a pole (a weight with a needle) and a steel
+ball; a wheel and its drum on an axle along the tracer arm, 4 cm from the
+elbow, its rim 5 cm round: one turn, 100 cm². The hand (a body moved at
+the tracing speed, slowing at corners) leads the tracer round four figures
+of 100 cm² each (square, circle, triangle, trefoil: keys 1 to 4, each one
+turn); Tab: the pole inside, a circle of 28 cm and the zero circle
+(2010.6 cm² added; round the zero circle the wheel only slides). `M`: close
+up on the wheel, following it. The slate: the wheel at the start, now,
+100 cm² times the turns between, the figure's area. The tours read within
+0.04 cm² (outside) and 0.12 (inside) of the path actually traced; every
+sweep passes (hand 2 to 8 cm/s, friction 0.2 to 1, 1200 to 4800 steps, 20
+to 80 passes). The wheel took most of the work (FINDINGS §2-5; lessons in
+section 5): it rolls by friction on a plane, on a 6-DoF axle, with
+anisotropic friction and two fixed friction directions, which **needed a
+change to bpp** (`src/viewerworlds.cpp`: `setSolverInfo`'s
+`frictionDirections` and `slipFriction`; `tests/37-friction-directions.lua`):
+**bpp must be rebuilt**, or the exhibit says so and its tour fails (2 to
+14 cm² low). Printed: the pole, the arms, the knob, the wheel (STLs
+checked, one watertight solid each); the figures as true-size PDFs
+(`manual/sheet-*.pdf`); README has calibrating a printed wheel. Not yet
+seen by William. Next, by MACHINES.md's order or the covered bays: the
+tide predictor (west 9), or an integrator on the planimeter's wheel (the
+integraph, 20; Thomson's ball-and-disk, 21), William to choose.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to
@@ -2189,8 +2242,9 @@ there, in `release/`, or on the path; or set `BPP`.
 > also clone github.com/WyomingWill/writing-machines beside bpp (its
 > README.md sums up every experiment; BPP_DIR=/path/to/bpp lets its
 > scripts write the exhibit's data into bpp). Continue with HANDOFF.md
-> section 7: the alphabet of linkages, after cursive in built.lua (step 4
-> for cursive, BU_FILE=cursive-built-data.lua): what William said when
-> he saw it, then the next step he chooses. Deliver each step as a patch
-> on test-harness (bpp) or on main (writing-machines), whichever it
-> changes, with its documents and PDFs, and the git commands.
+> section 7: the exhibits (Amsler's planimeter, done 2026-12-09: what
+> William said when he saw it, then the next exhibit he chooses), and the
+> alphabet of linkages, after cursive in built.lua (step 4 for cursive,
+> BU_FILE=cursive-built-data.lua), if that thread is yours. Deliver each
+> step as a patch on test-harness (bpp) or on main (writing-machines),
+> whichever it changes, with its documents and PDFs, and the git commands.
