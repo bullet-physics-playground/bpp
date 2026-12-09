@@ -238,11 +238,20 @@ void Viewer::setSolverInfo(const std::string &name, double value) {
   else if (name == "splitImpulse") i.m_splitImpulse = value != 0;
   else if (name == "randomOrder") {
     if (value != 0) i.m_solverMode |= SOLVER_RANDMIZE_ORDER; else i.m_solverMode &= ~SOLVER_RANDMIZE_ORDER;
+  } else if (name == "frictionDirections") {
+    // 2: each contact's friction in two directions, square to each other (Bullet's own default
+    // is one, along the contact's slip). With slipFriction 0 the two are fixed on the contact
+    // instead of following the slip: then a wheel that must roll one way while it slides the
+    // other (a planimeter's) is held to its roll, where one direction along the slip lets a light
+    // wheel be flung round (demo/WyomingWill/BabbagesHall/exhibits/Planimeter/FINDINGS.md)
+    if (value >= 2) i.m_solverMode |= SOLVER_USE_2_FRICTION_DIRECTIONS; else i.m_solverMode &= ~SOLVER_USE_2_FRICTION_DIRECTIONS;
+  } else if (name == "slipFriction") {   // (0: the friction directions fixed, 1: along the slip, Bullet's default)
+    if (value == 0) i.m_solverMode |= SOLVER_DISABLE_VELOCITY_DEPENDENT_FRICTION_DIRECTION; else i.m_solverMode &= ~SOLVER_DISABLE_VELOCITY_DEPENDENT_FRICTION_DIRECTION;
   } else if (name == "iterations") i.m_numIterations = int(value);
   else if (name == "jointWarmstart") g_jointWarmstart = value;
   else if (name == "erp") i.m_erp = value;
   else if (name == "erp2") i.m_erp2 = value;
-  else luaFail(L, "setSolverInfo: unknown '" + name + "' (residual, sor, warmstarting, jointWarmstart, erp, erp2, splitImpulse, randomOrder, iterations)");
+  else luaFail(L, "setSolverInfo: unknown '" + name + "' (residual, sor, warmstarting, jointWarmstart, erp, erp2, splitImpulse, randomOrder, frictionDirections, slipFriction, iterations)");
 }
 
 int Viewer::solverFallbacks() const {
