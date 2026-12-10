@@ -744,7 +744,12 @@ Next: the others in an order William chooses, one
 patch each, as the planimeter's, the slide adder's and the suanpan's (its camera, if need
 be). A note for the lines of what is happening: the tool measures a line
 from the top of its tallest letter to the foot of its lowest (y, p, g), so
-mixed-case lines read a little smaller than capitals measured the same. Next, by
+mixed-case lines read a little smaller than capitals measured the same. And make each picture tile a sheet,
+`Cube(w, h, 0.0005, 0)`: at 0.01 thick its top edge, lit from above, showed
+from the hall's camera as faint dashes along the top of each row (William
+saw them on the suanpan; the planimeter, slide adder and suanpan are thin
+now, 2026-12-09; the slide rule, Napier's bones, the lock, the bead sort
+and the linkages are still 0.01, to change with their lettering). Next, by
 MACHINES.md's order or the covered bays: the
 tide predictor (west 9), or an integrator on the planimeter's wheel (the
 integraph, 20; Thomson's ball-and-disk, 21), William to choose.

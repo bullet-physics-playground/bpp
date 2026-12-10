@@ -271,7 +271,7 @@ end
 -- the slate: pictures swapped in (make-slate.py made them)
 -- ---------------------------------------------------------------------
 local function tile(w, h, x, y, pic)
-  local c = Cube(w, h, 0.01, 0)
+  local c = Cube(w, h, 0.0005, 0)   -- (a sheet: a thicker tile's top edge, lit, showed as dashes along each row)
   c.collides = false
   c.tex = slatePic(pic)
   v:add(c)

@@ -201,7 +201,7 @@ local BAND_M = 0.012                    -- kg (PLA)
 local YMID = (G.YB + G.YBT) / 2         -- (a band's middle, reading 0: its body's origin)
 local bands = {}
 local function tile(w, h, x, y, z, picture, q)
-  local c = Cube(w, h, 0.01, 0)
+  local c = Cube(w, h, 0.0005, 0)   -- (a sheet: a thicker tile's top edge, lit, showed as dashes along each row)
   c.collides = false
   c.tex = pic(picture)
   v:add(c)

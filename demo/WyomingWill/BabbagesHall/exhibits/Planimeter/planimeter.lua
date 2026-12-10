@@ -213,7 +213,7 @@ local FIGS = {}
 for _, name in ipairs(W.names) do FIGS[#FIGS + 1] = P.figure(WAY, name, 0.1) end
 local QUP = btQuaternion(btVector3(1, 0, 0), math.rad(-90))     -- (a tile lying face up, its top away from you)
 local function tile(w, h, x, y, z, picture, q)
-  local c = Cube(w, h, 0.01, 0)
+  local c = Cube(w, h, 0.0005, 0)   -- (a sheet: a thicker tile's top edge, lit, showed as dashes along each row)
   c.collides = false
   c.tex = pic(picture)
   v:add(c)
