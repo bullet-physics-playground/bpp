@@ -281,15 +281,16 @@ end
 -- (the board's face is the parts file's y = 0, toward -y: in the hall z = SZ,
 -- toward you; its slate from 2 to 19 cm up, 28 cm across)
 local slate = {}
-slate.labelA = tile(7.4, 1.3, -9.8, 16.4, "label-abacus")
-slate.labelB = tile(7.4, 1.3, -9.8, 13.1, ({ add = "label-adding", subtract = "label-subtracting",
+-- (sized to the hall's standard for lettering: HANDOFF.md section 6, step 8; tools/text-sizes.py)
+slate.labelA = tile(10.0, 2.0, -8.6, 16.6, "label-abacus")
+slate.labelB = tile(10.0, 2.0, -8.6, 13.0, ({ add = "label-adding", subtract = "label-subtracting",
                                               multiply = "label-multiplying" })[WAY])
 slate.a, slate.b = {}, {}
 for k = 1, ROD_N do
-  slate.a[k] = tile(1.6, 2.1, -4.6 + k * 2.1, 16.4, "digit-0")
-  slate.b[k] = tile(1.6, 2.1, -4.6 + k * 2.1, 13.1, "digit-blank")
+  slate.a[k] = tile(1.8, 2.35, -4.7 + k * 2.3, 16.6, "digit-0")
+  slate.b[k] = tile(1.8, 2.35, -4.7 + k * 2.3, 13.0, "digit-blank")
 end
-slate.place = tile(25, 1.6, 0, 9.9, "place-none")
+slate.place = tile(25, 1.6, 0, 9.7, "place-none")
 slate.rule = tile(25, 4, 0, 6.0, READY)
 local shown = {}
 local function show(t, pic) if shown[t] ~= pic then shown[t] = pic; t.tex = slatePic(pic) end end

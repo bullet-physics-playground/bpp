@@ -731,16 +731,17 @@ facets catching the light as the camera followed.)
 `tools/text-sizes.py`; px in a 1000-px view, numbers / labels / the line
 of what is happening).** The planimeter meets it (43 / 29 / 29; inside
 42 / 28 / 29), and the slide adder (42-44 / 30-31 / 30; its slate taller,
-165 mm, its labels and lines of what is happening shorter, 2026-12-09).
-Below it: the suanpan's labels (37-41 / 15-17 / its rule
-line 30, place 25), the slide rule's labels (results 26 / 16-22 / 35),
+165 mm, its labels and lines of what is happening shorter, 2026-12-09),
+and the suanpan (41-46 / 29-32 / rule 30, place 28; its labels ABACUS,
+ADDING, TAKING AWAY, MULTIPLYING beside their digits, 2026-12-09).
+Below it: the slide rule's labels (results 26 / 16-22 / 35),
 Napier's bones (20 / 13-16 / 26), the combination lock (12-21 / 9-15 / 19-24;
 some result glyphs measured where they wait unused), the bead sort
 (12-24 / 11 / 16; spaghetti 7-25 / 11-12 / 17) and the linkages (15-23 / 8-13 / 17-23). No backboard: the domino
 adder, the Differential, the Pascaline, the Galton and splitter boards,
 Lehmer's sieve and the Digi-Comp II (their readings are the machines').
-Next: the suanpan's, then the others in an order William chooses, one
-patch each, as the planimeter's and the slide adder's (its camera, if need
+Next: the others in an order William chooses, one
+patch each, as the planimeter's, the slide adder's and the suanpan's (its camera, if need
 be). A note for the lines of what is happening: the tool measures a line
 from the top of its tallest letter to the foot of its lowest (y, p, g), so
 mixed-case lines read a little smaller than capitals measured the same. Next, by

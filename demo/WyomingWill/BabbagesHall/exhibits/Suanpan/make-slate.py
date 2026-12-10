@@ -18,6 +18,12 @@ WORDS = ["", "one", "two", "three", "four"]
 PLACES = ["units", "tens", "hundreds", "thousands", "ten thousands", "hundred thousands", "millions"]
 
 
+def fit(make, n, text, w):
+    # the largest size up to n at which the text fits w
+    while n > 20 and make(n).getlength(text) > w: n -= 2
+    return make(n)
+
+
 def tile(name, w, h, lines, fonts, fill=CHALK, align="center", small=False):
     im = Image.new("RGB", (w, h), SLATE)
     d = ImageDraw.Draw(im)
@@ -34,21 +40,21 @@ for k in range(10):
     tile(f"digit-{k}", 100, 130, [str(k)], [bold(104)])
 tile("digit-blank", 100, 130, [""], [bold(104)])
 tile("digit-times", 100, 130, ["\u00d7"], [bold(96)], small=True)
-tile("label-abacus", 460, 80, ["ON THE ABACUS"], [bold(44)], align="left")
-tile("label-adding", 460, 80, ["ADDING"], [bold(44)], align="left")
-tile("label-subtracting", 460, 80, ["TAKING AWAY"], [bold(44)], align="left", small=True)
-tile("label-multiplying", 460, 80, ["MULTIPLYING"], [bold(44)], align="left", small=True)
+# (the labels sized to the hall's standard for lettering: HANDOFF.md section 6, step 8)
+for name, text in [("abacus", "ABACUS"), ("adding", "ADDING"), ("subtracting", "TAKING AWAY"),
+                   ("multiplying", "MULTIPLYING")]:
+    tile(f"label-{name}", 1000, 200, [text], [fit(bold, 130, text, 950)], align="left", small=name != "abacus")
 tile("place-none", 1300, 80, [""], [serif(46)])
 for i, p in enumerate(PLACES, 1):
-    tile(f"place-{i}", 1300, 80, [f"at the {p} rod"], [serif(48)], align="left")
-    tile(f"place-{i}-carry", 1300, 80, [f"at the {p} rod: the carry"], [serif(48)], align="left")
-    tile(f"place-{i}-borrow", 1300, 80, [f"at the {p} rod: the borrow"], [serif(48)], align="left", small=True)
+    tile(f"place-{i}", 1300, 80, [f"at the {p} rod"], [serif(54)], align="left")
+    tile(f"place-{i}-carry", 1300, 80, [f"at the {p} rod: the carry"], [serif(54)], align="left")
+    tile(f"place-{i}-borrow", 1300, 80, [f"at the {p} rod: the borrow"], [serif(54)], align="left", small=True)
 # (multiplying: the rods by letter, A the leftmost, as abacus books name them)
 ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"]
 for i in range(1, 8):
     L = "ABCDEFG"[i - 1]
-    tile(f"rod-{i}", 1300, 80, [f"at rod {L}, the {ORD[i - 1]} from the left"], [serif(48)], align="left", small=True)
-    tile(f"rod-{i}-carry", 1300, 80, [f"at rod {L}: the carry"], [serif(48)], align="left", small=True)
+    tile(f"rod-{i}", 1300, 80, [f"at rod {L}, the {ORD[i - 1]} from the left"], [serif(54)], align="left", small=True)
+    tile(f"rod-{i}-carry", 1300, 80, [f"at rod {L}: the carry"], [serif(54)], align="left", small=True)
 
 
 def rule(r, a):
