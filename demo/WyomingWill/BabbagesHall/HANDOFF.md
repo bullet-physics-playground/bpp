@@ -760,8 +760,14 @@ byte; the others (the bead sorts, the Differential, the Digi-Comp II, the
 Galton board, the domino adder, Lehmer's sieve, the linkages, Napier's
 bones, the planimeter) still read one in seven: change them, a patch of
 their own, or change a parts file's length when editing it.
-Below it: the bead sort
-(12-24 / 11 / 16; spaghetti 7-25 / 11-12 / 17) and the linkages (15-23 / 8-13 / 17-23). No backboard: the domino
+The bead sort and the spaghetti sort meet it (40-43 / 26-28 / 30, both;
+were 12-24 / 11 / 16 and 7-25 / 11-12 / 17; 2026-12-10): their slate 31 x
+19.5 cm from 18.5 cm up, was 30 x 17 from 16; the labels and steps
+shortened; the spaghetti's camera a little further and higher. The small
+digits on the machines (beside the bead frame's rows, under the spaghetti's
+slots, at its rods' ends) are mark-* pictures now, judged as the machines'
+lettering (the probe's "mark" family), not the slate's.
+Below it: the linkages (15-23 / 8-13 / 17-23). No backboard: the domino
 adder, the Differential, the Pascaline, the Galton and splitter boards,
 Lehmer's sieve and the Digi-Comp II (their readings are the machines').
 Next: the others in an order William chooses, one
@@ -772,7 +778,7 @@ mixed-case lines read a little smaller than capitals measured the same. And make
 `Cube(w, h, 0.0005, 0)`: at 0.01 thick its top edge, lit from above, showed
 from the hall's camera as faint dashes along the top of each row (William
 saw them on the suanpan; the planimeter, slide adder and suanpan are thin
-now, 2026-12-09, the slide rule, Napier's bones and the lock; the bead sort and the linkages are still 0.01, to change with their lettering). Next, by
+now, 2026-12-09, the slide rule, Napier's bones the lock and the bead sorts; the linkages are still 0.01, to change with their lettering). Next, by
 MACHINES.md's order or the covered bays: the
 tide predictor (west 9), or an integrator on the planimeter's wheel (the
 integraph, 20; Thomson's ball-and-disk, 21), William to choose.

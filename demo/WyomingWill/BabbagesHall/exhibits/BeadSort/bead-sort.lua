@@ -296,7 +296,7 @@ end
 -- the slate, and the digits beside the rows (pictures: make-slate.py)
 -- ---------------------------------------------------------------------
 local function tile(w, h, x, y, pic)
-  local c = Cube(w, h, 0.01, 0)
+  local c = Cube(w, h, 0.0005, 0)   -- (a sheet: a thicker tile's top edge, lit, showed as dashes along each row)
   c.collides = false
   c.tex = slatePic(pic)
   v:add(c)
@@ -304,14 +304,16 @@ local function tile(w, h, x, y, pic)
   return c
 end
 local slate = {}
--- (its board from 16 to 33 cm up, 30 across: above the upright frame)
-slate.say = tile(28, 2.4, 0, 31.2, "say-ready")
-slate.labelA = tile(23.4, 1.25, -2.5, 28.5, "label-laid")
-slate.labelB = tile(23.4, 1.25, -2.5, 22.6, "label-rows")
+-- (its board from 18.5 to 38 cm up, 31 across: above the upright frame)
+-- (sized to the hall's standard for lettering: HANDOFF.md section 6, step 8;
+-- tools/text-sizes.py)
+slate.say = tile(28, 3.5, 0, 35.9, "say-ready")
+slate.labelA = tile(25, 2.5, -0.1, 32.4, "label-laid")
+slate.labelB = tile(25, 2.5, -0.1, 25.6, "label-rows")
 slate.a, slate.b = {}, {}
 for k = 1, NROW do
-  slate.a[k] = tile(1.6, 2.1, -10.4 + (k - 1) * 2.4, 26.2, "digit-blank")
-  slate.b[k] = tile(1.6, 2.1, -10.4 + (k - 1) * 2.4, 20.3, "digit-blank")
+  slate.a[k] = tile(2.8, 3.68, -11.2 + (k - 1) * 3.2, 29.2, "digit-blank")
+  slate.b[k] = tile(2.8, 3.68, -11.2 + (k - 1) * 3.2, 22.4, "digit-blank")
 end
 local shown = {}
 local function show(t, pic) if shown[t] ~= pic then shown[t] = pic; t.tex = slatePic(pic) end end
@@ -320,7 +322,7 @@ local rowTiles = {}
 for r = 1, NROW do
   local c = Cube(0.9, 1.15, 0.01, 0)
   c.collides = false
-  c.tex = slatePic("digit-blank")
+  c.tex = slatePic("mark-blank")
   v:add(c)
   rowTiles[r] = c
 end
@@ -342,7 +344,7 @@ local function showRows()
   local any = #beads > 0
   for r = 1, NROW do
     local pic = (any and r <= #numbers) and ("digit-" .. n[r]) or "digit-blank"
-    show(rowTiles[r], pic)
+    show(rowTiles[r], (pic:gsub("^digit", "mark")))
     show(slate.b[r], (pic ~= "digit-blank" and key == sortedKey) and (pic .. "-green") or pic)
   end
 end

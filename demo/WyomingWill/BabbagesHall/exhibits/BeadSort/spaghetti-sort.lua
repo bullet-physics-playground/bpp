@@ -329,7 +329,7 @@ end
 -- the slate, and the digits by the slots and the row (make-slate.py)
 -- ---------------------------------------------------------------------
 local function tile(w, h, x, y, pic, z, q)
-  local c = Cube(w, h, 0.01, 0)
+  local c = Cube(w, h, 0.0005, 0)   -- (a sheet: a thicker tile's top edge, lit, showed as dashes along each row)
   c.collides = false
   c.tex = slatePic(pic)
   v:add(c)
@@ -337,13 +337,15 @@ local function tile(w, h, x, y, pic, z, q)
   return c
 end
 local slate = {}
-slate.say = tile(28, 2.4, 0, 31.2, "say-sp-ready")
-slate.labelA = tile(23.4, 1.25, -2.5, 28.5, "label-cut")
-slate.labelB = tile(23.4, 1.25, -2.5, 22.6, "label-taken")
+-- (sized to the hall's standard for lettering: HANDOFF.md section 6, step 8;
+-- tools/text-sizes.py)
+slate.say = tile(28, 3.5, 0, 35.9, "say-sp-ready")
+slate.labelA = tile(25, 2.5, -0.1, 32.4, "label-cut")
+slate.labelB = tile(25, 2.5, -0.1, 25.6, "label-taken")
 slate.a, slate.b = {}, {}
 for k = 1, G.NSLOT do
-  slate.a[k] = tile(1.6, 2.1, -10.4 + (k - 1) * 2.4, 26.2, "digit-blank")
-  slate.b[k] = tile(1.6, 2.1, -10.4 + (k - 1) * 2.4, 20.3, "digit-blank")
+  slate.a[k] = tile(2.8, 3.68, -11.2 + (k - 1) * 3.2, 29.2, "digit-blank")
+  slate.b[k] = tile(2.8, 3.68, -11.2 + (k - 1) * 3.2, 22.4, "digit-blank")
 end
 local shown = {}
 local function show(t, pic) if shown[t] ~= pic then shown[t] = pic; t.tex = slatePic(pic) end end
@@ -352,8 +354,8 @@ local function show(t, pic) if shown[t] ~= pic then shown[t] = pic; t.tex = slat
 local slotTiles, rowTiles = {}, {}
 local QUP = qa(1, 0, 0, -90)                       -- (a tile lying face up)
 for k = 1, G.NSLOT do
-  slotTiles[k] = tile(0.9, 1.15, slotX(k), G.BASE_T + 0.01, "digit-blank", 1.35, QUP)
-  rowTiles[k] = tile(0.75, 0.95, LIE_X0 - 0.8, 0.01, "digit-blank", LIE_Z0 + (k - 1) * LIE_DZ, QUP)
+  slotTiles[k] = tile(0.9, 1.15, slotX(k), G.BASE_T + 0.01, "mark-blank", 1.35, QUP)
+  rowTiles[k] = tile(0.75, 0.95, LIE_X0 - 0.8, 0.01, "mark-blank", LIE_Z0 + (k - 1) * LIE_DZ, QUP)
 end
 local sortedOk = nil                               -- (the last reading: green while it stands)
 local function showSlate()
@@ -362,10 +364,10 @@ local function showSlate()
     local t = taken[k]
     local pic = t and ("digit-" .. t.n) or "digit-blank"
     show(slate.b[k], (t and sortedOk) and (pic .. "-green") or pic)
-    show(rowTiles[k], pic)
+    show(rowTiles[k], (pic:gsub("^digit", "mark")))
     local standing = false
     for _, r in ipairs(rods) do if r.k == k and not r.out then standing = true end end
-    show(slotTiles[k], (standing and numbers[k]) and ("digit-" .. numbers[k]) or "digit-blank")
+    show(slotTiles[k], (standing and numbers[k]) and ("mark-" .. numbers[k]) or "mark-blank")
   end
 end
 
@@ -808,6 +810,6 @@ if v.onHover then
   end)
 end
 
-common.setCamera(btVector3(0, 33, 54), btVector3(0, 13, -3))
+common.setCamera(btVector3(0, 34, 56), btVector3(0, 14.5, -3))   -- (a little further and higher than it was: the slate is taller, for the hall's standard for lettering)
 showSlate()
 holdStart()

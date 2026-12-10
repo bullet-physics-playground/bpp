@@ -106,7 +106,7 @@ module finger() {
 
 // the slate: a board in a frame, on two legs and a foot; its face toward
 // -y, its board above the upright frame (from SLATE_Z up)
-SLATE_W = 300; SLATE_H = 170; SLATE_T = 8; SLATE_Z = 160;
+SLATE_W = 310; SLATE_H = 195; SLATE_T = 8; SLATE_Z = 185;   // (31 x 19.5 cm, from 18.5 cm up: the hall's standard for lettering)
 module slate() {
   translate([-SLATE_W / 2, 0, SLATE_Z]) cube([SLATE_W, SLATE_T, SLATE_H]);
   translate([-SLATE_W / 2 + 20, -30, 0]) cube([SLATE_W - 40, 60 + SLATE_T, 6]);

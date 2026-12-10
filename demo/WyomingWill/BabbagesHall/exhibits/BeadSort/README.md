@@ -170,7 +170,7 @@ level: `FINDINGS.md` has how level.
 | `parts/spaghetti-sort.scad` | the spaghetti sort's parts (the slate and the hands are `bead-sort.scad`'s) |
 | `parts/bead-sort.scad` | every part (the single source of the geometry), and what the exhibit draws |
 | `make-stls.sh` | the printed parts, into `stl/` |
-| `make-slate.py`, `slate/` | the slate's pictures: digits, labels, and what the hand is doing (`say-sp-*`, `label-cut`, `label-taken`: the spaghetti sort's) |
+| `make-slate.py`, `slate/` | the slate's pictures: digits, labels, and what the hand is doing (`say-sp-*`, `label-cut`, `label-taken`: the spaghetti sort's); `mark-*`, the small digits on the machines |
 | `manual/make-figures.py`, `manual/make-figures-spaghetti.py` | the manual's figures, drawn with the exhibit's sizes and colours |
 | `MANUAL.md` | the manual |
 | `FINDINGS.md` | what was measured |

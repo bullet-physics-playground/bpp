@@ -30,7 +30,7 @@ BPP = os.environ.get("BPP", "build/release/bpp")
 STD = {"number": (0.040, 0.050), "word": (0.025, 0.032)}
 NUMBER = {"ch", "digit", "g"}                       # (the backboards' numbers and result glyphs)
 WORD = {"label", "say", "state", "place", "rule", "foot"}   # (their labels, and the line of what is happening)
-MACHINE = {"band", "cover", "window", "labels", "scale", "axis"}   # (lettering on the machines themselves)
+MACHINE = {"band", "cover", "window", "labels", "scale", "axis", "mark"}   # (lettering on the machines themselves)
 
 
 def exhibits():
