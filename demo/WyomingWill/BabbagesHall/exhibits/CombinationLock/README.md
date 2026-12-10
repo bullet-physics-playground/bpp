@@ -131,8 +131,8 @@ parts that change; `lua lib/lock.lua gates 12 34 56` gives their angles).
 | `keeper.stl` | 1 | the keeper (the door frame's strike) the bolt goes into |
 | `bolt.stl` | 1 | the bolt, 10 × 10 mm, a hole for the lever's pivot pin |
 | `lever.stl` | 1 | the lever: a hole for its pivot pin, one for the fence |
-| `slate-left.stl`, `slate-right.stl` | 1 each | the slate's board (34 × 15 cm) in halves; paint it with blackboard paint |
-| `slate-frame-left.stl`, `slate-frame-right.stl`, `slate-stand.stl` | 1, 1, 2 | its frame, and the posts it stands on |
+| `slate-left.stl`, `slate-right.stl` | 1 each | the slate's board (51 × 22 cm) in halves; paint it with blackboard paint |
+| `slate-frame-left.stl`, `slate-frame-right.stl`, `slate-stand.stl`, `slate-strut.stl` | 1, 1, 2, 2 | its frame; the posts it stands on, and the struts behind that it leans back on (35°, turned 14° toward you) |
 
 **To buy:** three 3 × 14 mm steel dowel pins (the wheels) and one 3 ×
 10 mm (the cam); a 4 mm steel rod, 48 mm long (the fence), and a 4 ×

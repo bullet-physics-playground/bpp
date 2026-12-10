@@ -15,7 +15,11 @@ The hall's standard (HANDOFF.md, section 6): from where Tab brings you,
 a backboard's numbers 4.0 to 5.0% of the view's height (40 to 50 px in
 1000), its labels and its line of what is happening 2.5 to 3.2% (25 to 32
 px). Lettering on the machines themselves (a slide adder's bands, the
-linkages' scales) is listed as "machine" and not judged.
+linkages' scales) is listed as "machine" and not judged. Glyphs waiting
+out of sight (more than three tiles at one place) aren't measured; a row
+of glyphs empty as the exhibit loads isn't either: to measure it, show
+something in it for the run (a line after the slate is made), then take
+that out.
 """
 import math, os, re, subprocess, sys
 from collections import defaultdict
@@ -104,9 +108,15 @@ def measure(path, env):
         d = sub(q, p)
         return dot(d, up) / dot(d, fw) / math.tan(fov / 2)
     fams = defaultdict(list)
+    # (glyphs not in use wait out of sight, all at one place: a place that
+    # holds more than three tiles is such a store, and isn't measured)
+    at = defaultdict(int)
+    for t in tiles: at[(round(t[3], 3), round(t[4], 3), round(t[5], 3))] += 1
+    tiles = [t for t in tiles if at[(round(t[3], 3), round(t[4], 3), round(t[5], 3))] <= 3]
     for tex, w, h, cx, cy, cz, ux, uy, uz, rx, ry, rz in tiles:
         name = os.path.basename(tex)[:-4]
         if name.startswith("paper-"): continue          # (labels on a machine's paper, not a backboard)
+        if name.endswith("-point"): continue            # (a decimal point: a dot, not a letter's height)
         fam = family(name)
         size = Image.open(tex).size
         share = familyInk(os.path.dirname(tex), fam, size)

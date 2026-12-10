@@ -1,7 +1,7 @@
 -- the slate's steps, in words (made by make-slate.py)
 return {
-  ["left4"] = { "1. Left, passing the first number three times; stop on it the fourth", "the cam picks up all three wheels; wheel 1, at the back, is left there" },
-  ["right3"] = { "2. Right, passing the second number twice; stop on it the third", "wheel 1 stays where it is; wheels 3 and 2 come round, and 2 is left there" },
+  ["left4"] = { "1. Left: pass the first number 3 times, stop on it the 4th", "the cam picks up all three wheels; wheel 1, at the back, is left there" },
+  ["right3"] = { "2. Right: pass the second number twice, stop on it the 3rd", "wheel 1 stays where it is; wheels 3 and 2 come round, and 2 is left there" },
   ["left2"] = { "3. Left, passing the third number once; stop on it the second", "wheels 1 and 2 stay; wheel 3 is left on the third number" },
   ["open"] = { "4. Right, until the dial stops", "the cam's notch comes round under the fence" },
   ["opened"] = { "The fence fell into the gates: the bolt is drawn back", "every gate was under it, and the cam's notch caught it and pulled" },
@@ -13,12 +13,12 @@ return {
   ["warn-12"] = { "The second number is too close above the first", "wheel 2, setting it, will come round to wheel 1 and carry it off" },
   ["warn-23"] = { "The third number is too close below the second", "wheel 3, setting it, will come round to wheel 2 and carry it off" },
   ["warn-zone"] = { "The last number is in the forbidden zone (90 to 99)", "turning right, the cam will carry wheel 3 off before it can draw the bolt" },
-  ["s-intro"] = { "The safecracker's way: the lock is set to a combination we aren't told", "the wheels aren't quite alike, and the dial tells which one holds the fence up" },
-  ["s-graph1"] = { "1. Park all three wheels together on each number, and feel the contact points", "left to the number; right to the notch; then gently, each way, until the dial stops" },
-  ["s-fine1"] = { "Narrower at one number: find its two edges, a half number at a time", "a gate under the wheel that held the fence up: it drops a hair onto the next" },
-  ["s-graph2"] = { "2. Leave wheel 1 there; park wheels 2 and 3 together, number by number", "turning right, from just below wheel 1's number round to just above it" },
+  ["s-intro"] = { "The safecracker's way: a combination we aren't told", "the wheels aren't quite alike, and the dial tells which one holds the fence up" },
+  ["s-graph1"] = { "1. Park all three wheels on each number; feel the contacts", "left to the number; right to the notch; then gently, each way, until the dial stops" },
+  ["s-fine1"] = { "Narrower at one number: find its edges, half a number apart", "a gate under the wheel that held the fence up: it drops a hair onto the next" },
+  ["s-graph2"] = { "2. Wheel 1 left there; park wheels 2 and 3, number by number", "turning right, from just below wheel 1's number round to just above it" },
   ["s-fine2"] = { "Narrower again: find its two edges", "wheel 2's gate: the fence drops onto wheel 3, the smallest" },
-  ["s-last"] = { "3. The last wheel: try every second number, turning right to open", "a number one off still opens it" },
+  ["s-last"] = { "3. The last wheel: every second number, turning right", "a number one off still opens it" },
   ["s-opened"] = { "Open: the combination read off the lock, never told", "the wheels' small differences leaked it; locks since are made to leak less" },
   ["s-nodip"] = { "No narrowing to be felt", "the wheels too nearly alike: the safecracker gives up" },
 }

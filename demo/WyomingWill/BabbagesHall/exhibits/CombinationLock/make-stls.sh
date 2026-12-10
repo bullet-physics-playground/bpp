@@ -34,9 +34,10 @@ part slate-right.stl        -D 'PART="slate-right"'
 part slate-frame-left.stl   -D 'PART="slate-frame-left"'
 part slate-frame-right.stl  -D 'PART="slate-frame-right"'
 part slate-stand.stl        -D 'PART="slate-stand"'
+part slate-strut.stl        -D 'PART="slate-strut"'
 echo "The wheels' gates are cut for $COMBO."
 echo "Print: the three wheels, cam, dial (and dial-marks in a second colour), back-plate, base,"
-echo "  standard, keeper, bolt, lever x1 each; washer x3; guide x2; the slate's four halves; slate-stand x2."
+echo "  standard, keeper, bolt, lever x1 each; washer x3; guide x2; the slate's four halves; slate-stand x2; slate-strut x2."
 echo "Buy: 3 x 14 mm steel dowels x3, 3 x 10 mm x1; 4 mm steel rod 48 mm (the fence); 4 x 18 mm pin;"
 echo "  8 mm steel rod 40 mm (the spindle, a flat filed on one end); a small torsion spring; a thin wave"
 echo "  washer for a 12 mm post; an e-clip or collar."

@@ -743,8 +743,24 @@ the slide rule's) are empty when the probe looks, and their glyphs wait
 behind the slate, so the tool measures them there: to measure a row, show
 some glyphs in it for the run (a line after the slate is made), then take
 it out.
-Below it: the combination lock (12-21 / 9-15 / 19-24;
-some result glyphs measured where they wait unused), the bead sort
+The combination lock meets it too (42 / 26 / 28; its state 25; was 12-21
+/ 9-15 / 19-24; 2026-12-10): its slate 51 x 22 cm, was 34 x 15, leaning
+back 35 degrees and turned 14 toward the camera, which stands 1.2 times
+further back and aims a little higher (the slate and the lock, both, at
+that size, didn't fit the view); the dial's reading beside the
+combination, the lock's state above it, the gates on a row of their own
+under a line saying what they are; the long steps shortened. The probe
+(tools/text-sizes.py) now skips glyphs waiting out of sight (more than
+three tiles at one place) and decimal points (a dot, not a letter's
+height). **A trap found on the way:** the exhibits name their cached
+parts with a checksum of the parts file that reads one byte in seven, so
+an edit that keeps the file's length can be missed and the old part
+reused (the lock's slate, 470 to 510 mm wide). The lock's now reads every
+byte; the others (the bead sorts, the Differential, the Digi-Comp II, the
+Galton board, the domino adder, Lehmer's sieve, the linkages, Napier's
+bones, the planimeter) still read one in seven: change them, a patch of
+their own, or change a parts file's length when editing it.
+Below it: the bead sort
 (12-24 / 11 / 16; spaghetti 7-25 / 11-12 / 17) and the linkages (15-23 / 8-13 / 17-23). No backboard: the domino
 adder, the Differential, the Pascaline, the Galton and splitter boards,
 Lehmer's sieve and the Digi-Comp II (their readings are the machines').
@@ -756,8 +772,7 @@ mixed-case lines read a little smaller than capitals measured the same. And make
 `Cube(w, h, 0.0005, 0)`: at 0.01 thick its top edge, lit from above, showed
 from the hall's camera as faint dashes along the top of each row (William
 saw them on the suanpan; the planimeter, slide adder and suanpan are thin
-now, 2026-12-09, the slide rule and Napier's bones; the lock, the bead sort
-and the linkages are still 0.01, to change with their lettering). Next, by
+now, 2026-12-09, the slide rule, Napier's bones and the lock; the bead sort and the linkages are still 0.01, to change with their lettering). Next, by
 MACHINES.md's order or the covered bays: the
 tide predictor (west 9), or an integrator on the planimeter's wheel (the
 integraph, 20; Thomson's ball-and-disk, 21), William to choose.

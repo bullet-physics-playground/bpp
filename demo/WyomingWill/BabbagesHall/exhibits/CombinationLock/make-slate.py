@@ -53,26 +53,45 @@ for code, col in (("b", BLUE), ("y", GOLD), ("g", GREEN)):
         if name in ("blank", "under", "q"): continue
         tile(f"g{code}-{name}", 45 if name == "point" else 85, 110, [ch], [bold(88)], fill=col, shrink=False)
 
-# the labels at the rows' left
-for key, text in [("set", "SET TO"), ("try", "TRYING"), ("dial", "DIAL"), ("found", "FOUND"),
-                  ("low", "LOW"), ("high", "HIGH"), ("gap", "GAP")]:
-    tile(f"label-{key}", 560, 110, [text], [bold(64)], align="left")
-tile("label-gates", 1600, 110, ["the gates, from under the fence (numbers):"], [serif(58)], fill=DIM, align="left")
-for i in (1, 2, 3):
-    tile(f"label-wheel{i}", 260, 110, [f"wheel {i}"], [serif(54)], fill=DIM, align="left")
-tile("foot", 3200, 100, ["Turning left brings higher numbers to the index. Each wheel's gate is the notch with the red line."],
-     [serif(52)], fill=DIM)
+# the labels at the rows' left (sized to the hall's standard for lettering:
+# HANDOFF.md section 6, step 8; by their ink, so all read alike)
+def inked(make, text, ink, w):
+    n = 180
+    while n > 20:
+        f = make(n)
+        b = f.getbbox(text or "x")
+        if b[3] - b[1] <= ink and f.getlength(text) <= w: return f
+        n -= 2
+    return make(n)
 
+
+def label(name, w, text, make=bold, fill=CHALK, align="left"):
+    im = Image.new("RGB", (w, 200), SLATE)
+    d = ImageDraw.Draw(im)
+    f = inked(make, text, 112, w - 40)
+    if align == "left": d.text((20, 100), text, font=f, fill=fill, anchor="lm")
+    else: d.text((w / 2, 100), text, font=f, fill=fill, anchor="mm")
+    im.quantize(colors=8).save(f"{OUT}/{name}.png", optimize=True)
+
+
+for key, text in [("set", "SET TO"), ("try", "TRYING"), ("found", "FOUND")]:
+    label(f"label-{key}", 900, text)
+label("label-gates", 4000, "The gates, from under the fence, in numbers: wheels 1, 2 and 3", make=serif, fill=DIM)
+label("foot", 4000, "Turning left brings higher numbers to the index", make=serif, fill=DIM)
+for key, text in [("dial", "DIAL"), ("low", "LOW"), ("high", "HIGH"), ("gap", "GAP")]:
+    label(f"label-s{key}", 500, text)
+for i in (1, 2, 3):
+    label(f"label-w{i}", 200, str(i), make=serif, fill=DIM, align="center")
 # the safecracker's graph: its title, and its axis (0 to 100 across 2050 px)
-tile("label-graph", 2050, 80, ["the gap between the contact points, the wheels parked on each number"], [serif(46)], fill=DIM)
-im = Image.new("RGB", (2050, 70), SLATE)
+label("label-graph", 2760, "the gap between the contact points", make=serif, fill=DIM, align="center")
+im = Image.new("RGB", (2050, 90), SLATE)
 d = ImageDraw.Draw(im)
 d.line([(0, 6), (2049, 6)], fill=DIM, width=3)
 for n in range(0, 101, 5):
     x = min(2048, int(n / 100 * 2049))
     d.line([(x, 6), (x, 22 if n % 25 else 30)], fill=DIM, width=3)
     if n % 25 == 0:
-        d.text((min(max(x, 30), 2020), 50), str(n), font=serif(34), fill=DIM, anchor="mm")
+        d.text((min(max(x, 30), 2020), 62), str(n), font=serif(40), fill=DIM, anchor="mm")
 im.quantize(colors=8).save(f"{OUT}/axis.png", optimize=True)
 
 # the lock's state
@@ -82,9 +101,9 @@ tile("state-moving", 1100, 260, ["...", "the bolt is moving"], [bold(110), serif
 
 # the steps
 SAYS = [
-    ("left4", "1. Left, passing the first number three times; stop on it the fourth",
+    ("left4", "1. Left: pass the first number 3 times, stop on it the 4th",
      "the cam picks up all three wheels; wheel 1, at the back, is left there"),
-    ("right3", "2. Right, passing the second number twice; stop on it the third",
+    ("right3", "2. Right: pass the second number twice, stop on it the 3rd",
      "wheel 1 stays where it is; wheels 3 and 2 come round, and 2 is left there"),
     ("left2", "3. Left, passing the third number once; stop on it the second",
      "wheels 1 and 2 stay; wheel 3 is left on the third number"),
@@ -109,17 +128,17 @@ SAYS = [
     ("warn-zone", "The last number is in the forbidden zone (90 to 99)",
      "turning right, the cam will carry wheel 3 off before it can draw the bolt"),
     # the safecracker's way
-    ("s-intro", "The safecracker's way: the lock is set to a combination we aren't told",
+    ("s-intro", "The safecracker's way: a combination we aren't told",
      "the wheels aren't quite alike, and the dial tells which one holds the fence up"),
-    ("s-graph1", "1. Park all three wheels together on each number, and feel the contact points",
+    ("s-graph1", "1. Park all three wheels on each number; feel the contacts",
      "left to the number; right to the notch; then gently, each way, until the dial stops"),
-    ("s-fine1", "Narrower at one number: find its two edges, a half number at a time",
+    ("s-fine1", "Narrower at one number: find its edges, half a number apart",
      "a gate under the wheel that held the fence up: it drops a hair onto the next"),
-    ("s-graph2", "2. Leave wheel 1 there; park wheels 2 and 3 together, number by number",
+    ("s-graph2", "2. Wheel 1 left there; park wheels 2 and 3, number by number",
      "turning right, from just below wheel 1's number round to just above it"),
     ("s-fine2", "Narrower again: find its two edges",
      "wheel 2's gate: the fence drops onto wheel 3, the smallest"),
-    ("s-last", "3. The last wheel: try every second number, turning right to open",
+    ("s-last", "3. The last wheel: every second number, turning right",
      "a number one off still opens it"),
     ("s-opened", "Open: the combination read off the lock, never told",
      "the wheels' small differences leaked it; locks since are made to leak less"),

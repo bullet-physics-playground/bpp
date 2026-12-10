@@ -108,7 +108,7 @@ local function checksum(paths)
     local f = io.open(path, "rb")
     if f then
       local data = f:read("*a"); f:close()
-      for i = 1, #data, 7 do sum = (sum * 31 + data:byte(i)) % 2147483647 end
+      for i = 1, #data do sum = (sum * 31 + data:byte(i)) % 2147483647 end   -- (every byte: one in seven missed an edit that kept the length, 470 to 510)
       sum = (sum + #data) % 2147483647
     end
   end
@@ -477,19 +477,41 @@ end
 local SZ = OZ + (-60 + 6) * MM + 0.004        -- (its face: slate() in the parts file)
 local SX, SY = OX - 4.5, 14                   -- (its middle across; its board's foot above the table)
 local HIDE = btVector3(SX, 10, SZ - 3)
+-- (the slate leans back SD.tilt degrees about its face's foot and is
+-- turned SD.yaw toward where you stand: slateAt() in the parts file. A
+-- tile's x, y are across and up its face from the foot's middle)
+-- (SD: the slate's sizes, in one table: the main chunk is near Lua's 200 locals)
+local SD = { tilt = 35, yaw = 14,             -- (degrees: as the parts file's SLATE_TILT, SLATE_YAW)
+  hw = 25.5, h = 22.2,                        -- (half its width, its height: as SLATE_W, SLATE_H)
+  graphX = -6.0, graphW = 30.6,               -- (the safecracker's graph: its left end, its width)
+  k = 1.2 }                                   -- (the lettering, as the camera's distance: 1.2 times what it was)
+local SQ = btQuaternion(btVector3(0, 1, 0), math.rad(-SD.yaw)) * btQuaternion(btVector3(1, 0, 0), math.rad(-SD.tilt))
+local SL                                      -- (a point on the face, x across and y up from its foot's middle, dz out)
+do
+  local function turn(x, y, z)
+    local t, w = math.rad(SD.tilt), math.rad(SD.yaw)
+    -- (tilt about x by -t, then turn about y by -w: as SQ)
+    local y1, z1 = y * math.cos(-t) - z * math.sin(-t), y * math.sin(-t) + z * math.cos(-t)
+    local x2, z2 = x * math.cos(-w) + z1 * math.sin(-w), -x * math.sin(-w) + z1 * math.cos(-w)
+    return btVector3(x2, y1, z2)
+  end
+  local ex, ey, ez = turn(1, 0, 0), turn(0, 1, 0), turn(0, 0, 1)
+  local o = btVector3(SX, SY, SZ - 0.004)
+  SL = function(x, y, dz) return o + ex * x + ey * y + ez * (dz or 0.004) end
+end
 local function tile(w, h, x, y, name)
-  local c = Cube(w, h, 0.01, 0)
+  local c = Cube(w, h, 0.0005, 0)   -- (a sheet: a thicker tile's top edge, lit, showed as dashes along each row)
   c.collides = false
   c.tex = pic("slate/" .. name)
   v:add(c)
-  c.trans = btTransform(ident, btVector3(SX + x, SY + y, SZ))
+  c.trans = btTransform(SQ, SL(x, y))
   return c
 end
 local shown = {}
 local function show(t, name) if shown[t] ~= name then shown[t] = name; t.tex = pic("slate/" .. name) end end
 local GLYPH = { ["-"] = "dash", ["+"] = "plus", ["m"] = "minus", ["."] = "point", [" "] = "blank", ["_"] = "under", ["?"] = "q" }
 local NARROW = { ["."] = true }
-local GW, GN, GH = 0.85, 0.45, 1.1
+local GW, GN, GH = 2.15 * SD.k, 1.13 * SD.k, 2.78 * SD.k   -- (the glyphs' pictures are 85 x 110 px; the point 45)
 local function glyphRow(n, x0, y)
   local row = { x0 = x0, y = y, wide = {}, narrow = {} }
   for k = 1, n do
@@ -521,46 +543,57 @@ local function showGlyphs(row, text, col)
       local name = GLYPH[ch] or ch
       if cc == "" or cc == "c" or name == "blank" or name == "under" or name == "q" then cc = "" end
       show(use, "g" .. cc .. "-" .. name)
-      use.trans = btTransform(ident, btVector3(SX + x + width / 2, SY + row.y, SZ))
+      use.trans = btTransform(SQ, SL(x + width / 2, row.y))
       other.trans = btTransform(ident, HIDE)
-      x = x + width + 0.02
+      x = x + width + 0.04
     end
   end
 end
--- (the board: 34 cm across, 15 cm tall)
+-- (the board: 51 cm across, 22.2 cm up its face; sized to the hall's standard
+-- for lettering: HANDOFF.md section 6, step 8; tools/text-sizes.py)
 local slate = {}
-slate.setL = tile(5.6, 1.1, -13.8, 13.6, "label-set")
-slate.set = glyphRow(8, -10.8, 13.6)
-slate.state = tile(11, 2.6, 10.5, 12.8, "state-locked")
-if not SAFE then
-  slate.tryL = tile(5.6, 1.1, -13.8, 12.0, "label-try")
-  slate.try = glyphRow(8, -10.8, 12.0)
-  slate.say = tile(32, 3.0, 0, 8.9, "say-ready")
-  slate.dialL = tile(5.6, 1.1, -13.8, 5.6, "label-dial")
-  slate.dial = glyphRow(5, -10.8, 5.6)
-  slate.gatesL = tile(16, 1.1, 6.6, 5.6, "label-gates")
-  slate.gate = {}
-  for i = 1, 3 do
-    local x = -13.6 + (i - 1) * 10.4
-    tile(2.6, 1.1, x + 1.3, 3.4, "label-wheel" .. i)
-    slate.gate[i] = glyphRow(5, x + 2.9, 3.4)
+do
+  local k = SD.k
+  local LW, LH, SW = 8.3 * k, 1.85 * k, 4.6 * k   -- (a label's size; the short ones' width)
+  local L0 = -SD.hw + 0.4                     -- (the slate's left, less a margin)
+  local LX, GX = L0 + LW / 2, L0 + LW + 0.5   -- (the labels' middles, where the glyphs start)
+  local RX = 7.0                              -- (the right-hand column's left)
+  local D, H = 2.75 * k, SD.h                 -- (a row's height; the board's)
+  local Y1, Y2 = H - 0.3 - D / 2, H - 0.3 - 1.5 * D
+  local YS = Y2 - D / 2 - 0.2 - 1.875 * k     -- (the step: two lines)
+  local YA = YS - 1.875 * k - 0.2 - D / 2     -- (the rows under it)
+  local YB, YC = YA - D, YA - 2 * D
+  slate.setL = tile(LW, LH, LX, Y1, "label-set")
+  slate.set = glyphRow(8, GX, Y1)
+  slate.state = tile(13.1 * k, 3.1 * k, SD.hw - 0.4 - 6.55 * k, Y1, "state-locked")
+  slate.tryL = tile(LW, LH, LX, Y2, SAFE and "label-found" or "label-try")
+  slate.try = glyphRow(8, GX, Y2)
+  slate.dialL = tile(SW, LH, RX + SW / 2, Y2, "label-sdial")
+  slate.dial = glyphRow(5, RX + SW + 0.5, Y2)
+  slate.say = tile(40 * k, 3.75 * k, 0, YS, SAFE and "say-ready-safe" or "say-ready")
+  if not SAFE then
+    -- (each wheel's gate, from under the fence, in numbers: wheel 1, 2, 3;
+    -- and which way the numbers go)
+    tile(20 * LH, LH, L0 + 10 * LH, YA, "label-gates")
+    slate.gate = {}
+    for i = 1, 3 do
+      local x = L0 + (i - 1) * 16.6
+      tile(LH, LH, x + LH / 2, YB, "label-w" .. i)
+      slate.gate[i] = glyphRow(5, x + LH + 0.3, YB)
+    end
+    tile(20 * LH, LH, L0 + 10 * LH, YC, "foot")
+  else
+    -- (the safecracker's: the contact points down the left, a graph of the
+    -- gap on the right; the gates' places aren't shown: that would give it away)
+    for n, key in ipairs({ "low", "high", "gap" }) do
+      local y = YA - (n - 1) * D
+      tile(SW, LH, L0 + SW / 2, y, "label-s" .. key)
+      slate[key] = glyphRow(5, L0 + SW + 0.5, y)
+    end
+    tile(SD.graphW, LH, SD.graphX + SD.graphW / 2, YA, "label-graph")
+    tile(SD.graphW, 0.95 * k, SD.graphX + SD.graphW / 2, 0.4 + 0.475 * k, "axis")
+    SD.graphY0, SD.graphH = 0.4 + 1.1 * k, YA - LH / 2 - 0.3 - (0.4 + 1.1 * k)
   end
-  slate.foot = tile(32, 1.0, 0, 1.6, "foot")
-else
-  -- (the safecracker's: what's found, the dial and the contact points down
-  -- the left, a graph of the gap on the right; the gates' places aren't
-  -- shown: that would give it away)
-  slate.tryL = tile(5.6, 1.1, -13.8, 12.0, "label-found")
-  slate.try = glyphRow(8, -10.8, 12.0)
-  slate.say = tile(32, 2.4, 0, 9.3, "say-ready-safe")
-  slate.dialL = tile(5.6, 1.1, -13.8, 6.4, "label-dial")
-  slate.dial = glyphRow(5, -10.8, 6.4)
-  for k, key in ipairs({ "low", "high", "gap" }) do
-    tile(5.6, 1.1, -13.8, 6.4 - 1.4 * k, "label-" .. key)
-    slate[key] = glyphRow(5, -10.8, 6.4 - 1.4 * k)
-  end
-  tile(20.5, 0.8, 5.75, 7.15, "label-graph")
-  tile(20.5, 0.7, 5.75, 1.35, "axis")
 end
 local function comboText(c)
   local function f(x) return (x == math.floor(x)) and string.format("%02d", x) or string.format("%04.1f", x) end
@@ -878,19 +911,19 @@ local found = {}
 local msafe                                   -- (the model, kept turned as the dial is)
 local DIP = 0.08                              -- numbers: narrower than the median by this much is a dip (the leak is 0.16)
 local DOTS = {}                               -- (the graph's chalk dots)
-local GX0, GW, GY0, GH, GAP0, GAP1 = -4.5, 20.5, 1.9, 4.6, 2.7, 3.7
+local GX0, GW, GY0, GH, GAP0, GAP1 = SD.graphX, SD.graphW, SD.graphY0 or 0, SD.graphH or 1, 2.7, 3.7
 -- (every dot chalk; blue, as the dial's arc, if its reading is narrower:
 -- colour means one thing. The closer looks' dots are smaller, and the
 -- second graph lies lower on the slate, the fence resting on wheel 2)
 local CHALKDOT = "#ece8d6"
 local function dot(graph, x, gap)
   if not SAFE or not gap then return end
-  local c = Cube(graph % 2 == 1 and 0.32 or 0.26, graph % 2 == 1 and 0.32 or 0.26, 0.01, 0)
+  local c = Cube(graph % 2 == 1 and 0.5 or 0.4, graph % 2 == 1 and 0.5 or 0.4, 0.0005, 0)
   c.collides = false
   c.col = CHALKDOT
   v:add(c)
   local f = math.max(0, math.min(1, (gap - GAP0) / (GAP1 - GAP0)))
-  c.trans = btTransform(ident, btVector3(SX + GX0 + L.wrap(x) / L.N * GW, SY + GY0 + f * GH, SZ + 0.006 + 0.001 * graph))
+  c.trans = btTransform(SQ, SL(GX0 + L.wrap(x) / L.N * GW, GY0 + f * GH, 0.006 + 0.001 * graph))
   DOTS[#DOTS + 1] = c
 end
 local function clearDots()
@@ -1446,5 +1479,5 @@ if v.onHover then
   end)
 end
 
-common.setCamera(P(-120, 330, 340), P(-35, 75, -15))
+common.setCamera(P(-137, 391, 411), P(-35, 100, -15))   -- (1.2 times further back than it was, a little higher: the slate, to the hall's standard for lettering, needs the room)
 holdStart()

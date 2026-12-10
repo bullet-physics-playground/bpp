@@ -188,21 +188,31 @@ module rod() translate([-PIVOT_X, 0, ROD_Z0]) cylinder(d = ROD_D, h = ROD_Z1 - R
 // the slate (the script's, said so on its placard: it shows the working),
 // behind the lock, raised; and the operator's fingers on the knob
 // ---------------------------------------------------------------------
-SLATE_W = 340; SLATE_H = 150; SLATE_T = 6; SLATE_Z = -60; SLATE_Y0 = 140;   // (its board: y above the table)
+SLATE_W = 510; SLATE_H = 222; SLATE_T = 6; SLATE_Z = -60; SLATE_Y0 = 140;   // (its board: y above the table; 51 x 22.2 cm, the hall's standard for lettering)
 SLATE_X = -45;
-module slate() translate([SLATE_X, TABLE_Y, SLATE_Z]) {
-  translate([-SLATE_W / 2, SLATE_Y0, 0]) cube([SLATE_W, SLATE_H, SLATE_T]);
+// (it leans back SLATE_TILT degrees about its face's foot, and is turned
+// SLATE_YAW degrees toward where you stand, to the left: from there every
+// row of its lettering looks the same size. slateAt() is its face's foot,
+// the middle; in it x runs across, y up the face, z out of it)
+SLATE_TILT = 35; SLATE_YAW = 14;
+module slateTurned() translate([SLATE_X, TABLE_Y + SLATE_Y0, SLATE_Z + SLATE_T]) rotate([0, -SLATE_YAW, 0]) children();
+module slateAt() slateTurned() rotate([-SLATE_TILT, 0, 0]) children();
+module slateBoard() translate([-SLATE_W / 2, 0, -SLATE_T]) cube([SLATE_W, SLATE_H, SLATE_T]);
+module slateFrameFlat() difference() {
+  translate([-SLATE_W / 2 - 8, -8, -SLATE_T - 2]) cube([SLATE_W + 16, SLATE_H + 16, SLATE_T + 2]);
+  translate([-SLATE_W / 2, 0, -SLATE_T - 3]) cube([SLATE_W, SLATE_H, SLATE_T + 4]);
 }
-module slateFrame() translate([SLATE_X, TABLE_Y, SLATE_Z]) difference() {
-  translate([-SLATE_W / 2 - 8, SLATE_Y0 - 8, -2]) cube([SLATE_W + 16, SLATE_H + 16, SLATE_T + 2]);
-  translate([-SLATE_W / 2, SLATE_Y0, -3]) cube([SLATE_W, SLATE_H, SLATE_T + 4]);
-}
-module slatePost() {                   // one of its two posts, on its foot
+module slate() slateAt() slateBoard();
+module slateFrame() slateAt() slateFrameFlat();
+module slatePost() {                   // one of its two posts, on its foot (up to the board's foot)
   translate([-6, 0, -3]) cube([12, SLATE_Y0, 10]);
   translate([-20, 0, -20]) cube([40, 6, 44]);
 }
-module slateStand() translate([SLATE_X, TABLE_Y, SLATE_Z])
-  for (s = [-1, 1]) translate([s * (SLATE_W / 2 - 40), 0, 0]) slatePost();
+module slateStrut() translate([-6, -8, -SLATE_T - 12]) cube([12, 100, 10]);   // (behind the board, leaning with it: the board rests on it)
+module slateStand() for (s = [-1, 1]) {
+  slateTurned() translate([s * (SLATE_W / 2 - 40), -SLATE_Y0, -SLATE_T - 7]) slatePost();
+  slateAt() translate([s * (SLATE_W / 2 - 40), 0, 0]) slateStrut();
+}
 // a thumb and a finger pinching the knob, about the axis, at the dial's body's origin
 module fingers() for (s = [-1, 1]) rotate([0, 0, 90 + s * 62]) {
   translate([KNOB_R + 2.5, 0, KNOB_Z1 - CAM_MID - 5]) hull() {     // (the tip, on the knurl)
@@ -243,9 +253,10 @@ if (PART == "keeper") rotate([90, 0, 0]) translate([0, -TABLE_Y - BASE_T, 0]) ke
 if (PART == "bolt") translate([0, 0, -BOLT_Z0]) bolt();
 if (PART == "lever") translate([0, 0, -LEVER_Z0]) lever();
 module halfSlate(lo) intersection() { children(); translate([lo ? SLATE_X - 500 : SLATE_X, -500, -500]) cube([500, 1000, 1000]); }
-if (PART == "slate-left") translate([0, 0, -SLATE_Z]) halfSlate(true) slate();          // (flat)
-if (PART == "slate-right") translate([0, 0, -SLATE_Z]) halfSlate(false) slate();
-if (PART == "slate-frame-left") translate([0, 0, -SLATE_Z + 2]) halfSlate(true) slateFrame();
-if (PART == "slate-frame-right") translate([0, 0, -SLATE_Z + 2]) halfSlate(false) slateFrame();
+if (PART == "slate-left") halfSlate(true) translate([SLATE_X, 0, SLATE_T]) slateBoard();          // (flat)
+if (PART == "slate-right") halfSlate(false) translate([SLATE_X, 0, SLATE_T]) slateBoard();
+if (PART == "slate-frame-left") halfSlate(true) translate([SLATE_X, 0, SLATE_T + 2]) slateFrameFlat();
+if (PART == "slate-frame-right") halfSlate(false) translate([SLATE_X, 0, SLATE_T + 2]) slateFrameFlat();
 if (PART == "slate-stand") rotate([90, 0, 0]) slatePost();                               // (standing on its foot)
+if (PART == "slate-strut") translate([0, 0, SLATE_T + 12]) slateStrut();                  // (flat)
 if (PART == "assembly") assembly();
