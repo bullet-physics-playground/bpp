@@ -47,42 +47,28 @@ for k in range(10):
 tile("digit-blank", 100, 130, [""], [bold(104)])
 tile("digit-plus", 100, 130, ["+"], [bold(104)])
 tile("digit-minus", 100, 130, ["−"], [bold(104)])
-for name, text in [("register", "THE WINDOWS READ"), ("typed", "TYPED"),
+for name, text in [("register", "THE WINDOWS"), ("typed", "TYPED"),
                    ("adding", "ADDING"), ("subtracting", "SUBTRACTING")]:
-    tile(f"label-{name}", 1400, 75, [text], [bold(44)], align="left")
+    tile(f"label-{name}", 1200, 200, [text], [fit(bold, 130, text, 1150)], align="left")
 
-SAYS = {
-    "ready": ("Type a number; Return puts it on the adder",
-              "+ adds it, − subtracts it, C puts every band to 0"),
-    "zeroing": ("The bar lifts every band to 0",
-                "its tab is at the right; then it goes down again"),
-    "entering": ("Putting the first number on, by adding it",
-                 "the adder subtracts from what its windows read"),
-    "adding": ("Down from the digit to the bottom of the slot",
-               "the band goes down that many steps: its window shows that many more"),
-    "carry": ("The gap is red: up to the top, over the hook, one step down",
-              "up 10 − d steps shows d more, less ten; the step down carries the ten"),
-    "chain": ("The next column shows 9: the stylus won't go down",
-              "so add one there, from its 1 up to the top, and carry again"),
-    "full": ("No column to carry into: the adder is full",
-             "the sum has more figures than it has columns"),
-    "subtracting": ("Up from the digit on the left to the top of the slot",
-                    "the band goes up that many steps: its window shows that many fewer"),
-    "borrow": ("The gap isn't red: down to the bottom, along, one step up",
-               "down 10 − d steps shows d fewer, plus ten; the step up borrows the ten"),
-    "chain-borrow": ("The next column shows 0: the stylus won't go up",
-                     "so take one there, from its 1 down to the bottom, and borrow again"),
-    "negative": ("No column to borrow from: less than nothing",
-                 "the windows show 1000000 less the answer"),
-    "done": ("Done: the windows read the answer",
-             "each column carried (or borrowed) by the hook, by hand"),
-    "negative-done": ("Done, less than nothing: the windows show its complement",
-                      "1000000 less the answer, as an Addiator does"),
-    "wrong": ("The windows don't read the answer",
-              "see the console"),
+SAYS = {   # short, so the lettering can be big (HANDOFF.md section 6, step 8)
+    "ready": ("Type a number, then Return", "+ adds, − subtracts, C clears"),
+    "zeroing": ("The bar lifts every band to 0", "then it goes down again"),
+    "entering": ("Putting the first number on", "by adding it to nothing"),
+    "adding": ("Down to the bottom of the slot", "the window shows that many more"),
+    "carry": ("Red gap: up and over the hook", "one step down carries the ten"),
+    "chain": ("The next column shows 9", "add one there, and carry again"),
+    "full": ("No column to carry into", "the adder is full"),
+    "subtracting": ("Up to the top of the slot", "the window shows that many fewer"),
+    "borrow": ("No red: down, along, one up", "the step up borrows the ten"),
+    "chain-borrow": ("The next column shows 0", "take one there, and borrow again"),
+    "negative": ("Nothing left to borrow from", "the answer is less than nothing"),
+    "done": ("Done: the windows read it", "each carry by the hook, by hand"),
+    "negative-done": ("Done, less than nothing", "the windows show its complement"),
+    "wrong": ("Not the answer", "see the console"),
 }
 for k, (a, b) in SAYS.items():
-    tile(f"say-{k}", 2600, 340, [a, b], [fit(bold, 92, a, 2480), fit(italic, 72, b, 2480)], fill=[CHALK, DIM])
+    tile(f"say-{k}", 1600, 300, [a, b], [fit(bold, 128, a, 1540), fit(italic, 104, b, 1540)], fill=[CHALK, DIM])
 
 # the adder's own printing: 40 px a millimetre's... (10 px a mm)
 PX = 10                                  # pixels a millimetre

@@ -346,14 +346,15 @@ end
 -- ---------------------------------------------------------------------
 local slate = { a = {}, b = {} }
 local SLZ = SZ + 0.03
-slate.say = tile(16.6, 2.2, SX, 20.0, SLZ, "say-ready")
-slate.labelA = tile(14.0, 0.75, SX - 1.0, 17.9, SLZ, "label-register")
-slate.labelB = tile(14.0, 0.75, SX - 1.0, 13.4, SLZ, "label-typed")
+-- (sized to the hall's standard for lettering: HANDOFF.md section 6, step 8; tools/text-sizes.py)
+slate.say = tile(12.3, 2.3, SX, 23.4, SLZ, "say-ready")
+slate.labelA = tile(10.8, 1.8, SX - 3.1, 20.3, SLZ, "label-register")
+slate.labelB = tile(10.8, 1.8, SX - 3.1, 14.4, SLZ, "label-typed")
 for k = 1, G.NCOL do
-  slate.a[k] = tile(1.6, 2.1, SX + 5.0 - (k - 1) * 2.0, 15.9, SLZ, "digit-0")
-  slate.b[k] = tile(1.6, 2.1, SX + 5.0 - (k - 1) * 2.0, 11.4, SLZ, "digit-blank")
+  slate.a[k] = tile(1.6, 2.1, SX + 5.0 - (k - 1) * 2.0, 17.5, SLZ, "digit-0")
+  slate.b[k] = tile(1.6, 2.1, SX + 5.0 - (k - 1) * 2.0, 11.6, SLZ, "digit-blank")
 end
-slate.sign = tile(1.6, 2.1, SX - 7.0, 11.4, SLZ, "digit-blank")
+slate.sign = tile(1.6, 2.1, SX - 7.0, 11.6, SLZ, "digit-blank")
 local shown = {}
 local function show(t, picture) if shown[t] ~= picture then shown[t] = picture; t.tex = pic(picture) end end
 local S = { entry = {}, op = nil, num = nil, result = nil, green = false }

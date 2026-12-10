@@ -137,7 +137,7 @@ module foot(e) translate([e > 0 ? XR - 4 : XL, 0, 0]) difference() {
 }
 
 // the slate: a board in a frame on two legs, its face toward +z
-SLATE_W = 180; SLATE_H = 130; SLATE_T = 6; SLATE_Y = 90;
+SLATE_W = 180; SLATE_H = 165; SLATE_T = 6; SLATE_Y = 90;   // (165 high: the hall's standard for lettering)
 module slate() translate([-SLATE_W / 2, SLATE_Y, -SLATE_T]) cube([SLATE_W, SLATE_H, SLATE_T]);
 module slateFrame() {
   difference() {
