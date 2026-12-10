@@ -544,6 +544,7 @@ end
 -- ---------------------------------------------------------------------
 -- stepping; resting when idle
 -- ---------------------------------------------------------------------
+local close, closeView = false, nil     -- (M, the close-up, below: declared here, where postSim sees them)
 local REST_ON = os.getenv("PL_REST") ~= "0"
 local restFor, resting = 0, false
 local function moving()
@@ -610,9 +611,9 @@ if not hallPath then
 end
 -- M: close up on the wheel and its drum, following it (21 cm or more away, and a narrow view:
 -- nearer, in the hall, the near clipping plane cuts into the table)
-local close, camBack = false, nil
+local camBack = nil
 local FOV, CLOSE_FOV = math.pi / 4, 0.36
-local function closeView()
+function closeView()
   -- (from above and outside the wheel, across its arm: the rim, the drum and the pointer)
   local p = wheel.body:getCenterOfMassPosition()
   local o2, z2 = world(tracerArm.body, btVector3(0, 0, 0)), world(tracerArm.body, btVector3(0, 0, CS))

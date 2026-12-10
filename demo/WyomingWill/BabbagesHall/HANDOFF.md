@@ -608,6 +608,13 @@ there, in `release/`, or on the path; or set `BPP`.
   leaks turning into a light wheel** on it (0.05 turns round the square,
   frictionless); a `btGeneric6DofSpring2Constraint` free about the axle
   only leaks none.
+- **A local declared below a callback is a global inside it.** The
+  planimeter's `M` set the camera once and never followed (2026-12-09):
+  `postSim`, written above `local close`, read a global `close`, always
+  nil. Declare a callback's state above it (`local close, closeView =
+  false, nil`, then `function closeView() ... end` below assigns the
+  local), and test a following view by its picture over several seconds:
+  an arm swinging under a still camera looks like following.
 - **Measure a rolling part against how far it was carried**, not only
   against the answer: "carried across 5.00 cm, rolled 9.26" told at once
   that the planimeter's theorem was right and its wheel was not.
@@ -688,7 +695,9 @@ change to bpp** (`src/viewerworlds.cpp`: `setSolverInfo`'s
 14 cm² low). Printed: the pole, the arms, the knob, the wheel (STLs
 checked, one watertight solid each); the figures as true-size PDFs
 (`manual/sheet-*.pdf`); README has calibrating a printed wheel. Not yet
-seen by William. Next, by MACHINES.md's order or the covered bays: the
+seen by William. (Fixed the same evening: `M` didn't follow the wheel, in
+the hall or on its own; William saw it. Section 5 has why.) Next, by
+MACHINES.md's order or the covered bays: the
 tide predictor (west 9), or an integrator on the planimeter's wheel (the
 integraph, 20; Thomson's ball-and-disk, 21), William to choose.
 
