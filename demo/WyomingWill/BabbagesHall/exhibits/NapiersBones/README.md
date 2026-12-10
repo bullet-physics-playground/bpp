@@ -119,8 +119,8 @@ printer's bed; all are under 200 mm.
 | `board.stl` | 1 | Napier's board, 144 × 192 mm: a plate with a ledge along its bottom and a rim on its left; the index rod lies against the rim |
 | `foot.stl` | 2 | the feet the board lies on, tilted 20 degrees; a peg in each fits a hole under the board |
 | `tray.stl` | 1 | the tray, ten slots, 194 × 186 mm |
-| `slate-left.stl`, `slate-right.stl` | 1 each | the slate's board (34 × 15 cm) in halves; paint it with blackboard paint |
-| `slate-stand-left.stl`, `slate-stand-right.stl` | 1 each | its stand: a foot and two posts with slots the board stands in |
+| `slate-left.stl`, `slate-right.stl` | 1 each | the slate's board (50 × 20 cm) in halves; paint it with blackboard paint |
+| `slate-stand-left.stl`, `slate-stand-right.stl` | 1 each | its stand: a foot and two posts with slots the board leans back in, 25° |
 | `slate-frame-left.stl`, `slate-frame-right.stl` | 1 each | its frame |
 
 **The faces.** `napier-faces.pdf` and `genaille-faces.pdf` (two A4 pages

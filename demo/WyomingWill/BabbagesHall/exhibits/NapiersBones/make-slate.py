@@ -14,6 +14,24 @@ serif = lambda n: ImageFont.truetype(FONTS + "DejaVuSerif.ttf", n)
 bold = lambda n: ImageFont.truetype(FONTS + "DejaVuSerif-Bold.ttf", n)
 
 
+def fit(make, n, text, w):
+    # the largest size up to n at which the text fits w
+    while n > 20 and make(n).getlength(text) > w: n -= 2
+    return make(n)
+
+
+def inked(make, text, ink, w):
+    # the largest size at which the text's ink is at most ink px high and
+    # it fits w (so labels with and without descenders measure alike)
+    n = 180
+    while n > 20:
+        f = make(n)
+        b = f.getbbox(text or "x")
+        if b[3] - b[1] <= ink and f.getlength(text) <= w: return f
+        n -= 2
+    return make(n)
+
+
 def tile(name, w, h, lines, fonts, fill=CHALK, align="center"):
     im = Image.new("RGB", (w, h), SLATE)
     d = ImageDraw.Draw(im)
@@ -35,12 +53,13 @@ for name, ch in {"slash": "/", "blank": "", "point": "."}.items():
     tile(f"g-{name}", 45, 130, [ch], [bold(90)])
 
 # the labels at the rows' left
-LABELS = [("napier", "NAPIER'S BONES"), ("genaille", "GENAILLE'S RODS"), ("none", ""),
-          ("diagonals", "along the diagonals"), ("triangles", "the triangles lead to"),
-          ("gives", "so the row gives"), ("total", "added up")]
+LABELS = [("napier", "NAPIER"), ("genaille", "GENAILLE"), ("none", ""),     # (short, so they can be big)
+          ("diagonals", "the diagonals"), ("triangles", "the triangles"),
+          ("gives", "the row gives"), ("total", "added up")]
 LABELS += [(f"row{k}", f"row {k} reads") for k in range(1, 10)]
 for key, text in LABELS:
-    tile(f"label-{key}", 460, 80, [text], [bold(42) if text.isupper() else serif(42)], align="left",
+    # (sized to the hall's standard for lettering: HANDOFF.md section 6, step 8)
+    tile(f"label-{key}", 900, 200, [text], [inked(bold if text.isupper() else serif, text, 112, 860)], align="left",
          fill=CHALK if text.isupper() else DIM)
 
 SAYS = [

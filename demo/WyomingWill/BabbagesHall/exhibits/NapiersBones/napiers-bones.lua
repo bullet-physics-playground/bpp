@@ -339,19 +339,28 @@ end
 -- the slate: pictures swapped in (make-slate.py made them)
 -- ---------------------------------------------------------------------
 local HIDE = btVector3(0, 30, SZ - 3)
+-- (the slate leans back SLATE_TILT degrees about its face's bottom edge, 9 cm
+-- up: the parts file's slateLean(). A tile's y is its height as if the slate
+-- stood upright, so SP(x, y) puts it y - 9 cm up the leaning face)
+local SLATE_TILT, SLATE_Z = 25, 9.0
+local SQ = qa(1, 0, 0, -SLATE_TILT)
+local function SP(x, y)
+  local r, t = y - SLATE_Z, math.rad(SLATE_TILT)
+  return btVector3(x, SLATE_Z + r * math.cos(t) + 0.004 * math.sin(t), SZ - r * math.sin(t) + 0.004 * math.cos(t))
+end
 local function tile(w, h, x, y, name)
-  local c = Cube(w, h, 0.01, 0)
+  local c = Cube(w, h, 0.0005, 0)   -- (a sheet: a thicker tile's top edge, lit, showed as dashes along each row)
   c.collides = false
   c.tex = pic("slate/" .. name)
   v:add(c)
-  c.trans = btTransform(ident, btVector3(x, y, SZ + 0.004))
+  c.trans = btTransform(SQ, SP(x, y))
   return c
 end
 local shown = {}
 local function show(t, name) if shown[t] ~= name then shown[t] = name; t.tex = pic("slate/" .. name) end end
 local GLYPH = { x = "times", ["+"] = "plus", ["="] = "eq", ["/"] = "slash", [" "] = "blank", ["."] = "point" }
 local NARROW = { ["/"] = true, [" "] = true, ["."] = true }
-local GW, GN, GH = 0.85, 0.45, 1.3
+local GW, GN, GH = 2.18, 1.16, 3.35
 local function glyphRow(n, x0, y)
   local row = { x0 = x0, y = y, wide = {}, narrow = {} }
   for k = 1, n do
@@ -362,9 +371,15 @@ local function glyphRow(n, x0, y)
   end
   return row
 end
+local GXMAX = 24.6                     -- (the slate's right edge, less a margin)
 local function showGlyphs(row, text)
   text = text or ""
   local x = row.x0
+  -- (a row too long for the slate closes up, its glyphs' pictures overlapping
+  -- in their margins, down to three quarters of their spacing)
+  local long = 0
+  for k = 1, math.min(#text, #row.wide) do long = long + (NARROW[text:sub(k, k)] and GN or GW) + 0.05 end
+  local squeeze = math.max(0.75, math.min(1, (GXMAX - row.x0) / math.max(long, 1e-6)))
   for k = 1, #row.wide do
     local ch = text:sub(k, k)
     local w, n = row.wide[k], row.narrow[k]
@@ -374,25 +389,27 @@ local function showGlyphs(row, text)
       local use, other, width = w, n, GW
       if NARROW[ch] then use, other, width = n, w, GN end
       show(use, "g-" .. (GLYPH[ch] or ch))
-      use.trans = btTransform(ident, btVector3(x + width / 2, row.y, SZ + 0.004))
+      use.trans = btTransform(SQ, SP(x + squeeze * width / 2, row.y))
       other.trans = btTransform(ident, HIDE)
-      x = x + width + 0.03
+      x = x + squeeze * (width + 0.05)
     end
   end
 end
--- (the board: 34 cm across, from 9 to 24 cm up)
+-- (the board: 50 cm across, 20.2 cm up its leaning face from 9 cm up; sized to the hall's
+-- standard for lettering: HANDOFF.md section 6, step 8; tools/text-sizes.py)
 local slate = {}
-slate.op = tile(7.4, 1.3, -12.6, 22.8, "label-" .. WAY)
-slate.problem = glyphRow(16, -8.4, 22.8)
-slate.say = tile(32, 3.2, 0, 20.0, "say-ready-" .. WAY)
-slate.rowL = tile(7.4, 1.3, -12.6, 16.8, "label-none")
-slate.row = glyphRow(24, -8.4, 16.8)
-slate.diagL = tile(7.4, 1.3, -12.6, 14.7, "label-none")
-slate.diag = glyphRow(22, -8.4, 14.7)
-slate.givesL = tile(7.4, 1.3, -12.6, 12.6, "label-none")
-slate.gives = glyphRow(14, -8.4, 12.6)
-slate.totalL = tile(7.4, 1.3, -12.6, 10.5, "label-none")
-slate.total = glyphRow(14, -8.4, 10.5)
+local LX, GX, LW, LH = -19.8, -13.9, 10.26, 2.28  -- (the labels' middles and size, where the glyphs start)
+slate.op = tile(LW, LH, LX, 26.9, "label-" .. WAY)
+slate.problem = glyphRow(16, GX, 26.9)
+slate.say = tile(37, 3.7, 0, 23.35, "say-ready-" .. WAY)
+slate.rowL = tile(LW, LH, LX, 19.8, "label-none")
+slate.row = glyphRow(28, GX, 19.8)
+slate.diagL = tile(LW, LH, LX, 16.8, "label-none")
+slate.diag = glyphRow(22, GX, 16.8)
+slate.givesL = tile(LW, LH, LX, 13.8, "label-none")
+slate.gives = glyphRow(14, GX, 13.8)
+slate.totalL = tile(LW, LH, LX, 10.8, "label-none")
+slate.total = glyphRow(14, GX, 10.8)
 local function clearRows(keepTotal)
   for _, k in ipairs({ "row", "diag", "gives" }) do showGlyphs(slate[k], ""); show(slate[k .. "L"], "label-none") end
   if not keepTotal then showGlyphs(slate.total, ""); show(slate.totalL, "label-none") end
@@ -1071,5 +1088,5 @@ if v.onHover and objectKey then
   end)
 end
 
-common.setCamera(btVector3(-2, 33, 38), btVector3(-2, 9, -3))
+common.setCamera(btVector3(-2, 33, 38), btVector3(-2, 13.5, -3))   -- (looking a little higher than before: the slate is taller, for the hall's standard for lettering)
 holdStart()

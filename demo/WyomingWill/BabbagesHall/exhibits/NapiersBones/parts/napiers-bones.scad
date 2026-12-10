@@ -32,7 +32,7 @@ TW = 2; TF = 2; TD = 9;                       // its walls, floor, dividers' hei
 TL = RL + 6;
 TY = 10;              // its middle, on the table
 // the slate (as the slide rule's, raised above the board)
-SLATE_W = 340; SLATE_H = 150; SLATE_T = 8; SLATE_Z = 90;
+SLATE_W = 500; SLATE_H = 202; SLATE_T = 8; SLATE_Z = 90;   // (50 x 20.2 cm: the hall's standard for lettering)
 SLATE_Y = 150;
 
 module boardOnTable() translate([BOX, BOY, H0]) rotate([TILT, 0, 0]) children();
@@ -80,22 +80,34 @@ module finger() {
   translate([0, -5.2, 6]) rotate([-12, 0, 0]) scale([1, 0.35, 1]) cylinder(d = 10, h = 12, $fn = 20);
 }
 
-// the slate, raised on a stand above the board; its face toward -y at y = 0.
-// Printed apart: the board in two halves, the stand (a foot and two posts,
-// the board resting in slots in the posts) in two halves
-module slateBoard() translate([-SLATE_W / 2, 0, SLATE_Z]) cube([SLATE_W, SLATE_T, SLATE_H]);
+// the slate, raised on a stand above the board; its face toward -y at y = 0,
+// leaning back SLATE_TILT degrees about its face's bottom edge (so that from
+// where you stand every row of its lettering looks the same size: the hall's
+// standard for lettering). Printed apart: the board in two halves, the stand
+// (a foot and two posts, the board resting in tilted slots in the posts,
+// each with a back to lean on) in two halves
+SLATE_TILT = 25;
+module slateFlat() translate([-SLATE_W / 2, 0, 0]) cube([SLATE_W, SLATE_T, SLATE_H]);
+module slateLean() translate([0, 0, SLATE_Z]) rotate([-SLATE_TILT, 0, 0]) children();
+module slateBoard() slateLean() slateFlat();
 module slateStand() difference() {
   union() {
     translate([-SLATE_W / 2 + 20, -30, 0]) cube([SLATE_W - 40, 60 + SLATE_T, 6]);
-    for (s = [-1, 1]) translate([s * (SLATE_W / 2 - 40) - 8, -4, 0]) cube([16, SLATE_T + 8, SLATE_Z + 8]);
+    for (s = [-1, 1]) {
+      translate([s * (SLATE_W / 2 - 40) - 8, -4, 0]) cube([16, SLATE_T + 8, SLATE_Z + 4]);
+      // (the post's top, leaning with the board: the slot, a lip 8 mm high in front, a back 60 mm high behind)
+      slateLean() translate([s * (SLATE_W / 2 - 40) - 8, -4, -8]) cube([16, SLATE_T + 12, 16]);
+      slateLean() translate([s * (SLATE_W / 2 - 40) - 8, SLATE_T + 0.2, -8]) cube([16, 8, 68]);
+    }
   }
-  translate([-SLATE_W / 2 - 1, -0.2, SLATE_Z]) cube([SLATE_W + 2, SLATE_T + 0.4, 30]);   // (the slots, 8 mm deep: below the lowest row)
+  slateLean() translate([-SLATE_W / 2 - 1, -0.2, 0]) cube([SLATE_W + 2, SLATE_T + 0.4, 80]);   // (the slots: below the lowest row)
 }
 module slate() { slateBoard(); slateStand(); }
-module slateFrame() difference() {
-  translate([-SLATE_W / 2 - 8, -2, SLATE_Z - 8]) cube([SLATE_W + 16, SLATE_T + 2, SLATE_H + 16]);
-  translate([-SLATE_W / 2, -3, SLATE_Z]) cube([SLATE_W, SLATE_T + 4, SLATE_H]);
+module slateFrameFlat() difference() {
+  translate([-SLATE_W / 2 - 8, -2, -8]) cube([SLATE_W + 16, SLATE_T + 2, SLATE_H + 16]);
+  translate([-SLATE_W / 2, -3, 0]) cube([SLATE_W, SLATE_T + 4, SLATE_H]);
 }
+module slateFrame() slateLean() slateFrameFlat();
 
 // the whole, for pictures: four rods on the board, the rest in the tray
 module assembly() {
@@ -115,10 +127,10 @@ if (PART == "rod") rotate([90, 0, 0]) rod();                  // (standing on it
 if (PART == "board") board();
 if (PART == "foot") rotate([0, -90, 0]) foot(0);
 if (PART == "tray") tray();
-module halfS(s) intersection() { children(); translate([s < 0 ? -200 : 0, -100, -1]) cube([200, 200, 400]); }
-if (PART == "slate-left") rotate([-90, 0, 0]) halfS(-1) slateBoard();
-if (PART == "slate-right") rotate([-90, 0, 0]) halfS(1) slateBoard();
+module halfS(s) intersection() { children(); translate([s < 0 ? -300 : 0, -150, -1]) cube([300, 300, 400]); }
+if (PART == "slate-left") rotate([-90, 0, 0]) halfS(-1) translate([0, 0, SLATE_Z]) slateFlat();
+if (PART == "slate-right") rotate([-90, 0, 0]) halfS(1) translate([0, 0, SLATE_Z]) slateFlat();
 if (PART == "slate-stand-left") halfS(-1) slateStand();
 if (PART == "slate-stand-right") halfS(1) slateStand();
-if (PART == "slate-frame-left") rotate([-90, 0, 0]) halfS(-1) slateFrame();
-if (PART == "slate-frame-right") rotate([-90, 0, 0]) halfS(1) slateFrame();
+if (PART == "slate-frame-left") rotate([-90, 0, 0]) halfS(-1) translate([0, 0, SLATE_Z]) slateFrameFlat();
+if (PART == "slate-frame-right") rotate([-90, 0, 0]) halfS(1) translate([0, 0, SLATE_Z]) slateFrameFlat();

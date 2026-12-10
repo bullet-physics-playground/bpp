@@ -155,7 +155,7 @@ multiplies only.)
 
 ## 8. Napier's bones in the hall
 
-![The exhibit (a screenshot of the simulation): 425 × 6, the rods laid beside the index, the red strip on row 6, and the slate with the row's cells, the sums and the product.](manual/fig-exhibit.png)
+![The exhibit (a screenshot of the simulation): 425 × 6, the rods laid beside the index, the red strip on row 6, and the slate (leaning back, so its rows read alike) with the row's cells, the sums and the product.](manual/fig-exhibit.png)
 
 Napier's bones are the third machine on the walk, in the west bay 2. A
 hand takes each rod from the tray, turns it to the face it needs, lays it
