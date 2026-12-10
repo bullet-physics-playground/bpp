@@ -11,13 +11,14 @@
 --             led once round any of them, the wheel turns once.
 --   inside    the pole inside: a circle of 28 cm round it, and the zero
 --             circle. Both arms go once round the pole too, and the zero
---             circle's area, 2010.6 cm^2, is added to what the wheel reads;
+--             circle's area, 628.3 cm^2, is added to what the wheel reads;
 --             led round the zero circle itself, the wheel only slides.
 --
 -- KEYS
 --   1 - 4     the hand leads the tracer round that figure (inside: 1, 2)
 --   Return    round the last figure again          T  the tour
---   M         close up on the wheel (again: back)  H  the manual (MANUAL.pdf)
+--   M         close up on the wheel and the tracer point (again: back)
+--   H         the manual (MANUAL.pdf)
 --
 -- PHYSICS: the pole arm, the tracer arm with its carriage, and the wheel
 -- are bodies. The pole arm turns on a hinge in the pole; the tracer arm
@@ -213,7 +214,7 @@ for _, f in ipairs(FIGS) do
     local right = ({ square = 5, circle = 5.64, triangle = 7.6, trefoil = 7.2 })[f.name]
     f.tagTile = tile(6.0, 1.5, f.cx + right + 0.6 + 3.0, Y0 + 0.004, f.cz, "paper-area", QUP)
   else
-    local rr = f.radius + (f.name == "zero" and -1.6 or 1.6)
+    local rr = f.radius + 1.6
     f.tagTile = tile(f.name == "zero" and 14 or 7, 1.5, O.x, Y0 + 0.004, O.z + rr, "paper-" .. f.name, QUP)
   end
 end
@@ -276,13 +277,13 @@ end
 
 -- the tracer arm with its carriage: one body, its origin its centre of mass.
 -- (mm, in the arm's own frame from the elbow: the bar and its cup, 10.7 g
--- of PLA, about x = 100; the carriage, 3.1 g, about x = 40, y = -3, z = 15,
--- and its two M8 nuts, 10 g, on its bridge at x = 40, y = 9, z = 8:
--- together 13.1 g at x = 40, y = 6.2, z = 9.6. The printed volumes: README.md)
+-- of PLA, about x = 100; the carriage, 3.1 g, about x = 150, y = -3,
+-- z = 15, and its two M8 nuts, 10 g, on its bridge at x = 150, y = 9, z = 8:
+-- together 13.1 g at x = 150, y = 6.2, z = 9.6. The printed volumes: README.md)
 local M_BAR, M_CAR = 0.0107, 0.0131
 local M_ARM = M_BAR + M_CAR
 local CAR_Y, CAR_Z = 0.62, 0.96 * CS
-local COM = { x = (M_BAR * 10 + M_CAR * 4) / M_ARM, y = (M_CAR * CAR_Y) / M_ARM, z = (M_CAR * CAR_Z) / M_ARM }
+local COM = { x = (M_BAR * 10 + M_CAR * P.a) / M_ARM, y = (M_CAR * CAR_Y) / M_ARM, z = (M_CAR * CAR_Z) / M_ARM }
 local tracerArm, pT, pE
 do
   local ux, uz = (T0.x - E0.x) / P.L, (T0.z - E0.z) / P.L
@@ -291,7 +292,7 @@ do
   local ang = math.atan2(-uz, ux)
   local tr = btTransform(yaw(ux, uz), btVector3(c.x, c.y, c.z))
   -- (its inertia about its centre: the bar along it, the carriage beside it)
-  local Iyy = M_BAR * (P.L ^ 2 / 12 + (10 - COM.x) ^ 2) + M_CAR * ((4 - COM.x) ^ 2 + (CAR_Z - COM.z) ^ 2)
+  local Iyy = M_BAR * (P.L ^ 2 / 12 + (10 - COM.x) ^ 2) + M_CAR * ((P.a - COM.x) ^ 2 + (CAR_Z - COM.z) ^ 2)
   local Ixx = M_BAR * (0.8 ^ 2 / 12 + COM.z ^ 2 + COM.y ^ 2) + M_CAR * ((CAR_Z - COM.z) ^ 2 + (CAR_Y - COM.y) ^ 2) + 0.0005
   local b = btRigidBody(M_ARM, btDefaultMotionState(tr), btBoxShape(btVector3(P.L / 2, 0.25, 0.4)), btVector3(Ixx, Iyy, Iyy))
   local mir = CS < 0 and "mirror([0, 0, 1]) " or ""
@@ -609,18 +610,25 @@ if not hallPath then
   local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   for _, k in ipairs({ "H", "F1" }) do v:addShortcut(k, function() MANUAL.open(DIR, "the planimeter's manual") end) end
 end
--- M: close up on the wheel and its drum, following it (21 cm or more away, and a narrow view:
+-- M: close up on the wheel and its drum and the tracer point, following them (21 cm or more away, and a narrow view:
 -- nearer, in the hall, the near clipping plane cuts into the table)
 local camBack = nil
-local FOV, CLOSE_FOV = math.pi / 4, 0.36
+local FOV, CLOSE_FOV = math.pi / 4, 0.42
 function closeView()
-  -- (from above and outside the wheel, across its arm: the rim, the drum and the pointer)
-  local p = wheel.body:getCenterOfMassPosition()
+  -- (from above and outside the wheel, across its arm: the rim, the drum and the pointer, and
+  -- the tracer point 5 cm on, with the hand at its knob; aimed between the wheel and the tracer)
+  local w, t = wheel.body:getCenterOfMassPosition(), tracerAt()
+  local p = btVector3((w.x + t.x) / 2, w.y, (w.z + t.z) / 2)
   local o2, z2 = world(tracerArm.body, btVector3(0, 0, 0)), world(tracerArm.body, btVector3(0, 0, CS))
   local nx, nz = z2.x - o2.x, z2.z - o2.z
+  -- (from the carriage's side, the wheel open to view between the carriage's arms; when that
+  -- side is the back of the table, from nearly overhead, short of the slate. From the other
+  -- side the arm, the nuts and the hand hide the wheel and the tracer point)
+  local out, up = 15, 17
+  if nz < 0 then out, up = 5, 23 end
   local cam = v.cam
   cam:setUpVector(btVector3(0, 1, 0), true)
-  cam.pos = btVector3(p.x + nx * 15, p.y + 17, p.z + nz * 15)
+  cam.pos = btVector3(p.x + nx * out, p.y + up, p.z + nz * out)
   cam.look = btVector3(p.x, p.y + 0.2, p.z)
 end
 local function closeOff(putBack)
@@ -657,12 +665,12 @@ pcall(function()
     "AMSLER'S POLAR PLANIMETER (1854): the pole inside",
     "",
     "With the pole inside the figure, both arms go once round it as well, and the wheel",
-    "reads the area less the zero circle's, pi (R^2 + L^2 - 2 a L) = 2010.6 cm^2. Round the",
+    "reads the area less the zero circle's, pi (R^2 + L^2 - 2 a L) = 628.3 cm^2. Round the",
     "zero circle itself (red) the wheel only slides. 1: a circle of 28 cm; 2: the zero circle.",
   }
   for _, l in ipairs({ "",
-    "KEYS: 1-" .. #FIGS .. " trace that figure; Return the last again; M close up on the wheel; T the tour;",
-    "H the manual.",
+    "KEYS: 1-" .. #FIGS .. " trace that figure; Return the last again; M close up on the wheel and the",
+    "tracer point; T the tour; H the manual.",
     "In the hall, Tab: the pole outside, the pole inside.",
     "",
     "The arms and the wheel are bodies; the wheel turns on an axle along its arm, its rim on",

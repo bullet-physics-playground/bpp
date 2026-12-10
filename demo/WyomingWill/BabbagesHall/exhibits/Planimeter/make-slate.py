@@ -40,7 +40,7 @@ for c, name in [(str(k), str(k)) for k in range(10)] + [(".", "dot"), ("−", "m
     tile(f"ch-{name}-green", 100, 140, [c], [bold(110)], fill=GREEN)
 tile("ch-blank", 100, 140, [""], [bold(110)])
 for name, text in [("blank", ""), ("start", "THE WHEEL AT THE START, TURNS"), ("now", "THE WHEEL NOW, TURNS"),
-                   ("read", "100 cm² × THE TURNS BETWEEN"), ("read-inside", "100 cm² × THE TURNS, + 2010.6 cm²"),
+                   ("read", "100 cm² × THE TURNS BETWEEN"), ("read-inside", "100 cm² × THE TURNS, + 628.3 cm²"),
                    ("figure", "THE FIGURE'S AREA, WORKED OUT, cm²")]:
     tile(f"label-{name}", 1300, 80, [text], [fit(bold, 50, text, 1260)], align="left")
 
@@ -74,6 +74,6 @@ for way, says in SAYS.items():
 
 # the paper's labels, ink on paper, at 100 px a cm of the paper
 for name, text, w, h in [("area", "100 cm²", 600, 150), ("big", "2463.0 cm²", 700, 150),
-                         ("zero", "the zero circle, 2010.6 cm²", 1400, 150), ("pole", "the pole", 400, 100)]:
+                         ("zero", "the zero circle, 628.3 cm²", 1400, 150), ("pole", "the pole", 400, 100)]:
     tile(f"paper-{name}", w, h, [text], [italic(int(h * 0.62))], fill=RED if name == "zero" else INK, bg=PAPER)
 print(f"{len(os.listdir(OUT))} files in {OUT}")

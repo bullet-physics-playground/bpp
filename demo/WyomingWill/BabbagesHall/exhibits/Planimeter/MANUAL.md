@@ -43,8 +43,9 @@ one a turn of the wheel is 100 cm².
 - **The tracer arm**, L = 20 cm, sits on the ball by a cup at one end and
   swings freely about it. At its other end, the **tracer point**, T, with a
   knob to hold it by.
-- **The wheel**, on a carriage beside the tracer arm, a = 4 cm from the
-  elbow. Its axle is parallel to the arm, its rim on the paper. The rim is
+- **The wheel**, on a carriage beside the tracer arm, a = 15 cm from the
+  elbow, 5 cm short of the tracer point (Amsler's own sat near the elbow;
+  where it sits along the arm changes only the zero circle, section 3). Its axle is parallel to the arm, its rim on the paper. The rim is
   5 cm round. Beside the rim, on the same axle, the **drum**: 100
   divisions, read against a **pointer**; a red mark on the rim shows each
   whole turn.
@@ -89,18 +90,18 @@ axle: it only slides.
 
 ![The pole inside: the circle of 28 cm, the zero circle, and the wheel on it](manual/fig-zero.png)
 
-Its area is π (R² + L² − 2aL): here π (400 + 400 − 160) = 2010.6 cm²,
-its radius 25.30 cm. (On a real planimeter the maker states it for each
+Its area is π (R² + L² − 2aL): here π (400 + 400 − 600) = 200π =
+628.3 cm², its radius √200 = 14.14 cm. (On a real planimeter the maker states it for each
 setting of the tracer arm.)
 
 **A worked example.** The circle of radius 28 cm round the pole: the
-wheel goes from 0.000 to 4.524 turns. The area is 100 × 4.524 + 2010.6 =
+wheel goes from 0.000 to 18.347 turns. The area is 100 × 18.347 + 628.3 =
 2463.0 cm², and π × 28² = 2463.0. Round the zero circle itself the wheel
-stays where it was, and 0 + 2010.6 is its area.
+stays where it was, and 0 + 628.3 is its area.
 
-Inside the zero circle the wheel turns backwards: a circle of 20 cm round
-the pole (1256.6 cm²) would read −7.540 turns, and −754.0 + 2010.6 =
-1256.6.
+Inside the zero circle the wheel turns backwards: a circle of 10 cm round
+the pole (314.2 cm²) would read −3.142 turns, and −314.2 + 628.3 =
+314.2.
 
 ## 4. Why it gives the area
 
@@ -140,7 +141,7 @@ circle.
   the pole outside. If the arms have gone round the pole, add it.
 - **The arms nearly straight or folded.** The wheel then has little
   to go on; set the pole so that the elbow's angle stays between about 30
-  and 150 degrees (here 60 to 126).
+  and 150 degrees (here 41 to 126).
 - **A wheel that slips.** On glossy paper, or with a blunt rim, the wheel
   slides when it should roll and reads short. Use a matt paper, and keep
   the paper flat: a ridge lifts the wheel off.
@@ -161,15 +162,15 @@ tracer once round, and the slate shows the wheel again, 100 cm² times
 the turns between, and the figure's area worked out.
 
 **The pole inside.** Press 1 (the circle of 28 cm) or 2 (the zero
-circle). The slate's third line adds 2010.6 cm².
+circle). The slate's third line adds 628.3 cm².
 
-![Close up (`M`): the rim, the drum and its pointer, the red mark](manual/fig-close.png)
+![Close up (`M`): the rim, the drum and its pointer, and the tracer point with the hand on it](manual/fig-close.png)
 
 | Key | |
 |---|---|
 | `1`–`4` | trace that figure (inside: `1`, `2`) |
 | `Return` | the last figure again |
-| `M` | close up on the wheel, following it; again, back |
+| `M` | close up on the wheel and the tracer point, following them; again, back |
 | `T` | the tour: every figure in turn |
 | `H` | this manual |
 

@@ -101,7 +101,7 @@ mx, mz = (pole[0] + E[0]) / 2, (pole[1] + E[1]) / 2
 ax.text(*P(mx - 1.8, mz), "R = 20 cm", ha="right", rotation=0, **lab)
 mx, mz = (E[0] + T[0]) / 2, (E[1] + T[1]) / 2
 ax.text(*P(mx, mz - 1.6), "L = 20 cm", ha="center", **lab)
-ax.annotate("the wheel, a = 4 cm\nfrom the elbow", P(*W), P(W[0] + 3, W[1] + 6), fontsize=11,
+ax.annotate("the wheel, a = 15 cm\nfrom the elbow", P(*W), P(-13, -9), fontsize=11,
             arrowprops=dict(arrowstyle="-", color=INK, lw=0.8))
 ax.set_xlim(-28, 26); ax.set_ylim(-33, 33)
 ax.set_title("The planimeter from above: the pole outside the figures", fontsize=13)
@@ -115,7 +115,7 @@ E, T = (0.0, 0.0), (20.0, -3.0)
 L = math.hypot(T[0] - E[0], T[1] - E[1])
 u = ((T[0] - E[0]) / L, (T[1] - E[1]) / L); n = (-u[1], u[0])
 ax.plot(*zip(P(*E), P(*T)), color=ARM, lw=6, solid_capstyle="round")
-Wc = (E[0] + 7 * u[0], E[1] + 7 * u[1])
+Wc = (E[0] + 13 * u[0], E[1] + 13 * u[1])
 drawWheel(ax, Wc, u, n, 2.2)
 mv = (3.0, 3.2)                                      # the wheel's step
 along = mv[0] * u[0] + mv[1] * u[1]; across = mv[0] * n[0] + mv[1] * n[1]
@@ -173,9 +173,9 @@ arms(ax, pole, E, T)
 W, u, n = wheelAt(E, T)
 drawWheel(ax, W, u, n, 1.6)
 ax.text(*P(pole[0], pole[1] + 2.6), "the pole", ha="center", fontsize=11)
-ax.text(*P(0, -G["ZERO"] + 1.8), "the zero circle, radius 25.30 cm", ha="center", color=RED, fontsize=11)
+ax.text(*P(0, -G["ZERO"] + 1.8), "the zero circle, radius 14.14 cm", ha="center", color=RED, fontsize=11)
 ax.text(*P(0, -28 - 1.6), "a circle, radius 28 cm", ha="center", fontsize=11)
-ax.annotate("traced round the zero circle,\nthe wheel moves only along\nits axle: it slides, and\nreads nothing", P(*W), P(-22, -6), fontsize=10,
+ax.annotate("traced round the zero circle,\nthe wheel moves only along\nits axle: it slides, and\nreads nothing", P(*W), P(-29, 24), fontsize=10,
             arrowprops=dict(arrowstyle="-", color=INK, lw=0.8))
 ax.set_xlim(-31, 31); ax.set_ylim(-31, 31)
 ax.set_title("The pole inside: what the wheel reads, plus the zero circle's area", fontsize=12)

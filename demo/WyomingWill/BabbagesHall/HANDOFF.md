@@ -676,13 +676,14 @@ there, in `release/`, or on the path; or set `BPP`.
 **Done (2026-12-09): Amsler's planimeter** (MACHINES.md 19, east 6, in its
 covered bay, facing the Pascaline). `exhibits/Planimeter/`. A pole arm and
 a tracer arm, 20 cm each, on a pole (a weight with a needle) and a steel
-ball; a wheel and its drum on an axle along the tracer arm, 4 cm from the
-elbow, its rim 5 cm round: one turn, 100 cm². The hand (a body moved at
+ball; a wheel and its drum on an axle along the tracer arm, 15 cm from the
+elbow (5 cm short of the tracer point), its rim 5 cm round: one turn,
+100 cm². The hand (a body moved at
 the tracing speed, slowing at corners) leads the tracer round four figures
 of 100 cm² each (square, circle, triangle, trefoil: keys 1 to 4, each one
 turn); Tab: the pole inside, a circle of 28 cm and the zero circle
-(2010.6 cm² added; round the zero circle the wheel only slides). `M`: close
-up on the wheel, following it. The slate: the wheel at the start, now,
+(628.3 cm² added; round the zero circle the wheel only slides). `M`: close
+up on the wheel and the tracer point, following them. The slate: the wheel at the start, now,
 100 cm² times the turns between, the figure's area. The tours read within
 0.04 cm² (outside) and 0.12 (inside) of the path actually traced; every
 sweep passes (hand 2 to 8 cm/s, friction 0.2 to 1, 1200 to 4800 steps, 20
@@ -691,12 +692,17 @@ section 5): it rolls by friction on a plane, on a 6-DoF axle, with
 anisotropic friction and two fixed friction directions, which **needed a
 change to bpp** (`src/viewerworlds.cpp`: `setSolverInfo`'s
 `frictionDirections` and `slipFriction`; `tests/37-friction-directions.lua`):
-**bpp must be rebuilt**, or the exhibit says so and its tour fails (2 to
-14 cm² low). Printed: the pole, the arms, the knob, the wheel (STLs
+**bpp must be rebuilt**, or the exhibit says so and its tour fails (0.4 to
+5.5 cm² low). Printed: the pole, the arms, the knob, the wheel (STLs
 checked, one watertight solid each); the figures as true-size PDFs
 (`manual/sheet-*.pdf`); README has calibrating a printed wheel. Not yet
 seen by William. (Fixed the same evening: `M` didn't follow the wheel, in
-the hall or on its own; William saw it. Section 5 has why.) Next, by
+the hall or on its own; William saw it. Section 5 has why. Then, at his
+asking, the wheel moved from 4 cm to 15 cm from the elbow, so that `M`
+shows the wheel and the tracer point together: with the pole outside its
+place along the arm changes nothing; the zero circle is now 14.14 cm,
+628.3 cm². `M` looks from the carriage's side, from nearly overhead when
+that side faces the slate.) Next, by
 MACHINES.md's order or the covered bays: the
 tide predictor (west 9), or an integrator on the planimeter's wheel (the
 integraph, 20; Thomson's ball-and-disk, 21), William to choose.

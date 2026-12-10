@@ -12,16 +12,20 @@ handles worst, and it took a small change to bpp to get it right.
 sets the arms by the elbow's geometry at each point, and sums the wheel's
 steps across the arm. Amsler's reading, L s (plus π (R² + L² − 2aL) with
 the pole inside), agrees with the shoelace sum of the outline to 1 part
-in 10⁵ for all six figures, and to 0.9 parts in 10⁴ for 400 random
-polygons, 200 with the pole outside and 200 inside (taking ten times
-finer steps, 0.009: the difference is the steps', and falls as their
-square). Round the zero circle the roll is 0.0000 cm. The elbow's angle
-stays between 60 and 126 degrees on every figure: the arms never come
-near straight or folded.
+in 10⁵ for all six figures, and to 0.6 parts in 10⁴ for 400 random
+polygons, 200 with the pole outside and 200 inside (0.21 and 0.58; taking
+ten times finer steps, 0.002 and 0.006: the difference is the steps', and
+falls as their square). Round the zero circle the roll is 0.0000 cm. The
+elbow's angle stays between 41 and 126 degrees on every figure: the arms
+never come near straight or folded.
 
 The sizes: R = L = 20 cm, the wheel's rim 5 cm round (r = 0.7958 cm),
-4 cm from the elbow, so a turn is 100 cm² and the zero circle's radius is
-√(400 + 400 − 160) = 25.30 cm, its area 2010.62 cm².
+15 cm from the elbow, so a turn is 100 cm² and the zero circle's radius is
+√(400 + 400 − 600) = 14.14 cm, its area 200π = 628.32 cm². (The wheel
+was 4 cm from the elbow, as on Amsler's own, until William asked for the
+wheel and the tracer point in one close-up; with the pole outside its
+place along the arm changes nothing, and sections 2 to 5 were measured
+with it at 4 cm.)
 
 ## 2. Bullet's friction flings a light wheel round
 
@@ -119,8 +123,9 @@ difference (0.2 to 1.0, below).
 
 On a bpp without the change the exhibit says so and runs with Bullet's
 friction along the slip (`PL_FRICTION=slip` does the same, as a test): it
-reads 2.2 to 4.1 cm² low round the 100 cm² figures and 12 to 14 cm² low
-inside, and its tour fails.
+reads 0.4 to 2.3 cm² low round the 100 cm² figures and 1.5 to 5.5 cm² low
+inside, and its tour fails. (With the wheel 4 cm from the elbow it was 2.2
+to 4.1 and 12 to 14: near the tracer the wheel slides along its axle less.)
 
 ## 6. The exhibit's sweep
 
@@ -131,21 +136,22 @@ half a division of the drum).
 
 | Run | Outside | Inside |
 |---|---|---|
-| as built (hand 4 cm/s, μ 0.5, 2400 Hz, 40 passes) | −0.02, −0.03, −0.00, +0.00 | −0.12, −0.10 |
-| hand 2 cm/s | −0.06, −0.07, −0.01, +0.00 | −0.20, −0.21 |
-| hand 8 cm/s | +0.01, −0.01, +0.01, +0.01 | +0.10, +0.12 |
-| friction 0.2 | −0.02, −0.03, −0.00, +0.00 | −0.12, −0.10 |
-| friction 1.0 | −0.02, −0.03, −0.00, +0.00 | −0.12, −0.10 |
-| 1200 steps a second | −0.00, −0.00, +0.01, +0.00 | +0.09, +0.12 |
-| 4800 steps a second | −0.04, −0.07, −0.01, +0.00 | −0.20, −0.21 |
-| 20 passes | −0.02, −0.04, −0.00, +0.00 | −0.12, −0.10 |
-| 80 passes | −0.02, −0.03, −0.00, +0.00 | −0.11, −0.10 |
-| Bullet's friction along the slip | −4.11, −2.18, −2.79, −2.53 | −13.7, −12.5 |
+| as built (hand 4 cm/s, μ 0.5, 2400 Hz, 40 passes) | −0.03, −0.04, −0.01, −0.00 | −0.11, +0.07 |
+| hand 2 cm/s | −0.03, −0.05, −0.03, −0.01 | −0.23, −0.02 |
+| hand 8 cm/s | +0.01, −0.02, +0.01, +0.00 | +0.04, +0.21 |
+| friction 0.2 | −0.03, −0.04, −0.01, −0.00 | −0.11, +0.07 |
+| friction 1.0 | −0.03, −0.04, −0.01, −0.00 | −0.11, +0.07 |
+| 1200 steps a second | −0.02, −0.01, +0.01, +0.00 | +0.03, +0.21 |
+| 4800 steps a second | −0.01, −0.06, −0.02, −0.01 | −0.18, −0.02 |
+| 20 passes | −0.03, −0.03, −0.01, −0.00 | −0.11, +0.07 |
+| 80 passes | −0.03, −0.03, −0.01, −0.01 | −0.11, +0.07 |
+| Bullet's friction along the slip | −2.26, −0.48, −1.17, −0.36 | −5.52, −1.48 |
 
-What is left, up to 0.21 cm² in 2463 (a part in 10⁴), grows with the time
-a trace takes (slower, or more steps): a small drift, not the friction
-(it is the same at any coefficient). A printed one will do worse: its
-wheel, its pivots and its paper are not ideal (section 7).
+What is left, up to 0.23 cm² (in 2463, or 0.21 in the zero circle's
+628), changes with the time step and the tracing speed, either way, and
+not at all with the friction coefficient: the integration's, not the
+rim's grip. A printed one will do worse: its wheel, its pivots and its
+paper are not ideal (section 7).
 
 The hand follows the outline within 0.3 mm (at the start, where it sets
 off) and 0.003 mm along a curve. The tour reads the figures' areas from

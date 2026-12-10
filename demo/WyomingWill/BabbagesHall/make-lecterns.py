@@ -604,13 +604,13 @@ LABELS = {
         "too. The wheel then reads the area less a fixed amount: the area of "
         "the zero circle, the circle the tracer goes round without turning "
         "the wheel at all.\n"
-        "Press 1: round a circle of 28~cm, then add 2010.6~cm².",
+        "Press 1: round a circle of 28~cm, then add 628.3~cm².",
     ), (
         "ROUND THE ZERO CIRCLE",
         "The wheel only slides",
         "Its radius squared is the pole arm's squared, plus the tracer "
         "arm's, less twice the tracer arm times the wheel's distance from "
-        "the elbow: 400 + 400 − 160~cm².\n"
+        "the elbow: 400 + 400 − 600 = 200~cm².\n"
         "Press 2: the tracer goes round it, the arms sweep the whole circle, "
         "and the wheel only slides along its axle.",
     )],

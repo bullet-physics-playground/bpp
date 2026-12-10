@@ -10,8 +10,9 @@
 // are the figure's area (planimeter.lua, lib/planimeter.lua).
 //
 // Here: the pole arm 200 mm and the tracer arm 200 mm between centres, the
-// wheel's rim 50 mm round (15.915 mm across), 40 mm from the elbow: one
-// turn of the wheel is 200 x 50 = 10000 mm^2, 100 cm^2.
+// wheel's rim 50 mm round (15.915 mm across), 150 mm from the elbow (50
+// short of the tracer: where it is along the arm changes only the zero
+// circle): one turn of the wheel is 200 x 50 = 10000 mm^2, 100 cm^2.
 //
 // Millimetres. x along a part, y up from the table, z across (towards
 // you, for the board). planimeter.lua puts the pieces on the board.
@@ -28,7 +29,7 @@ H = Y0 + 15;                      // the tracer arm's line: the elbow's ball, th
 HP = H + 8;                       // the pole arm, above it
 R_ARM = 200; L_ARM = 200;         // pole arm, tracer arm, between centres
 WHEEL_R = 50 / (2 * PI);          // 7.958: 50 mm round
-WHEEL_A = 40;                     // the wheel's rim, from the elbow along the tracer arm
+WHEEL_A = 150;                    // the wheel's rim, from the elbow along the tracer arm
 WHEEL_W = 20;                     // and beside it
 AXLE_Y = Y0 + WHEEL_R;            // the wheel's axle, above the table
 BAR_W = 8; BAR_T = 5;

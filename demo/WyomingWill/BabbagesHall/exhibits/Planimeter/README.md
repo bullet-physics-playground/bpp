@@ -21,9 +21,11 @@ integrators in Kelvin's machines and the Differential Analyser further on.
 Two arms on a drawing board. The **pole arm**, 20 cm, turns about the
 **pole**, a weight with a needle in the paper. The **tracer arm**, 20 cm,
 is pivoted on a steel ball at the pole arm's other end, the **elbow**;
-its **tracer point** is led round the figure. On the tracer arm, 4 cm
+its **tracer point** is led round the figure. On the tracer arm, 15 cm
 from the elbow, a **wheel** runs on the paper on an axle parallel to the
-arm. Carried across the arm, its rim rolls; carried along it, the rim
+arm (5 cm short of the tracer point, so that the close-up shows both;
+Amsler's sat near the elbow, and where it sits along the arm changes
+only the zero circle). Carried across the arm, its rim rolls; carried along it, the rim
 slides without turning. Its rim is 5 cm round, so a turn is 5 cm of roll,
 and the area is the roll times the tracer arm: one turn is 100 cm². A
 drum on the wheel has 100 divisions, each 1 cm².
@@ -43,15 +45,16 @@ the slate shows the wheel again, and 100 cm² times the turns between.
 Each figure takes one turn.
 
 **The pole inside.** The pole at the middle of the paper, a circle of
-28 cm round it and the zero circle (red, 25.30 cm). With the pole inside
+28 cm round it and the zero circle (red, 14.14 cm). With the pole inside
 the figure, both arms go once round the pole too, and the wheel reads
-the area less the zero circle's: π (R² + L² − 2aL) = 2010.6 cm² is
+the area less the zero circle's: π (R² + L² − 2aL) = 628.3 cm² is
 added (`MANUAL.md` section 3). Round the zero circle itself the wheel
-only slides. 1: the circle of 28 cm (4.52 turns, + 2010.6 = 2463.0 cm²);
+only slides. 1: the circle of 28 cm (18.35 turns, + 628.3 = 2463.0 cm²);
 2: the zero circle (no turns).
 
 Keys: `1` to `4` (inside: `1`, `2`) trace that figure; `Return` the last
-again; `M` close up on the wheel, following it (again: back); `T` the
+again; `M` close up on the wheel and the tracer point, following them
+(again: back); `T` the
 tour; `H` the manual. Sliders: **hand**, how fast the hand leads the
 tracer (cm a second, 1 to 8, 4 to start), and **speed**, simulated
 seconds per real second.
@@ -96,7 +99,7 @@ the drum, 0.5 cm². Measured: within 0.04 cm² outside, 0.12 cm² inside
 |---|---|---|
 | `pole.stl` | 1 | 32 mm across, 12 high; a dish on top for 100 g of steel shot; holes for a needle (its point) and a 3 mm pin (the pole arm turns on it) |
 | `pole-arm.stl` | 1 | 200 mm between centres, 10 g; a 3.3 mm hole at the pole end; at the elbow end a hole for the ball's pin |
-| `tracer-arm.stl` | 1 | 200 mm from the cup to the tracer, 14 g with its carriage; the carriage beside it, 40 mm from the elbow: a bridge (the nuts sit on it), two arms over the wheel's ends, two cheeks with holes for the centres, and the drum's pointer |
+| `tracer-arm.stl` | 1 | 200 mm from the cup to the tracer, 14 g with its carriage; the carriage beside it, 150 mm from the elbow: a bridge (the nuts sit on it), two arms over the wheel's ends, two cheeks with holes for the centres, and the drum's pointer |
 | `knob.stl` | 1 | glued in the hole over the tracer point |
 | `wheel.stl` | 1 | the rim (15.92 mm across, 50 mm round, knurled) and the drum (100 divisions) in one, 1.7 g; print at 0.1 mm layers |
 

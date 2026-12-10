@@ -32,12 +32,12 @@ local P = {}
 P.R = 20.0                         -- the pole arm, pole to elbow
 P.L = 20.0                         -- the tracer arm, elbow to tracer point: 1 cm of roll is 20 cm^2
 P.r = 5 / (2 * math.pi)            -- the wheel's rim: 5 cm round, 0.795775 cm
-P.a = 4.0                          -- the wheel's rim, from the elbow towards the tracer, along the arm
+P.a = 15.0                         -- the wheel's rim, from the elbow towards the tracer, along the arm (5 cm short of the tracer)
 P.w = 2.0                          -- and beside the arm (on the side away from the pole: it changes nothing read)
 P.TURN = P.L * 2 * math.pi * P.r   -- one turn of the wheel: 100 cm^2
 P.ZERO2 = P.R ^ 2 + P.L ^ 2 - 2 * P.a * P.L
-P.ZERO = math.sqrt(P.ZERO2)        -- the zero circle's radius, 25.30 cm
-P.C = math.pi * P.ZERO2            -- its area, added when the pole is inside: 2010.62 cm^2
+P.ZERO = math.sqrt(P.ZERO2)        -- the zero circle's radius, sqrt(200) = 14.14 cm
+P.C = math.pi * P.ZERO2            -- its area, added when the pole is inside: 200 pi = 628.32 cm^2
 
 -- ---------------------------------------------------------------------
 -- the arms, for a tracer at T: the elbow E on the side "side" (+1: the
