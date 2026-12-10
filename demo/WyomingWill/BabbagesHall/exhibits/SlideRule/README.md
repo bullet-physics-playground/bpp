@@ -124,7 +124,7 @@ turned to lie on the printer's bed (OpenSCAD); all are under 200 mm.
 | `slide-splice.stl` | 1 | 40 × 10 × 1.4 mm: in the recess behind the slide, across its joint |
 | `cursor.stl` | 1 | the cursor's frame, 30 × 51 mm: printed face down |
 | `foot.stl` | 2 | the feet the rule lies on, tilted 25 degrees toward you; a peg in each fits a hole in the stock's back |
-| `slate-left.stl`, `slate-right.stl`, `slate-frame-left.stl`, `slate-frame-right.stl` | 1 each | the slate (34 × 12 cm) and its frame, in halves; paint the face with blackboard paint |
+| `slate-left.stl`, `slate-right.stl`, `slate-frame-left.stl`, `slate-frame-right.stl` | 1 each | the slate (34 × 14.5 cm) and its frame, in halves; paint the face with blackboard paint |
 
 Buy: a piece of 2 mm clear acrylic, 25.8 × 46.2 mm, for the cursor's
 window. Scribe the hairline across its middle with a sharp point against a

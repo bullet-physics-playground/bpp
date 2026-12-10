@@ -733,22 +733,23 @@ of what is happening).** The planimeter meets it (43 / 29 / 29; inside
 42 / 28 / 29), and the slide adder (42-44 / 30-31 / 30; its slate taller,
 165 mm, its labels and lines of what is happening shorter, 2026-12-09),
 and the suanpan (41-46 / 29-32 / rule 30, place 28; its labels ABACUS,
-ADDING, TAKING AWAY, MULTIPLYING beside their digits, 2026-12-09).
-Below it: the slide rule's labels (results 26 / 16-22 / 35),
-Napier's bones (20 / 13-16 / 26), the combination lock (12-21 / 9-15 / 19-24;
+ADDING, TAKING AWAY, MULTIPLYING beside their digits, 2026-12-09),
+and the slide rule (42 / 26-32 / 30; its slate 14.5 cm high, was 12, the
+estimate on a row of its own, 2026-12-09).
+Below it: Napier's bones (20 / 13-16 / 26), the combination lock (12-21 / 9-15 / 19-24;
 some result glyphs measured where they wait unused), the bead sort
 (12-24 / 11 / 16; spaghetti 7-25 / 11-12 / 17) and the linkages (15-23 / 8-13 / 17-23). No backboard: the domino
 adder, the Differential, the Pascaline, the Galton and splitter boards,
 Lehmer's sieve and the Digi-Comp II (their readings are the machines').
 Next: the others in an order William chooses, one
-patch each, as the planimeter's, the slide adder's and the suanpan's (its camera, if need
+patch each, as the planimeter's and the others' (its camera, if need
 be). A note for the lines of what is happening: the tool measures a line
 from the top of its tallest letter to the foot of its lowest (y, p, g), so
 mixed-case lines read a little smaller than capitals measured the same. And make each picture tile a sheet,
 `Cube(w, h, 0.0005, 0)`: at 0.01 thick its top edge, lit from above, showed
 from the hall's camera as faint dashes along the top of each row (William
 saw them on the suanpan; the planimeter, slide adder and suanpan are thin
-now, 2026-12-09; the slide rule, Napier's bones, the lock, the bead sort
+now, 2026-12-09, and the slide rule; Napier's bones, the lock, the bead sort
 and the linkages are still 0.01, to change with their lettering). Next, by
 MACHINES.md's order or the covered bays: the
 tide predictor (west 9), or an integrator on the planimeter's wheel (the

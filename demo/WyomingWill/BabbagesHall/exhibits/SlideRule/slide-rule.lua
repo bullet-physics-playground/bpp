@@ -273,7 +273,7 @@ follow()
 -- ---------------------------------------------------------------------
 local HIDE = btVector3(0, 10, SZ - 3)          -- (behind the slate: a glyph not in use)
 local function tile(w, h, x, y, name)
-  local c = Cube(w, h, 0.01, 0)
+  local c = Cube(w, h, 0.0005, 0)   -- (a sheet: a thicker tile's top edge, lit, showed as dashes along each row)
   c.collides = false
   c.tex = pic("slate/" .. name)
   v:add(c)
@@ -287,7 +287,7 @@ local function show(t, name) if shown[t] ~= name then shown[t] = name; t.tex = p
 local GLYPH = { ["."] = "point", x = "times", d = "div", ["="] = "eq", ["~"] = "approx", q = "sq", c = "cube",
                 r = "root", s = "slash", l = "log", ["-"] = "minus" }
 local NARROW = { ["."] = true, q = true, c = true }
-local GW, GN, GH = 1.0, 0.6, 1.3
+local GW, GN, GH = 1.62, 0.97, 2.1
 local function glyphRow(n, x0, y)
   local row = { x0 = x0, y = y, wide = {}, narrow = {} }
   for k = 1, n do
@@ -316,17 +316,19 @@ local function showGlyphs(row, text)
     end
   end
 end
--- (the slate's board: 34 cm across, from 2 to 14 cm up)
+-- (the slate's board: 34 cm across, from 2 to 16.5 cm up; sized to the
+-- hall's standard for lettering: HANDOFF.md section 6, step 8; tools/text-sizes.py)
 local slate = {}
-slate.op = tile(7.4, 1.3, -12.6, 12.6, "label-" .. (WAY == "multiply" and "multiply" or "square"))
-slate.problem = glyphRow(12, -8.4, 12.6)
-slate.say = tile(32, 3.2, 0, 9.8, "say-ready-" .. WAY)
-slate.readsL = tile(7.4, 1.3, -12.6, 6.5, "label-reads")
-slate.reads = glyphRow(8, -8.4, 6.5)
-slate.aboutL = tile(3.2, 1.3, 2.0, 6.5, "label-about-none")
-slate.about = glyphRow(12, 3.9, 6.5)
-slate.answerL = tile(7.4, 1.3, -12.6, 4.0, "label-answer")
-slate.answer = glyphRow(10, -8.4, 4.0)
+local LX, GX = -12.6, -7.6           -- (the labels' middles, and where the glyphs start)
+slate.op = tile(7.5, 1.5, LX, 15.2, "label-" .. (WAY == "multiply" and "multiply" or "square"))
+slate.problem = glyphRow(12, GX, 15.2)
+slate.say = tile(26.0, 2.6, 0, 12.7, "say-ready-" .. WAY)
+slate.readsL = tile(7.5, 1.5, LX, 10.1, "label-reads")
+slate.reads = glyphRow(8, GX, 10.1)
+slate.aboutL = tile(7.5, 1.5, LX, 7.6, "label-about-none")
+slate.about = glyphRow(12, GX, 7.6)
+slate.answerL = tile(7.5, 1.5, LX, 5.1, "label-answer")
+slate.answer = glyphRow(10, GX, 5.1)
 local function clearResult()
   showGlyphs(slate.reads, ""); showGlyphs(slate.about, ""); showGlyphs(slate.answer, "")
   show(slate.aboutL, "label-about-none")

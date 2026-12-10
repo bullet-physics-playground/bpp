@@ -206,7 +206,7 @@ demanding place on the rule.
 
 ## 11. The slide rule in the hall
 
-![The exhibit (a screenshot of the simulation): the finger has just read 2 × 3; the slate shows what the rule reads, the estimate, and the answer.](manual/fig-exhibit.png)
+![The exhibit (a screenshot of the simulation): the finger has just read 1.5 × 4.5; the slate shows what the rule reads, the estimate, and the answer.](manual/fig-exhibit.png)
 
 The slide rule stands in the hall's east bay 1, facing the suanpan. A
 finger works it; a slate behind it shows the problem, each step, what the

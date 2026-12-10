@@ -16,6 +16,12 @@ serif = lambda n: ImageFont.truetype(FONTS + "DejaVuSerif.ttf", n)
 bold = lambda n: ImageFont.truetype(FONTS + "DejaVuSerif-Bold.ttf", n)
 
 
+def fit(make, n, text, w):
+    # the largest size up to n at which the text fits w
+    while n > 20 and make(n).getlength(text) > w: n -= 2
+    return make(n)
+
+
 def tile(name, w, h, lines, fonts, fill=CHALK, align="center"):
     im = Image.new("RGB", (w, h), SLATE)
     d = ImageDraw.Draw(im)
@@ -48,11 +54,12 @@ for key, text in [("multiply", "MULTIPLYING"), ("divide", "DIVIDING"), ("table",
                   ("square", "SQUARING"), ("root", "SQUARE ROOT"), ("cube", "CUBING"),
                   ("recip", "RECIPROCAL"), ("log", "LOGARITHM"), ("none", ""),
                   ("reads", "the rule reads"), ("answer", "so the answer is")]:
-    tile(f"label-{key}", 460, 80, [text], [bold(44) if text.isupper() else serif(44)], align="left",
+    # (sized to the hall's standard for lettering: HANDOFF.md section 6, step 8)
+    tile(f"label-{key}", 1000, 200, [text], [fit(bold, 130, text, 950) if text.isupper() else fit(serif, 124, text, 950)], align="left",
          fill=CHALK if text.isupper() else DIM)
 
-tile("label-about", 200, 80, ["about"], [serif(44)], align="left", fill=DIM)
-tile("label-about-none", 200, 80, [""], [serif(44)])
+tile("label-about", 1000, 200, ["about"], [serif(124)], align="left", fill=DIM)
+tile("label-about-none", 1000, 200, [""], [serif(124)])
 
 # the steps of working the rule
 SAYS = [
