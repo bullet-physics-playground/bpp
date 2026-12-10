@@ -459,7 +459,7 @@ end
 -- ---------------------------------------------------------------------
 local QUP = qa(1, 0, 0, -90)            -- (a tile lying face up, its top away from you)
 local function tile(w, h, x, y, z, picture, q)
-  local c = Cube(w, h, 0.01, 0)
+  local c = Cube(w, h, 0.0005, 0)   -- (a sheet: a thicker tile's top edge, lit, showed as dashes along each row)
   c.collides = false
   c.tex = pic(picture)
   v:add(c)
@@ -474,7 +474,7 @@ elseif WAY == "kempe" then
 elseif WAY == "line" then
   -- (a ruled line where the pen should go, and its label)
   tile(0.08, 26, G.OX + G.K2 / (2 * G.C), BOARD_Y, 0, "rule", QUP)
-  tile(5.0, 0.9, G.OX + G.K2 / (2 * G.C) + 3.2, BOARD_Y, 12.6, "label-the-line", QUP)
+  tile(5.0, 0.9, G.OX + G.K2 / (2 * G.C) + 3.2, BOARD_Y, 12.6, "paper-the-line", QUP)
 else
   tile(14.8, 1.6, G.MOX + 14.0, BOARD_Y, 12.0, "scale-a", QUP)
   tile(1.6, 8.6, G.MOX + G.MD - 1.6, BOARD_Y, 0, "scale-b", QUP)
@@ -498,12 +498,30 @@ end
 -- the hand is doing
 -- ---------------------------------------------------------------------
 local slate = { rows = {} }
-local SLZ = SZ + 0.03
-slate.say = tile(20.6, 2.0, SX, 17.4, SLZ, "say-" .. WAY .. "-ready")
-local ROWY = { 14.9, 12.1, 9.3 }
+-- (the slate leans back 30 degrees about its face's foot, 3 cm up: the
+-- parts file's slateLean(). A tile's r is how far up the face. Sized to
+-- the hall's standard for lettering, HANDOFF.md section 6, step 8;
+-- tools/text-sizes.py: K for each way's camera, the multiplier's further)
+local SQ, SL
+do
+  local t = math.rad(30)
+  SQ = qa(1, 0, 0, -30)
+  SL = function(x, r) return btVector3(SX + x, 3 + r * math.cos(t) + 0.01 * math.sin(t), SZ - r * math.sin(t) + 0.01 * math.cos(t)) end
+end
+local K = ({ inverter = 1.3, line = 1.3, kempe = 1.19, multiply = 1.27 })[WAY]
+local function sTile(w, h, x, r, picture) return tile(w, h, 0, 0, 0, picture, SQ), SL(x, r) end
+local function place(c, p) c.trans = btTransform(SQ, p); return c end
+local SH = 18.5                                -- (the slate's height up its face)
+local sayH = 2.8 * K
+slate.say = place(sTile(8 * sayH, sayH, 0, SH - 0.3 - sayH / 2, "say-" .. WAY .. "-ready"))
+local CH = 2.9 * K * (({ kempe = 1.1, multiply = 1.07 })[WAY] or 1)   -- (a character's tile's height: more for the cameras that see the slate's rows less alike)
+local LH = 2.1 * K                             -- (a label's)
+local CW = CH * 100 / 140
+local D = 3.6 * K                              -- (a row's height)
 for r = 1, 3 do
-  slate.rows[r] = { label = tile(12.0, 0.8, SX - 3.6, ROWY[r], SLZ, "label-blank"), d = {} }
-  for k = 1, 7 do slate.rows[r].d[k] = tile(1.0, 1.4, SX + 3.2 + (k - 1) * 1.1, ROWY[r], SLZ, "ch-blank") end
+  local y = SH - 0.3 - sayH - 0.2 - D * (r - 0.5)
+  slate.rows[r] = { label = place(sTile(7.5 * LH, LH, -20.6 + 3.75 * LH, y, "label-blank")), d = {} }
+  for k = 1, 7 do slate.rows[r].d[k] = place(sTile(CW, CH, 20.6 - (7.5 - k) * (CW + 0.1), y, "ch-blank")) end
 end
 local shown = {}
 local function show(t, picture) if shown[t] ~= picture then shown[t] = picture; t.tex = pic(picture) end end
@@ -960,13 +978,16 @@ if v.onHover then
   v:onHover(function(N, obj) local k = objectKey and objectKey(obj); return k and KEY[k] end)
 end
 
+-- (each aimed a little higher than it was, and the inverter's, the
+-- line's and Kempe's 1.3 times further back, the multiplier's 1.08: the slate, to the hall's
+-- standard for lettering, needs the room)
 if WAY == "kempe" then
-  common.setCamera(btVector3(-1, 34, 26), btVector3(-1, 3, -3))
+  common.setCamera(btVector3(-1, 48.3, 34.7), btVector3(-1, 8, -3))
 elseif WAY == "multiply" then
   -- (higher, to see the whole board: the a scale at its front, the
   -- product's at its right edge)
-  common.setCamera(btVector3(-1, 42, 33), btVector3(-1, 3, -4))
+  common.setCamera(btVector3(-1, 50.1, 36), btVector3(-1, 8, -4))
 else
-  common.setCamera(btVector3(-2, 31, 29), btVector3(-2, 5, -4))
+  common.setCamera(btVector3(-2, 41.8, 38.9), btVector3(-2, 8, -4))
 end
 holdStart()

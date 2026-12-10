@@ -91,14 +91,21 @@ module bridge() {
 }
 
 // the slate: a board in a frame on two legs, its face toward +z
-SLATE_W = 220; SLATE_H = 120; SLATE_T = 6; SLATE_Y = 70;
-module slate() translate([-SLATE_W / 2, SLATE_Y, -SLATE_T]) cube([SLATE_W, SLATE_H, SLATE_T]);
+SLATE_W = 420; SLATE_H = 185; SLATE_T = 6; SLATE_Y = 30;   // (42 x 18.5 cm, its foot 3 cm up: the hall's standard for lettering)
+// (it leans back SLATE_TILT degrees about its face's foot, so that from
+// where you stand every row of its lettering looks the same size)
+SLATE_TILT = 30;
+module slateLean() translate([0, SLATE_Y, 0]) rotate([-SLATE_TILT, 0, 0]) children();
+module slate() slateLean() translate([-SLATE_W / 2, 0, -SLATE_T]) cube([SLATE_W, SLATE_H, SLATE_T]);
 module slateFrame() {
-  difference() {
-    translate([-SLATE_W / 2 - 8, SLATE_Y - 8, -SLATE_T - 2]) cube([SLATE_W + 16, SLATE_H + 16, SLATE_T + 3]);
-    translate([-SLATE_W / 2, SLATE_Y, -SLATE_T - 3]) cube([SLATE_W, SLATE_H, SLATE_T + 5]);
+  slateLean() difference() {
+    translate([-SLATE_W / 2 - 8, -8, -SLATE_T - 2]) cube([SLATE_W + 16, SLATE_H + 16, SLATE_T + 3]);
+    translate([-SLATE_W / 2, 0, -SLATE_T - 3]) cube([SLATE_W, SLATE_H, SLATE_T + 5]);
   }
-  for (e = [-1, 1]) translate([e * (SLATE_W / 2 - 20) - 5, 0, -SLATE_T - 2]) cube([10, SLATE_Y - 7, 6]);
+  for (e = [-1, 1]) {
+    translate([e * (SLATE_W / 2 - 20) - 5, 0, -SLATE_T - 2]) cube([10, SLATE_Y - 7, 6]);     // (the posts, to its foot)
+    slateLean() translate([e * (SLATE_W / 2 - 20) - 5, -8, -SLATE_T - 8]) cube([10, 100, 6]);   // (and the struts behind it, leaning with it)
+  }
   translate([-SLATE_W / 2 + 10, 0, -40]) cube([SLATE_W - 20, 6, 50]);
 }
 // the operator's finger, its tip at the origin, along +z

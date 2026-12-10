@@ -767,18 +767,24 @@ shortened; the spaghetti's camera a little further and higher. The small
 digits on the machines (beside the bead frame's rows, under the spaghetti's
 slots, at its rods' ends) are mark-* pictures now, judged as the machines'
 lettering (the probe's "mark" family), not the slate's.
-Below it: the linkages (15-23 / 8-13 / 17-23). No backboard: the domino
+The linkages meet it, all four ways (41-44 / 25-29 / 28-29; were 15-23 /
+8-13 / 17-23; 2026-12-10): their slate 42 x 18.5 cm, was 22 x 12, its foot
+3 cm up, was 7, leaning back 30 degrees; the labels shortened, the steps
+rewritten short; each way's lettering scaled for its camera (K in
+linkages.lua), and the cameras aimed 3 cm higher, the inverter's, the
+line's and Kempe's 1.3 times further back, the multiplier's 1.08. The
+straight line's label on the board is paper-the-line.png (the machine's,
+not the slate's). Every backboard in the hall now meets the standard.
+No backboard: the domino
 adder, the Differential, the Pascaline, the Galton and splitter boards,
 Lehmer's sieve and the Digi-Comp II (their readings are the machines').
-Next: the others in an order William chooses, one
-patch each, as the planimeter's and the others' (its camera, if need
-be). A note for the lines of what is happening: the tool measures a line
+A note for the lines of what is happening: the tool measures a line
 from the top of its tallest letter to the foot of its lowest (y, p, g), so
 mixed-case lines read a little smaller than capitals measured the same. And make each picture tile a sheet,
 `Cube(w, h, 0.0005, 0)`: at 0.01 thick its top edge, lit from above, showed
 from the hall's camera as faint dashes along the top of each row (William
 saw them on the suanpan; the planimeter, slide adder and suanpan are thin
-now, 2026-12-09, the slide rule, Napier's bones the lock and the bead sorts; the linkages are still 0.01, to change with their lettering). Next, by
+now, 2026-12-09, the slide rule, Napier's bones, the lock, the bead sorts and the linkages: all of them). Next, by
 MACHINES.md's order or the covered bays: the
 tide predictor (west 9), or an integrator on the planimeter's wheel (the
 integraph, 20; Thomson's ball-and-disk, 21), William to choose.

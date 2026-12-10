@@ -42,55 +42,69 @@ for c, name in [(str(k), str(k)) for k in range(10)] + [(".", "dot"), ("−", "m
     tile(f"ch-{name}", 100, 140, [c], [bold(110)])
     tile(f"ch-{name}-green", 100, 140, [c], [bold(110)], fill=GREEN)
 tile("ch-blank", 100, 140, [""], [bold(110)])
-for name, text in [("blank", ""), ("x", "P SET AT x ="), ("q", "Q STOPS AT"), ("worked", "100 / x, WORKED OUT"),
-                   ("crank", "THE CRANK, DEGREES"), ("off", "THE PEN OFF THE LINE, mm"),
-                   ("worst", "AT MOST, SO FAR, mm"),
-                   ("arm", "THE ARM, DEGREES"), ("twice", "TWICE THE CRANK, WORKED OUT"),
-                   ("a", "THE BRIDGE AT a ="), ("b", "THE b CARRIAGE AT b ="), ("ab", "THE CROSS CARRIAGE READS a × b")]:
-    tile(f"label-{name}", 1200, 80, [text], [fit(bold, 50, text, 1160)], align="left")
+# (the labels short, so they can be big: the hall's standard for lettering,
+# HANDOFF.md section 6, step 8; sized by their ink, so all read alike)
+def inked(make, text, ink, w):
+    n = 180
+    while n > 20:
+        f = make(n)
+        b = f.getbbox(text or "x")
+        if b[3] - b[1] <= ink and f.getlength(text) <= w: return f
+        n -= 2
+    return make(n)
 
-SAYS = {
+
+for name, text in [("blank", ""), ("x", "P SET AT x ="), ("q", "Q STOPS AT"), ("worked", "100 / x IS"),
+                   ("crank", "CRANK, DEGREES"), ("off", "OFF THE LINE, mm"),
+                   ("worst", "AT MOST, mm"),
+                   ("arm", "ARM, DEGREES"), ("twice", "TWICE THE CRANK"),
+                   ("a", "BRIDGE AT a ="), ("b", "CARRIAGE AT b ="), ("ab", "READS a × b =")]:
+    im = Image.new("RGB", (1500, 200), SLATE)
+    ImageDraw.Draw(im).text((24, 100), text, font=inked(bold, text, 112, 1450), fill=CHALK, anchor="lm")
+    im.save(f"{OUT}/label-{name}.png")
+
+SAYS = {   # (short, so they can be big)
     "inverter": {
-        "ready": ("Type x, from 5 to 9, and press Return",
+        "ready": ("Type x, 5 to 9, and Return",
                   "the hand sets P at x; Q stops at 100 / x"),
-        "setting": ("The hand moves P along the scale",
-                    "the rhombus changes shape; OP × OQ stays 100"),
+        "setting": ("The hand moves P along",
+                    "the rhombus changes; OP × OQ stays 100"),
         "reading": ("Reading where Q stops", "its distance from O, on the scale"),
         "done": ("Q stops at 100 / x", "the inverse, by bars and pins alone"),
         "wrong": ("Q is not at 100 / x", "see the console"),
     },
     "line": {
-        "ready": ("Return turns the crank across and back",
-                  "P goes round a circle through O: watch Q's pen"),
-        "turning": ("The hand turns the crank: P goes round its circle",
-                    "and Q, its inverse, goes along a straight line"),
-        "done": ("A straight line, by bars and pins alone",
-                 "Peaucellier, 1864: what Watt's linkage could only come near"),
+        "ready": ("Return turns the crank",
+                  "P goes round a circle: watch Q's pen"),
+        "turning": ("P goes round its circle",
+                    "and Q, its inverse, along a straight line"),
+        "done": ("A straight line, by bars alone",
+                 "Peaucellier, 1864: Watt only came near"),
         "wrong": ("The pen left the line", "see the console"),
     },
     "kempe": {
-        "ready": ("Return turns the crank from 20 to 160 degrees and back",
-                  "the arm turns twice as far; S draws the sum of the two"),
-        "turning": ("The hand turns the crank: the arm turns twice as far",
-                    "two crossed parallelograms, one a quarter of the other"),
-        "done": ("Twice the angle, and the sum, by bars and pins alone",
-                 "Kempe, 1876: with these, a linkage can draw any curve"),
+        "ready": ("Return turns the crank",
+                  "20 to 160 degrees; the arm turns twice as far"),
+        "turning": ("The arm turns twice as far",
+                    "two crossed parallelograms, one a quarter"),
+        "done": ("Twice the angle, by bars alone",
+                 "Kempe, 1876: a linkage can draw any curve"),
         "wrong": ("The arm or the pen went astray", "see the console"),
     },
     "multiply": {
-        "ready": ("Type a (2 to 5), Space, b (−5 to 5), Return",
-                  "a = b squares"),
-        "setting": ("The hand sets the bridge at a and the carriage at b",
-                    "the lever tilts by b; the cross carriage follows it"),
-        "reading": ("Reading the cross carriage on the bridge's scale", "its height is a × b"),
-        "done": ("The cross carriage stands at a × b",
-                 "similar triangles: across at a is a over D times across at D"),
+        "ready": ("Type a, Space, b, Return",
+                  "a 2 to 5, b −5 to 5; a = b squares"),
+        "setting": ("Setting the bridge and carriage",
+                    "the lever tilts by b; the cross carriage follows"),
+        "reading": ("Reading the cross carriage", "on the bridge's scale: its height is a × b"),
+        "done": ("It stands at a × b",
+                 "similar triangles: a over D of what is at D"),
         "wrong": ("The cross carriage is not at a × b", "see the console"),
     },
 }
 for way, says in SAYS.items():
     for k, (a, b) in says.items():
-        tile(f"say-{way}-{k}", 2600, 250, [a, b], [fit(bold, 96, a, 2480), fit(italic, 72, b, 2480)], fill=[CHALK, DIM])
+        tile(f"say-{way}-{k}", 2400, 300, [a, b], [fit(bold, 128, a, 2340), fit(italic, 104, b, 2340)], fill=[CHALK, DIM])
 
 # the board's printing, 10 px a millimetre
 PX = 10
@@ -148,5 +162,5 @@ for t in range(-25, 26):
 scale("scale-product", 20, 260, marks, horizontal=False, ticks_left=True)
 # the straight line's rule, and its label
 im = Image.new("RGB", (8, 2600), RED); im.save(f"{OUT}/rule.png")
-tile("label-the-line", 500, 90, ["the straight line"], [italic(56)], fill=RED, bg=PAPER)
+tile("paper-the-line", 500, 90, ["the straight line"], [italic(56)], fill=RED, bg=PAPER)
 print(f"{len(os.listdir(OUT))} files in {OUT}")
