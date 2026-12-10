@@ -128,6 +128,7 @@ module wheelRim() rotate([0, 90, 0]) difference() {
   cylinder(r = WHEEL_R, h = 2.4, center = true, $fn = 96);
   for (i = [0 : 59]) rotate([0, 0, i * 6]) translate([WHEEL_R, 0, 0]) rotate([0, 0, 45]) cube([0.35, 0.35, 3], center = true);
   cylinder(d = 2, h = 4, center = true, $fn = 16);
+  translate([WHEEL_R - 2.2, 0, 0]) cylinder(d = 1.1, h = 4, center = true, $fn = 12);    // (the red pin's hole)
 }
 module wheelDrum() rotate([0, 90, 0]) difference() {
   translate([0, 0, 1.2]) cylinder(r = DRUM_R, h = 6, $fn = 100);
@@ -135,7 +136,9 @@ module wheelDrum() rotate([0, 90, 0]) difference() {
     cube([0.5, 0.3, 4], center = false);
   cylinder(d = 2, h = 20, center = true, $fn = 16);
 }
-module wheelMark() rotate([0, 90, 0]) translate([WHEEL_R - 2.6, -0.6, -1.25]) cube([2.4, 1.2, 2.5]);    // (red: the zero, on the rim)
+// the wheel's zero: a red pin through the rim near its edge, standing out 6 mm from the rim's
+// face on the elbow's side, to see the wheel turn (bought: a 1 mm pin, painted red)
+module wheelMark() rotate([0, 90, 0]) translate([WHEEL_R - 2.2, 0, -7.2]) cylinder(d = 1.2, h = 8.4, $fn = 12);
 module wheelAxle() rotate([0, 90, 0]) cylinder(d = 2, h = CAR_X1 - CAR_X0 - 2, center = true, $fn = 12);
 
 // the operator's finger, its tip at the origin, along +z
@@ -144,16 +147,28 @@ module finger() {
   translate([0, -5.2, 6]) rotate([-12, 0, 0]) scale([1, 0.35, 1]) cylinder(d = 10, h = 12, $fn = 20);
 }
 
-// the slate: a board in a frame on two legs, its face toward +z
-SLATE_W = 260; SLATE_H = 150; SLATE_T = 6; SLATE_Y = 70;
-module slate() translate([-SLATE_W / 2, SLATE_Y, -SLATE_T]) cube([SLATE_W, SLATE_H, SLATE_T]);
-module slateFrame() {
-  difference() {
-    translate([-SLATE_W / 2 - 8, SLATE_Y - 8, -SLATE_T - 2]) cube([SLATE_W + 16, SLATE_H + 16, SLATE_T + 3]);
-    translate([-SLATE_W / 2, SLATE_Y, -SLATE_T - 3]) cube([SLATE_W, SLATE_H, SLATE_T + 5]);
+// the slate: a board in a frame on an easel, beside the drawing board,
+// leaning back by "lean" degrees to face you. Its origin: on the table under
+// the middle of the board's bottom edge, which is "base" above the table;
+// the board's face is its local z = 0, x across it, y up it (before the
+// lean). w, h: the board's slate inside its frame. planimeter.lua turns it
+// to face the camera, and lays the chalk on it in the same frame.
+SLATE_T = 6;
+module slateBoard(w, h, lean, base) translate([0, base, 0]) rotate([-lean, 0, 0]) translate([-w / 2, 0, -SLATE_T]) cube([w, h, SLATE_T]);
+module slateFrame(w, h, lean, base) {
+  translate([0, base, 0]) rotate([-lean, 0, 0]) difference() {
+    translate([-w / 2 - 12, -12, -SLATE_T - 3]) cube([w + 24, h + 24, SLATE_T + 4]);
+    translate([-w / 2, 0, -SLATE_T - 4]) cube([w, h, SLATE_T + 6]);
   }
-  for (e = [-1, 1]) translate([e * (SLATE_W / 2 - 20) - 5, 0, -SLATE_T - 2]) cube([10, SLATE_Y - 7, 6]);
-  translate([-SLATE_W / 2 + 10, 0, -40]) cube([SLATE_W - 20, 6, 50]);
+  // two feet under the bottom edge, and two struts from the table behind up to the top edge
+  top = [0, base + (h + 12) * cos(lean), -(h + 12) * sin(lean)];
+  for (e = [-1, 1]) {
+    translate([e * (w / 2 - 20) - 8, 0, -SLATE_T - 14]) cube([16, base - 10, 20]);
+    hull() {
+      translate([e * (w / 2 - 20), 0, top[2] - 60]) cylinder(d = 14, h = 2, $fn = 16);
+      translate([e * (w / 2 - 20), top[1] - 14 * sin(lean), top[2] - 14 * cos(lean) - SLATE_T]) sphere(d = 14, $fn = 16);
+    }
+  }
 }
 
 // ---------------------------------------------------------------------

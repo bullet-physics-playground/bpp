@@ -81,7 +81,9 @@ seconds per real second.
   corners, holding the tracer point by a ball joint; it follows the
   outline within 0.3 mm. Every reading is the wheel's own turning against
   its arm, summed every step.
-- **The script's:** the slate, the hand's path (the figures' outlines),
+- **The script's:** the slate (on an easel beside the board, square to the
+  camera's line of sight, its lettering to the hall's standard: HANDOFF.md
+  section 6, step 8), the hand's path (the figures' outlines),
   the paper's labels.
 - 2400 steps a second, 40 solver passes.
 
@@ -107,7 +109,9 @@ the drum, 0.5 cm². Measured: within 0.04 cm² outside, 0.12 cm² inside
 the pin: the elbow), a 3 mm pin 25 mm long (the pole's pivot), a 2 mm
 steel axle 30 mm long with pointed ends, two M3 grub screws with cone
 points (the centres), a sewing needle (the pole's point), a 1 mm pin
-20 mm long (the tracer's point), two M8 nuts (the carriage's weight, 10 g),
+20 mm long (the tracer's point), a 1 mm pin 10 mm long painted red (the
+wheel's zero, through the hole near the rim's edge, standing out 6 mm on
+the elbow's side), two M8 nuts (the carriage's weight, 10 g),
 steel shot for the pole (about 100 g), a flat board, 45 × 65 cm (the pole
 inside: 66 × 66), and paper.
 

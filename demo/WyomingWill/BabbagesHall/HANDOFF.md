@@ -140,6 +140,7 @@ git push
 | `exhibits/Linkages/manual/make-figures.py` | The linkages' manual figures (the cell, the line, the multiplier's triangles), from their sizes |
 | `exhibits/Planimeter/lib/planimeter-test.lua` | Amsler's theorem against the shoelace sum: the six figures and 400 random polygons, pole outside and inside (`lua planimeter-test.lua`, from its `lib/`) |
 | `exhibits/Planimeter/manual/make-figures.py` | The planimeter's manual figures and its true-size sheets of figures (`sheet-*.pdf`), from `lib/planimeter.lua` (lua, matplotlib) |
+| `tools/text-sizes.py` (with `text-sizes.lua`) | The backboards' lettering against the hall's standard (section 6, step 8), every exhibit and way, from where Tab brings you; names: only those (from bpp's top folder) |
 | `tests/37-friction-directions.lua` (bpp's) | `v:setSolverInfo("frictionDirections", 2)`, `("slipFriction", 0)`: a wheel that rolls while it slides, against Bullet's default |
 | `exhibits/BeadSort/spaghetti-sort.lua` | The bead sort's second way (`BS_WAY=spaghetti`: `bead-sort.lua` hands over to it); `BS_TILT` tilts its palm, a test |
 | `exhibits/<Name>/` | One folder per exhibit: its script, `parts/` (OpenSCAD), `make-stls.sh`, `README.md`/`.pdf`, `FINDINGS.md`/`.pdf` |
@@ -664,6 +665,24 @@ there, in `release/`, or on the path; or set `BPP`.
    cleared in the frame it was set). Say what the machine computes and
    what the script does for the operator (the sieve only says "maybe";
    the square test is Lua's).
+8. **The backboard's lettering: the hall's standard** (William,
+   2026-12-09: "the size looks about the same across all of the exhibits,
+   when one tabs to the closest view"). From where Tab brings you (the
+   exhibit's own camera), a backboard's **numbers stand 4.0 to 5.0% of
+   the view's height** (40 to 50 px in a 1000-px view) and its **labels
+   and its line of what is happening 2.5 to 3.2%** (25 to 32 px): a band,
+   not a minimum, so the exhibits look alike. `tools/text-sizes.py`
+   measures it (the height of the ink in each picture, through the
+   exhibit's camera; from bpp's top folder, an exhibit's name to measure
+   only it); lettering on the machines themselves is listed, not judged.
+   How the planimeter met it: few words (short labels; the line of what
+   is happening in two short lines), digit pictures as narrow as the
+   digits (80 x 140 px), the board **square to the camera's line of
+   sight** (its normal back along the look direction: every row then at
+   the same depth, the same size; facing the camera's position instead,
+   the rows differed by a third), and where it is nearest the camera
+   without hiding the machine (beside the drawing board, on an easel), the
+   camera centred on both. Then one scale for the whole board, measured.
 
 ## 7. Where things stand and what's next
 
@@ -702,7 +721,25 @@ asking, the wheel moved from 4 cm to 15 cm from the elbow, so that `M`
 shows the wheel and the tracer point together: with the pole outside its
 place along the arm changes nothing; the zero circle is now 14.14 cm,
 628.3 cm². `M` looks from the carriage's side, from nearly overhead when
-that side faces the slate.) Next, by
+that side faces the slate. Then, at his asking: the slate on an easel
+beside the drawing board, to the hall's new standard for lettering
+(section 6, step 8), and a red pin standing out of the wheel, to see it
+turn: what looked like turning while the wheel only slid was the knurl's
+facets catching the light as the camera followed.)
+
+**The backboards' lettering, measured against the standard (2026-12-09,
+`tools/text-sizes.py`; px in a 1000-px view, numbers / labels / the line
+of what is happening).** The planimeter meets it (43 / 29 / 29; inside
+42 / 28 / 29). Below it: the suanpan's labels (37-41 / 15-17 / its rule
+line 30, place 25), the slide rule's labels (results 26 / 16-22 / 35),
+Napier's bones (20 / 13-16 / 26), the combination lock (12-21 / 9-15 / 19-24;
+some result glyphs measured where they wait unused), the bead sort
+(12-24 / 11 / 16; spaghetti 7-25 / 11-12 / 17), the slide adder (42-43 /
+11 / 20) and the linkages (15-23 / 8-13 / 17-23). No backboard: the domino
+adder, the Differential, the Pascaline, the Galton and splitter boards,
+Lehmer's sieve and the Digi-Comp II (their readings are the machines').
+Next, William to choose the order: each exhibit's backboard to the
+standard, one patch each, as the planimeter's (its camera, if need be). Next, by
 MACHINES.md's order or the covered bays: the
 tide predictor (west 9), or an integrator on the planimeter's wheel (the
 integraph, 20; Thomson's ball-and-disk, 21), William to choose.

@@ -149,7 +149,24 @@ end
 
 local ident = btQuaternion(0, 0, 0, 1)
 local function yaw(dx, dz) return btQuaternion(btVector3(0, 1, 0), math.atan2(-dz, dx)) end
-local SX, SZ = (BOARD.x0 + BOARD.x1) / 2, BOARD.z0 - 3     -- the slate: its middle across, its face
+-- the slate: on an easel beside the drawing board, on the right, leaning back to face the camera,
+-- sized to the hall's standard for lettering (HANDOFF.md, section 6: tools/text-sizes.py measures)
+local SLK = WAY == "inside" and 1.14 or 1.06         -- (the slate's size, all of it: the camera stands further back inside)
+local SLW, SLH = 46 * SLK, 35 * SLK                 -- its chalk board, inside the frame
+-- (the camera: centred between the drawing board and the slate beside it)
+local CAMX = (BOARD.x0 + BOARD.x1 + 6 + SLW) / 2
+local CAM = WAY == "inside" and { pos = { x = CAMX, y = 88, z = 74 }, look = { x = CAMX, y = 0, z = 0 } }
+  or { pos = { x = CAMX, y = 80, z = 70 }, look = { x = CAMX, y = 0, z = 0 } }
+local SLB = 6                                       -- its bottom edge, above the table
+local SLX, SLZ0 = BOARD.x1 + 6 + SLW / 2, BOARD.z1 - 8      -- under its bottom edge's middle (near the front: in view)
+local SLYAW, SLLEAN
+do
+  -- (square to the camera's line of sight, its face's normal back along it: then every row of it
+  -- stands at the same depth in the view, and comes out the same size)
+  local dx, dy, dz = CAM.pos.x - CAM.look.x, CAM.pos.y - CAM.look.y, CAM.pos.z - CAM.look.z
+  SLYAW = math.atan2(dx, dz)
+  SLLEAN = math.atan2(dy, math.sqrt(dx * dx + dz * dz))
+end
 
 local TABLE
 do
@@ -158,7 +175,10 @@ do
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
 end
-TABLE.build(BOARD.x1 - BOARD.x0, BOARD.z1 - BOARD.z0 + 6, { x = SX, z = (BOARD.z0 - 6 + BOARD.z1) / 2, floor = 300 })
+do
+  local x1 = SLX + SLW / 2 + 4
+  TABLE.build(x1 - BOARD.x0, BOARD.z1 - BOARD.z0, { x = (BOARD.x0 + x1) / 2, z = (BOARD.z0 + BOARD.z1) / 2, floor = 300 })
+end
 
 -- ---------------------------------------------------------------------
 -- the board, its paper, the figures, the pole
@@ -174,8 +194,10 @@ end
 local bargs = string.format("%g, %g, %g, %g", BOARD.x0 * 10, BOARD.x1 * 10, BOARD.z0 * 10, BOARD.z1 * 10)
 O_.board = still("board(" .. bargs .. ")", "#8a6a44")
 O_.paper = still("paper(" .. bargs .. ")", "#f6f3e8")
-O_.slate = still("slate()", "#22282a", btTransform(ident, btVector3(SX, 0, SZ)))
-O_.slateFrame = still("slateFrame()", "#6b4423", btTransform(ident, btVector3(SX, 0, SZ)))
+local QSLATE = btQuaternion(btVector3(0, 1, 0), SLYAW)
+local sargs = string.format("%g, %g, %g, %g", SLW * 10, SLH * 10, math.deg(SLLEAN), SLB * 10)
+O_.slate = still("slateBoard(" .. sargs .. ")", "#22282a", btTransform(QSLATE, btVector3(SLX, 0, SLZ0)))
+O_.slateFrame = still("slateFrame(" .. sargs .. ")", "#6b4423", btTransform(QSLATE, btVector3(SLX, 0, SLZ0)))
 -- (what the wheel meets: a plane at the paper's top, drawn by the paper, not by itself; a box
 -- would do, but Bullet's sphere-on-box contact pushes a hair off the sphere's centre, and turns
 -- a free wheel by itself: FINDINGS.md)
@@ -395,12 +417,20 @@ local function tracerAt() return world(tracerArm.body, pT) end
 -- hand is doing
 -- ---------------------------------------------------------------------
 local slate = { rows = {} }
-local SLZ = SZ + 0.03
-slate.say = tile(24.6, 2.4, SX, 20.6, SLZ, "say-" .. WAY .. "-ready")
-local ROWY = { 17.7, 15.0, 12.3, 9.6 }
+-- (a tile on the slate: x across it and y up it from its bottom edge's middle, in cm)
+local QTILE = QSLATE * btQuaternion(btVector3(1, 0, 0), -SLLEAN)
+local function chalk(w, h, x, y, picture)
+  local cy, sy = math.cos(SLLEAN), math.sin(SLLEAN)
+  local ly, lz = y * cy - 0.03 * -sy, -y * sy + 0.03 * cy      -- (leaning back; 0.3 mm proud of the slate)
+  local c, s = math.cos(SLYAW), math.sin(SLYAW)
+  return tile(w, h, SLX + x * c + lz * s, SLB + ly, SLZ0 - x * s + lz * c, picture, QTILE)
+end
+local K = SLK
+slate.say = chalk(25.0 * K, 4.7 * K, 0, 31.4 * K, "say-" .. WAY .. "-ready")
+local ROWY = { 24.4, 17.8, 11.2, 4.6 }
 for r = 1, 4 do
-  slate.rows[r] = { label = tile(13.0, 0.8, SX - 4.6, ROWY[r], SLZ, "label-blank"), d = {} }
-  for k = 1, 8 do slate.rows[r].d[k] = tile(1.0, 1.4, SX + 3.0 + (k - 1) * 1.1, ROWY[r], SLZ, "ch-blank") end
+  slate.rows[r] = { label = chalk(19.8 * K, 3.3 * K, -12.1 * K, ROWY[r] * K, "label-blank"), d = {} }
+  for k = 1, 8 do slate.rows[r].d[k] = chalk(2.72 * K, 4.76 * K, (0.7 + (k - 1) * 2.9) * K, ROWY[r] * K, "ch-blank") end
 end
 local shown = {}
 local function show(t, picture) if shown[t] ~= picture then shown[t] = picture; t.tex = pic(picture) end end
@@ -429,7 +459,11 @@ local S = { result = nil, last = 1 }
 local handTarget = { x = T0.x, z = T0.z }
 local handVel = { x = 0, z = 0 }
 local function idle() return job == nil and #queue == 0 end
-local function fmt(x, n) return string.format("%." .. (n or 3) .. "f", x) end
+local function fmt(x, n)
+  local s = string.format("%." .. (n or 3) .. "f", x)
+  if s:match("^%-[0.]+$") then s = s:sub(2) end     -- (no "-0.000": a hair below zero reads 0.000)
+  return s
+end
 -- the hand's velocity for this step, towards where it should be
 local function steerHand()
   local h = hand.body:getCenterOfMassPosition()
@@ -683,20 +717,16 @@ if v.onHover then
   if objectKey then
     KEY[objectKey(O_.board)] = "the drawing board"
     KEY[objectKey(O_.paper)] = "the paper, and the figures on it; the arrows mark where the tracer starts, and the way round"
-    KEY[objectKey(O_.slate)] = "the slate: the wheel at the start and now, what it reads, and what the hand is doing (the script's)"
+    KEY[objectKey(O_.slate)] = "the slate, on its easel: the wheel at the start and now, what it reads, and what the hand is doing (the script's)"
     KEY[objectKey(O_.pole)] = "the pole: a weight with a needle in the paper; the pole arm turns on its pin"
     KEY[objectKey(O_.weight)] = "the carriage's weight, two M8 nuts: with the carriage, it presses the wheel onto the paper with about 9 g"
     KEY[objectKey(finger)] = "the operator's hand (the script's): it leads the tracer point round the outline"
     for _, p in ipairs(parts) do KEY[objectKey(p.obj)] = p.name end
-    KEY[objectKey(wheel.mark)] = "the wheel's zero mark: one turn of the wheel is 100 cm^2"
+    KEY[objectKey(wheel.mark)] = "the wheel's red pin, its zero: one turn of the wheel is 100 cm^2"
     for _, f in ipairs(FIGS) do KEY[objectKey(f.obj)] = f.label .. string.format(": %.1f cm^2", f.area) end
   end
   v:onHover(function(N, obj) local k = objectKey and objectKey(obj); return k and KEY[k] end)
 end
 
-if WAY == "inside" then
-  common.setCamera(btVector3(0, 80, 62), btVector3(0, 0, -2))
-else
-  common.setCamera(btVector3(-4, 70, 58), btVector3(-4, 0, -2))
-end
+common.setCamera(btVector3(CAM.pos.x, CAM.pos.y, CAM.pos.z), btVector3(CAM.look.x, CAM.look.y, CAM.look.z))
 holdStart()

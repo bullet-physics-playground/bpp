@@ -36,41 +36,33 @@ def fit(make, n, text, w):
 
 # the slate: characters, labels, what the hand is doing
 for c, name in [(str(k), str(k)) for k in range(10)] + [(".", "dot"), ("−", "minus")]:
-    tile(f"ch-{name}", 100, 140, [c], [bold(110)])
-    tile(f"ch-{name}-green", 100, 140, [c], [bold(110)], fill=GREEN)
-tile("ch-blank", 100, 140, [""], [bold(110)])
-for name, text in [("blank", ""), ("start", "THE WHEEL AT THE START, TURNS"), ("now", "THE WHEEL NOW, TURNS"),
-                   ("read", "100 cm² × THE TURNS BETWEEN"), ("read-inside", "100 cm² × THE TURNS, + 628.3 cm²"),
-                   ("figure", "THE FIGURE'S AREA, WORKED OUT, cm²")]:
-    tile(f"label-{name}", 1300, 80, [text], [fit(bold, 50, text, 1260)], align="left")
+    tile(f"ch-{name}", 80, 140, [c], [bold(110)])
+    tile(f"ch-{name}-green", 80, 140, [c], [bold(110)], fill=GREEN)
+tile("ch-blank", 80, 140, [""], [bold(110)])
+for name, text in [("blank", ""), ("start", "START, TURNS"), ("now", "NOW, TURNS"),
+                   ("read", "READS, cm²"), ("read-inside", "READS, cm²"), ("figure", "FIGURE, cm²")]:
+    tile(f"label-{name}", 1200, 200, [text], [fit(bold, 130, text, 1160)], align="left")
 
+# (two short lines: the hall's standard wants the lettering large, so few words)
 SAYS = {
     "outside": {
-        "ready": ("Press 1 to 4: the hand leads the tracer round that figure",
-                  "the pole stands outside them all; each figure is 100 cm²"),
-        "moving": ("The hand brings the tracer to the figure's start",
-                   "and reads the wheel there"),
-        "tracing": ("The hand leads the tracer round the outline, clockwise",
-                    "the wheel rolls as it is carried across its arm, and slides along it"),
-        "done": ("Once round, the wheel has turned the area",
-                 "one turn, 100 cm²: the tracer arm, 20 cm, times the rim, 5 cm round"),
-        "wrong": ("The wheel does not read the area", "see the console"),
+        "ready": ("Press 1 to 4", "the hand traces that figure"),
+        "moving": ("To the figure's start", "where the wheel is read"),
+        "tracing": ("Round, clockwise", "rolling across, sliding along"),
+        "done": ("Once round: the area", "one turn is 100 cm²"),
+        "wrong": ("Not the area", "see the console"),
     },
     "inside": {
-        "ready": ("Press 1 or 2: the hand leads the tracer round that circle",
-                  "the pole stands inside: the zero circle's area is added"),
-        "moving": ("The hand brings the tracer to the circle's start",
-                   "and reads the wheel there"),
-        "tracing": ("The hand leads the tracer round, clockwise",
-                    "both arms go once round the pole as well"),
-        "done": ("The wheel's turns, plus the zero circle, are the area",
-                 "round the zero circle itself the wheel only slides"),
-        "wrong": ("The wheel does not read the area", "see the console"),
+        "ready": ("Press 1 or 2", "the pole inside each circle"),
+        "moving": ("To the circle's start", "where the wheel is read"),
+        "tracing": ("Round, clockwise", "the arms go round the pole too"),
+        "done": ("Turns × 100, + 628.3", "the zero circle's area, added"),
+        "wrong": ("Not the area", "see the console"),
     },
 }
 for way, says in SAYS.items():
     for k, (a, b) in says.items():
-        tile(f"say-{way}-{k}", 2600, 250, [a, b], [fit(bold, 96, a, 2480), fit(italic, 72, b, 2480)], fill=[CHALK, DIM])
+        tile(f"say-{way}-{k}", 1600, 300, [a, b], [fit(bold, 128, a, 1540), fit(italic, 104, b, 1540)], fill=[CHALK, DIM])
 
 # the paper's labels, ink on paper, at 100 px a cm of the paper
 for name, text, w, h in [("area", "100 cm²", 600, 150), ("big", "2463.0 cm²", 700, 150),

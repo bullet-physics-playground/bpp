@@ -30,7 +30,7 @@ one a turn of the wheel is 100 cm².
 7. What the exhibit shows you
 8. Making one
 
-![The exhibit: the pole, the two arms, the hand at the tracer, the four figures and the slate](manual/fig-exhibit.png)
+![The exhibit: the pole, the two arms, the hand at the tracer, the four figures, and the slate on its easel](manual/fig-exhibit.png)
 
 ## 1. The instrument
 
@@ -47,8 +47,8 @@ one a turn of the wheel is 100 cm².
   elbow, 5 cm short of the tracer point (Amsler's own sat near the elbow;
   where it sits along the arm changes only the zero circle, section 3). Its axle is parallel to the arm, its rim on the paper. The rim is
   5 cm round. Beside the rim, on the same axle, the **drum**: 100
-  divisions, read against a **pointer**; a red mark on the rim shows each
-  whole turn.
+  divisions, read against a **pointer**; a red pin standing out of the
+  wheel shows each whole turn.
 
 One turn of the wheel is L times the rim's 5 cm: 100 cm². One division of
 the drum is 1 cm².
@@ -62,7 +62,7 @@ the drum is 1 cm².
    nor folded tight: here 27 cm from the figure's middle.
 2. Put the tracer point on a mark on the outline (here a red arrow, which
    also points the way round).
-3. Read the wheel: whole turns from the red mark (or a counting dial, on
+3. Read the wheel: whole turns from the red pin (or a counting dial, on
    a real one), and hundredths on the drum. Write it down: say 0.982.
 4. Lead the tracer round the outline **clockwise**, steadily, back to the
    mark. Don't lift it.
@@ -157,14 +157,14 @@ inside, each with its own lectern card.
 
 **The pole outside.** Press 1 (the square), 2 (the circle), 3 (the
 triangle) or 4 (the trefoil). The hand brings the tracer to the
-figure's start, the slate writes down the wheel, the hand leads the
-tracer once round, and the slate shows the wheel again, 100 cm² times
+figure's start, the slate on the easel writes down the wheel, the hand
+leads the tracer once round, and the slate shows the wheel again, 100 cm² times
 the turns between, and the figure's area worked out.
 
 **The pole inside.** Press 1 (the circle of 28 cm) or 2 (the zero
 circle). The slate's third line adds 628.3 cm².
 
-![Close up (`M`): the rim, the drum and its pointer, and the tracer point with the hand on it](manual/fig-close.png)
+![Close up (`M`): the wheel with its red pin, the drum and its pointer, and the tracer point with the hand on it](manual/fig-close.png)
 
 | Key | |
 |---|---|

@@ -224,7 +224,7 @@ Every exhibit stands on the same kind of table, drawn by `lib/exhibit-table.lua`
   sieve's 120 x 80 (with its board), the Galton board's 110 x 70 and the
   splitter board's 130 x 70 (each with its sign), the Pascaline's 110 x 80,
   the Domino Half Adder's 180 x 230, the Digi-Comp II's 110 x 220, the
-  planimeter's 110 x 130 (130 x 140 with the pole inside).
+  planimeter's 170 x 130 (190 x 130 with the pole inside).
 - **Place:** the hall moves each exhibit forward in its bay until the
   table's front edge is 60 cm behind the rail (`TABLE_GAP`), so the machine
   is seen close from the aisle. A table too deep for that stays in the
@@ -248,7 +248,7 @@ differently, as above), and it runs on its own just the same.
 
 ## Notes for exhibit authors
 
-Two things about bpp that cost time, and how the exhibits handle them:
+Things about bpp that cost time, and how the exhibits handle them:
 
 - **OpenSCAD caching.** bpp caches each OpenSCAD part by the text asked for,
   not by what the included files say, so an edited `.scad` file is not seen.
@@ -272,6 +272,15 @@ Two things about bpp that cost time, and how the exhibits handle them:
 - **Centre of mass.** A Bullet body's origin is where gravity acts, so a
   lever built from an off-centre mesh must have its origin moved to its
   centre of mass (the Pascaline's `bodyOf` does this).
+- **Lettering the same size everywhere.** From where Tab brings you, a
+  backboard's numbers stand 4.0 to 5.0% of the view's height and its words
+  2.5 to 3.2%; `tools/text-sizes.py` measures every exhibit against it.
+  A board square to the camera's line of sight reads evenly
+  (HANDOFF.md, section 6, step 8).
+- **Wheels that roll while they slide** (the planimeter's, an integrator's)
+  need `v:setSolverInfo("frictionDirections", 2)` and `("slipFriction", 0)`
+  in their world, and anisotropic friction on the wheel; Bullet's own
+  friction flings a light one round (`exhibits/Planimeter/FINDINGS.md`).
 - **Only what opens shows in the menu.** bpp's Demos menu lists every `.lua`
   file it finds, except in a folder holding an empty `.nomenu` (and below
   it); the CI's smoke run skips the same folders. So an exhibit's folder
