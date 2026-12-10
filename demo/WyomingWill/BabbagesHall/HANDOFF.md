@@ -743,7 +743,7 @@ the slide rule's) are empty when the probe looks, and their glyphs wait
 behind the slate, so the tool measures them there: to measure a row, show
 some glyphs in it for the run (a line after the slate is made), then take
 it out.
-The combination lock meets it too (42 / 26 / 28; its state 25; was 12-21
+The combination lock meets it too (42 / 26 / 28; its state 27, its word drawn a little larger after; was 12-21
 / 9-15 / 19-24; 2026-12-10): its slate 51 x 22 cm, was 34 x 15, leaning
 back 35 degrees and turned 14 toward the camera, which stands 1.2 times
 further back and aims a little higher (the slate and the lock, both, at

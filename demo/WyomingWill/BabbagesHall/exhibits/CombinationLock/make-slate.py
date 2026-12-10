@@ -95,9 +95,9 @@ for n in range(0, 101, 5):
 im.quantize(colors=8).save(f"{OUT}/axis.png", optimize=True)
 
 # the lock's state
-tile("state-locked", 1100, 260, ["LOCKED", "the bolt is out"], [bold(110), serif(56)], fill=[RED, DIM])
-tile("state-open", 1100, 260, ["OPEN", "the bolt is drawn back"], [bold(110), serif(56)], fill=[GREEN, DIM])
-tile("state-moving", 1100, 260, ["...", "the bolt is moving"], [bold(110), serif(56)], fill=[CHALK, DIM])
+tile("state-locked", 1100, 260, ["LOCKED", "the bolt is out"], [bold(120), serif(56)], fill=[RED, DIM])
+tile("state-open", 1100, 260, ["OPEN", "the bolt is drawn back"], [bold(120), serif(56)], fill=[GREEN, DIM])
+tile("state-moving", 1100, 260, ["...", "the bolt is moving"], [bold(120), serif(56)], fill=[CHALK, DIM])
 
 # the steps
 SAYS = [
