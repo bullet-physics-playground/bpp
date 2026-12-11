@@ -417,7 +417,7 @@ local function moveRiders()
 end
 
 -- ---------------------------------------------------------------------
--- the board: what the operator would write up, on drums like a counter's
+-- the board: what the operator would write up, on cards in its windows
 -- (the exhibit's, not the machine's: nothing in the machine drives it).
 -- N and x; the hole under the probe on each wheel, green if open, red if
 -- pegged; how many wheels the probe went through; at a stop, x*x - N and
@@ -425,80 +425,121 @@ end
 -- ---------------------------------------------------------------------
 local BOARD
 do
-  local W, H = 25, 18
-  local DW, PITCH = 0.8, 0.9                   -- a digit drum's width, and their spacing
-  local ROW = { 15.2, 11.1, 7.0, 2.9 }
+  -- (sized to the hall's standard for lettering, HANDOFF.md section 6, step
+  -- 8; tools/text-sizes.py: from the camera, 63 cm off, digits 2.3 cm high
+  -- and labels 1.5. Cards in its windows, as drums that size would be 6 cm
+  -- across and a row's would run into the next's)
+  local TS, LS = 2.3, 1.5                      -- (the digits, the labels)
+  local FACE = TS / 0.7                        -- (a card's height)
+  local DW = 0.62 * TS + 0.5                   -- (a digit card's width, and their spacing)
+  local PITCH = DW + 0.3
+  local ROWP = FACE + 1.3
+  local W, H = 35.5, 5 * ROWP + 1.2
+  local ROW = {}
+  for i = 1, 5 do ROW[i] = H - 0.6 - ROWP * (i - 0.5) end
   local wins, labels, drums = {}, {}, {}
-  local function label(t, x, row, size) labels[#labels + 1] = string.format('["%s", %.2f, %.2f, %.2f]', t, x, ROW[row], size or 0.75) end
-  -- a run of n digit drums, left to right from x
+  -- (where it stands: its plinth's front bottom left corner at O, on the
+  -- table; leaning back TILT degrees about it and turned YAW, so that from
+  -- the camera every row looks the same size)
+  local TILT, YAW = 22, -5
+  local O = btVector3(-51, 0, 6)
+  local q = qa(0, 1, 0, YAW) * qa(1, 0, 0, -TILT)
+  local function onBoard(x, y, z)              -- (the board's x, y (up from its face's foot), z (out) in the hall)
+    local a, b = math.rad(-TILT), math.rad(YAW)
+    y = y + 1.5
+    local y1, z1 = y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
+    return btVector3(O.x + x * math.cos(b) + z1 * math.sin(b), O.y + y1, O.z - x * math.sin(b) + z1 * math.cos(b))
+  end
+  local function measured(k, h, x, y)          -- (for tools/text-sizes.py: the lettering's size)
+    if not TEXT3D then return end
+    local a, b = math.rad(-TILT), math.rad(YAW)
+    TEXT3D[#TEXT3D + 1] = { kind = k, h = h, at = onBoard(x, y, 0.3),
+      up = btVector3(math.sin(a) * math.sin(b), math.cos(a), math.sin(a) * math.cos(b)) }
+  end
+  local function label(t, x, row, size, n)     -- (n: how many characters wide it is, for the measure)
+    labels[#labels + 1] = string.format('["%s", %.2f, %.2f, %.2f]', t, x, ROW[row], size or LS)
+    measured("word", size or LS, x + (n or #t) * 0.3 * (size or LS), ROW[row])
+  end
+  -- a run of n digit cards, left to right from x (their left edge)
   local function digits(name, x, row, n)
     local d = {}
     for k = 1, n do
-      local cx = x + (k - 1) * PITCH
+      local cx = x + DW / 2 + (k - 1) * PITCH
       wins[#wins + 1] = string.format("[%.2f, %.2f, %.2f]", cx, ROW[row], DW)
       d[k] = { x = cx, y = ROW[row], w = DW, words = false }
+      measured("number", TS, cx, ROW[row])
     end
     drums[name] = d
   end
-  label("N", 0.8, 1); digits("N", 2.6, 1, 4)
-  label("x", 8.0, 1); digits("x", 9.8, 1, 3)
+  -- (the labels' widths, as OpenSCAD draws them at 1.5: N 1.33, x 1.02,
+  -- mod 5 5.59, through 6.79, of 4 3.36, x2-N 4.22, y 1.04, factors 6.05,
+  -- the times sign 1.07; each card run starts 0.5 after its label)
+  label("N", 1.0, 1); digits("N", 2.9, 1, 4)
+  label("x", 13.0, 1); digits("x", 14.5, 1, 3)
   for j, m in ipairs({ 5, 7, 8, 9 }) do
-    label("mod " .. m, 0.8 + (j - 1) * 4.4, 2, 0.6); digits("r" .. m, 4.1 + (j - 1) * 4.4, 2, 1)
+    local x = 1.0 + (j - 1) * 8.6
+    label("mod " .. m, x, 2); digits("r" .. m, x + 6.1, 2, 1)
   end
-  label("through", 18.2, 2, 0.6); digits("through", 22.1, 2, 1); label("of 4", 22.9, 2, 0.6)
-  label("x\\u00b2\\u2212N", 0.8, 3); digits("xsq", 3.7, 3, 5)
-  wins[#wins + 1] = string.format("[%.2f, %.2f, %.2f]", 11.9, ROW[3], 6.6)
-  drums.verdict = { { x = 11.9, y = ROW[3], w = 6.6, words = true } }
-  label("y", 15.9, 3); digits("y", 17.5, 3, 3)
-  label("factors", 0.8, 4); digits("f1", 4.7, 4, 3); label("\\u00d7", 7.5, 4); digits("f2", 8.9, 4, 3)
-  -- where it stands: turned 20 degrees toward the machine, its front bottom
-  -- left corner here
-  local q = qa(0, 1, 0, 20)
-  local tr = btTransform(q, btVector3(-42.5, 1.5, 6))
-  local box = part(string.format("boardBox(%.2f, %.2f, [%s])", W, H, table.concat(wins, ",")))
+  label("through", 1.0, 3); digits("through", 8.3, 3, 1); label("of 4", 10.7, 3)
+  wins[#wins + 1] = string.format("[%.2f, %.2f, %.2f]", W - 7.7, ROW[3], 13.4)
+  drums.verdict = { { x = W - 7.7, y = ROW[3], w = 13.4, words = true } }
+  measured("word", LS, W - 7.7, ROW[3])
+  label("x\\u00b2\\u2212N", 1.0, 4, nil, 4); digits("xsq", 5.7, 4, 5)
+  label("y", 18.0, 4); digits("y", 19.5, 4, 3)
+  label("factors", 1.0, 5); digits("f1", 7.6, 5, 3); label("\\u00d7", 14.8, 5, nil, 1); digits("f2", 16.4, 5, 3)
+  local tr = btTransform(q, onBoard(0, 0, 0))
+  local prop = part(string.format("boardProps(%.2f, %.2f, %.2f)", W, H, TILT))   -- (two props behind it, standing on the table)
+  prop.col = "#3a2818"
+  v:add(prop)
+  prop.trans = btTransform(qa(0, 1, 0, YAW), O)
+  local box = part(string.format("boardBox(%.2f, %.2f, [%s], %.2f)", W, H, table.concat(wins, ","), FACE))
   box.col = "#3a2818"
   v:add(box)
+  pcall(function() box.castShadow = false end)
   box.trans = tr
   local lab = part(string.format("boardLabels([%s])", table.concat(labels, ",")))
   lab.col = "#e8d7a8"
   v:add(lab)
+  pcall(function() lab.castShadow = false end)
   lab.trans = tr
-  local ZC = -0.35 - 1.7                       -- (a drum's axis behind the face: DRUM_R in lehmer-sieve.scad)
+  local ZC = 0.25                              -- (the cards stand 2.5 mm proud of the face: level with it, they speckle)
   for _, list in pairs(drums) do
     for _, d in ipairs(list) do
-      d.body = part(string.format("drumBody(%.2f)", d.w))
+      d.body = part(string.format("boardCard(%.2f, %.2f)", d.w, FACE))
       d.body.col = "#efe6cf"
       v:add(d.body)
-      d.face = part(d.words and "drumWords()" or "drumDigits()")
-      d.face.col = "#1e1812"
-      v:add(d.face)
-      d.cur, d.want = 10, 10                    -- (the blank face; the word drum's is 0)
+      pcall(function() d.body.castShadow = false end)
+      d.faces = {}
+      for k = d.words and 1 or 0, d.words and 2 or 9 do   -- (the word card's blank, 0, has nothing on it)
+        d.faces[k] = part(d.words and string.format("cardWords(%d, %.2f)", k, LS) or string.format("cardDigit(%d, %.2f)", k, TS))
+        d.faces[k].col = "#1e1812"
+        v:add(d.faces[k])
+        pcall(function() d.faces[k].castShadow = false end)
+      end
+      d.face = d.faces[1]                       -- (for the key: one of its faces)
+      d.cur, d.want, d.a = 10, 10, 0            -- (10: blank; the word card's blank is 0; a: the card's turn, down to 0)
       if d.words then d.cur, d.want = 0, 0 end
     end
   end
   BOARD = { tr = tr, drums = drums, box = box, labels = lab, zc = ZC }
 end
-local DRUM_A = 360 / 11
+local CARD_HIDE = btTransform(ident, btVector3(0, -60, 0))
 local function placeDrum(d)
   local t = btTransform()
-  t:mult(BOARD.tr, btTransform(qa(1, 0, 0, -d.cur * DRUM_A), btVector3(d.x, d.y, BOARD.zc)))
+  t:mult(BOARD.tr, btTransform(qa(1, 0, 0, d.a), btVector3(d.x, d.y, BOARD.zc)))
   d.body.trans = t
-  d.face.trans = t
+  for k, f in pairs(d.faces) do f.trans = (k == d.cur and not (d.words and k == 0)) and t or CARD_HIDE end
 end
--- each drum turns forward to its new face, as a counter's do
+-- each card turns over onto its new face, as a flap's
 local function turnDrums()
   for _, list in pairs(BOARD.drums) do
     for _, d in ipairs(list) do
-      if d.cur ~= d.want then
-        local delta = (d.want - d.cur) % 11
-        local step = math.max(0.08, delta * 0.2)
-        if delta <= step then d.cur = d.want else d.cur = (d.cur + step) % 11 end
-        placeDrum(d)
-      end
+      if d.cur ~= d.want then d.cur, d.a = d.want, 90; placeDrum(d)
+      elseif d.a > 0 then d.a = math.max(0, d.a - 15); placeDrum(d) end
     end
   end
 end
--- a number on a run of drums, right-aligned (nil: blank)
+-- a number on a run of cards, right-aligned (nil: blank)
 local function showNumber(name, value)
   local list = BOARD.drums[name]
   local s = value and tostring(math.floor(value)) or ""
@@ -948,7 +989,7 @@ if v.onHover then
   for _, r in ipairs(drive.riders) do P_KEY[objectKey(r)] = "drive" end
   P_KEY[objectKey(bell)] = "bell"
   P_KEY[objectKey(BOARD.box)] = "board"; P_KEY[objectKey(BOARD.labels)] = "board"
-  for _, list in pairs(BOARD.drums) do for _, d in ipairs(list) do P_KEY[objectKey(d.body)] = "board"; P_KEY[objectKey(d.face)] = "board" end end
+  for _, list in pairs(BOARD.drums) do for _, d in ipairs(list) do P_KEY[objectKey(d.body)] = "board"; for _, f in pairs(d.faces) do P_KEY[objectKey(f)] = "board" end end end
   P_KEY[objectKey(scaleMarks)] = "scale"
   v:onHover(function(N_, obj, x, y, z)
     local i = KEY[objectKey(obj)]

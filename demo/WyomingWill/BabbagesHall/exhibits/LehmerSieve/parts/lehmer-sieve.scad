@@ -267,32 +267,28 @@ module frame() { base(); feet(); bearing(); shaftWasher(); axle(); axleTop(); gu
 // up, z out of its face; the face at z = 0, its bottom left corner at 0, 0.
 // The simulation lays it out (the windows and the labels) and turns the drums.
 // ---------------------------------------------------------------------------
-DRUM_R = 1.7;                                   // a drum's flat faces, from its axis
-DRUM_N = 11;                                    // 0 to 9, and a blank
-DRUM_A = 360 / DRUM_N;
-DRUM_FACE = 2 * DRUM_R * tan(DRUM_A / 2);
-BOARD_D = 0.35 + 2 * DRUM_R / cos(DRUM_A / 2) + 0.5;
-module drumBody(w) {
-  for (k = [0 : DRUM_N - 1]) rotate([k * DRUM_A, 0, 0]) translate([-w / 2, -DRUM_FACE / 2, DRUM_R - 0.25]) cube([w, DRUM_FACE, 0.25]);
-  rotate([0, 90, 0]) cylinder(r = DRUM_R - 0.2, h = w, center = true, $fn = 22);
-}
-module drumDigits() for (k = [0 : 9])
-  rotate([k * DRUM_A, 0, 0]) translate([0, 0, DRUM_R]) linear_extrude(0.05)
-    text(str(k), size = 0.7, halign = "center", valign = "center");
 WORDS = ["", "is not a square", "is a square"];
-module drumWords() for (k = [0 : len(WORDS) - 1])
-  rotate([k * DRUM_A, 0, 0]) translate([0, 0, DRUM_R]) linear_extrude(0.05)
-    text(WORDS[k], size = 0.55, halign = "center", valign = "center");
-// wins: [x, y, width] of each drum's window (its centre); the box stands on
+// wins: [x, y, width] of each card's window (its centre); the box stands on
 // a plinth 1.5 cm high
-module boardBox(W, H, wins) difference() {
-  translate([0, -1.5, -BOARD_D]) cube([W, H + 1.5, BOARD_D]);
-  for (w = wins) {
-    translate([w[0] - w[2] / 2 - 0.05, w[1] - 0.6, -0.5]) cube([w[2] + 0.1, 1.2, 1]);
-    translate([w[0] - w[2] / 2 - 0.1, w[1] - DRUM_R / cos(DRUM_A / 2) - 0.15, -BOARD_D + 0.2])
-      cube([w[2] + 0.2, 2 * DRUM_R / cos(DRUM_A / 2) + 0.3, BOARD_D - 0.5]);
-  }
+module boardBox(W, H, wins, f = 1.0) difference() {
+  translate([0, -1.5, -1.2]) cube([W, H + 1.5, 1.2]);
+  for (w = wins) translate([w[0] - w[2] / 2 - 0.05, w[1] - 0.55 * f, -0.5]) cube([w[2] + 0.1, 1.1 * f, 1]);
 }
+// two props behind the board, which leans back tilt degrees about its
+// plinth's front bottom edge (here the origin, on the table): each a plate
+// from the table up to two thirds of the way up the board's back
+module boardProps(W, H, tilt) for (x = [1.5, W - 2.3]) hull() {
+  r = 0.66 * (H + 1.5);
+  translate([x, 0, -1.3]) cube([0.8, 0.1, 0.1]);
+  translate([x, r * cos(tilt) - 1.2 * sin(tilt), -r * sin(tilt) - 1.2 * cos(tilt) - 0.1]) cube([0.8, 0.1, 0.1]);
+  translate([x, 0, -r * sin(tilt) - 1.2 * cos(tilt) - 0.1]) cube([0.8, 0.1, 0.1]);
+}
+// the cards in the windows (w wide, f high, its face at z = 0), and their
+// digits and words (the board's sizes from lehmer-sieve.lua: its lettering
+// as big as the hall's standard asks)
+module boardCard(w, f) translate([-w / 2, -f / 2, -0.2]) cube([w, f, 0.2]);
+module cardDigit(k, ts) linear_extrude(0.05) text(str(k), size = ts, halign = "center", valign = "center");
+module cardWords(k, ls) linear_extrude(0.05) text(WORDS[k], size = ls, halign = "center", valign = "center");
 // labels: [text, x, y, size]
 module boardLabels(labels) for (l = labels)
   translate([l[1], l[2], 0]) linear_extrude(0.06) text(l[0], size = l[3], valign = "center");

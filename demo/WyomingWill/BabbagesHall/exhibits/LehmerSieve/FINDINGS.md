@@ -173,8 +173,9 @@ stack, and nothing showed N, x or the answer. Now:
   (6.50, 5.40, 4.30, 3.20, 2.25 cm, from the logs).
 - **A board** (the exhibit's) shows N, x, each wheel's hole under the probe
   in green or red, the depth, and at a stop x * x - N, whether it is a
-  square, y and the factors, on drums like a counter's, each turning
-  forward to its new figure. Checked in the GUI: mid-tour, at a false stop,
+  square, y and the factors, on cards in its windows, each turning over to
+  its new figure (drums like a counter's, until the hall's standard for
+  lettering made the figures too big for drums, 2026-12-10). Checked in the GUI: mid-tour, at a false stop,
   and at the end (1241 = 17 x 73); and choosing 1679 with `N` and running
   its tour with `T` (48: 23 x 73).
 - `T` now runs the tour for the number `N` chose, not always 1241's.

@@ -780,8 +780,13 @@ two numbers (digits 36 mm, labels 24, the splitter's 1.14 times, its
 camera further), the sign about 47 x 29 cm, was 20 x 15; number cards in
 its windows, turned over like flaps, in place of drums (drums for digits
 that size would be 17 cm across, and a row's would run into the next's);
-the cards 2.5 mm proud of the face (level with it, they speckled).
-Not yet: Lehmer's sieve's board, the domino adder's signs, the Digi-Comp II's sign and program board (William to choose how: its camera stands about 3 m off); machine lettering, not judged: the Differential's and the Pascaline's wheels.
+the cards 2.5 mm proud of the face (level with it, they speckled). Lehmer's sieve's board (46-48 / 30-31; was about 13; 2026-12-10):
+cards as the Galton sign's; 35.5 x 24 cm, was 25 x 18, on two props,
+leaning back 22 degrees and turned 5 away from the machine (from the
+camera, its rows then read within 2% of each other), 5 cm further from
+the machine; five rows, the labels laid out from their widths as
+OpenSCAD draws them.
+Not yet: the domino adder's signs, the Digi-Comp II's sign and program board (William to choose how: its camera stands about 3 m off); machine lettering, not judged: the Differential's and the Pascaline's wheels.
 A note for the lines of what is happening: the tool measures a line
 from the top of its tallest letter to the foot of its lowest (y, p, g), so
 mixed-case lines read a little smaller than capitals measured the same. And make each picture tile a sheet,
