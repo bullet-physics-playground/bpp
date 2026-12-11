@@ -58,3 +58,9 @@ local p, l = cam.pos, cam.look
 local fov = math.pi / 4
 pcall(function() fov = cam:getFieldOfView() end)
 print(string.format("CAMERA %.4f %.4f %.4f %.4f %.4f %.4f %.5f", p.x, p.y, p.z, l.x, l.y, l.z, fov))
+-- (an exhibit with a close view, the hall's second Tab: EXHIBIT_CLOSE, its
+-- camera; its lettering is measured from there)
+if EXHIBIT_CLOSE then
+  local cp, cl = EXHIBIT_CLOSE.pos, EXHIBIT_CLOSE.look
+  print(string.format("CLOSE %.4f %.4f %.4f %.4f %.4f %.4f %.5f", cp.x, cp.y, cp.z, cl.x, cl.y, cl.z, fov))
+end

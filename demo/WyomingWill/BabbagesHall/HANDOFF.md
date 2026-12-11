@@ -692,6 +692,21 @@ there, in `release/`, or on the path; or set `BPP`.
    one waits, and of several only the latest is shown. Numbers change at
    once. The second, dimmer line is (208, 204, 186) on the slate, not the
    (150, 150, 140) it was, which was hard to read.
+   **A close view, when the exhibit's own view is too far for its sign**
+   (William, 2026-12-11, the Digi-Comp II: "yet another tab to zoom in
+   more ... and show the board on the left"). The exhibit sets
+   `EXHIBIT_CLOSE = { pos, look, name }` (its own coordinates); in the hall
+   one more Tab after stepping in goes there (`g.closeView`, `atClose` in
+   `hall.lua`; the pane says "Tab: <name>"), Shift+Tab comes back to the
+   exhibit's view; on its own a key does it (the Digi-Comp's `V`).
+   `text-sizes.py` then measures from the close view. The Digi-Comp's sign
+   was laid out again for it: its numbers one size (10), its words another
+   (6.5 to 7), rows packed (12 units high, drawn 2.5 times: `SIGN_SIZE`,
+   a global as the main chunk is at Lua's 200 locals), the camera looking
+   along the sign's normal from in front of it and to its right, so the
+   rows are level and the machine runs away to the right. Its table is
+   wider, to hold the sign (`TABLE.build(BW + SIGN_SIZE.SPAN, ...)`).
+   Measured: numbers 43, words 27 to 31.
 
 ## 7. Where things stand and what's next
 

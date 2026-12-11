@@ -13,6 +13,9 @@
 --   Tab         walk to the next exhibit (and the views from either end); at
 --               one with a lectern, first up to it, then a step in
 --   Shift+Tab   walk back (stepping back out first)
+--               (an exhibit with a close view, EXHIBIT_CLOSE, the Digi-Comp
+--               II's: one more Tab after stepping in goes there, Shift+Tab
+--               back from it)
 --   ], [        on to the next exhibit, back to the one before (past the
 --               stepping in and an exhibit's other ways)
 --   F3          find an exhibit: type part of its name, or its number (the
@@ -1253,6 +1256,10 @@ finishLoad = function(g, ok, err)
   -- machine is seen close from the aisle (the exhibit says where its
   -- table is: exhibit-table.lua)
   local t = ok and g.env.EXHIBIT_TABLE
+  -- (and a closer view, if it has one: one more Tab once you've stepped in,
+  -- its camera in its own coordinates, put into the hall's when it's used)
+  local c = ok and g.env.EXHIBIT_CLOSE
+  if c and c.pos and c.look then g.closeView = { pos = c.pos, look = c.look, name = c.name or "closer" } end
   -- (the mouse on its table: what its placard says, as on the placard,
   -- which is low down and seldom in view)
   if t and t.parts and objectKey then
@@ -1319,17 +1326,20 @@ local function nextExhibit(s, d)
 end
 -- (at an exhibit with an approach: steppedIn is it once you've stepped in)
 local steppedIn = nil
+local atClose = nil        -- (at an exhibit's close view, EXHIBIT_CLOSE: the Tab after stepping in)
 local startIn = nil        -- (HALL_START: that exhibit, stepped into as soon as it has loaded)
 -- (an exhibit's pane: one line of the hall's, then its own, its keys at
 -- the top, so they show in a small pane; where its sliders are, at the end)
 local function header(g)
   return function()
     local out = g.approach and steppedIn ~= g          -- (at its approach)
+    local closer = g.closeView and not out and atClose ~= g   -- (stepped in, its close view next)
     local ways = g.group and string.format(" (way %d of %d)", g.modeIndex, #g.group.modes) or ""
     local pages = (g.pages and #g.pages > 1) and string.format(";   PgDn, PgUp: its label's pages (%d of %d)", g.page or 1, #g.pages) or ""
     return "BABBAGE'S HALL -- at " .. g.name .. ways ..
-           (out and (g.started and ".   Tab: step in" or ".   Tab: step in, and it starts") or (".   Tab: on to " .. nextStop(g, 1).name)) ..
-           ";   Shift+Tab: " .. ((g.approach and not out) and "step back" or ("back to " .. nextStop(g, -1).name)) ..
+           (out and (g.started and ".   Tab: step in" or ".   Tab: step in, and it starts") or
+            (closer and (".   Tab: " .. g.closeView.name) or (".   Tab: on to " .. nextStop(g, 1).name))) ..
+           ";   Shift+Tab: " .. ((atClose == g) and "back from close" or ((g.approach and not out) and "step back" or ("back to " .. nextStop(g, -1).name))) ..
            (g.lecternView and ";   I: its label, close up (again: back)" or "") .. pages ..
            ";   ], [: on to " .. nextExhibit(g, 1).name .. ", back to " .. nextExhibit(g, -1).name .. ";   F3: find an exhibit" ..
            ((g.shortcuts and g.shortcuts["H"]) and ";   F1: its manual (a PDF)\n" or ";   H: its manual (a PDF)\n")
@@ -1510,6 +1520,7 @@ local function goTo(s, instant, stepIn)
   local same = here == s or (here.group ~= nil and here.group == s.group)   -- (stepping in or back, or on to another way, at the same exhibit)
   here = s
   steppedIn = (stepIn and not s.isView and s.approach) and s or nil
+  atClose = nil
   if s ~= startIn then startIn = nil end
   pcall(function() realV.statusText = (not s.isView and s.ready and s.statusText ~= nil and s.statusText ~= "" and s.statusText) or hallStatus end)
   resetMeter(realMs())
@@ -1777,11 +1788,18 @@ local function hallKey(N, key, down)
     -- stepping in; Shift+Tab the same, the other way)
     if down then
       local at = not here.isView and here.approach
+      local inside = not here.isView and here.ready and (not at or steppedIn == here)
       if key == "Tab" then
         if at and steppedIn ~= here then goTo(here, false, true)
+        elseif inside and here.closeView and atClose ~= here then
+          -- (its close view: one more stop at the same exhibit, which runs on)
+          atClose = here
+          moveCam(here.toScene(here.closeView.pos), here.toScene(here.closeView.look), false, true)
+          realV:setHelpText(here.wrapHelp(here.help))
         else goTo(nextStop(here, 1)) end
       else
-        if at and steppedIn == here then goTo(here, false, false)
+        if atClose == here then goTo(here, false, true)
+        elseif at and steppedIn == here then goTo(here, false, false)
         else local p = nextStop(here, -1); goTo(p, false, p.approach ~= nil) end
       end
     end
@@ -1879,7 +1897,8 @@ if next(KEYS_AT) then keysStep = function(N)
     hallKey(N, k, true); hallKey(N, k, false)
   end
   local f = finder
-  print(string.format("HALL: keys at frame %d (%s): at %s%s", keyFrame, table.concat(keys, " "), here.name,
+  print(string.format("HALL: keys at frame %d (%s): at %s%s%s", keyFrame, table.concat(keys, " "), here.name,
+                      (atClose == here and " (close)") or (steppedIn == here and " (stepped in)") or "",
                       f and string.format("; finding \"%s\": %s (%d of %d)", f.query,
                                           f.matches[f.pick] and f.matches[f.pick].name or "none", f.matches[f.pick] and f.pick or 0, #f.matches) or ""))
 end end

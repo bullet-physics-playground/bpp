@@ -191,6 +191,7 @@ other way then gives the cycles begun).
 | `X` | COMPLEMENT on and off (the shutters over the done holes) |
 | `G` | run the program the **program** slider chooses (`G` again stops it) |
 | `B` | the camera to the program board, close enough to read it; again, back |
+| `V` | the camera close to the machine's lower end, its sign large on the left, the machine running away to the right; again, back (in the hall: one more `Tab` after stepping in) |
 | `W` | the camera beside and under the board's top end, to the weight, its drum and pulley, and the damper; again, back |
 | `T` | the tour: every program in the library, in turn (it starts with it) |
 | `R` | set it back by hand: every part on the board, the balls to the top, everything to 0, COUNT on, the others off, OVERFLOW RUN, MANUAL |
@@ -223,7 +224,9 @@ holding the first number. To subtract, complement the number to take away
   the switches and flip-flops, carries and all; then the hand lets it go,
   and you can watch it do just that (`Z` for slow motion). The sign and the
   line are the exhibit's, not part of the machine: the script works them
-  out from the rockers and switches, as you would.
+  out from the rockers and switches, as you would. Its numbers are all one
+  size and its words another, sized to the hall's standard from the close
+  view (`V`, or the hall's extra Tab).
 
 Rest the mouse on a rocker, a foot, a flap, the feeder or a wall to see what
 it is and what it is doing.

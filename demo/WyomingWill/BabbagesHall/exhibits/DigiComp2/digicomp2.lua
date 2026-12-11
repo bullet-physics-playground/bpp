@@ -254,7 +254,12 @@ do
   TABLE = f()
 end
 local BW, BD = LB.x1 - LB.x0, (LB.z1 - LB.z0) * cT
-local top = TABLE.build(BW, BD, { floor = 400 })
+-- (the table wide enough for the sign on the board's left too: its width
+-- and how large it's drawn, here because the table is built first)
+-- (not a local: the main chunk is at Lua's 200 locals)
+SIGN_SIZE = { W = 22, K = 2.5 }
+SIGN_SIZE.SPAN = 1.2 + SIGN_SIZE.W * SIGN_SIZE.K                      -- (from the board's left edge to the sign's)
+local top = TABLE.build(BW + SIGN_SIZE.SPAN, BD, { x = -SIGN_SIZE.SPAN / 2, floor = 400 })
 
 -- ---------------------------------------------------------------------
 -- the fixed parts: the two levels, their walls, the pegs, the posts
@@ -1502,9 +1507,13 @@ local SAYINGS = {
   M2C = "D1, D3, M2: turns over the 2s and up",
 }
 do
-  -- (laid out at a size, then everything drawn K times as large)
-  local K = 1.35
-  local SW_, SH_ = 24, 23
+  -- (laid out at a size, then everything drawn K times as large: K sized
+  -- to the hall's standard for lettering from its close view, V or the
+  -- hall's second Tab, HANDOFF.md section 6, step 8: its numbers all one
+  -- size, NUM, its words another, WRD, two thirds of it)
+  local K = SIGN_SIZE.K
+  local NUM, WRD = 10, 6.5
+  local SW_, SH_ = SIGN_SIZE.W, 12
   local SX, SZ, TILT = -(BW / 2 + 1.2 + SW_ * K / 2), BD / 2 - 30, math.rad(-25)   -- (on the table, left of the board)
   local q = btQuaternion(btVector3(1, 0, 0), TILT)
   local back = Cube(SW_ * K, SH_ * K, 0.8, 0)
@@ -1521,17 +1530,22 @@ do
   stem.trans = btTransform(ident, btVector3(SX, 2, SZ))
   key(back, "the exhibit's sign, not the machine's: the script reads the rockers and switches for it")
   local L0 = -SW_ / 2 + 1.0
-  local function line(t, size, u, w)
+  local function measured(kind, size, u, w)      -- (for tools/text-sizes.py: the lettering's size)
+    if TEXT3D then TEXT3D[#TEXT3D + 1] = { kind = kind, h = math.floor(size * K + 0.5) / 10, at = at(u, w, 0.45), up = up } end
+  end
+  local function line(t, size, u, w, kind)
     local m = signPart(string.format('signText("%s", %d)', t, math.floor(size * K + 0.5)))
     m.col = "#efe6cf"
     v:add(m)
     m.trans = btTransform(q, at(u, w, 0.45))
+    if t ~= "=" then measured(kind or "word", size, u + #t * 0.3 * size / 10, w) end
     return m
   end
-  line("THE DIGI-COMP II", 10, L0, 9.4)
+  line("THE DIGI-COMP II", WRD + 0.5, L0, 5.0)
   local AWAY = btTransform(ident, btVector3(0, -500, 0))
   -- a cell that shows one of several characters
-  local function cell(chars, size, u, w)
+  local function cell(chars, size, u, w, kind)
+    measured(kind or "number", size, u, w)
     local c = { parts = {}, shown = nil, tr = btTransform(q, at(u, w, 0.45)) }
     for i = 1, #chars do
       local ch = chars:sub(i, i)
@@ -1551,7 +1565,7 @@ do
   end
   -- a register: its name, its bits, "=", the number
   local function register(name, nb, nd, size, w)
-    line(name, size, L0, w)
+    line(name, WRD + 0.5, L0, w)                  -- (its name a label: the words' size)
     local p = size / 9
     local bc, dc = {}, {}
     local u = L0 + 3.2 * p
@@ -1566,32 +1580,33 @@ do
       for i = 1, nd do local ch = d:sub(i, i); dc[i].show(ch ~= " " and ch or nil) end
     end
   end
-  local showA = register("A", G.NBITS, 3, 10, 6.3)
-  local showM = register("M", 4, 2, 8, 3.2)
-  local showQ = register("MQ", 3, 1, 8, 0.6)
-  local bal = { cell("0123456789", 7, L0 + 8.2, -2.0), cell("0123456789", 7, L0 + 9.0, -2.0) }
-  line("balls in:", 7, L0, -2.0)
+  local showA = register("A", G.NBITS, 3, NUM, 3.5)
+  local showM = register("M", 4, 2, NUM, 1.9)
+  local showQ = register("MQ", 3, 1, NUM, 0.3)
+  local bal = { cell("0123456789", NUM, L0 + 4.9, -1.3), cell("0123456789", NUM, L0 + 5.7, -1.3) }
+  line("balls in:", WRD + 0.5, L0, -1.3)
   local rule = Cube((SW_ - 2) * K, 0.12, 0.1, 0)
   rule.col = "#c9a14a"; rule.collides = false
   v:add(rule)
-  rule.trans = btTransform(q, at(0, -3.6, 0.45))
-  line("THIS BALL", 7, L0, -5.0)
+  rule.trans = btTransform(q, at(0, -2.2, 0.45))
+  line("THIS BALL", WRD + 0.5, L0, -3.0)
   -- (each saying a part of its own, shown in its place when it is the one)
   local says, shown = {}, nil
-  local sayTr = btTransform(q, at(L0, -7.6, 0.45))
+  local sayTr = btTransform(q, at(L0, -4.0, 0.45))
+  measured("word", WRD, L0 + 8, -4.0)
   for k, t in pairs(SAYINGS) do
-    local m = signPart(string.format('signText("%s", %d)', t, math.floor(6 * K + 0.5)))
+    local m = signPart(string.format('signText("%s", %d)', t, math.floor(WRD * K + 0.5)))
     m.col = "#f2c94c"
     v:add(m)
     m.trans = AWAY
     says[k] = m
   end
-  line("A was", 6, L0, -10.1)
-  line("and will be", 6, L0 + 6.2, -10.1)
+  line("A was", WRD, L0, -5.0)
+  line("and will be", WRD, L0 + 5.0, -5.0)
   local was, will = {}, {}
-  for i = 1, 3 do
-    was[i] = cell("0123456789", 6, L0 + 3.4 + (i - 1) * 0.75, -10.1)
-    will[i] = cell("0123456789", 6, L0 + 11.6 + (i - 1) * 0.75, -10.1)
+  for i = 1, 3 do                                 -- (its numbers part of the line of words: sized as words)
+    was[i] = cell("0123456789", WRD, L0 + 2.8 + (i - 1) * 0.5, -5.0, "word")
+    will[i] = cell("0123456789", WRD, L0 + 9.9 + (i - 1) * 0.5, -5.0, "word")
   end
   local function digits(cs, n)
     local d = n and string.format("%3d", n) or "   "
@@ -2485,6 +2500,20 @@ v:addShortcut("B", function()
   else
     camBack = { pos = c.pos, look = c.look }
     put(PR.boardView.pos, PR.boardView.look)
+  end
+end)
+-- V: close to the machine's lower end and the sign on its left, where the
+-- sign's lettering is as big as the hall's standard asks; and back. In the
+-- hall, Tab after stepping in brings you here too (EXHIBIT_CLOSE)
+EXHIBIT_CLOSE = { pos = btVector3(-28, 47, 116), look = btVector3(-28, 17, 51.7), name = "close to the machine and its sign" }
+v:addShortcut("V", function()
+  local c = v.cam
+  c:setUpVector(btVector3(0, 1, 0), true)
+  local b = EXHIBIT_CLOSE.back                    -- (where V came from: back there)
+  if b then c.pos = b.pos; c.look = b.look; EXHIBIT_CLOSE.back = nil
+  else
+    EXHIBIT_CLOSE.back = { pos = c.pos, look = c.look }
+    c.pos = EXHIBIT_CLOSE.pos; c.look = EXHIBIT_CLOSE.look
   end
 end)
 -- W: the camera beside and under the board's top end, where the weight and

@@ -52,6 +52,7 @@ runs on its own from its folder.
 |---|---|
 | `Tab` | walk on: the view from the entrance, the exhibits, the view from the title wall. An exhibit with a lectern is two stops: walking up to it (the table and its lectern), then stepping in (`Shift+Tab` the same, back). Walking up, you see it standing still; it starts the first time you step in (or press one of its keys), and from then on carries on whenever you're at it |
 | `Shift+Tab` | walk back |
+| | (an exhibit with a close view, the Digi-Comp II: one more `Tab` after stepping in goes close to the machine and its sign; `Shift+Tab` back) |
 | `]`, `[` | on to the next exhibit, back to the one before: past the stepping in and an exhibit's other ways, to where Tab first arrives (the views at either end count as exhibits) |
 | `F3` | find an exhibit: type part of its name (any of its ways', a view's) or its number, the "Hall: stop" slider's. The status line shows the match and the pane the list; `Tab` and `Shift+Tab` pick among the matches, `Backspace` takes a letter off, `Return` goes there, `Esc` (or `F3`) leaves it. Every key is the finder's while it's open |
 | `I` | at an exhibit with a lectern: its label, close up; again, back |

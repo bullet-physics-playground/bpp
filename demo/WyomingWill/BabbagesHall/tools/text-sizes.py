@@ -96,13 +96,15 @@ def familyInk(folder, fam, size):
 def measure(path, env):
     e = dict(os.environ, TS_EXHIBIT=path, **env)
     r = subprocess.run([BPP, "-f", HALL + "tools/text-sizes.lua", "-n", "1"], env=e, capture_output=True, text=True, timeout=1200)
-    tiles, cam, text3d = [], None, []
+    tiles, cam, text3d, close = [], None, [], None
     for line in r.stdout.splitlines():
         f = line.split()
         if f and f[0] == "TILE": tiles.append((f[1], *map(float, f[2:])))
         elif f and f[0] == "CAMERA": cam = list(map(float, f[1:]))
+        elif f and f[0] == "CLOSE": close = list(map(float, f[1:]))
         elif f and f[0] == "TEXT3D": text3d.append((f[1], *map(float, f[2:])))
     if cam is None: raise RuntimeError("no camera from " + path + ": " + r.stderr[-300:])
+    if close: cam = close                           # (its close view: where its lettering is meant to be read)
     p, l, fov = cam[0:3], cam[3:6], cam[6]
     sub = lambda a, b: [a[i] - b[i] for i in range(3)]
     dot = lambda a, b: sum(a[i] * b[i] for i in range(3))
