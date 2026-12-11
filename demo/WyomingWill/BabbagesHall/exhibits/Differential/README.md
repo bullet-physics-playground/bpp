@@ -104,6 +104,11 @@ Units are centimetres, kilograms and seconds.
 - **Friction and steps:** tooth friction 0.3 (a slider), 2400 steps a second.
 - **Left out:** the carrier's bearing on the hubs, and the rods' bearings in
   the posts.
+- **The slate** (the exhibit's, not printed), left of the machine: what the
+  console says, A, B, what the ring reads and A + B, as it turns, under a
+  line of what is happening (`make-slate.py` draws its pictures into
+  `slate/`; `../../lib/slate-sign.lua` places them). Sized to the hall's
+  standard for lettering, square to the camera's look.
 
 The manual's figures: `python3 manual/make-figures.py` (OpenSCAD's
 pictures of the parts, through `manual/views.scad`, and the racks drawn

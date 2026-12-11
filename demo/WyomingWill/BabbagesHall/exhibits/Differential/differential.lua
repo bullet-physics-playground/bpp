@@ -150,7 +150,7 @@ do
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
 end
-TABLE.build(19, 13.5, { floor = 300 })      -- (the frame's base: 190 x 134.5 mm)
+TABLE.build(40, 16, { x = -9.5, floor = 300 })   -- (the frame's base, 190 x 134.5 mm, and the slate on its left)
 
 local frame = part("frame(false)")
 frame.col = "#2f3b3a"
@@ -342,6 +342,45 @@ local function settled()
   local a, b = reading()
   return math.abs(a - target.A) < 0.02 and math.abs(b - target.B) < 0.02
 end
+-- ---------------------------------------------------------------------
+-- the slate on the table, left of the machine: what the console says (the
+-- exhibit's, not printed). Its line of what is happening; A, B, what the
+-- ring reads and A + B, live. Sized to the hall's standard for lettering
+-- (HANDOFF.md section 6, step 8; tools/text-sizes.py), turned and leaning
+-- back toward the camera so its rows read alike.
+-- ---------------------------------------------------------------------
+local SLATE
+do
+  local SIGN = dofile(DIR .. "../../lib/slate-sign.lua")
+  local function pic(name)
+    local p = DIR .. "slate/" .. name .. ".png"
+    if hallPath then p = hallPath(p) end
+    return p
+  end
+  local K = 1.2                                 -- (its lettering, as the camera's distance: 1.2 times what it was)
+  local W, H = 15 * K, 13.3 * K
+  local s = SIGN.new { at = btVector3(-21, 1.0, 1.0), turn = 0, lean = 26,   -- (square to the camera's look, not facing it: HANDOFF.md section 6, step 8)
+    w = W, h = H, pic = pic, lib = DIR .. "../../lib/" }
+  s.say = s.tile(12.0 * K, 2.25 * K, 0, H - 0.3 - 1.125 * K, "say-ready")
+  s.hold(s.say)
+  local GH = 2.3 * K
+  local GW, GN, D = GH * 100 / 130, GH * 50 / 130, 2.45 * K
+  s.rows = {}
+  for i, key in ipairs({ "a", "b", "ring", "sum" }) do
+    local y = H - 0.3 - 2.25 * K - 0.2 - D * (i - 0.5)
+    s.tile(4.35 * K, 1.45 * K, -W / 2 + 0.4 + 2.175 * K, y, "label-" .. key)
+    s.rows[key] = s.glyphs(5, W / 2 - 0.4 - 5 * (GW + 0.03), y, GW, GN, GH)
+  end
+  SLATE = s
+end
+local function slateNumbers()
+  local a, b, c = reading()
+  local function f(x) local t = string.format("%.2f", x); if t == "-0.00" then t = "0.00" end; return string.format("%5s", t) end
+  SLATE.number(SLATE.rows.a, f(a)); SLATE.number(SLATE.rows.b, f(b))
+  SLATE.number(SLATE.rows.ring, f(c)); SLATE.number(SLATE.rows.sum, f(a + b))
+end
+slateNumbers()
+
 local function say()
   local a, b, c = reading()
   print(string.format("  A %5.2f   B %5.2f   ->  ring %5.2f   (A + B = %5.2f)", a, b, c, a + b))
@@ -350,6 +389,7 @@ local function tourStep()
   local s = TOUR[tour]
   target.A, target.B = s[1], s[2]
   print(s[3])
+  SLATE.show(SLATE.say, "say-step" .. tour)
 end
 if tour then print("\nTHE DIFFERENTIAL -- the tour"); end
 
@@ -425,6 +465,8 @@ v:preSim(function(N)
   for k = 1, NSTEPS - 1 do v:stepSimulation(STEP, 0, STEP); steer() end
 end)
 v:postSim(function(N)
+  SLATE.tick()
+  slateNumbers()
   moveRiders()
   if holdNow then return end
   restPost()
@@ -455,6 +497,7 @@ v:postSim(function(N)
         local ok = math.abs(c - (a + b)) < 0.05
         if not ok then fails = fails + 1 end
         print(ok and "    right" or "    WRONG")
+        SLATE.show(SLATE.say, ok and "say-right" or "say-wrong")
         tWait = 0
         tour = tour + 1
         if tour > #TOUR then
@@ -473,12 +516,12 @@ end)
 -- ---------------------------------------------------------------------
 -- keys, sliders, help
 -- ---------------------------------------------------------------------
-local function nudge(k, d) tour = nil; target[k] = target[k] + d end
+local function nudge(k, d) tour = nil; target[k] = target[k] + d; SLATE.show(SLATE.say, "say-turning") end
 v:addShortcut("1", function() nudge("A", 1) end)
 v:addShortcut("Q", function() nudge("A", -1) end)
 v:addShortcut("2", function() nudge("B", 1) end)
 v:addShortcut("W", function() nudge("B", -1) end)
-v:addShortcut("0", function() tour = nil; target.A, target.B = 0, 0 end)
+v:addShortcut("0", function() tour = nil; target.A, target.B = 0, 0; SLATE.show(SLATE.say, "say-ready") end)
 v:addShortcut("T", function() tour = 1; fails = 0; print("\nthe tour"); tourStep() end)
 -- H (or F1): this exhibit's manual (MANUAL.pdf) in the PDF viewer; in the
 -- hall, the hall's own H and F1 do it
@@ -528,6 +571,6 @@ if v.onHover then
   end)
 end
 
-common.setCamera(btVector3(0, Y0 + 14, 30), btVector3(0, Y0 - 1, 0))
+common.setCamera(btVector3(-7, Y0 + 16.8, 36), btVector3(-7, Y0 - 1, 0))   -- (7 cm left and a fifth further back than it was: the machine and its slate, to the hall's standard for lettering)
 moveRiders()
 holdStart()
