@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 OUT = "slate"
 FONTS = "/usr/share/fonts/truetype/dejavu/"
-SLATE, CHALK, DIM, GREEN = (34, 40, 42), (236, 232, 214), (150, 150, 140), (150, 214, 150)
+SLATE, CHALK, DIM, GREEN = (34, 40, 42), (236, 232, 214), (208, 204, 186), (150, 214, 150)
 PAPER, INK, RED = (244, 238, 220), (30, 26, 20), (180, 40, 30)
 os.makedirs(OUT, exist_ok=True)
 bold = lambda n: ImageFont.truetype(FONTS + "DejaVuSerif-Bold.ttf", n)

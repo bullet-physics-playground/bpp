@@ -348,7 +348,11 @@ for k = 1, G.NSLOT do
   slate.b[k] = tile(2.8, 3.68, -11.2 + (k - 1) * 3.2, 22.4, "digit-blank")
 end
 local shown = {}
-local function show(t, pic) if shown[t] ~= pic then shown[t] = pic; t.tex = slatePic(pic) end end
+-- (a line of words stays up at least lib/sign-words.lua's HOLD seconds: the
+-- hall's standard; numbers change at once)
+shown.w = dofile(DIR .. "../../lib/sign-words.lua").new(function(t, pic) t.tex = slatePic(pic) end)
+local function show(t, pic) if shown.w.held[t] then shown.w.show(t, pic) elseif shown[t] ~= pic then shown[t] = pic; t.tex = slatePic(pic) end end
+shown.w.hold(slate.say)
 -- (the digits on the base's front, under each slot; and at the left end of
 -- each rod laid in the row)
 local slotTiles, rowTiles = {}, {}
@@ -686,6 +690,7 @@ v:preSim(function(N)
 end)
 local started = false
 v:postSim(function(N)
+  shown.w.tick()
   G.frame = N
   placeRiders()
   if holdNow then return end

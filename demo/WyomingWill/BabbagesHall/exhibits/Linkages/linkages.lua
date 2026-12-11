@@ -524,7 +524,11 @@ for r = 1, 3 do
   for k = 1, 7 do slate.rows[r].d[k] = place(sTile(CW, CH, 20.6 - (7.5 - k) * (CW + 0.1), y, "ch-blank")) end
 end
 local shown = {}
-local function show(t, picture) if shown[t] ~= picture then shown[t] = picture; t.tex = pic(picture) end end
+-- (a line of words stays up at least lib/sign-words.lua's HOLD seconds: the
+-- hall's standard; numbers change at once)
+shown.w = dofile(DIR .. "../../lib/sign-words.lua").new(function(t, picture) t.tex = pic(picture) end)
+local function show(t, picture) if shown.w.held[t] then shown.w.show(t, picture) elseif shown[t] ~= picture then shown[t] = picture; t.tex = pic(picture) end end
+shown.w.hold(slate.say)
 local CH = { ["."] = "dot", ["-"] = "minus", [" "] = "blank" }
 local function showNumber(r, s, green)
   s = s or ""
@@ -847,6 +851,7 @@ v:preSim(function(N)
 end)
 local started = false
 v:postSim(function(N)
+  shown.w.tick()
   G.frame = N
   placeKnobs()
   if holdNow then return end

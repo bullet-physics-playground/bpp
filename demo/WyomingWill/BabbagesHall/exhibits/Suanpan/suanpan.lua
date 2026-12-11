@@ -293,7 +293,12 @@ end
 slate.place = tile(25, 1.6, 0, 9.7, "place-none")
 slate.rule = tile(25, 4, 0, 6.0, READY)
 local shown = {}
-local function show(t, pic) if shown[t] ~= pic then shown[t] = pic; t.tex = slatePic(pic) end end
+-- (a line of words stays up at least lib/sign-words.lua's HOLD seconds: the
+-- hall's standard; numbers change at once)
+shown.w = dofile(DIR .. "../../lib/sign-words.lua").new(function(t, pic) t.tex = slatePic(pic) end)
+local function show(t, pic) if shown.w.held[t] then shown.w.show(t, pic) elseif shown[t] ~= pic then shown[t] = pic; t.tex = slatePic(pic) end end
+shown.w.hold(slate.rule)
+shown.w.hold(slate.place)
 local function showNumber(row, n, blankZero)
   local s = (n and (n > 0 or not blankZero)) and tostring(n) or ""
   for k = 1, ROD_N do
@@ -634,6 +639,7 @@ v:preSim(function(N)
 end)
 local started = false
 v:postSim(function(N)
+  shown.w.tick()
   if holdNow then return end
   if not started then
     started = true

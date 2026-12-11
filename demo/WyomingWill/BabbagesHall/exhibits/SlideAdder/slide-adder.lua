@@ -356,7 +356,11 @@ for k = 1, G.NCOL do
 end
 slate.sign = tile(1.6, 2.1, SX - 7.0, 11.6, SLZ, "digit-blank")
 local shown = {}
-local function show(t, picture) if shown[t] ~= picture then shown[t] = picture; t.tex = pic(picture) end end
+-- (a line of words stays up at least lib/sign-words.lua's HOLD seconds: the
+-- hall's standard; numbers change at once)
+shown.w = dofile(DIR .. "../../lib/sign-words.lua").new(function(t, picture) t.tex = pic(picture) end)
+local function show(t, picture) if shown.w.held[t] then shown.w.show(t, picture) elseif shown[t] ~= picture then shown[t] = picture; t.tex = pic(picture) end end
+shown.w.hold(slate.say)
 local S = { entry = {}, op = nil, num = nil, result = nil, green = false }
 local function sayIt(s) show(slate.say, "say-" .. s) end
 local function showSlate()
@@ -692,6 +696,7 @@ v:preSim(function(N)
 end)
 local started = false
 v:postSim(function(N)
+  shown.w.tick()
   G.frame = N
   placeRiders()
   placeFinger()

@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 OUT = "slate"
 FONTS = "/usr/share/fonts/truetype/dejavu/"
-SLATE, CHALK, DIM = (34, 40, 42), (236, 232, 214), (150, 150, 140)
+SLATE, CHALK, DIM = (34, 40, 42), (236, 232, 214), (208, 204, 186)
 GREEN = (150, 214, 150)
 COVER, INK, RED = (47, 58, 64), (236, 232, 214), (232, 96, 80)
 os.makedirs(OUT, exist_ok=True)

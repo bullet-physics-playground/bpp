@@ -433,7 +433,11 @@ for r = 1, 4 do
   for k = 1, 8 do slate.rows[r].d[k] = chalk(2.72 * K, 4.76 * K, (0.7 + (k - 1) * 2.9) * K, ROWY[r] * K, "ch-blank") end
 end
 local shown = {}
-local function show(t, picture) if shown[t] ~= picture then shown[t] = picture; t.tex = pic(picture) end end
+-- (a line of words stays up at least lib/sign-words.lua's HOLD seconds: the
+-- hall's standard; numbers change at once)
+shown.w = dofile(DIR .. "../../lib/sign-words.lua").new(function(t, picture) t.tex = pic(picture) end)
+local function show(t, picture) if shown.w.held[t] then shown.w.show(t, picture) elseif shown[t] ~= picture then shown[t] = picture; t.tex = pic(picture) end end
+shown.w.hold(slate.say)
 local CH = { ["."] = "dot", ["-"] = "minus", [" "] = "blank" }
 local function showNumber(r, s, green)
   s = s or ""
@@ -611,6 +615,7 @@ v:preSim(function(N)
   end
 end)
 v:postSim(function(N)
+  shown.w.tick()
   S.frame = N
   if not holdNow and not resting then trackWheel() end   -- (after bpp's own step, the frame's last)
   placeDrawn()

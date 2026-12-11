@@ -281,7 +281,10 @@ local function tile(w, h, x, y, name)
   return c
 end
 local shown = {}
-local function show(t, name) if shown[t] ~= name then shown[t] = name; t.tex = pic("slate/" .. name) end end
+-- (a line of words stays up at least lib/sign-words.lua's HOLD seconds: the
+-- hall's standard; numbers change at once)
+shown.w = dofile(DIR .. "../../lib/sign-words.lua").new(function(t, name) t.tex = pic("slate/" .. name) end)
+local function show(t, name) if shown.w.held[t] then shown.w.show(t, name) elseif shown[t] ~= name then shown[t] = name; t.tex = pic("slate/" .. name) end end
 -- a row of glyphs: each place has a wide tile and a narrow one (the point,
 -- the small 2 and 3), the one not used put away behind the slate
 local GLYPH = { ["."] = "point", x = "times", d = "div", ["="] = "eq", ["~"] = "approx", q = "sq", c = "cube",
@@ -323,6 +326,7 @@ local LX, GX = -12.6, -7.6           -- (the labels' middles, and where the glyp
 slate.op = tile(7.5, 1.5, LX, 15.2, "label-" .. (WAY == "multiply" and "multiply" or "square"))
 slate.problem = glyphRow(12, GX, 15.2)
 slate.say = tile(26.0, 2.6, 0, 12.7, "say-ready-" .. WAY)
+shown.w.hold(slate.say)                  -- (its words held up: lib/sign-words.lua)
 slate.readsL = tile(7.5, 1.5, LX, 10.1, "label-reads")
 slate.reads = glyphRow(8, GX, 10.1)
 slate.aboutL = tile(7.5, 1.5, LX, 7.6, "label-about-none")
@@ -622,6 +626,7 @@ v:preSim(function(N)
 end)
 local started = false
 v:postSim(function(N)
+  shown.w.tick()
   frame = frame + 1
   follow()
   if magnify then magnifyView() end

@@ -508,7 +508,10 @@ local function tile(w, h, x, y, name)
   return c
 end
 local shown = {}
-local function show(t, name) if shown[t] ~= name then shown[t] = name; t.tex = pic("slate/" .. name) end end
+-- (a line of words stays up at least lib/sign-words.lua's HOLD seconds: the
+-- hall's standard; numbers change at once)
+shown.w = dofile(DIR .. "../../lib/sign-words.lua").new(function(t, name) t.tex = pic("slate/" .. name) end)
+local function show(t, name) if shown.w.held[t] then shown.w.show(t, name) elseif shown[t] ~= name then shown[t] = name; t.tex = pic("slate/" .. name) end end
 local GLYPH = { ["-"] = "dash", ["+"] = "plus", ["m"] = "minus", ["."] = "point", [" "] = "blank", ["_"] = "under", ["?"] = "q" }
 local NARROW = { ["."] = true }
 local GW, GN, GH = 2.15 * SD.k, 1.13 * SD.k, 2.78 * SD.k   -- (the glyphs' pictures are 85 x 110 px; the point 45)
@@ -571,6 +574,7 @@ do
   slate.dialL = tile(SW, LH, RX + SW / 2, Y2, "label-sdial")
   slate.dial = glyphRow(5, RX + SW + 0.5, Y2)
   slate.say = tile(40 * k, 3.75 * k, 0, YS, SAFE and "say-ready-safe" or "say-ready")
+  shown.w.hold(slate.say)                  -- (its words held up: lib/sign-words.lua)
   if not SAFE then
     -- (each wheel's gate, from under the fence, in numbers: wheel 1, 2, 3;
     -- and which way the numbers go)
@@ -1338,6 +1342,7 @@ end)
 local started = false
 local TRACE = os.getenv("LK_TRACE")
 v:postSim(function(N)
+  shown.w.tick()
   frame = frame + 1
   readAll()
   if TRACE and job and (job.to or job.open) and math.abs(L.centred(Dnow - L.OPEN_AT)) < 8 then

@@ -1603,13 +1603,22 @@ do
     bal[1].show(e:sub(1, 1) ~= " " and e:sub(1, 1) or nil); bal[2].show(e:sub(2, 2))
   end
   -- what the next ball will do (key: one of SAYINGS; nil clears it)
-  say = function(k, a0, a1)
+  -- (the saying and its A was / will be, as one line of words: it stays up
+  -- at least lib/sign-words.lua's HOLD seconds, the hall's standard)
+  local held = dofile(DIR .. "../../lib/sign-words.lua").new(function(_, line)
+    local k, a0, a1 = line:match("^([^|]*)|([^|]*)|([^|]*)$")
+    k = k ~= "" and k or nil
     if shown ~= k then
       if shown then says[shown].trans = AWAY end
       if k then says[k].trans = sayTr end
       shown = k
     end
-    digits(was, k and a0); digits(will, k and a1)
+    digits(was, k and tonumber(a0)); digits(will, k and tonumber(a1))
+  end)
+  held.hold("this ball")
+  SAYINGS._held = held
+  say = function(k, a0, a1)
+    held.show("this ball", string.format("%s|%s|%s", k or "", k and a0 or "", k and a1 or ""))
   end
 end
 
@@ -2369,6 +2378,7 @@ local function startTurn()
 end
 
 v:postSim(function(N)
+  SAYINGS._held.tick()
   frameNow = N
   carryRiders()
   sign(count(), mem(), mq(), dropped)

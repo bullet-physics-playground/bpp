@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 OUT = "slate"
 FONTS = "/usr/share/fonts/truetype/dejavu/"
-SLATE, CHALK, DIM = (34, 40, 42), (236, 232, 214), (150, 150, 140)
+SLATE, CHALK, DIM = (34, 40, 42), (236, 232, 214), (208, 204, 186)
 os.makedirs(OUT, exist_ok=True)
 serif = lambda n: ImageFont.truetype(FONTS + "DejaVuSerif.ttf", n)
 bold = lambda n: ImageFont.truetype(FONTS + "DejaVuSerif-Bold.ttf", n)

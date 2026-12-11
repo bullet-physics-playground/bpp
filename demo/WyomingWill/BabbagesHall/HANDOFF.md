@@ -683,6 +683,15 @@ there, in `release/`, or on the path; or set `BPP`.
    the rows differed by a third), and where it is nearest the camera
    without hiding the machine (beside the drawing board, on an easel), the
    camera centred on both. Then one scale for the whole board, measured.
+   **Words stay up long enough to read** (William, 2026-12-11: "an
+   established number of seconds between changes to the static text";
+   numbers are another matter, "seeing them change is important"): a line
+   of words, once up, stays at least 3 seconds (`lib/sign-words.lua`,
+   HOLD; by the clock as you watch, v:getTime(), not simulated time or
+   frames, which a heavy simulation shows few of); a newer
+   one waits, and of several only the latest is shown. Numbers change at
+   once. The second, dimmer line is (208, 204, 186) on the slate, not the
+   (150, 150, 140) it was, which was hard to read.
 
 ## 7. Where things stand and what's next
 
