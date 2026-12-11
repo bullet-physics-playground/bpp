@@ -281,23 +281,38 @@ local function carryInlays()
   end
 end
 
--- the signs
-local function sign(text, p, dx, dz)
+-- the signs: each its own size, k, and leaning back toward the camera,
+-- tilt degrees, so their letters are as big as the hall's standard for
+-- lettering asks from where the camera stands (HANDOFF.md section 6, step
+-- 8; tools/text-sizes.py): CARRY and SUM, at the back, 2.4 m off
+local function sign(text, p, dx, dz, k, tilt)
   local x, z = world(p)
-  local s = part('sign("' .. text .. '")')
-  s.trans = btTransform(btQuaternion(0, 0, 0, 1), btVector3(x + (dx or 0), 0, z + (dz or 0)))
+  local s = part(string.format('sign("%s", %.2f, %d)', text, k, tilt))
+  local o = btVector3(x + (dx or 0), 0, z + (dz or 0))
+  if TEXT3D then                                -- (for tools/text-sizes.py: the letters' size)
+    local t = math.rad(tilt)
+    local up = btVector3(0, math.cos(t), -math.sin(t))
+    TEXT3D[#TEXT3D + 1] = { kind = "word", h = 1.2 * k, up = up,
+      at = btVector3(o.x, o.y + up.y * 1.1 * k, o.z + up.z * 1.1 * k + 0.27) }
+  end
+  s.trans = btTransform(btQuaternion(0, 0, 0, 1), o)
   s.col = "#b8932e"
   s.collides = false
   v:add(s)
+  local l = part(string.format('signLetters("%s", %.2f, %d)', text, k, tilt))
+  l.trans = s.trans
+  l.col = "#241a10"
+  l.collides = false
+  v:add(l)
   return s
 end
 do
   local k = INFO.switch.Ain[1]
-  sign("A", LINES.Ain[k], -9, 0)
-  sign("B", LINES.Bin[k], 9, 0)
-  sign("GO", LINES.GO[1], 0, 7)
-  sign("CARRY", TELL.CARRY, 0, -8)
-  sign("SUM", TELL.SUM, 0, -8)
+  sign("A", LINES.Ain[k], -12, 8, 2.6, 43)
+  sign("B", LINES.Bin[k], 12, 8, 2.6, 43)
+  sign("GO", LINES.GO[1], 0, 8, 2.2, 43)
+  sign("CARRY", TELL.CARRY, -10, -10, 5.0, 22)
+  sign("SUM", TELL.SUM, 10, -10, 5.0, 22)
 end
 
 -- ---------------------------------------------------------------------

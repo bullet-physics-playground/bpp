@@ -34,6 +34,7 @@ include <layout.scad>   // made by make-stls.sh from the exhibit's own layout:
 PART = "";
 TX = 0; TY = 0;
 TEXT = "A";
+K = 1; TILT = 0;                 // (a sign's size and lean, to print: make-stls.sh gives the exhibit's)
 
 // the domino
 DOM_W = 24; DOM_H = 48; DOM_T = 7.5;
@@ -112,12 +113,18 @@ module pin() cylinder(d = PIN_D, h = 2 * WALL_H, $fn = 16);
 
 // a sign, standing: raised letters on a plate, on a foot. Centred on its
 // foot, the letters facing you (+z), y up.
-module sign(t) {
-  w = 14 + 11 * len(t);
-  translate([-w / 2, 0, -1.5]) cube([w, 22, 3]);
-  translate([0, 11, 1.5]) linear_extrude(1.2) text(t, size = 12, halign = "center", valign = "center", font = FONT);
-  translate([-w / 2, 0, -7]) cube([w, 3, 14]);          // its foot
+// (k: its size; tilt: how far it leans back, about its foot, toward the
+// camera. Both from domino-adder.lua, which makes its letters as big as the
+// hall's standard for lettering asks)
+// (the plate and its letters apart, to colour them apart: the same colour,
+// the letters didn't show)
+module sign(t, k = 1, tilt = 0) {
+  w = (14 + 11 * len(t)) * k;
+  rotate([-tilt, 0, 0]) translate([-w / 2, 0, -1.5]) cube([w, 22 * k, 3]);
+  translate([-w / 2, 0, -7 - 22 * k * sin(tilt)]) cube([w, 3, 14 + 22 * k * sin(tilt)]);   // its foot, under it all
 }
+module signLetters(t, k = 1, tilt = 0)
+  rotate([-tilt, 0, 0]) translate([0, 11 * k, 1.5]) linear_extrude(1.2) text(t, size = 12 * k, halign = "center", valign = "center", font = FONT);
 
 if (PART == "domino") domino();
 if (PART == "tell") tell();
@@ -125,5 +132,5 @@ if (PART == "inlay0") inlay("0");
 if (PART == "inlay1") inlay("1");
 if (PART == "tile") tile(TX, TY);
 if (PART == "pin") pin();
-if (PART == "sign") rotate([90, 0, 0]) sign(TEXT);     // (printed standing on its foot)
+if (PART == "sign") rotate([90, 0, 0]) { sign(TEXT, K, TILT); signLetters(TEXT, K, TILT); }     // (printed standing on its foot)
 if (PART == "template2d") template2d();

@@ -31,7 +31,11 @@ part tell.stl   -D 'PART="tell"'
 part inlay0.stl -D 'PART="inlay0"'
 part inlay1.stl -D 'PART="inlay1"'
 part pin.stl    -D 'PART="pin"'
-for t in A B GO SUM CARRY; do part "sign-$t.stl" -D 'PART="sign"' -D "TEXT=\"$t\""; done
+# (the signs as big as the exhibit draws them, and leaning as it does: domino-adder.lua)
+for s in A:2.6:43 B:2.6:43 GO:2.2:43 SUM:5.0:22 CARRY:5.0:22; do
+  IFS=: read t k a <<< "$s"
+  part "sign-$t.stl" -D 'PART="sign"' -D "TEXT=\"$t\"" -D "K=$k" -D "TILT=$a"
+done
 part template.svg -D 'PART="template2d"'
 
 # the tiles with pockets in them (a pocket reaches 25 mm round its centre)

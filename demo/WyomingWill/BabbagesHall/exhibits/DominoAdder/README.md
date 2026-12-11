@@ -78,7 +78,7 @@ Everything goes into `stl/`.
 | `inlay0.stl`, `inlay1.stl` | 2 each | the digits, in a contrasting colour, pressed into the engravings |
 | `tile-X-Y.stl` | 1 each (39) | the placement template, 200 mm tiles, 1.6 mm thick |
 | `pin.stl` | about 60 | 3 mm pins joining the tiles at their corners |
-| `sign-*.stl` | 1 each | A, B, GO, SUM, CARRY |
+| `sign-*.stl` | 1 each | A, B, GO, SUM, CARRY (each as big as it needs to read from where you stand, 2.2 to 5 times its first size, CARRY and SUM at the back the biggest, all leaning back toward you; CARRY, 35 cm wide, may need cutting in two to print) |
 | `template.svg` | | the same template 1:1 on paper, if you'd rather not print the tiles |
 
 Lay the tiles on a flat, hard table: tile `X-Y` goes X tiles to the right and

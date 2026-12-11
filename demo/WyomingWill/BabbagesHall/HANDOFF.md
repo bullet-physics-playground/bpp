@@ -785,8 +785,16 @@ cards as the Galton sign's; 35.5 x 24 cm, was 25 x 18, on two props,
 leaning back 22 degrees and turned 5 away from the machine (from the
 camera, its rows then read within 2% of each other), 5 cm further from
 the machine; five rows, the labels laid out from their widths as
-OpenSCAD draws them.
-Not yet: the domino adder's signs, the Digi-Comp II's sign and program board (William to choose how: its camera stands about 3 m off); machine lettering, not judged: the Differential's and the Pascaline's wheels.
+OpenSCAD draws them. The domino adder's five signs (29-30; were 6-13;
+2026-12-10): each its own size, 2.2 to 5 times (CARRY and SUM, at the back,
+2.4 m off, the biggest), each leaning back to face the camera, their
+letters a part of their own, dark on the brass (the same colour, they
+didn't show); printed at those sizes (make-stls.sh).
+Machine lettering, not judged: the Differential's and the Pascaline's
+wheels. Not yet: the Digi-Comp II's sign and program board, whose camera
+stands about 3 m off (at the standard its sign's digits would be 10 cm
+high); the program board has its own reading view (B), so the standard may
+be better asked of that view: William to choose.
 A note for the lines of what is happening: the tool measures a line
 from the top of its tallest letter to the foot of its lowest (y, p, g), so
 mixed-case lines read a little smaller than capitals measured the same. And make each picture tile a sheet,
