@@ -772,9 +772,16 @@ linkages.lua), and the cameras aimed 3 cm higher, the inverter's, the
 line's and Kempe's 1.3 times further back, the multiplier's 1.08. The
 straight line's label on the board is paper-the-line.png (the machine's,
 not the slate's). Every backboard in the hall now meets the standard.
-No backboard: the domino
-adder, the Differential, the Pascaline, the Galton and splitter boards,
-Lehmer's sieve and the Digi-Comp II (their readings are the machines').
+Boards lettered in their parts (OpenSCAD text, not pictures), which the
+probe measures as "3d-number" and "3d-word" from what the exhibit lists in
+TEXT3D (tools/text-sizes.lua says how): the Galton board's sign and the
+splitter board's (42-45 / 27-29; were about 8 / 7; 2026-12-10): sized from
+two numbers (digits 36 mm, labels 24, the splitter's 1.14 times, its
+camera further), the sign about 47 x 29 cm, was 20 x 15; number cards in
+its windows, turned over like flaps, in place of drums (drums for digits
+that size would be 17 cm across, and a row's would run into the next's);
+the cards 2.5 mm proud of the face (level with it, they speckled).
+Not yet: Lehmer's sieve's board, the domino adder's signs, the Digi-Comp II's sign and program board (William to choose how: its camera stands about 3 m off); machine lettering, not judged: the Differential's and the Pascaline's wheels.
 A note for the lines of what is happening: the tool measures a line
 from the top of its tallest letter to the foot of its lowest (y, p, g), so
 mixed-case lines read a little smaller than capitals measured the same. And make each picture tile a sheet,

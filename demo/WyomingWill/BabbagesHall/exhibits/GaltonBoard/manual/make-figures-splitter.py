@@ -136,15 +136,17 @@ pad = 260
 im = Image.new("RGB", (W + pad, H), (255, 255, 255))
 im.paste(shot, (0, 0))
 g = ImageDraw.Draw(im)
-for text, (px, py), ty in (("the Galton board's hopper,\nwheels and crank", (0.44, 0.15), 0.08),
-                           ("twelve rows of splitters", (0.60, 0.40), 0.26),
-                           ("the wall: an exit block\nwhere a ball is caught", (0.415, 0.42), 0.40),
-                           ("a ramp to its tube", (0.32, 0.47), 0.53),
-                           ("a tube for each row\na ball is caught at", (0.25, 0.86), 0.66),
-                           ("the bins, for the survivors", (0.52, 0.88), 0.80),
-                           ("the sign: caught, the first\ntube, the survivors", (0.85, 0.82), 0.95)):
+# (the screenshot wider than it was, for the sign, bigger since the hall's
+# standard for lettering, 2026-12-10)
+for text, (px, py), ty in (("the Galton board's hopper,\nwheels and crank", (0.20, 0.12), 0.08),
+                           ("twelve rows of splitters", (0.30, 0.40), 0.40),
+                           ("the wall: an exit block\nwhere a ball is caught", (0.215, 0.32), 0.26),
+                           ("a ramp to its tube", (0.12, 0.45), 0.53),
+                           ("a tube for each row\na ball is caught at", (0.085, 0.80), 0.66),
+                           ("the bins, for the survivors", (0.25, 0.85), 0.80),
+                           ("the sign: caught, the first\ntube, the survivors", (0.75, 0.70), 0.95)):
     x, y = px * W, py * H
     g.line([(x, y), (W + 10, ty * H)], fill=BLUE, width=2)
     g.ellipse([x - 4, y - 4, x + 4, y + 4], fill=BLUE)
     g.multiline_text((W + 16, ty * H), text, font=font(16), fill=BLUE, anchor="lm" if "\n" not in text else "ld", spacing=3)
-save(im, "fig-splitter-board.png", 560)
+save(im, "fig-splitter-board.png", 700)

@@ -68,6 +68,7 @@ BOARD = {
   geoScad = "splitter-geometry.scad",
   alsoScad = { "galton.scad", "geometry.scad" },
   camera = { 0, 44, 112, 0, 38 },
+  signScale = 1.14,                   -- (its sign's lettering: the camera 1.14 times as far as the Galton board's)
   keyBoard = "the splitter board: twelve rows of splitters, a wall that swallows balls, a tube for each row it can catch one at",
   keyPins = "a splitter's pin: steel, 4 mm, carrying its tooth",
   keyTeeth = "a splitter's tooth: printed, a wedge whose sides slope into straight necks; each neck drops a ball onto the pin below. A set of teeth with longer or shorter necks matches the board to its balls' bounce",

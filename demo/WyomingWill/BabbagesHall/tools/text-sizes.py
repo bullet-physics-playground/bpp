@@ -15,7 +15,10 @@ The hall's standard (HANDOFF.md, section 6): from where Tab brings you,
 a backboard's numbers 4.0 to 5.0% of the view's height (40 to 50 px in
 1000), its labels and its line of what is happening 2.5 to 3.2% (25 to 32
 px). Lettering on the machines themselves (a slide adder's bands, the
-linkages' scales) is listed as "machine" and not judged. Glyphs waiting
+linkages' scales) is listed as "machine" and not judged. Lettering
+modelled in an exhibit's parts (OpenSCAD text: the Galton board's sign,
+Lehmer's sieve's, the Digi-Comp II's) the exhibit lists in TEXT3D (see
+text-sizes.lua); it's measured as "3d-number" and "3d-word". Glyphs waiting
 out of sight (more than three tiles at one place) aren't measured; a row
 of glyphs empty as the exhibit loads isn't either: to measure it, show
 something in it for the run (a line after the slate is made), then take
@@ -77,6 +80,7 @@ def family(name):
 
 
 def kind(fam):
+    if fam.startswith("3d-"): return fam[3:]          # (modelled lettering: "3d-number", "3d-word")
     return "number" if fam in NUMBER else "word" if fam in WORD else "machine"
 
 
@@ -92,11 +96,12 @@ def familyInk(folder, fam, size):
 def measure(path, env):
     e = dict(os.environ, TS_EXHIBIT=path, **env)
     r = subprocess.run([BPP, "-f", HALL + "tools/text-sizes.lua", "-n", "1"], env=e, capture_output=True, text=True, timeout=1200)
-    tiles, cam = [], None
+    tiles, cam, text3d = [], None, []
     for line in r.stdout.splitlines():
         f = line.split()
         if f and f[0] == "TILE": tiles.append((f[1], *map(float, f[2:])))
         elif f and f[0] == "CAMERA": cam = list(map(float, f[1:]))
+        elif f and f[0] == "TEXT3D": text3d.append((f[1], *map(float, f[2:])))
     if cam is None: raise RuntimeError("no camera from " + path + ": " + r.stderr[-300:])
     p, l, fov = cam[0:3], cam[3:6], cam[6]
     sub = lambda a, b: [a[i] - b[i] for i in range(3)]
@@ -125,6 +130,12 @@ def measure(path, env):
         top = [cx + ux * ink / 2, cy + uy * ink / 2, cz + uz * ink / 2]
         bot = [cx - ux * ink / 2, cy - uy * ink / 2, cz - uz * ink / 2]
         fams[fam].append(abs(screenY(top) - screenY(bot)) / 2)
+    # (lettering modelled in the parts, listed by the exhibit: its height is
+    # its OpenSCAD text size, the ink of a capital or a digit)
+    for k, h, cx, cy, cz, ux, uy, uz in text3d:
+        top = [cx + ux * h / 2, cy + uy * h / 2, cz + uz * h / 2]
+        bot = [cx - ux * h / 2, cy - uy * h / 2, cz - uz * h / 2]
+        fams["3d-" + k].append(abs(screenY(top) - screenY(bot)) / 2)
     return fams
 
 

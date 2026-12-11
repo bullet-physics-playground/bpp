@@ -157,26 +157,30 @@ module stand() translate([0, OUT_Y0, ZMID]) {
 // up, on drums like a counter's). Its own frame: x along it, y up, z out of
 // its face; the face at z = 0, its bottom left corner at 0, 0.
 // ---------------------------------------------------------------------------
-DRUM_R = 17;
+// (the sign's box, and its old drums; the sizes from galton.lua, which makes
+// the lettering as big as the hall's standard asks: r sets the box's depth)
 DRUM_N = 11;
 DRUM_A = 360 / DRUM_N;
-DRUM_FACE = 2 * DRUM_R * tan(DRUM_A / 2);
-SIGN_D = 3.5 + 2 * DRUM_R / cos(DRUM_A / 2) + 5;
-module drumBody(w) {
-  for (k = [0 : DRUM_N - 1]) rotate([k * DRUM_A, 0, 0]) translate([-w / 2, -DRUM_FACE / 2, DRUM_R - 2.5]) cube([w, DRUM_FACE, 2.5]);
-  rotate([0, 90, 0]) cylinder(r = DRUM_R - 2, h = w, center = true, $fn = 22);
+function drumFace(r) = 2 * r * tan(DRUM_A / 2);
+function signD(r) = 3.5 + 2 * r / cos(DRUM_A / 2) + 5;
+module drumBody(w, r = 17) {
+  for (k = [0 : DRUM_N - 1]) rotate([k * DRUM_A, 0, 0]) translate([-w / 2, -drumFace(r) / 2, r - 2.5]) cube([w, drumFace(r), 2.5]);
+  rotate([0, 90, 0]) cylinder(r = r - 2, h = w, center = true, $fn = 22);
 }
-module drumDigits() for (k = [0 : 9])
-  rotate([k * DRUM_A, 0, 0]) translate([0, 0, DRUM_R]) linear_extrude(0.5)
-    text(str(k), size = 7, halign = "center", valign = "center");
-module signBox(W, H, wins) difference() {
-  translate([0, -15, -SIGN_D]) cube([W, H + 15, SIGN_D]);
+module drumDigits(r = 17, ts = 7) for (k = [0 : 9])
+  rotate([k * DRUM_A, 0, 0]) translate([0, 0, r]) linear_extrude(0.5)
+    text(str(k), size = ts, halign = "center", valign = "center");
+module signBox(W, H, wins, r = 17) difference() {
+  translate([0, -15, -signD(r)]) cube([W, H + 15, signD(r)]);
   for (w = wins) {
-    translate([w[0] - w[2] / 2 - 0.5, w[1] - 6, -5]) cube([w[2] + 1, 12, 10]);
-    translate([w[0] - w[2] / 2 - 1, w[1] - DRUM_R / cos(DRUM_A / 2) - 1.5, -SIGN_D + 2])
-      cube([w[2] + 2, 2 * DRUM_R / cos(DRUM_A / 2) + 3, SIGN_D - 5]);
+    translate([w[0] - w[2] / 2 - 0.5, w[1] - drumFace(r) * 0.6, -5]) cube([w[2] + 1, drumFace(r) * 1.2, 10]);
+    translate([w[0] - w[2] / 2 - 1, w[1] - r / cos(DRUM_A / 2) - 1.5, -signD(r) + 2])
+      cube([w[2] + 2, 2 * r / cos(DRUM_A / 2) + 3, signD(r) - 5]);
   }
 }
+// the cards in the windows (w wide, f high, its face at z = 0) and their digits
+module signCard(w, f) translate([-w / 2, -f / 2, -2]) cube([w, f, 2]);
+module cardDigit(k, ts) linear_extrude(0.5) text(str(k), size = ts, halign = "center", valign = "center");
 // labels: [text, x, y, size]
 module signLabels(labels) for (l = labels)
   translate([l[1], l[2], 0]) linear_extrude(0.6) text(l[0], size = l[3], valign = "center");

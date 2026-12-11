@@ -10,7 +10,8 @@
 -- picture from a slate/ folder: the picture, the tile's size and where it
 -- is (its middle, and its up and right in the world), then the camera the
 -- exhibit set. text-sizes.py finds how tall the letters are in each
--- picture and how tall that is on the screen, from that camera.
+-- picture and how tall that is on the screen, from that camera. Lettering
+-- modelled in the parts (OpenSCAD text) the exhibit lists in TEXT3D.
 --
 local path = assert(os.getenv("TS_EXHIBIT"), "text-sizes: set TS_EXHIBIT to an exhibit's .lua")
 local tiles = {}
@@ -20,6 +21,11 @@ Cube = function(w, h, d, m)
   tiles[#tiles + 1] = { o = o, w = w, h = h, d = d }
   return o
 end
+-- (lettering modelled in an exhibit's parts, OpenSCAD text, not pictures:
+-- the exhibit lists it here, if TEXT3D is set, one entry for each line or
+-- number: { kind = "number" or "word", h = its height in cm (OpenSCAD's
+-- text size), at = its middle, up = which way is up, btVector3s })
+TEXT3D = {}
 dofile(path)
 Cube = realCube
 
@@ -43,6 +49,9 @@ for _, t in ipairs(tiles) do
     print(string.format("TILE %s %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f", tex, t.w, t.h,
       c.x, c.y, c.z, ux, uy, uz, rx, ry, rz))
   end
+end
+for _, t in ipairs(TEXT3D) do
+  print(string.format("TEXT3D %s %.4f %.4f %.4f %.4f %.4f %.4f %.4f", t.kind, t.h, t.at.x, t.at.y, t.at.z, t.up.x, t.up.y, t.up.z))
 end
 local cam = v.cam
 local p, l = cam.pos, cam.look

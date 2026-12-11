@@ -226,7 +226,21 @@ do
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
 end
-local SIGN_W, SIGN_H = 200, 150                  -- mm
+-- (the sign's sizes, mm, from its lettering: the cards' digits and the
+-- labels as big as the hall's standard for lettering asks from where the
+-- camera stands, HANDOFF.md section 6, step 8: SU is 1 for the camera ~1 m
+-- off, more for one further back, the splitter board's)
+local SU = BOARD.signScale or 1
+local SIGN = { TS = 36 * SU, LS = 24 * SU, FS = 22 * SU }   -- (digits, labels, the FAIR column)
+SIGN.FACE = SIGN.TS / 0.7                        -- (a card's height: its digit 0.7 of it)
+SIGN.DW = 0.62 * SIGN.TS + 8 * SU                -- (a card's width, and pitch)
+SIGN.PITCH = SIGN.DW + 4 * SU
+SIGN.ROWP = SIGN.FACE + 16 * SU                  -- (a row's height)
+SIGN.LX = 12 * SU                                -- (the labels' left; 11 capitals wide)
+SIGN.DX = SIGN.LX + 11 * 0.7 * SIGN.LS + 16 * SU -- (the first card's left)
+SIGN.FX = SIGN.DX + 3 * SIGN.PITCH + 16 * SU     -- (the FAIR column's left; 9 characters wide)
+local SIGN_W = SIGN.FX + 9 * 0.62 * SIGN.FS + 12 * SU
+local SIGN_H = 4 * SIGN.ROWP + 20 * SU
 local SIGN_X = BX + G.FOOT_W / 2 * MM + 3        -- cm: its left edge
 TABLE.build(SIGN_X + SIGN_W * MM - (BX - G.FOOT_W / 2 * MM), G.FOOT_D * MM,
             { x = ((BX - G.FOOT_W / 2 * MM) + SIGN_X + SIGN_W * MM) / 2, floor = 300 })
@@ -579,32 +593,49 @@ local FAIR_MEAN, FAIR_SD = G.DECISIONS / 2, math.sqrt(G.DECISIONS) / 2
 
 -- ---------------------------------------------------------------------
 -- the sign beside it (the exhibit's): the run, the balls in the bins, their
--- mean bin and their spread, on drums like a counter's
+-- mean bin and their spread, on number cards in windows (SIGN.drums: their places)
 -- ---------------------------------------------------------------------
-local SIGN
 do
   local W, H = SIGN_W, SIGN_H
-  local DW, PITCH = 9, 10
-  local ROW = { 125, 88, 51, 14 }
+  local Sg = SIGN
+  local ROW = {}
+  for i = 1, 4 do ROW[i] = H - 10 * SU - Sg.ROWP * (i - 0.5) end
   local wins, labels, drums = {}, {}, {}
-  local function label(t, x, row, size) labels[#labels + 1] = string.format('["%s", %.1f, %.1f, %.1f]', t, x, ROW[row], size or 7) end
-  local function digits(name, x, row, n, gaps)
+  local function onSign(x, y, z)                -- (the sign's mm to the hall's cm: as tr below)
+    local t = math.rad(-12)
+    x, y, z = x * MM, y * MM, z * MM
+    return btVector3(SIGN_X + x * math.cos(t) + z * math.sin(t), 1.5 + y, -2 - x * math.sin(t) + z * math.cos(t))
+  end
+  local function measured(k, h, x, y, z)        -- (for tools/text-sizes.py: the lettering's size)
+    if TEXT3D then TEXT3D[#TEXT3D + 1] = { kind = k, h = h * MM, at = onSign(x, y, z), up = btVector3(0, 1, 0) } end
+  end
+  local function label(t, x, row, size)
+    labels[#labels + 1] = string.format('["%s", %.1f, %.1f, %.1f]', t, x, ROW[row], size or Sg.LS)
+    if t ~= "." then measured("word", size or Sg.LS, x + #t * 0.3 * (size or Sg.LS), ROW[row], 0) end
+  end
+  local function digits(name, row, n, point)
     local d = {}
-    local cx = x
+    local cx = Sg.DX + Sg.DW / 2
     for k = 1, n do
-      wins[#wins + 1] = string.format("[%.1f, %.1f, %.1f]", cx, ROW[row], DW)
-      d[k] = { x = cx, y = ROW[row], w = DW }
-      cx = cx + PITCH + ((gaps and gaps[k]) or 0)
+      wins[#wins + 1] = string.format("[%.1f, %.1f, %.1f]", cx, ROW[row], Sg.DW)
+      d[k] = { x = cx, y = ROW[row], w = Sg.DW }
+      measured("number", Sg.TS, cx, ROW[row], 2.8)
+      cx = cx + Sg.PITCH
+      if point and k == 1 then
+        labels[#labels + 1] = string.format('[".", %.1f, %.1f, %.1f]', cx - Sg.PITCH + Sg.DW / 2 + 1 * SU, ROW[row] - 0.3 * Sg.TS, Sg.TS)   -- (a point, in the gap after the first card: not measured)
+        cx = cx + 10 * SU
+      end
     end
     drums[name] = d
   end
-  label("RUN", 8, 1); digits("run", 70, 1, 2)
+  local function fair(t, row) label(t, Sg.FX, row, Sg.FS) end
+  label("RUN", Sg.LX, 1); digits("run", 1, 2)
   if G.signRows then  -- (a splitter board with reflecting walls: bins against fair coins)
     for i, row in ipairs(G.signRows) do
       local e = 0
       for _, k in ipairs(row[2]) do e = e + G.expected(NBALLS, k) end
-      label(row[1], 8, i + 1, 6); digits("row" .. i, 100, i + 1, 3)
-      label(string.format("FAIR: %.0f", e), 140, i + 1, 5)
+      label(row[1], Sg.LX, i + 1); digits("row" .. i, i + 1, 3)
+      fair(string.format("FAIR %.0f", e), i + 1)
     end
   elseif G.tubes then     -- (a splitter board: the balls caught, on each side or in the first tube; the survivors)
     local eL, eR, eS = 0, 0, 0
@@ -612,53 +643,59 @@ do
     for n, w in pairs(G.exactRight) do eR = eR + w end
     for u, w in pairs(G.exactPile) do eS = eS + w end
     local two = G.WALL_L > 0 and G.WALL_R > 0
-    label(two and "OUT LEFT" or "CAUGHT", 8, 2, 6); digits("caught", 100, 2, 3)
-    label(string.format("FAIR: %.0f", NBALLS * (two and eL or eL + eR)), 140, 2, 5)
-    label(two and "OUT RIGHT" or "FIRST TUBE", 8, 3, 6); digits("second", 100, 3, 3)
-    label(string.format("FAIR: %.0f", NBALLS * (two and eR or (G.tubes[1] and G.tubes[1].p or 0))), 140, 3, 5)
-    label("SURVIVED", 8, 4, 6); digits("survived", 100, 4, 3)
-    label(string.format("FAIR: %.0f", NBALLS * eS), 140, 4, 5)
+    label(two and "OUT LEFT" or "CAUGHT", Sg.LX, 2); digits("caught", 2, 3)
+    fair(string.format("FAIR %.0f", NBALLS * (two and eL or eL + eR)), 2)
+    label(two and "OUT RIGHT" or "FIRST TUBE", Sg.LX, 3); digits("second", 3, 3)
+    fair(string.format("FAIR %.0f", NBALLS * (two and eR or (G.tubes[1] and G.tubes[1].p or 0))), 3)
+    label("SURVIVED", Sg.LX, 4); digits("survived", 4, 3)
+    fair(string.format("FAIR %.0f", NBALLS * eS), 4)
   else
-  label("IN THE BINS", 8, 2, 6); digits("balls", 100, 2, 3); label("OF " .. NBALLS, 136, 2, 6)
-  label("MEAN BIN", 8, 3, 6); digits("mean", 100, 3, 3, { 6 }); label(".", 109.5, 3, 7)
-  label(string.format("FAIR: %.2f", FAIR_MEAN), 140, 3, 5)
-  label("SPREAD", 8, 4, 6); digits("sd", 100, 4, 3, { 6 }); label(".", 109.5, 4, 7)
-  label(string.format("FAIR: %.2f", FAIR_SD), 140, 4, 5)
+    label("IN THE BINS", Sg.LX, 2); digits("balls", 2, 3); fair("OF " .. NBALLS, 2)
+    label("MEAN BIN", Sg.LX, 3); digits("mean", 3, 3, true)
+    fair(string.format("FAIR %.2f", FAIR_MEAN), 3)
+    label("SPREAD", Sg.LX, 4); digits("sd", 4, 3, true)
+    fair(string.format("FAIR %.2f", FAIR_SD), 4)
   end
   local tr = btTransform(qa(0, 1, 0, -12), btVector3(SIGN_X, 1.5, -2))
-  local box = part(string.format("signBox(%.1f, %.1f, [%s])", W, H, table.concat(wins, ",")))
+  local box = part(string.format("signBox(%.1f, %.1f, [%s], %.2f)", W, H, table.concat(wins, ","), 0.62 * Sg.FACE))   -- (r: the hollow behind each window as tall as a card)
   box.col = "#3a2818"
   v:add(box)
+  pcall(function() box.castShadow = false end)
   box.trans = tr
   local lab = part(string.format("signLabels([%s])", table.concat(labels, ",")))
   lab.col = "#e8d7a8"
   v:add(lab)
+  pcall(function() lab.castShadow = false end)
   lab.trans = tr
+  -- (a card in each window, its digit turned over onto it when it changes,
+  -- as a flap's: drums as big as these digits would be 17 cm across, and
+  -- a row's would run into the next's)
   for _, list in pairs(drums) do
     for _, d in ipairs(list) do
-      d.body = part(string.format("drumBody(%.1f)", d.w)); d.body.col = "#efe6cf"; v:add(d.body)
-      d.face = part("drumDigits()"); d.face.col = "#1e1812"; v:add(d.face)
-      d.cur, d.want = 10, 10                     -- (the blank face)
+      d.body = part(string.format("signCard(%.1f, %.1f)", d.w, Sg.FACE)); d.body.col = "#efe6cf"; v:add(d.body)
+      pcall(function() d.body.castShadow = false end)   -- (the sign's own shadows on its cards were speckle)
+      d.digits = {}
+      for k = 0, 9 do
+        d.digits[k] = part(string.format("cardDigit(%d, %.1f)", k, Sg.TS)); d.digits[k].col = "#1e1812"; v:add(d.digits[k])
+        pcall(function() d.digits[k].castShadow = false end)
+      end
+      d.cur, d.want, d.a = 10, 10, 0             -- (10: blank; a: the flap's angle, turning down to 0)
     end
   end
-  SIGN = { tr = tr, drums = drums, box = box, labels = lab, zc = -(3.5 + 17) * MM }
+  Sg.tr, Sg.drums, Sg.box, Sg.labels, Sg.zc = tr, drums, box, lab, 2.5 * MM   -- (the cards 2.5 mm proud of the face: level with it, they speckled)
 end
-local DRUM_A = 360 / 11
+local CARD_HIDE = btTransform(ident, btVector3(0, -60, 0))
 local function placeDrum(d)
   local t = btTransform()
-  t:mult(SIGN.tr, btTransform(qa(1, 0, 0, -d.cur * DRUM_A), btVector3(d.x * MM, d.y * MM, SIGN.zc)))
+  t:mult(SIGN.tr, btTransform(qa(1, 0, 0, d.a), btVector3(d.x * MM, d.y * MM, SIGN.zc)))
   d.body.trans = t
-  d.face.trans = t
+  for k = 0, 9 do d.digits[k].trans = (k == d.cur) and t or CARD_HIDE end
 end
 local function turnDrums()
   for _, list in pairs(SIGN.drums) do
     for _, d in ipairs(list) do
-      if d.cur ~= d.want then
-        local delta = (d.want - d.cur) % 11
-        local step = math.max(0.08, delta * 0.2)
-        if delta <= step then d.cur = d.want else d.cur = (d.cur + step) % 11 end
-        placeDrum(d)
-      end
+      if d.cur ~= d.want then d.cur, d.a = d.want, 90; placeDrum(d)
+      elseif d.a > 0 then d.a = math.max(0, d.a - 15); placeDrum(d) end
     end
   end
 end
