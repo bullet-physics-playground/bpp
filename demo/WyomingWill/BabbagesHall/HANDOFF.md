@@ -806,8 +806,9 @@ under a line of what is happening (48 / 28 / 30); square to the camera's
 look (leaning back 26 degrees, not turned: turned to face the camera's
 place, its rows sloped), the camera 7 cm left and a fifth further back.
 lib/slate-sign.lua (new) makes such a slate: board, frame, posts, picture
-tiles, glyph rows, held words. The Pascaline's wheels' numbers are machine lettering, not judged; it
-has no slate yet. Not yet: the Digi-Comp II's sign and program board, whose camera
+tiles, glyph rows, held words. The Pascaline has one too, behind the machine:
+what it reads, and what the hand is adding to which wheel, live, under a
+line of what is happening (42 / 28 / 29); its camera aimed 3 cm higher. Their own wheels' numbers are machine lettering, not judged. Not yet: the Digi-Comp II's sign and program board, whose camera
 stands about 3 m off (at the standard its sign's digits would be 10 cm
 high); the program board has its own reading view (B), so the standard may
 be better asked of that view: William to choose.

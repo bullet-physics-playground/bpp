@@ -105,6 +105,11 @@ simulation reported); `fig-exhibit.png` is a screenshot.
   (3EI/L), with the 0.5 mm preload it has in place.
 - **The hand** turns one digit at a time by its hinge's motor, one step per
   press, then lets go.
+- **The slate** (the exhibit's, not printed), behind the machine: what the
+  console says, what it reads and what the hand is adding to which wheel,
+  as it turns, under a line of what is happening (`make-slate.py` draws its
+  pictures into `slate/`; `../../lib/slate-sign.lua` places them). Sized to
+  the hall's standard for lettering, square to the camera's look.
 
 ## Printing and building
 

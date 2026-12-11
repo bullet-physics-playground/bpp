@@ -455,11 +455,48 @@ local TOUR = {
   { moves = { { 0, 4 }, { 1, 8 } }, want = 99, say = "add 84: 4 on the units, 8 on the tens" },
   { moves = { { 0, 1 } }, want = 100, say = "add 1: the units carry, the tens pass 9 and carry too -- 100" },
 }
+-- ---------------------------------------------------------------------
+-- the slate behind the machine: what the console says (the exhibit's, not
+-- printed). Its line of what is happening; what it reads, and what the
+-- hand is adding to which wheel, live. Sized to the hall's standard for
+-- lettering (HANDOFF.md section 6, step 8; tools/text-sizes.py), square
+-- to the camera's look so its rows read alike.
+-- ---------------------------------------------------------------------
+local SLATE
+do
+  local SIGN = dofile(DIR .. "../../lib/slate-sign.lua")
+  local function pic(name)
+    local p = DIR .. "slate/" .. name .. ".png"
+    if hallPath then p = hallPath(p) end
+    return p
+  end
+  local W, H = 37, 14.2
+  local s = SIGN.new { at = btVector3(-2, 12, -12), turn = 0, lean = 24, w = W, h = H, pic = pic, lib = DIR .. "../../lib/" }
+  s.say = s.tile(21.9, 4.1, 0, H - 0.3 - 2.05, "say-ready")
+  s.hold(s.say)
+  local GH = 4.0
+  local GW, GN, D = GH * 100 / 130, GH * 50 / 130, 4.3
+  local L0 = -W / 2 + 0.5
+  local y1, y2 = H - 0.3 - 4.1 - 0.1 - D / 2, H - 0.3 - 4.1 - 0.1 - 1.5 * D
+  s.tile(13.0, 2.9, L0 + 6.5, y1, "label-reads")
+  s.reads = s.glyphs(3, L0 + 13.3, y1, GW, GN, GH)   -- (each number after its label's tile, which hides what is under it)
+  s.tile(13.0, 2.9, L0 + 6.5, y2, "label-adding")
+  s.adding = s.glyphs(1, L0 + 13.3, y2, GW, GN, GH)
+  s.at_ = s.tile(14.5, 2.9, L0 + 13.3 + GW + 0.6 + 7.25, y2, "label-at-none")
+  SLATE = s
+end
+local AT = { [0] = "units", [1] = "tens", [2] = "hundreds" }
+local function slateHand(i, n)                 -- (what the hand is adding, to which wheel; nil: nothing)
+  SLATE.number(SLATE.adding, n and tostring(n) or "")
+  SLATE.show(SLATE.at_, i and ("label-at-" .. AT[i]) or "label-at-none")
+end
+
 local tour = (os.getenv("PA_TOUR") or "1") ~= "0" and 1 or nil
 local fails, wait, started = 0, 0, false
 local function tourStep()
   local s = TOUR[tour]
   print(s.say)
+  SLATE.show(SLATE.say, "say-step" .. tour)
   for _, m in ipairs(s.moves) do queue[#queue + 1] = { m[1], m[2] } end
 end
 if tour then print("\nTHE PASCALINE -- the tour") end
@@ -529,6 +566,8 @@ v:preSim(function(N)
 end)
 
 v:postSim(function(N)
+  SLATE.tick()
+  SLATE.number(SLATE.reads, string.format("%03d", number()))
   moveDials()
   if holdNow then return end
   restPost()
@@ -537,6 +576,7 @@ v:postSim(function(N)
   if not hand and #queue > 0 then
     local m = table.remove(queue, 1)
     hand = m[1]; handTarget = math.floor(value(hand) + 0.5) + m[2]
+    slateHand(hand, m[2])
     chosen = nil
     -- the stylus into the hole by the plate's number m[2] (that many steps
     -- short of the stop), in the digit's own frame (turned clockwise by its
@@ -546,7 +586,7 @@ v:postSim(function(N)
   end
   if hand and math.abs(value(hand) - handTarget) < 0.02 then
     wait = wait + FRAME_DT
-    if wait > 0.3 then hand, wait, stylusOn = nil, 0, nil end
+    if wait > 0.3 then hand, wait, stylusOn = nil, 0, nil; slateHand(nil) end
   end
   -- the tour: when the hand is done and everything has settled, read it
   if tour and not hand and #queue == 0 then
@@ -557,6 +597,7 @@ v:postSim(function(N)
       local ok = (n == want)
       if not ok then fails = fails + 1 end
       print(string.format("  it reads %03d   (%s)", n, ok and "right" or ("WRONG: " .. want)))
+      SLATE.show(SLATE.say, ok and "say-right" or "say-wrong")
       if os.getenv("PA_DEBUG") then
         local parts = {}
         for i = ND - 1, 0, -1 do parts[#parts + 1] = string.format("%.2f", value(i)) end
@@ -605,7 +646,7 @@ v:addShortcut("Space", function()
     chosen = nil
   end
 end)
-v:addShortcut("R", function() tour = nil; chosen = nil; reset() end)
+v:addShortcut("R", function() tour = nil; chosen = nil; reset(); SLATE.show(SLATE.say, "say-reset") end)
 v:addShortcut("D", function() reset(); chosen = nil; tour = 1; fails = 0; started = false; print("\nthe tour") end)
 -- F1: this exhibit's manual (MANUAL.pdf) in the PDF viewer (H is the
 -- hundreds here); in the hall, the hall's own F1 does it
@@ -688,5 +729,5 @@ if v.onHover then
   end)
 end
 
-common.setCamera(btVector3(-2, 30, 55), btVector3(-2, 6, 0))
+common.setCamera(btVector3(-2, 30, 55), btVector3(-2, 9, 0))   -- (aimed 3 cm higher than it was: the slate behind it)
 holdStart()
