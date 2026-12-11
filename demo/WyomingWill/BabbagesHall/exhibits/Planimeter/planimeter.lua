@@ -79,7 +79,7 @@ do
   local f, sum = io.open(SCAD, "rb"), 0
   if f then
     local data = f:read("*a"); f:close()
-    for i = 1, #data, 7 do sum = (sum * 31 + data:byte(i)) % 2147483647 end
+    for i = 1, #data do sum = (sum * 31 + data:byte(i)) % 2147483647 end   -- (every byte: one in seven can miss an edit that keeps the length)
     sum = (sum + #data) % 2147483647
   end
   SUM = sum

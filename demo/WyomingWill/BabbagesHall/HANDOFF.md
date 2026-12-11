@@ -755,11 +755,8 @@ three tiles at one place) and decimal points (a dot, not a letter's
 height). **A trap found on the way:** the exhibits name their cached
 parts with a checksum of the parts file that reads one byte in seven, so
 an edit that keeps the file's length can be missed and the old part
-reused (the lock's slate, 470 to 510 mm wide). The lock's now reads every
-byte; the others (the bead sorts, the Differential, the Digi-Comp II, the
-Galton board, the domino adder, Lehmer's sieve, the linkages, Napier's
-bones, the planimeter) still read one in seven: change them, a patch of
-their own, or change a parts file's length when editing it.
+reused (the lock's slate, 470 to 510 mm wide). Every exhibit's now reads
+every byte (the lock's first, then the other thirteen, 2026-12-10).
 The bead sort and the spaghetti sort meet it (40-43 / 26-28 / 30, both;
 were 12-24 / 11 / 16 and 7-25 / 11-12 / 17; 2026-12-10): their slate 31 x
 19.5 cm from 18.5 cm up, was 30 x 17 from 16; the labels and steps

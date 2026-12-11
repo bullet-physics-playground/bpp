@@ -152,7 +152,7 @@ local function checksum(paths)
     local f = io.open(path, "rb")
     if f then
       local data = f:read("*a"); f:close()
-      for i = 1, #data, 7 do sum = (sum * 31 + data:byte(i)) % 2147483647 end
+      for i = 1, #data do sum = (sum * 31 + data:byte(i)) % 2147483647 end   -- (every byte: one in seven can miss an edit that keeps the length)
       sum = (sum + #data) % 2147483647
     end
   end
