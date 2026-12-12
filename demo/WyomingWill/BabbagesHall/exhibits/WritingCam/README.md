@@ -12,6 +12,23 @@ as read from this code: HANDOFF.md, "William's writing cam
 profiles are compared with gears, Kempe and the kit
 (writing-machines, `study/STUDY.md` §5 and `study/daisy/`: https://github.com/WyomingWill/writing-machines).
 
+## Watching it write (2026-12-12)
+
+`cam-play.lua` (File > Open it in bpp): the cam turns once on a hinge,
+driven by its motor, 20 s a turn. The yoke slides along x and the
+follower along y on the yoke, carrying P1; the arm, pinned at P1, slides
+through a collar pinned at O and carries the pen 50 beyond P1. His
+Daisy is drawn in grey and the pen's path in red. The arm, its pin and
+its collar are Bullet's bodies and joints; the yoke and follower are
+driven by their motors to `source/New/camh` and `camv` at the cam's own
+measured angle, so the cam's contact with them is not simulated. Every
+point of Daisy comes within 0.18 mm of the pen's path: 0.46% of its 39,
+as computed from the profiles (0.44%).
+
+A video of the same, computed by his formula: `videos/cam_daisy.mp4` in
+writing-machines (made by its `study/anim_cam_daisy.py`), with the cam
+from above, the arm and pin, and the writing close up.
+
 ## `source/`: William's code, as he sent it (`cam.zip`)
 
 Only the sources and data are kept: the C code, headers, Makefiles and run
