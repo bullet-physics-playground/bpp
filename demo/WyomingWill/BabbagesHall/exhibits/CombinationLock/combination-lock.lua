@@ -476,7 +476,8 @@ end
 -- ---------------------------------------------------------------------
 local SZ = OZ + (-60 + 6) * MM + 0.004        -- (its face: slate() in the parts file)
 local SX, SY = OX - 4.5, 14                   -- (its middle across; its board's foot above the table)
-local HIDE = btVector3(SX, 10, SZ - 3)
+local HIDE = btVector3(SX, -60, SZ)           -- (a glyph not in use: under the floor. Behind the slate, as it was, the
+                                              -- slate leaning back and turned, one showed from the dial's close view, M)
 -- (the slate leans back SD.tilt degrees about its face's foot and is
 -- turned SD.yaw toward where you stand: slateAt() in the parts file. A
 -- tile's x, y are across and up its face from the foot's middle)

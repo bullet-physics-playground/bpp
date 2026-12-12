@@ -271,7 +271,7 @@ follow()
 -- ---------------------------------------------------------------------
 -- the slate: pictures swapped in (make-slate.py made them)
 -- ---------------------------------------------------------------------
-local HIDE = btVector3(0, 10, SZ - 3)          -- (behind the slate: a glyph not in use)
+local HIDE = btVector3(0, -60, SZ)             -- (a glyph not in use: under the floor, out of every view)
 local function tile(w, h, x, y, name)
   local c = Cube(w, h, 0.0005, 0)   -- (a sheet: a thicker tile's top edge, lit, showed as dashes along each row)
   c.collides = false

@@ -338,7 +338,7 @@ end
 -- ---------------------------------------------------------------------
 -- the slate: pictures swapped in (make-slate.py made them)
 -- ---------------------------------------------------------------------
-local HIDE = btVector3(0, 30, SZ - 3)
+local HIDE = btVector3(0, -60, SZ)             -- (a glyph not in use: under the floor, out of every view)
 -- (the slate leans back SLATE_TILT degrees about its face's bottom edge, 9 cm
 -- up: the parts file's slateLean(). A tile's y is its height as if the slate
 -- stood upright, so SP(x, y) puts it y - 9 cm up the leaning face)
