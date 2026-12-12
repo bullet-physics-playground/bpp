@@ -58,7 +58,8 @@ for key, text in [("multiply", "MULTIPLYING"), ("divide", "DIVIDING"), ("table",
     tile(f"label-{key}", 1000, 200, [text], [fit(bold, 130, text, 950) if text.isupper() else fit(serif, 124, text, 950)], align="left",
          fill=CHALK if text.isupper() else DIM)
 
-tile("label-about", 1000, 200, ["about"], [serif(124)], align="left", fill=DIM)
+# (the rough sum that places the point: 1.5 x 4.5 is about 2 x 5 = 10, so 6.75)
+tile("label-about", 1000, 200, ["rough estimate"], [fit(serif, 124, "rough estimate", 950)], align="left", fill=DIM)
 tile("label-about-none", 1000, 200, [""], [serif(124)])
 
 # the steps of working the rule
@@ -67,13 +68,13 @@ SAYS = [
     ("m2", "2. The slide: C's 1 under the hairline", "its left index over the first number"),
     ("m2r", "2. The slide: C's 10 under the hairline", "from the 1, the second number would run off the end"),
     ("m3", "3. The cursor to the second number on C", "the slide stays where it is"),
-    ("m4", "4. Read the product on D, under the hairline", "the rule gives the figures; an estimate the point"),
+    ("m4", "4. Read the product on D, under the hairline", "the rule gives the figures; a rough estimate places the point"),
     ("mt", "The cursor to the next number on C", "the slide stays: at one setting, a whole table"),
     ("d1", "1. The cursor to the dividend on D", "its hairline over it"),
     ("d2", "2. The slide: the divisor on C under the hairline", "the two numbers face each other"),
     ("d3", "3. The cursor to C's 1", "the slide's left index"),
     ("d3r", "3. The cursor to C's 10", "the slide's right index: its 1 is off the rule"),
-    ("d4", "4. Read the quotient on D, under the hairline", "the rule gives the figures; an estimate the point"),
+    ("d4", "4. Read the quotient on D, under the hairline", "the rule gives the figures; a rough estimate places the point"),
     ("close", "The slide closed", "C over D again: the scales on the stock line up"),
     ("s1", "1. The cursor to the number on D", "its hairline over it"),
     ("s2", "2. Read its square on A, under the hairline", "A has two halves: 1 to 10, then 10 to 100"),
