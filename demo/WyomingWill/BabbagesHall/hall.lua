@@ -805,13 +805,20 @@ local HALL_LIGHT1 = btVector4(-200, 100, 200, 0.2)            -- (bpp's own)
 realV.glLight0 = HALL_LIGHT0
 -- At an exhibit, the hall's light, unless the exhibit sets its own: that
 -- comes from where it would on its own, turned with its bay.
+-- (a light with w = 0 is a direction: turned only. Any other w is a point,
+-- at x/w, y/w, z/w: turned and moved with the bay. bpp's own glLight1 is
+-- one, w 0.2: when it was only turned, it stayed by the hall's origin, and
+-- lit each exhibit from a different side, a slate facing it from 0.26 of
+-- full (the slide rule's) to 0.96 (Lehmer's sieve's), against 0.67 on its
+-- own: the slide rule's side of the hall looked dim. William, 2026-12-11)
 local function bayLight(g, L)
-  if L:getW() == 1 then
-    local a = g.toScene(btVector3(L.x, L.y, L.z))
-    return btVector4(a.x, a.y, a.z, 1)
+  local w = L:getW()
+  if w == 0 then
+    local a, b = g.toScene(btVector3(L.x, L.y, L.z)), g.toScene(btVector3(0, 0, 0))
+    return btVector4(a.x - b.x, a.y - b.y, a.z - b.z, 0)
   end
-  local a, b = g.toScene(btVector3(L.x, L.y, L.z)), g.toScene(btVector3(0, 0, 0))
-  return btVector4(a.x - b.x, a.y - b.y, a.z - b.z, L:getW())
+  local a = g.toScene(btVector3(L.x / w, L.y / w, L.z / w))
+  return btVector4(a.x * w, a.y * w, a.z * w, w)
 end
 -- The rest of an exhibit's lighting -- its ambient light, its lights'
 -- colours and its highlights (glSpecular) -- is its own too while you're
