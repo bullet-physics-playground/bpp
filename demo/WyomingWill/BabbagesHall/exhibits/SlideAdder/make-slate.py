@@ -90,8 +90,16 @@ def strip(name, w_mm, digits, colour, bg, size):
 strip("band-digits", 9, [str(k) for k in range(10)], (30, 30, 30), (232, 220, 192), 62)
 strip("labels-add", 5, [str(k) for k in range(1, 10)], INK, COVER, 40)
 strip("labels-sub", 5, [str(k) for k in range(9, 0, -1)], RED, COVER, 40)
-TOP = "← CARRY ALONG THE TOP     ADD: DOWN ↓     SUBTRACT: UP ↑     BORROW ALONG THE BOTTOM ←"
-tile("cover-top", 1240, 70, [TOP], [fit(sans, 30, TOP, 1200)], fill=INK, bg=COVER)
+# the cover's words, as large as the cover has room for (at 30 px in a 70 px
+# line, one line, they were 6 px in 1000 from the Tab view; William,
+# 2026-12-12). Above the slots, how to add and subtract and where a carry
+# goes; below the windows, where a borrow goes, beside the bottom channel.
+TOP = ["ADD: DOWN ↓       SUBTRACT: UP ↑", "← CARRY ALONG THE TOP"]
+tile("cover-top", 1240, 200, TOP, [fit(sans, 74, TOP[0], 1200)] * 2, fill=INK, bg=COVER)
+BOTTOM = "← BORROW ALONG THE BOTTOM"
+tile("cover-bottom", 1240, 100, [BOTTOM], [fit(sans, 74, BOTTOM, 1200)], fill=INK, bg=COVER)
+cond = lambda n: ImageFont.truetype(FONTS + "DejaVuSansCondensed-Bold.ttf", n)
+WF = fit(cond, 64, "100 000s", 222)          # (one size for all six: the longest's, condensed, with room between)
 for j, t in enumerate(["1s", "10s", "100s", "1000s", "10 000s", "100 000s"], 1):
-    tile(f"window-{j}", 160, 40, [t], [fit(sans, 26, t, 152)], fill=INK, bg=COVER)
+    tile(f"window-{j}", 230, 70, [t], [WF], fill=INK, bg=COVER)
 print(f"{len(os.listdir(OUT))} files in {OUT}")

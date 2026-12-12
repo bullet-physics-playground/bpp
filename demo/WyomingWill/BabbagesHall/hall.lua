@@ -1267,6 +1267,9 @@ finishLoad = function(g, ok, err)
   -- its camera in its own coordinates, put into the hall's when it's used)
   local c = ok and g.env.EXHIBIT_CLOSE
   if c and c.pos and c.look then g.closeView = { pos = c.pos, look = c.look, name = c.name or "closer" } end
+  -- (and its own view's field of view, if narrower than bpp's: EXHIBIT_FOV)
+  local fv = ok and tonumber(g.env.EXHIBIT_FOV)
+  if fv and fv > 0.05 and fv < 3 then g.fov = fv end
   -- (the mouse on its table: what its placard says, as on the placard,
   -- which is low down and seldom in view)
   if t and t.parts and objectKey then
@@ -1422,7 +1425,18 @@ local function dirOf(yaw, pitch)
   return btVector3(math.sin(yaw) * math.cos(pitch), math.sin(pitch), math.cos(yaw) * math.cos(pitch))
 end
 local function ease(t) if t < 0.5 then return 4 * t * t * t end local u = -2 * t + 2; return 1 - u * u * u / 2 end
-local function startFlight(pos1, look1, direct)
+-- (the field of view: bpp's pi/4, but at an exhibit whose own view asks for
+-- a narrower one, EXHIBIT_FOV: zoomed in from as far off, as bpp won't draw
+-- nearer than about 21 cm in the hall (0.0035 of the scene's radius) and
+-- coming nearer cut off the slide adder's hand and the top of its cover.
+-- Eased with the flight. William, 2026-12-12)
+local HALL_FOV = math.pi / 4
+local fovNow = HALL_FOV
+local function setFov(f)                   -- (always set: an exhibit's own close views set it too)
+  fovNow = f
+  pcall(function() realV.cam:setFieldOfView(f) end)
+end
+local function startFlight(pos1, look1, direct, fov1)
   local c = realV.cam
   local pos0 = c.pos
   -- the way: the camera, the aisle beside it, (round any corner,) the aisle
@@ -1469,7 +1483,8 @@ local function startFlight(pos1, look1, direct)
   local dy = (yaw1 - yaw0 + math.pi) % (2 * math.pi) - math.pi        -- (the short way round)
   flight = { S = S, L = L, total = total, t0 = realV:getTime(),
              T = math.max(1.2, math.min(3.5, 0.6 + total / FLY_SPEED)),
-             yaw0 = yaw0, dyaw = dy, pitch0 = pitch0, dpitch = pitch1 - pitch0, pos1 = pos1, look1 = look1 }
+             yaw0 = yaw0, dyaw = dy, pitch0 = pitch0, dpitch = pitch1 - pitch0, pos1 = pos1, look1 = look1,
+             fov0 = fovNow, fov1 = fov1 or HALL_FOV }
 end
 local function stepFlight()
   local f = flight
@@ -1478,12 +1493,14 @@ local function stepFlight()
   local t = (realV:getTime() - f.t0) / f.T
   if t >= 1 then
     flight = nil
+    setFov(f.fov1)
     c.pos = f.pos1
     c:setUpVector(btVector3(0, 1, 0), true)
     c.look = f.look1                -- (in that order: the look turns the view from where it now is)
     return
   end
   local u = ease(math.max(0, t))
+  setFov(f.fov0 + (f.fov1 - f.fov0) * u)
   local s = u * f.total
   local i = 2
   while i < #f.L and f.L[i] < s do i = i + 1 end
@@ -1496,12 +1513,13 @@ local function stepFlight()
 end
 -- the camera to a stop: flown there, or put there at once (instant: as the
 -- hall starts, and with HALL_FLY=0)
-local function moveCam(pos, look, instant, direct)
+local function moveCam(pos, look, instant, direct, fov)
   -- (flown: from the way it looks now, the flight keeping it upright as it
   -- goes; standing it upright first turned it level, and the flight then
   -- began by looking up)
-  if FLY_ON and not instant then startFlight(pos, look, direct); return end
+  if FLY_ON and not instant then startFlight(pos, look, direct, fov); return end
   flight = nil
+  setFov(fov or HALL_FOV)
   local c = realV.cam
   c:setUpVector(btVector3(0, 1, 0), true)
   c.pos = pos
@@ -1587,7 +1605,7 @@ local function goTo(s, instant, stepIn)
       local view = s.view
       local pos = view.pos or btVector3(0, 150, 200)
       local look = view.look or btVector3(0, 0, 0)
-      moveCam(s.toScene(pos), s.toScene(look), instant, same)
+      moveCam(s.toScene(pos), s.toScene(look), instant, same, s.fov)
     end
     realV:setHelpText(s.wrapHelp(s.help))
     -- (and tell it you've come, if it asked: v:onEnter; once it has

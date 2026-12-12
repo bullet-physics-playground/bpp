@@ -129,8 +129,8 @@ Buy: nothing.
 **The labels.** `slate/labels-add.png` (the digits to add) and
 `slate/labels-sub.png` (to subtract, in red) go beside every slot,
 `slate/band-digits.png` on every band (0 at the bottom, in line with the
-window), `slate/cover-top.png` over the slots and `slate/window-1.png` to
-`window-6.png` under the windows. They are 10 pixels a millimetre: print
+window), `slate/cover-top.png` over the slots, `slate/window-1.png` to
+`window-6.png` under the windows and `slate/cover-bottom.png` under them. They are 10 pixels a millimetre: print
 them at that size (a 50 px strip is 5 mm wide), cut them out, and glue
 them on. The red behind each band's gaps from the tenth on is paint, or a
 strip of red tape, 5 mm wide, from 76 mm above the band's gap 0 to its top.

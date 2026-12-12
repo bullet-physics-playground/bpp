@@ -707,6 +707,19 @@ there, in `release/`, or on the path; or set `BPP`.
    rows are level and the machine runs away to the right. Its table is
    wider, to hold the sign (`TABLE.build(BW + SIGN_SIZE.SPAN, ...)`).
    Measured: numbers 43, words 27 to 31.
+   **A narrower view, when coming nearer won't do** (William, 2026-12-12,
+   the slide adder: "the top and bottom words on the machine are too
+   small"). In the hall bpp draws nothing nearer the camera than 0.0035 of
+   the scene's radius, about 21 cm; a camera 22 cm from the slide adder's
+   cover lost its hand and the top of the cover. So an exhibit can set
+   `EXHIBIT_FOV` (radians; bpp's is pi/4): the hall eases to it on the
+   flight to the exhibit's own view and back to pi/4 on the way to any
+   other (`setFov`, `moveCam`'s fov), and `text-sizes.lua` measures with it.
+   On its own the exhibit sets it itself, not in the hall (`hallPath`).
+   Anything that should look as it did moves ZOOM times as far from the
+   camera along the view, as wide and high: the slide adder's slate. Its
+   cover's words are larger too, in the room the cover has: 26 px, the
+   column names 20, the band's digits 25.
 
 ## 7. Where things stand and what's next
 

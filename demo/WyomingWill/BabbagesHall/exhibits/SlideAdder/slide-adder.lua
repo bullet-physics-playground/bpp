@@ -145,7 +145,22 @@ pcall(function() v:setSolverIterations(20) end)
 
 local ident = btQuaternion(0, 0, 0, 1)
 local function qa(ax, ay, az, deg) return btQuaternion(btVector3(ax, ay, az), math.rad(deg)) end
-local SX, SZ = 19.5, -2.5                 -- the slate: its middle across, its face
+local SX, SZ = 19.5, -2.5                 -- the slate: its middle across, its face (as laid out)
+-- (the view ZOOM times as close as it was: the machine's words were 6 and
+-- 7 px in 1000. Not by coming nearer -- in the hall bpp won't draw nearer
+-- than about 21 cm, and the hand and the top of the cover went -- but by a
+-- narrower field of view, EXHIBIT_FOV, from as far off, CAM_RIGHT to the
+-- right. The slate stands ZOOM times as far from the camera, as wide and
+-- high as it was, so it looks just as it did. William, 2026-12-12)
+local CAM_POS, CAM_LOOK = btVector3(6, 18, 33), btVector3(6, 14.5, -1)    -- (as it was)
+local ZOOM = envnum("SA_ZOOM", 1.5)
+local CAM_RIGHT = btVector3(envnum("SA_CAM_RIGHT", 1.5), 0, 0)
+EXHIBIT_FOV = 2 * math.atan(math.tan(math.pi / 8) / ZOOM)            -- (bpp's is pi/4)
+local function toward(p)                  -- (a point of the slate, laid out where it was, to where it stands)
+  local depth = CAM_POS.z - p.z
+  return btVector3(p.x + CAM_RIGHT.x, p.y, CAM_POS.z - depth * ZOOM)
+end
+local SLATE_AT = toward(btVector3(SX, 0, SZ))
 
 local TABLE
 do
@@ -154,7 +169,7 @@ do
   else f = assert(loadfile(path, "t", _ENV)) end
   TABLE = f()
 end
-TABLE.build(40, 20, { x = 10, z = -1, floor = 300 })
+TABLE.build(40, 42, { x = 10, z = -12, floor = 300 })  -- (deep enough for the slate, further back)
 
 local function still(call, col)
   local m = part(call, false)
@@ -168,8 +183,8 @@ O.cover = still("cover()", "#2f3a40")
 O.back = still("back()", "#4a3b2c")
 O.footL = still("foot(-1)", "#6b4423")
 O.footR = still("foot(1)", "#6b4423")
-O.slate = still("slate()", "#22282a"); O.slate.trans = btTransform(ident, btVector3(SX, 0, SZ))
-O.slateFrame = still("slateFrame()", "#6b4423"); O.slateFrame.trans = btTransform(ident, btVector3(SX, 0, SZ))
+O.slate = still("slate()", "#22282a"); O.slate.trans = btTransform(ident, SLATE_AT)
+O.slateFrame = still("slateFrame()", "#6b4423"); O.slateFrame.trans = btTransform(ident, SLATE_AT)
 
 -- the cover's slots and channels, as a fixed body: boxes round them
 local anchor = Cube(0.01, 0.01, 0.01, 0); anchor.collides = false; v:add(anchor)
@@ -256,14 +271,18 @@ local function applyFriction()
   for _, bd in ipairs(bands) do bd.sl:setMaxLinMotorForce(v:getParam("friction")) end
 end
 
+-- (0.2 mm off the cover: at 0.03 mm, in the hall, where the depth buffer
+-- is coarser, the cover hid the top line of its words. William, 2026-12-12)
 -- the labels on the cover: beside each slot, the digits to add (right,
 -- going up) and to subtract (left, going down)
 for j = 1, G.NCOL do
-  tile(0.5, 7.2, colX(j) + 0.55, G.Y0 + 4.0, G.COVER_Z1 + 0.003, "labels-add")
-  tile(0.5, 7.2, colX(j) - 0.55, G.Y0 + 4.0, G.COVER_Z1 + 0.003, "labels-sub")
+  tile(0.5, 7.2, colX(j) + 0.55, G.Y0 + 4.0, G.COVER_Z1 + 0.02, "labels-add")
+  tile(0.5, 7.2, colX(j) - 0.55, G.Y0 + 4.0, G.COVER_Z1 + 0.02, "labels-sub")
 end
-tile(12.4, 0.7, -0.1, G.YT + 0.75, G.COVER_Z1 + 0.003, "cover-top")
-for j = 1, G.NCOL do tile(1.6, 0.4, colX(j) + G.DIGIT_X, G.YW - 0.65, G.COVER_Z1 + 0.003, "window-" .. j) end
+-- (its words as large as there's room for: make-slate.py)
+tile(12.4, 2.0, -0.1, G.YT + 1.45, G.COVER_Z1 + 0.02, "cover-top")
+tile(12.4, 1.0, -0.1, G.YW - 2.05, G.COVER_Z1 + 0.02, "cover-bottom")
+for j = 1, G.NCOL do tile(2.3, 0.7, colX(j) + G.DIGIT_X, G.YW - 0.85, G.COVER_Z1 + 0.02, "window-" .. j) end
 
 -- ---------------------------------------------------------------------
 -- the zeroing bar: a body on a slider under the bands' feet, lifted by
@@ -346,15 +365,21 @@ end
 -- ---------------------------------------------------------------------
 local slate = { a = {}, b = {} }
 local SLZ = SZ + 0.03
--- (sized to the hall's standard for lettering: HANDOFF.md section 6, step 8; tools/text-sizes.py)
-slate.say = tile(12.3, 2.3, SX, 23.4, SLZ, "say-ready")
-slate.labelA = tile(10.8, 1.8, SX - 3.1, 20.3, SLZ, "label-register")
-slate.labelB = tile(10.8, 1.8, SX - 3.1, 14.4, SLZ, "label-typed")
-for k = 1, G.NCOL do
-  slate.a[k] = tile(1.6, 2.1, SX + 5.0 - (k - 1) * 2.0, 17.5, SLZ, "digit-0")
-  slate.b[k] = tile(1.6, 2.1, SX + 5.0 - (k - 1) * 2.0, 11.6, SLZ, "digit-blank")
+-- (sized to the hall's standard for lettering: HANDOFF.md section 6, step 8;
+-- tools/text-sizes.py. Laid out at full size, then shrunk and moved as the
+-- slate is: toward())
+local function stile(w, h, x, y, picture)
+  local p = toward(btVector3(x, y, SZ)) + btVector3(0, 0, 0.03)
+  return tile(w, h, p.x, p.y, p.z, picture)
 end
-slate.sign = tile(1.6, 2.1, SX - 7.0, 11.6, SLZ, "digit-blank")
+slate.say = stile(12.3, 2.3, SX, 23.4, "say-ready")
+slate.labelA = stile(10.8, 1.8, SX - 3.1, 20.3, "label-register")
+slate.labelB = stile(10.8, 1.8, SX - 3.1, 14.4, "label-typed")
+for k = 1, G.NCOL do
+  slate.a[k] = stile(1.6, 2.1, SX + 5.0 - (k - 1) * 2.0, 17.5, "digit-0")
+  slate.b[k] = stile(1.6, 2.1, SX + 5.0 - (k - 1) * 2.0, 11.6, "digit-blank")
+end
+slate.sign = stile(1.6, 2.1, SX - 7.0, 11.6, "digit-blank")
 local shown = {}
 -- (a line of words stays up at least lib/sign-words.lua's HOLD seconds: the
 -- hall's standard; numbers change at once)
@@ -815,6 +840,7 @@ if v.onHover then
   end)
 end
 
-common.setCamera(btVector3(6, 18, 33), btVector3(6, 14.5, -1))
+common.setCamera(CAM_POS + CAM_RIGHT, CAM_LOOK + CAM_RIGHT)
+if not hallPath then pcall(function() v.cam:setFieldOfView(EXHIBIT_FOV) end) end   -- (in the hall, the hall sets it as you arrive)
 showSlate()
 holdStart()
