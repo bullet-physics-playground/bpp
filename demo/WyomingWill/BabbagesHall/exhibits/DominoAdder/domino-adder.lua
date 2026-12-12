@@ -201,7 +201,9 @@ do
   TABLE = f()
 end
 -- (the machine: the template, the layout and its margin)
-local top, TW, TD = TABLE.build((xmax - xmin) + 2 * MARGIN, (zmax - zmin) + 2 * MARGIN, { floor = 500 })
+-- (and SLATE_EXT more on the right, for the slate: domino-adder.lua's slate)
+local SLATE_EXT = 62
+local top, TW, TD = TABLE.build((xmax - xmin) + 2 * MARGIN + SLATE_EXT, (zmax - zmin) + 2 * MARGIN, { x = SLATE_EXT / 2, floor = 500 })
 top.friction = 1.0          -- (Bullet multiplies the two: the slider is what counts)
 
 -- ---------------------------------------------------------------------
@@ -418,7 +420,9 @@ end
 -- ---------------------------------------------------------------------
 -- the tour, and reading the answer
 -- ---------------------------------------------------------------------
-local RUN_S = envnum("DA_RUN", 6.5)
+local RUN_S = envnum("DA_RUN", 6.5)         -- (the longest a sum runs: it's read as soon as all is still)
+local STILL_S = 0.5                         -- (still that long: the sum is over)
+local NEXT_S = envnum("DA_NEXT", 5)         -- (on the tour: the answer shown that long, counted down, before the next sum)
 local TOUR = { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 } }
 local tour = (os.getenv("DA_TOUR") or "1") ~= "0" and 1 or nil
 local table_ = {}
@@ -457,11 +461,55 @@ local function report()
   return ok
 end
 
+local waitFor = nil                         -- (on the tour, the answer shown: frames left till the next sum)
 local function startCase()
   if tour then inputs.A, inputs.B = TOUR[tour][1], TOUR[tour][2] end
   setUp()
 end
 if tour then print("\nDOMINO HALF ADDER -- the tour: all four sums") end
+
+-- ---------------------------------------------------------------------
+-- the slate on the table's right, beside the machine: what the console
+-- says. Which sum is running, its answer, and on the tour how long till
+-- the next and when it is over: the sums ran one after another with a long
+-- still wait and nothing to say what was coming (William, 2026-12-12). The
+-- exhibit's, not printed. Sized to the hall's standard for lettering
+-- (HANDOFF.md section 6, step 8; tools/text-sizes.py).
+-- ---------------------------------------------------------------------
+local SLATE
+do
+  local SIGN = dofile(DIR .. "../../lib/slate-sign.lua")
+  local function pic(name)
+    local p = DIR .. "slate/" .. name .. ".png"
+    if hallPath then p = hallPath(p) end
+    return p
+  end
+  -- (read from 2.4 m: a short line and three rows, as big as the
+  -- standard asks from there; turned toward the camera, leaning back)
+  local K = envnum("DA_SLATE_K", 1.3)
+  local W, H = 44 * K, 35.5 * K
+  local s = SIGN.new { at = btVector3(TW / 2 - SLATE_EXT / 2, 1.0, envnum("DA_SLATE_Z", -15)), turn = envnum("DA_SLATE_TURN", 0),
+    lean = envnum("DA_SLATE_LEAN", 25), w = W, h = H, pic = pic, lib = DIR .. "../../lib/" }
+  local SH = 6.4 * K
+  s.say = s.tile(40 * K, SH, 0, H - 0.5 - SH / 2, "say-ready")
+  s.hold(s.say)
+  local GH = 8.4 * K
+  local GW, GN, D = GH * 100 / 130, GH * 50 / 130, 9.2 * K
+  s.rows, s.labels = {}, {}
+  for i, key in ipairs({ "sum", "answer", "next" }) do
+    local y = H - 0.5 - SH - 0.3 * K - D * (i - 0.5)
+    s.labels[key] = s.tile(20 * K, 4.45 * K, -W / 2 + 0.8 + 10 * K, y, i == 3 and "label-none" or "label-" .. key)
+    s.rows[key] = s.glyphs(3, W / 2 - 0.8 - 3 * (GW + 0.05), y, GW, GN, GH)
+  end
+  SLATE = s
+end
+-- (the sum's row: "0+1"; its answer: CARRY and SUM, or blank; the count)
+local function slateSum() SLATE.number(SLATE.rows.sum, inputs.A .. "+" .. inputs.B) end
+local function slateAnswer(c, s) SLATE.number(SLATE.rows.answer, c and (" " .. c .. s) or "   ") end
+local function slateNext(n)
+  SLATE.show(SLATE.labels.next, n and "label-next" or "label-none")
+  SLATE.number(SLATE.rows.next, n and string.format("%3d", n) or "   ")
+end
 
 -- (the moving parts, for telling when they've stopped)
 local restBodies = {}
@@ -524,24 +572,47 @@ v:preSim(function(N)
 end)
 
 local fails = 0
+local stillFor = 0
 v:postSim(function(N)
   carryInlays()
+  SLATE.tick()
+  -- (on the tour, the answer shown: counted down by frames, a 60th of a
+  -- second each as you watch, the same in every run)
+  if waitFor then
+    waitFor = waitFor - 1
+    slateNext(math.ceil(waitFor / 60))
+    if waitFor <= 0 then waitFor = nil; slateNext(nil); startCase() end
+  end
   if holdNow then return end
   restPost()
-  if goPending then goPending = false; push(); return end
+  if goPending then
+    goPending = false; push()
+    slateSum(); slateAnswer(nil); slateNext(nil)
+    SLATE.show(SLATE.say, "say-running")
+    return
+  end
   if not running then return end
   t = t + FRAME_DT
-  if t >= RUN_S and not reported then
-    reported, running = true, false
-    if not report() then fails = fails + 1 end
+  -- (read as soon as all is still: the dominoes have done)
+  local mv, mw = fastest()
+  if mv < REST_V and mw < REST_W then stillFor = stillFor + FRAME_DT else stillFor = 0 end
+  if (t >= RUN_S or (t >= 1.0 and stillFor >= STILL_S)) and not reported then
+    reported, running, stillFor = true, false, 0
+    local ok = report()
+    if not ok then fails = fails + 1 end
+    local c, s = answer()
+    slateAnswer(c, s)
+    SLATE.show(SLATE.say, ok and "say-right" or "say-wrong")
     if tour then
       tour = tour + 1
       if tour > #TOUR then
         tour = nil
         print(fails == 0 and "  all four right." or string.format("  %d WRONG.", fails))
         print("RESULT domino-adder tour: " .. (fails == 0 and "PASS" or "FAIL"))
+        SLATE.show(SLATE.say, "say-over")
       else
-        startCase()
+        waitFor = math.floor(NEXT_S * 60 + 0.5)
+        slateNext(math.ceil(waitFor / 60))
       end
     end
   end
@@ -550,11 +621,23 @@ end)
 -- ---------------------------------------------------------------------
 -- keys, sliders, help
 -- ---------------------------------------------------------------------
-v:addShortcut("T", function() tour = 1; fails = 0; print("\nthe tour: all four sums"); startCase() end)
-v:addShortcut("A", function() tour = nil; inputs.A = 1 - inputs.A; setUp() end)
-v:addShortcut("B", function() tour = nil; inputs.B = 1 - inputs.B; setUp() end)
-v:addShortcut("G", function() if not running then goPending = false; push() end end)
-v:addShortcut("R", function() tour = nil; setUp(); goPending = false end)
+local function ownWay()                      -- (off the tour: your own sum, set up and waiting for G)
+  tour, waitFor = nil, nil
+  slateNext(nil); slateAnswer(nil); slateSum()
+  SLATE.show(SLATE.say, "say-ready")
+end
+v:addShortcut("T", function() tour = 1; fails = 0; waitFor = nil; print("\nthe tour: all four sums"); startCase() end)
+-- (A, B: the board set up again with that input, and GO pushed, as before)
+v:addShortcut("A", function() tour, waitFor = nil, nil; slateNext(nil); inputs.A = 1 - inputs.A; setUp() end)
+v:addShortcut("B", function() tour, waitFor = nil, nil; slateNext(nil); inputs.B = 1 - inputs.B; setUp() end)
+v:addShortcut("G", function()
+  if not running then
+    goPending = false; push()
+    slateSum(); slateAnswer(nil); slateNext(nil)
+    SLATE.show(SLATE.say, "say-running")
+  end
+end)
+v:addShortcut("R", function() setUp(); goPending = false; ownWay() end)
 -- H (or F1): this exhibit's manual (MANUAL.pdf) in the PDF viewer; in the
 -- hall, the hall's own H and F1 do it
 if not hallPath then
@@ -626,5 +709,5 @@ if v.onHover then
   end)
 end
 
-common.setCamera(btVector3(0, 95, (zmax - zmin) / 2 + MARGIN + 12 + 70), btVector3(0, 0, -5))   -- (as before the standard table)
+common.setCamera(btVector3(15, 95, (zmax - zmin) / 2 + MARGIN + 12 + 70), btVector3(15, 0, -5))   -- (15 cm right of what it was: the slate on the right too)
 startCase()

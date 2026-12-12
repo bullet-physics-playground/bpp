@@ -20,13 +20,15 @@ which fall over to show a 1:
 
 268 dominoes, laid out over about 1.2 x 1.6 m of table. Open `domino-adder.lua` in bpp,
 or walk to it in Babbage's Hall. It starts with the tour: all four sums, one
-after the other.
+after the other. A slate on the table's right says which sum is running,
+its answer in binary, how many seconds till the next, and when the tour is
+over (the exhibit's, not printed: `make-slate.py` draws its pictures).
 
 ## Keys
 
 | Key | |
 |---|---|
-| `T` | the tour: 0+0, 0+1, 1+0, 1+1 |
+| `T` | the tour: 0+0, 0+1, 1+0, 1+1 (each answer read as soon as all is still, and shown 5 seconds, counted down on the slate) |
 | `A`, `B` | an input: 1 <-> 0 (the board is set up again) |
 | `G` | GO: push the first domino |
 | `R` | stand them all up again |
@@ -121,7 +123,7 @@ Units are centimetres, kilograms and seconds.
 - **Edges:** the printed dominoes' edges are rounded 0.8 mm; the simulation's
   are square.
 
-Headless testing: `bpp -f domino-adder.lua -n 1750` runs the tour and prints
+Headless testing: `bpp -f domino-adder.lua -n 2400` runs the tour and prints
 `RESULT domino-adder tour: PASS` or `FAIL`. `DA_IN=AB DA_TOUR=0` runs one sum,
 and `DA_DEBUG=1` prints which lines fell.
 Between runs, once nothing is moving, it rests (stops stepping) until the

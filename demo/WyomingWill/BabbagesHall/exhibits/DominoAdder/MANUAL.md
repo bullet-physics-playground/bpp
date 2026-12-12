@@ -163,17 +163,20 @@ above all the wide spacing at the cut, which worked only between 4.1 and
 
 ## 7. The Domino Half Adder in the hall
 
-![The exhibit (a screenshot of the simulation) at the end of 0 + 1: B's input, the collision line and SUM have fallen, and SUM's tell-tale, fallen from its plinth about its hinge, shows 1; CARRY's still stands on its plinth, 0.](manual/fig-exhibit.png)
+![The exhibit (a screenshot of the simulation) at the end of 0 + 1: B's input, the collision line and SUM have fallen, and SUM's tell-tale, fallen from its plinth about its hinge, shows 1; CARRY's still stands on its plinth, 0. The slate on the right says the same.](manual/fig-exhibit.png)
 
 The Domino Half Adder stands in the east bay 3. The script stands every
 domino up in its pocket, sets the switches, and
-pushes GO, as a person would; the tour runs all four sums in turn. In the
+pushes GO, as a person would; the tour runs all four sums in turn. A
+slate on the table's right says what the console says: which sum is
+running, its answer in binary once all is still, how many seconds till the
+next sum, and when the tour is over. In the
 exhibit A, B and the collision line are white, the switches brass, GO red,
 SUM blue and the carry green.
 
 | Key | |
 |---|---|
-| `T` | the tour: 0 + 0, 0 + 1, 1 + 0, 1 + 1 |
+| `T` | the tour: 0 + 0, 0 + 1, 1 + 0, 1 + 1 (each answer read as soon as all is still, and shown 5 seconds, counted down on the slate) |
 | `A`, `B` | an input: 1 ↔ 0 (the board is set up again) |
 | `G` | GO: push the first domino |
 | `R` | stand them all up again, the inputs as they are |
