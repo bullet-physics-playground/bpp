@@ -596,8 +596,9 @@ do
       slate[key] = glyphRow(5, L0 + SW + 0.5, y)
     end
     tile(SD.graphW, LH, SD.graphX + SD.graphW / 2, YA, "label-graph")
-    tile(SD.graphW, 0.95 * k, SD.graphX + SD.graphW / 2, 0.4 + 0.475 * k, "axis")
-    SD.graphY0, SD.graphH = 0.4 + 1.1 * k, YA - LH / 2 - 0.3 - (0.4 + 1.1 * k)
+    -- (its axis, 0 to 100: numbers the size of the slate's words)
+    tile(SD.graphW, 2.1 * k, SD.graphX + SD.graphW / 2, 0.3 + 1.05 * k, "axis")
+    SD.graphY0, SD.graphH = 0.3 + 2.15 * k, YA - LH / 2 - 0.3 - (0.3 + 2.15 * k)
   end
 end
 local function comboText(c)

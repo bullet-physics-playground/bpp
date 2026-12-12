@@ -84,14 +84,16 @@ for i in (1, 2, 3):
     label(f"label-w{i}", 200, str(i), make=serif, fill=DIM, align="center")
 # the safecracker's graph: its title, and its axis (0 to 100 across 2050 px)
 label("label-graph", 2760, "the gap between the contact points", make=serif, fill=DIM, align="center")
-im = Image.new("RGB", (2050, 90), SLATE)
+# (its numbers sized as the slate's words, in chalk: at 40 px, dim, they were
+# 8 px in 1000 from the Tab view, barely seen. William, 2026-12-11)
+im = Image.new("RGB", (2050, 200), SLATE)
 d = ImageDraw.Draw(im)
-d.line([(0, 6), (2049, 6)], fill=DIM, width=3)
+d.line([(0, 6), (2049, 6)], fill=CHALK, width=6)
 for n in range(0, 101, 5):
-    x = min(2048, int(n / 100 * 2049))
-    d.line([(x, 6), (x, 22 if n % 25 else 30)], fill=DIM, width=3)
+    x = min(2046, max(3, int(n / 100 * 2049)))
+    d.line([(x, 6), (x, 36 if n % 25 else 56)], fill=CHALK, width=6)
     if n % 25 == 0:
-        d.text((min(max(x, 30), 2020), 62), str(n), font=serif(40), fill=DIM, anchor="mm")
+        d.text((min(max(x, 70), 1980), 128), str(n), font=bold(128), fill=CHALK, anchor="mm")
 im.quantize(colors=8).save(f"{OUT}/axis.png", optimize=True)
 
 # the lock's state
