@@ -42,6 +42,12 @@ EDGE = 0.8;                 // its edges rounded off this much (the simulation's
 // the tell-tale
 TELL_W = 40; TELL_H = 60; TELL_T = 4;
 DIGIT = 30; ENGRAVE = 0.6;
+// its plinth: the tile stands on it, hinged along its foot's front edge to
+// the plinth's front edge (a strip of cloth tape), and falls toward you
+// about the hinge till its top is on the table: 30 degrees past flat, its
+// 1 tilted toward you. The plinth's front is the tile's front face; it
+// reaches 3 mm behind the tile. (domino-adder.lua: PLINTH)
+PLINTH_W = 44; PLINTH_D = 7; PLINTH_H = 30;
 // the template
 POCKET_C = 0.4;             // clearance round a domino, each side
 WALL_W = 1.2;               // pocket wall width
@@ -71,11 +77,17 @@ module tell() difference() { cube([TELL_W, TELL_H, TELL_T], center = true); inla
 
 // a footprint where it stands, seen from above (x to the right, y away from
 // you); heading h: travel (sin h, cos h), so the shape is turned by -h
+// (a tell-tale's pocket is its plinth's: centred (PLINTH_D - TELL_T) / 2
+// behind the tile, against its travel)
 module footprint(d, grow) {
-  w = (d[3] == 2) ? TELL_W : DOM_W;
-  t = (d[3] == 2) ? TELL_T : DOM_T;
-  translate([d[0], d[1]]) rotate(-d[2]) square([w + 2 * grow, t + 2 * grow], center = true);
+  w = (d[3] == 2) ? PLINTH_W : DOM_W;
+  t = (d[3] == 2) ? PLINTH_D : DOM_T;
+  back = (d[3] == 2) ? (PLINTH_D - TELL_T) / 2 : 0;
+  translate([d[0], d[1]]) rotate(-d[2]) translate([0, -back]) square([w + 2 * grow, t + 2 * grow], center = true);
 }
+// the plinth, standing as on the board: x across, y up, z toward you (its
+// front face at z = 0, where the tile's front face is)
+module plinth() translate([-PLINTH_W / 2, 0, -PLINTH_D]) cube([PLINTH_W, PLINTH_H, PLINTH_D]);
 
 module template2d() {
   difference() {
@@ -128,6 +140,7 @@ module signLetters(t, k = 1, tilt = 0)
 
 if (PART == "domino") domino();
 if (PART == "tell") tell();
+if (PART == "plinth") rotate([-90, 0, 0]) plinth();     // (printed lying on its back)
 if (PART == "inlay0") inlay("0");
 if (PART == "inlay1") inlay("1");
 if (PART == "tile") tile(TX, TY);

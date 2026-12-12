@@ -28,6 +28,7 @@ part() { out=$1; shift; echo "  stl/$out"; "$OPENSCAD" -o "../stl/$out" "$@" dom
 
 part domino.stl -D 'PART="domino"'
 part tell.stl   -D 'PART="tell"'
+part plinth.stl -D 'PART="plinth"'
 part inlay0.stl -D 'PART="inlay0"'
 part inlay1.stl -D 'PART="inlay1"'
 part pin.stl    -D 'PART="pin"'

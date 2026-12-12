@@ -60,6 +60,9 @@ From the bottom:
 - **The tell-tales**: each output turns back toward you at its end and
   knocks over a tile with 0 on its face and 1 on its back. CARRY is on the
   left, SUM on the right, so together they read as the answer in binary.
+  Each tile stands on a 3 cm plinth, hinged along its foot's front edge;
+  it falls toward you about the hinge and rests with its top on the
+  table, its 1 tilted 30 degrees toward you.
 
 ## 3. The three tricks
 
@@ -133,7 +136,9 @@ so that they weigh much the same), and a flat, hard table about 1.2 by
    For an input of 1, fill them; for 0, leave them empty and put those two
    dominoes well away, across the line (laid along it, they bridge the
    gap).
-4. **The tell-tales.** Stand them in their pockets, 0 toward you.
+4. **The tell-tales.** Stand each plinth in its pocket, and the tile on it,
+   0 toward you, its front face flush with the plinth's; tape the two front
+   edges together with a strip of cloth tape, the hinge it falls about.
 5. **GO.** Push the domino at GO gently away from you, with one finger at
    its top.
 
@@ -158,7 +163,7 @@ above all the wide spacing at the cut, which worked only between 4.1 and
 
 ## 7. The Domino Half Adder in the hall
 
-![The exhibit (a screenshot of the simulation) at the end of 0 + 1: B's input, the collision line and SUM have fallen, and SUM's tell-tale shows 1.](manual/fig-exhibit.png)
+![The exhibit (a screenshot of the simulation) at the end of 0 + 1: B's input, the collision line and SUM have fallen, and SUM's tell-tale, fallen from its plinth about its hinge, shows 1; CARRY's still stands on its plinth, 0.](manual/fig-exhibit.png)
 
 The Domino Half Adder stands in the east bay 3. The script stands every
 domino up in its pocket, sets the switches, and
@@ -177,8 +182,9 @@ SUM blue and the carry green.
 
 Every domino is a body, 8 g, standing in the template's pockets, whose
 walls are in the simulation too; the answer is read from which way the two
-tell-tales lie. All four sums came out right at friction 0.3, 0.4 and 0.5,
-with every domino placed at random within its pocket. The sliders set the
+tell-tales lie, each hinged to its plinth. All four sums came out right at
+friction 0.3, 0.4 and 0.5, with every domino placed at random within its
+pocket (and again with the plinths, December 2026). The sliders set the
 friction, the simulation's speed, and its steps a second. Resting the
 mouse on a domino says which line it belongs to and what that line does.
 

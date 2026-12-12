@@ -53,8 +53,11 @@ Then three tricks, each tested in the simulation before it was used (see
    didn't: A AND NOT (A XOR B) = **A AND B**.
 
 Each output ends by turning back toward you and knocking over a tell-tale
-tile: 0 on its front, 1 on its back, which faces up once it has fallen
-toward you. CARRY is on the left, SUM on the right, so together they read as
+tile: 0 on its front, 1 on its back. The tile stands on a 3 cm plinth,
+hinged along its foot's front edge, so it falls toward you about the hinge
+and comes to rest with its top on the table, leaning 30 degrees past flat:
+its 1 tilted toward you, not lying flat, which from where you stand showed
+only as a dark sliver. CARRY is on the left, SUM on the right, so together they read as
 the binary answer.
 
 The layout is in `lib/domino-layout.lua`, built from the junctions in
@@ -75,6 +78,7 @@ Everything goes into `stl/`.
 |---|---|---|
 | `domino.stl` | 268, plus spares | 48 x 24 x 7.5 mm. Or use a box of ordinary dominoes of that size. |
 | `tell.stl` | 2 | the tell-tales: 40 x 60 x 4 mm, digits engraved 0.6 mm deep |
+| `plinth.stl` | 2 | a tell-tale's plinth: 44 x 7 mm, 30 mm high; it stands in the tell-tale's pocket |
 | `inlay0.stl`, `inlay1.stl` | 2 each | the digits, in a contrasting colour, pressed into the engravings |
 | `tile-X-Y.stl` | 1 each (39) | the placement template, 200 mm tiles, 1.6 mm thick |
 | `pin.stl` | about 60 | 3 mm pins joining the tiles at their corners |
@@ -85,8 +89,10 @@ Lay the tiles on a flat, hard table: tile `X-Y` goes X tiles to the right and
 Y tiles away from you, counting from the corner nearest you on the left. Pin
 them at their corners. Stand a domino in every pocket. The two pockets of each
 switch are outlined twice. Leave them empty for an input of 0, and lay those
-dominoes well aside. Stand the tell-tales in their pockets with the 0 facing
-you. Then push the domino at GO, gently, away from you.
+dominoes well aside. Stand the plinths in the tell-tales' pockets and each
+tell-tale on its plinth, the 0 facing you and its front face flush with
+the plinth's; hinge it there with a strip of cloth tape along the two front
+edges (the tile has to swing freely toward you). Then push the domino at GO, gently, away from you.
 
 Print settings: PLA, 0.2 mm layers. Dominoes at 30% infill or more; they
 should weigh much the same as one another. Tiles flat, solid.

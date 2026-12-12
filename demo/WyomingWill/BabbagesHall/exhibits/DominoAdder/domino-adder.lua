@@ -210,22 +210,29 @@ top.friction = 1.0          -- (Bullet multiplies the two: the slider is what co
 local ALL = {}
 for _, n in ipairs(ORDER) do for _, p in ipairs(LINES[n]) do ALL[#ALL + 1] = p end end
 local TELL_W, TELL_H, TELL_T = 4, 6, 0.4
+-- (each tell-tale stands on a plinth, PLINTH high, hinged along its foot's
+-- front edge to the plinth's front edge; it falls toward you about the
+-- hinge and comes to rest with its top on the table, leaning back
+-- asin(PLINTH / TELL_H), 30 degrees: its 1 tilted toward you, not lying
+-- flat, a dark sliver from where you stand. On the plinth's corner without
+-- a hinge its foot slid off, and it lay flat. William, 2026-12-12)
+local PLINTH = envnum("DA_PLINTH", 3.0)
 local tellPoses = { { x = TELL.CARRY.x, z = TELL.CARRY.z, h = TELL.CARRY.h, w = TELL_W, t = TELL_T },
                     { x = TELL.SUM.x, z = TELL.SUM.z, h = TELL.SUM.h, w = TELL_W, t = TELL_T } }
 do
-  local poses = {}
-  for _, p in ipairs(ALL) do poses[#poses + 1] = p end
-  for _, p in ipairs(tellPoses) do poses[#poses + 1] = p end
-  local walls = L.pocketWalls(poses)
-  for _, w in ipairs(walls) do
-    local x, z, h = world(w)
-    local c = Cube(w.sx, L.WALL_H, w.sz, 0)
-    c.trans = btTransform(btQuaternion(btVector3(0, 1, 0), h), btVector3(x, L.WALL_H / 2, z))
-    c.col = "#8a6d3b"
-    c.friction = 1.0
-    pcall(function() c.castShadow = false end)
-    v:add(c)
+  local function addWalls(poses, y0)
+    for _, w in ipairs(L.pocketWalls(poses)) do
+      local x, z, h = world(w)
+      local c = Cube(w.sx, L.WALL_H, w.sz, 0)
+      c.trans = btTransform(btQuaternion(btVector3(0, 1, 0), h), btVector3(x, y0 + L.WALL_H / 2, z))
+      c.col = "#8a6d3b"
+      c.friction = 1.0
+      pcall(function() c.castShadow = false end)
+      v:add(c)
+    end
   end
+  addWalls(ALL, 0)
+  if PLINTH <= 0 then addWalls(tellPoses, 0) end
 end
 
 local ROLE = {
@@ -263,7 +270,7 @@ for _, k in ipairs({ "CARRY", "SUM" }) do
   local inertia = btVector3(mass * (TELL_H ^ 2 + TELL_T ^ 2) / 12, mass * (TELL_W ^ 2 + TELL_T ^ 2) / 12,
                             mass * (TELL_W ^ 2 + TELL_H ^ 2) / 12)
   local body = btRigidBody(mass, btDefaultMotionState(btTransform(btQuaternion(btVector3(0, 1, 0), h),
-                           btVector3(x, TELL_H / 2, z))), shape, inertia)
+                           btVector3(x, PLINTH + TELL_H / 2, z))), shape, inertia)
   m.body = body
   m.col = "#1d1712"
   v:add(m)
@@ -272,6 +279,34 @@ for _, k in ipairs({ "CARRY", "SUM" }) do
   d0.col, d1.col = IVORY, "#e0b84a"
   for _, d in ipairs({ d0, d1 }) do d.collides = false; v:add(d) end
   tells[k] = { obj = m, body = body, x = x, z = z, h = h, inlays = { d0, d1 } }
+  if PLINTH > 0 then
+    -- its hinge: along its foot's front edge (the side it falls to, toward
+    -- the line's travel), on the plinth's front edge; the axis across it
+    local last = byLine[k == "CARRY" and "A3" or "SUM"]
+    last = last[#last]
+    local fz = btVector3(math.sin(h), 0, math.cos(h))          -- (its local z, in the world)
+    local sgn = ((x - last.x) * fz.x + (z - last.z) * fz.z) > 0 and 1 or -1
+    if os.getenv("DA_DEBUG") then print(string.format("  %s: its last domino %.1f cm off, %.2f along its z", k, math.sqrt((x - last.x) ^ 2 + (z - last.z) ^ 2), (x - last.x) * fz.x + (z - last.z) * fz.z)) end
+    local edge = btVector3(x + sgn * fz.x * TELL_T / 2, PLINTH, z + sgn * fz.z * TELL_T / 2)
+    -- the plinth: its front face flush with the hinge (a lip in front of it
+    -- held the tile flat), a little behind the tile
+    local PD = TELL_T + 0.3                                    -- (parts/domino-adder.scad: PLINTH_W, PLINTH_D, PLINTH_H)
+    local pl = Cube(TELL_W + 0.4, PLINTH, PD, 0)
+    pl.trans = btTransform(btQuaternion(btVector3(0, 1, 0), h),
+                           btVector3(edge.x - sgn * fz.x * PD / 2, PLINTH / 2, edge.z - sgn * fz.z * PD / 2))
+    pl.col = "#8a6d3b"
+    pl.friction = 1.0
+    v:add(pl)
+    local anchor = Cube(0.01, 0.01, 0.01, 0)
+    anchor.collides = false
+    v:add(anchor)
+    anchor.trans = btTransform(btQuaternion(0, 0, 0, 1), edge)
+    local QX = btQuaternion(btVector3(0, 1, 0), math.pi / 2)    -- (a hinge's axis is its frame's z: here x, across the tile)
+    local hinge = btHingeConstraint(anchor.body, body, btTransform(btQuaternion(btVector3(0, 1, 0), h) * QX, btVector3(0, 0, 0)),
+      btTransform(QX, btVector3(0, -TELL_H / 2, sgn * TELL_T / 2)))
+    v:addConstraint(hinge)
+    pcall(function() v.showConstraints = false end)
+  end
   if objectKey then KEY[objectKey(m)] = { tell = k } end
 end
 local function carryInlays()
@@ -363,7 +398,7 @@ local function setUp()
     end
   end
   for _, tl in pairs(tells) do
-    place(tl.body, btTransform(btQuaternion(btVector3(0, 1, 0), tl.h), btVector3(tl.x, TELL_H / 2, tl.z)))
+    place(tl.body, btTransform(btQuaternion(btVector3(0, 1, 0), tl.h), btVector3(tl.x, PLINTH + TELL_H / 2, tl.z)))
   end
   carryInlays()
   applyFriction()
@@ -412,6 +447,12 @@ local function report()
       parts[#parts + 1] = string.format("%s %d/%d %s", n, k, #byLine[n], (#str <= 30 or os.getenv("DA_DEBUG") == "2") and str or "")
     end
     print("    fell: " .. table.concat(parts, " | "))
+    local function lean(t)                    -- (degrees from upright: 90 lying flat; on its plinth, more)
+      local u = t.body:getCenterOfMassTransform():getBasis():getColumn(1)
+      return math.deg(math.acos(math.max(-1, math.min(1, u.y))))
+    end
+    local function at(t) local o = t.body:getCenterOfMassPosition(); return string.format("%.1f %.1f %.1f", o.x - t.x, o.y, o.z - t.z) end
+    print(string.format("    the tell-tales lean: CARRY %.0f, SUM %.0f degrees  (CARRY at %s, SUM at %s from their places)", lean(tells.CARRY), lean(tells.SUM), at(tells.CARRY), at(tells.SUM)))
   end
   return ok
 end
