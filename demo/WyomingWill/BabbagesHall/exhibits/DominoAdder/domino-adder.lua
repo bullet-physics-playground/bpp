@@ -565,6 +565,12 @@ end
 -- part's speeds each second while the hand is idle, to set REST_V, REST_W)
 -- ---------------------------------------------------------------------
 local REST_S = 0.5
+-- (the pacing: see preSim)
+local PACE = os.getenv("DA_PACE") ~= "0"
+local MAX_DT = 0.25                      -- (600 steps a frame at most)
+local lastClock = nil
+local frameDt = FRAME_DT                 -- (the machine's time this frame)
+local function clock() local ok, c = pcall(function() return v:getTime() end); return ok and c or nil end
 local REST_V, REST_W = 0.3, 0.1   -- cm/s and rad/s: "not moving" (just above what is left when it has settled)
 local REST_ON = os.getenv("DA_REST") ~= "0"
 local REST_LOG = os.getenv("DA_REST_LOG")
@@ -595,10 +601,10 @@ local function restPost()
   if (running or goPending) then restFor = 0; return end
   local mv, mw = fastest()
   if REST_LOG then
-    restLogT = restLogT + FRAME_DT
+    restLogT = restLogT + frameDt
     if restLogT >= 1 then restLogT = 0; print(string.format("  at rest? fastest part %.4f cm/s, %.4f rad/s", mv, mw)) end
   end
-  if mv < REST_V and mw < REST_W then restFor = restFor + FRAME_DT else restFor = 0 end
+  if mv < REST_V and mw < REST_W then restFor = restFor + frameDt else restFor = 0 end
   if REST_ON and restFor >= REST_S then
     resting = true
     v.timeStep = 0
@@ -606,10 +612,22 @@ local function restPost()
   end
 end
 
+-- (each frame, as much of the machine's time as the frame took on the
+-- clock, up to MAX_DT, in steps of STEP as always: a frame advanced 1/60 s
+-- however long it took, and on a screen getting a few frames a second the
+-- wave of 0 + 1, 3.5 s, took 45 s (William, 2026-12-12). Slower than
+-- 1/60 s a frame only; headless test runs, DA_PACE=0, keep 1/60, the same
+-- in every run.)
 v:preSim(function(N)
+  local now = clock()
+  local dt = 1 / 60
+  if PACE and now and lastClock then dt = math.max(1 / 60, math.min(MAX_DT, now - lastClock)) end
+  lastClock = now
+  local n = math.max(1, math.floor(NSTEPS * dt * 60 + 0.5))
+  frameDt = n * STEP
   if holdPre() then return end
   if restPre() then return end
-  for k = 1, NSTEPS - 1 do v:stepSimulation(STEP, 0, STEP) end
+  for k = 1, n - 1 do v:stepSimulation(STEP, 0, STEP) end
 end)
 
 local fails = 0
@@ -639,9 +657,9 @@ v:postSim(function(N)
     return
   end
   if not running then return end
-  t = t + FRAME_DT
+  t = t + frameDt
   -- (read as soon as no wave is left)
-  if waveOn() then stillFor = 0 else stillFor = stillFor + FRAME_DT end
+  if waveOn() then stillFor = 0 else stillFor = stillFor + frameDt end
   if (t >= RUN_S or (t >= 0.5 and stillFor >= WAVE_S)) and not reported then
     reported, running, stillFor = true, false, 0
     local ok = report()

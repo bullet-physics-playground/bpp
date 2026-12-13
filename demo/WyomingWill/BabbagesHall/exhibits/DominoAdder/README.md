@@ -123,7 +123,7 @@ Units are centimetres, kilograms and seconds.
 - **Edges:** the printed dominoes' edges are rounded 0.8 mm; the simulation's
   are square.
 
-Headless testing: `bpp -f domino-adder.lua -n 2400` runs the tour and prints
+Headless testing: `DA_PACE=0 bpp -f domino-adder.lua -n 2400` runs the tour and prints
 `RESULT domino-adder tour: PASS` or `FAIL`. `DA_IN=AB DA_TOUR=0` runs one sum,
 and `DA_DEBUG=1` prints which lines fell.
 Between runs, once nothing is moving, it rests (stops stepping) until the

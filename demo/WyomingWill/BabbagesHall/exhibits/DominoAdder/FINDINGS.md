@@ -132,4 +132,11 @@ speeds and all. It rests only between runs, so the runs themselves are as before
 - **The wave** runs at about 77 cm/s in the machine (a straight stretch of
   A's line), against roughly 90 to 100 for real dominoes this size and
   spacing; what looked slow on screen was the simulation behind real time.
+- **Pacing.** A frame advanced the machine 1/60 s however long the frame
+  took; on a screen getting a few frames a second, 0 + 1's wave (3.5 s)
+  took 45 s. Each frame now advances it as long as the frame took on the
+  clock, up to 0.25 s, in the same 1/2400 s steps. In a software-drawn
+  window here, the sums took 1.6, 9.8, 11.4 and 20 s; now 1.5, 6.5, 6.9 and
+  7.3 s (the physics is then the limit on this slow machine). Headless test
+  runs keep 1/60 s a frame, `DA_PACE=0`, so every run is the same.
 
