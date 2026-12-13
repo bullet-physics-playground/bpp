@@ -39,7 +39,7 @@ function M.new(o)
   s.q = q
   local function at(x, y, z) return o.at + rot(q, btVector3(x, y, z or 0)) end
   s.at = at
-  local HIDE = btTransform(btQuaternion(0, 0, 0, 1), btVector3(0, -60, 0))
+  local HIDE = btTransform(btQuaternion(0, 0, 0, 1), btVector3(0, -200, 0))   -- (under the floor: in the hall it is 100 below the table; at -60 a glyph showed under the table)
   local function noShadow(c) pcall(function() c.castShadow = false end) end
 
   -- the board, its frame, and the stand (two posts from the floor to its foot)
