@@ -156,7 +156,7 @@ end
 -- ---------------------------------------------------------------------
 v:addParam("friction", envnum("DA_FRICTION", 0.4), 0.3, 0.5, 0.05, "domino on domino, and on the table (0.3 to 0.5 checked)")
 v:addParam("speed", 1, 0.05, 2, 0.05, "simulated seconds per real second (Z: 1/4 <-> 1)")
-v:addParam("steps", 2400, 1200, 4800, 600, "physics steps per simulated second")
+v:addParam("steps", envnum("DA_STEPS", 2400), 600, 4800, 600, "physics steps per simulated second")
 
 local STEP, NSTEPS, FRAME_DT = 1 / 2400, 40, 1 / 60
 local function applyTiming()
@@ -361,13 +361,29 @@ do
   if s then inputs.A = s:find("A") and 1 or 0; inputs.B = s:find("B") and 1 or 0 end
 end
 
+-- (a domino or tell-tale may sleep: bpp keeps every body awake, and then
+-- each of the 270 standing dominoes was worked out 2400 times a second
+-- while it waited for the wave: the machine ran at 0.4 of real time here,
+-- its dominoes falling slowly on screen (William, 2026-12-12). Asleep, a
+-- domino costs nothing; the domino that falls on it wakes it, as Bullet
+-- does. Its stillness so far set past Bullet's 2 s, it sleeps at once.
+-- DA_SLEEP=0: kept awake, as before.)
+local SLEEP = os.getenv("DA_SLEEP") ~= "0"
+local function mayRest(body)
+  if not SLEEP then return end
+  body:forceActivationState(1)          -- (ACTIVE_TAG: not bpp's DISABLE_DEACTIVATION)
+  body:setDeactivationTime(10)
+end
 local function place(body, tr)
   body:setCenterOfMassTransform(tr)
   body:setLinearVelocity(btVector3(0, 0, 0))
   body:setAngularVelocity(btVector3(0, 0, 0))
   body:clearForces()
   body:activate(true)
+  mayRest(body)
 end
+for _, d in ipairs(dominoes) do mayRest(d.obj.body) end
+for _, tl in pairs(tells) do mayRest(tl.body) end
 local function applyFriction()
   local f = v:getParam("friction")
   for _, d in ipairs(dominoes) do d.obj.body:setFriction(f); d.obj.body:setRestitution(0) end
@@ -411,6 +427,7 @@ end
 
 local function push()
   local d = byLine.GO[1]
+  d.obj.body:activate(true)             -- (asleep, it wouldn't move)
   local h, w = d.h, 4
   d.obj.body:setAngularVelocity(btVector3(w * math.cos(h), 0, -w * math.sin(h)))
   d.obj.body:setLinearVelocity(btVector3(w * H / 2 * math.sin(h), w * T / 2, w * H / 2 * math.cos(h)))

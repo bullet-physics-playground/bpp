@@ -28,7 +28,8 @@ local IN = os.getenv("IN") or "A"
 math.randomseed(tonumber(os.getenv("SEED") or "1"))
 local P = function(n, d) return tonumber(os.getenv(n) or "") or d end
 v.gravity = btVector3(0, -981, 0)
-common.setTiming(1/60, 40, 1/2400)
+local STEPS = tonumber(os.getenv("STEPS") or "2400")    -- (physics steps a second: 2400, the machine's until December 2026; now 1200)
+common.setTiming(1/60, math.floor(STEPS / 60 + 0.5), 1 / STEPS)
 
 local floor = Cube(600, 2, 600, 0)
 floor.pos = btVector3(0, -1, 0); floor.friction = 0.6

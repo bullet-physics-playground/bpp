@@ -113,3 +113,23 @@ while they work): what was left once it had settled was up to about 0.15 cm/s an
 "Not moving" is set just above that: 0.3 cm/s and 0.1 rad/s. Resting can't change a
 result: woken, it carries on from exactly the state it stopped in,
 speeds and all. It rests only between runs, so the runs themselves are as before. Over a 50 s run, 165 s of computing became 88 s.
+
+## Speed (December 2026)
+
+- **Sleeping.** bpp keeps every body awake, so each of the 270 standing
+  dominoes was worked out 2400 times a second while it waited for the wave:
+  the machine ran at 0.4 of real time on a slow two-core machine, its
+  dominoes falling slowly on screen. Letting each domino and tell-tale sleep
+  once placed (Bullet wakes it when a falling domino reaches it) takes 5 s
+  of the machine from 13.3 s to 8.2 s there, and changes nothing else: all
+  four sums right at friction 0.3, 0.4 and 0.5 and jittered (seven seeds).
+  `DA_SLEEP=0` keeps them awake, as before.
+- **Steps.** 2400 a second is where the junctions settle: the xor bench
+  with only A (`tests/junctions.lua`, `GATE=xor`, now with `STEPS=`) leaves
+  its left tap standing (1 or 2 of 30) at 2400, 3600 and 4800, but takes it
+  (30 of 30) at 1200 and 1800. Every other junction, and the machine, came
+  out the same at 1200, three times as fast, but the steps stay at 2400.
+- **The wave** runs at about 77 cm/s in the machine (a straight stretch of
+  A's line), against roughly 90 to 100 for real dominoes this size and
+  spacing; what looked slow on screen was the simulation behind real time.
+
