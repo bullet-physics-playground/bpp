@@ -270,6 +270,26 @@ EXHIBITS = EXHIBITS or {
   -- (the planimeter comes before the Galton board in MACHINES.md; it waits
   -- here, after the splitter board, so that the Galton board and the
   -- splitter board still face each other across the nave)
+  -- (Thomson's integrator, 21 in MACHINES.md, comes before the Galton board;
+  -- it stands here, after the splitter board, as the planimeter once did, so
+  -- that the Galton board and the splitter board still face each other)
+  { dir = "exhibits/BallDisk/", file = "ball-disk.lua", name = "Thomson's integrator", label = "ball-disk",
+    prefix = "Integrator: ", floorY = -100,
+    about = "James Thomson's ball-and-disk integrator (1876): a disc turns, x; a steel ball rests on it,\n" ..
+            "held at y from its centre; a cylinder lies on the ball. The disc rolls the ball, the ball\n" ..
+            "rolls the cylinder, y times as far: the cylinder turns by the integral of y dx. 1 to 4: a\n" ..
+            "problem; T: the tour. Tab: squares (y = 2x reads x squared), then a wave; PgDn turns pages.",
+    modes = {
+      { key = "multiply", name = "Thomson's integrator", card = "ball-disk", env = { BD_WAY = "multiply" } },
+      { key = "square", name = "Thomson's integrator: squares", card = "ball-disk-square", env = { BD_WAY = "square" },
+        about = "Thomson's integrator, squares: the hand leads the ball out 2 cm for every turn of the disc,\n" ..
+                "y = 2x, and the cylinder turns the integral of 2x dx: x squared. The fourth starts the ball\n" ..
+                "5 cm on the other side and leads it through the centre: back and forth, 0." },
+      { key = "wave", name = "Thomson's integrator: a wave", card = "ball-disk-wave", env = { BD_WAY = "wave" },
+        about = "Thomson's integrator, a wave: the hand leads the ball along y = 5 sin(pi x / 2). The\n" ..
+                "cylinder adds up the area under it: half a wave 20 / pi = 6.37, a whole one back to 0.\n" ..
+                "Kelvin's harmonic analyser found the tides' waves with integrators like this one." },
+    } },
   { dir = "exhibits/LehmerSieve/", file = "lehmer-sieve.lua", name = "Lehmer's number sieve", label = "lehmer",
     prefix = "Sieve: ", floorY = -100,
     about = "Lehmer's number sieve (1926): wheels of 9, 8, 7 and 5 places, each moved on one\n" ..

@@ -38,17 +38,20 @@ next. The list of machines is `MACHINES.md`; the hall itself is described in
   2026-12-09: the pole outside four figures of 100 cm²; Tab: the pole
   inside, and the zero circle), **the Galton
   board** (west 7, since 2026-11-12), **the splitter board** (east 7,
-  facing it, since 2026-11-14), **Lehmer's number sieve** (west 8), and
-  the **Digi-Comp II** (east 8: it counts, adds, multiplies,
+  facing it, since 2026-11-14), **Thomson's integrator** (west 8, since
+  2026-12-13: a ball between a disc and a cylinder; multiplying, squares,
+  a wave), **Lehmer's number sieve** (east 8), and
+  the **Digi-Comp II** (west 9: it counts, adds, multiplies,
   subtracts and divides, runs programs, and in AUTO runs a multiply by
   itself, or a division to OVERFLOW's halt; its weight and fly are parts:
   a cup of balls and a bought rotary damper; each program has only its
   parts on the board, and the operator's hand is shown).
   Covered bays wait for a buildable linkages that write (west 5), Kelvin's
-  tide predictor (west 9), the Differential Analyser (east 9) and the
-  Difference Engine (west 10): nineteen bays, and one empty at the end.
-  (The planimeter stands before the Galton board, out of MACHINES.md's
-  order, so that the Galton and splitter boards still face each other.)
+  tide predictor (east 9), the Differential Analyser (west 10) and the
+  Difference Engine (east 10): twenty bays, none empty (since 2026-12-13).
+  (The planimeter stands before the Galton board, and Thomson's integrator
+  after the splitter board, both out of MACHINES.md's order, so that the
+  Galton and splitter boards still face each other.)
 - William M. Spears (`williammspears@gmail.com`) owns the WyomingWill demos;
   Jakob (koppi) wrote bpp. Clocks are William's own separate collection.
 
@@ -87,7 +90,9 @@ git push
   2026-12-03); the visuals looked at (`tools/shots.sh`). A
   re-sent patch gets a new file name, so a stale download can't be applied.
 - Commits are authored `William M. Spears <williammspears@gmail.com>`, with
-  the Co-Authored-By trailer for Claude. Stage only the files you changed.
+  the trailers `Co-Authored-By: Claude <model> <noreply@anthropic.com>` and
+  `Claude-Session: <the chat's session link>` (William, 2026-12-13), made
+  with `git format-patch`. Stage only the files you changed.
 - He looks at the exhibits in the GUI and reports what he sees with
   screenshots: take his reports seriously and reproduce them before
   answering, and measure when the pictures don't settle it.
@@ -140,6 +145,8 @@ git push
 | `exhibits/Linkages/manual/make-figures.py` | The linkages' manual figures (the cell, the line, the multiplier's triangles), from their sizes |
 | `exhibits/Planimeter/lib/planimeter-test.lua` | Amsler's theorem against the shoelace sum: the six figures and 400 random polygons, pole outside and inside (`lua planimeter-test.lua`, from its `lib/`) |
 | `exhibits/Planimeter/manual/make-figures.py` | The planimeter's manual figures and its true-size sheets of figures (`sheet-*.pdf`), from `lib/planimeter.lua` (lua, matplotlib) |
+| `exhibits/BallDisk/lib/ball-disk-test.lua` | Thomson's integrator's twelve problems: each exact answer against Simpson's sum, each y'(x) against a difference, the ball within its travel (`lua ball-disk-test.lua`, from its `lib/`) |
+| `exhibits/BallDisk/manual/make-figures.py` | The integrator's manual figures, from its parts file and `lib/ball-disk.lua` (lua, matplotlib, openscad under xvfb-run) |
 | `tools/text-sizes.py` (with `text-sizes.lua`) | The backboards' lettering against the hall's standard (section 6, step 8), every exhibit and way, from where Tab brings you; names: only those (from bpp's top folder) |
 | `tests/37-friction-directions.lua` (bpp's) | `v:setSolverInfo("frictionDirections", 2)`, `("slipFriction", 0)`: a wheel that rolls while it slides, against Bullet's default |
 | `exhibits/BeadSort/spaghetti-sort.lua` | The bead sort's second way (`BS_WAY=spaghetti`: `bead-sort.lua` hands over to it); `BS_TILT` tilts its palm, a test |
@@ -625,6 +632,28 @@ there, in `release/`, or on the path; or set `BPP`.
 - **Measure a rolling part against how far it was carried**, not only
   against the answer: "carried across 5.00 cm, rolled 9.26" told at once
   that the planimeter's theorem was right and its wheel was not.
+- **A hinge under an off-centre load can go unstable** (Thomson's
+  integrator, 2026-12-13): a 230 g disc on `btHingeConstraint`, a 67 g
+  ball resting 3 cm off its axis, spun up about a level axis 2.5 times
+  every five steps and flipped over, still or turning. A
+  `btGeneric6DofSpring2Constraint` free about one axis held it. Make the
+  free axis the joint's z (or x): Spring2 works in X-Y-Z angles, and a
+  free turn about its y meets the ±90° limit. For an upright shaft, turn
+  both frames by 90° about x (`btQuaternion(btVector3(1, 0, 0), pi / 2)`).
+- **`btCompoundShape` needs its argument** in bpp's Lua
+  (`btCompoundShape(true)`): with none, "No matching overload". A
+  compound of one child keeps a body's own frame level when its shape must
+  stand turned (an upright cylinder from a Z one).
+- **A body steered by its speed alone sits behind under load** (the
+  integrator's carriage: 0.15 mm, three answers out of four wrong). Where
+  the hand holds a part, put it where the hand has it each step
+  (`setCenterOfMassTransform`) and give it the hand's speed.
+- **Measure the machine against the path and the answer against the hand,
+  separately** (the integrator's FINDINGS section 5): the reading against
+  the integral along the ball's actual path is the machine; against the
+  exact answer it is the hand too. Mixed, 0.02 mm of the hand looked like
+  the machine reading 0.07 turns wrong.
+- **bpp's `Sphere(r, mass)` takes a radius.**
 ## 6. How to make an exhibit
 
 1. Pick it from `MACHINES.md`; it goes in its place in the list's walking
@@ -734,6 +763,43 @@ there, in `release/`, or on the path; or set `BPP`.
 **Moved (2026-12-04): the linkages that write's `synthesis/` and `study/` (and `make-alphabet.py`) are now their own repository, writing-machines (https://github.com/WyomingWill/writing-machines), with their history; below, `synthesis/...` and `study/...` mean its folders.** The exhibit stays here (`linkages-write.lua`, `built.lua`, the data files, `legend/`, `make-legend.py`, `make-slate.py`, FINDINGS, MANUAL); writing-machines' scripts write the data files into this checkout (`BPP_DIR=/path/to/bpp`). Its README.md sums up every experiment.
 
 **Out of bpp (2026-12-04, William):** `linkages-write.lua`, the hall's west bay 5 (its linkages drawn flat, passing through one another: collisions were never part of it), with its `alphabet.lua`, `slate/`, `make-slate.py` and manual, and the one-crank linkages (`built-onecrank.lua`, `onecrank-built-data.lua`); all kept in writing-machines' `exhibit/`. Bay 5 is a covered bay (its EXHIBITS entry stays, so the bays after it keep their places); check-all lost its three lines. What remains: `built.lua` and its launchers `built-capitals.lua`, `built-cursive.lua`, `built-old.lua` (Tab: all at once, bent pens). Measured: the old linkages all at once, A, B, P, S, X have no clean version yet; every other letter has one.
+
+**Done (2026-12-13): Thomson's ball-and-disk integrator** (MACHINES.md 21,
+west 8, William's choice of the two next). `exhibits/BallDisk/`. A printed
+disc, 16 cm, on an upright shaft (its turns are x, a hundred marks a turn
+against an index); a 1 inch steel ball resting on it in a cage on a
+carriage along a radius (y, on a scale, −6 to 6 cm); a printed cylinder,
+2 cm across, lying on the ball along the same radius, its shaft in slotted
+posts so its weight holds the ball down; the cylinder turns y / a times a
+turn (a = 1 cm), so its dial reads the integral of y dx. Three ways (Tab;
+`BD_WAY`): multiplying (the ball held still: 3 × 4, −2.5 × 2, 5.5 × 1.5,
+1.2 × 5), squares (y = 2x reads x²; the fourth through the centre, 0), a
+wave (y = 5 sin(πx/2): half a wave 6.37, a whole one 0, the cosine's
+quarter and three quarters, ±3.18). Keys 1 to 4, Return, M (close up on
+the ball, the cylinder and its dial), T, H. The slate stands behind the
+machine on its posts, the camera centred on both: DISC x, BALL y, READS,
+SHOULD, under a line of what is happening (47 / 30 / 30, measured).
+The physics took little: the planimeter's two fixed friction directions
+carried over whole, and the ball meets the disc and the cylinder (cylinder
+shapes) exactly. The trouble was the disc's hinge (section 5): a
+Spring2 joint. The tours judge the reading against the integral along the
+ball's actual path (the machine: within 0.002 turns as built, under 0.005
+in every setting of the sweep) and against the exact answer (the hand
+too: within 0.013); moved along the radius, the ball rolls on the disc and
+slides along the cylinder at 2v (measured; FINDINGS section 6). It stands
+after the splitter board, so the Galton and splitter boards still face
+each other; Lehmer's sieve moved to east 8, the Digi-Comp II to west 9,
+the covered bays to east 9, west 10 and east 10 (README, MACHINES.md,
+make-pdfs.sh, the moved exhibits' READMEs). Printed: disc (marks engraved,
+outside the ball's track), pillar, index, cylinder, dial, two cylinder
+posts, two rail posts, carriage (top down), knob, pointer, scale; STLs one
+watertight solid each, no overlaps at rest with the carriage at either
+end or the middle. Not yet seen by William. Fixed on the way (a patch of its own):
+`lib/slate-sign.lua` parked its unused glyphs at y = −60, which in the hall
+is above the floor (−100): one showed on the floor under the integrator's
+table, seen from its lectern. Now −200, under the floor, as the older
+slates' `HIDE`; the Differential's, the Pascaline's and the domino adder's
+slates use the same library.
 
 **Done (2026-12-09): Amsler's planimeter** (MACHINES.md 19, east 6, in its
 covered bay, facing the Pascaline). `exhibits/Planimeter/`. A pole arm and
@@ -925,8 +991,9 @@ from the hall's camera as faint dashes along the top of each row (William
 saw them on the suanpan; the planimeter, slide adder and suanpan are thin
 now, 2026-12-09, the slide rule, Napier's bones, the lock, the bead sorts and the linkages: all of them). Next, by
 MACHINES.md's order or the covered bays: the
-tide predictor (west 9), or an integrator on the planimeter's wheel (the
-integraph, 20; Thomson's ball-and-disk, 21), William to choose.
+tide predictor (east 9, its rope of beads), the integraph (20), or Kelvin's
+harmonic analyser (35), which is Thomson's integrators (built 2026-12-13)
+led along a curve together, William to choose.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to
@@ -2482,6 +2549,9 @@ integraph, 20; Thomson's ball-and-disk, 21), William to choose.
 > exhibit at a time, 2026-12-11 on: ask which is next; the domino adder
 > was reworked last, 2026-12-13), and the
 > alphabet of linkages, after cursive in built.lua (step 4 for cursive,
-> BU_FILE=cursive-built-data.lua), if that thread is yours. Deliver each
-> step as a patch on test-harness (bpp) or on main (writing-machines),
-> whichever it changes, with its documents and PDFs, and the git commands.
+> BU_FILE=cursive-built-data.lua), if that thread is yours (if not, don't
+> touch LinkagesWrite). Deliver each step as a git format-patch on
+> test-harness (bpp) or on main (writing-machines), whichever it changes,
+> authored William M. Spears <williammspears@gmail.com>, with the trailers
+> Co-Authored-By (Claude) and Claude-Session (the chat's link), with its
+> documents and PDFs, and the git commands.

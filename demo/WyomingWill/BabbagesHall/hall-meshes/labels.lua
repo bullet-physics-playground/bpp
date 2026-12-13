@@ -21,6 +21,7 @@ return {
   ["galton"] = { file = "label-galton.obj", w = 60.13, h = 4.20 },
   ["splitter"] = { file = "label-splitter.obj", w = 64.54, h = 4.20 },
   ["planimeter"] = { file = "label-planimeter.obj", w = 69.97, h = 4.20 },
+  ["ball-disk"] = { file = "label-ball-disk.obj", w = 75.91, h = 4.20 },
   ["reserved"] = { file = "label-reserved.obj", w = 31.24, h = 4.20 },
   ["in-preparation"] = { file = "label-in-preparation.obj", w = 28.57, h = 2.40 },
 }

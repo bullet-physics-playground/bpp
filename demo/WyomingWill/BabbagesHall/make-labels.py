@@ -74,6 +74,7 @@ jobs = [
  ("galton", "THE GALTON BOARD", 4.2, 0.5),
  ("splitter", "THE SPLITTER BOARD", 4.2, 0.5),
  ("planimeter", "AMSLER’S PLANIMETER", 4.2, 0.5),
+ ("ball-disk", "THOMSON’S INTEGRATOR", 4.2, 0.5),
  ("reserved", "RESERVED", 4.2, 0.5),
  ("in-preparation", "IN PREPARATION", 2.4, 0.4),
 ]

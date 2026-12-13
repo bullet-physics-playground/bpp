@@ -614,6 +614,51 @@ LABELS = {
         "Press 2: the tracer goes round it, the arms sweep the whole circle, "
         "and the wheel only slides along its axle.",
     )],
+    "ball-disk": [(                   # (James Thomson, Proc. Roy. Soc. 24, Feb. 1876; Kelvin's harmonic analyser, 1878)
+        "THE BALL-AND-DISK INTEGRATOR",
+        "James Thomson, Belfast, 1876",
+        "A disc turns: its turns are x. A steel ball rests on it, held at y "
+        "from its centre, and a cylinder lies on the ball. The disc rolls the "
+        "ball, and the ball rolls the cylinder: it turns y times for every "
+        "turn of the disc.\n"
+        "Hold the ball still and it multiplies: press 1, and with the ball at "
+        "3 the disc turns 4 times and the cylinder 12.",
+    ), (
+        "ADDING IT ALL UP",
+        "The integral of y dx",
+        "Move the ball while the disc turns, and every little turn dx adds "
+        "y~dx to the cylinder: it turns by the integral of y dx, the area "
+        "under the curve the ball has followed.\n"
+        "Past the centre, y is negative and the cylinder turns back. Tab: "
+        "squares, then a wave.",
+    ), (
+        "ROLLING, NOT SLIDING",
+        "The planimeter made exact",
+        "The planimeter's wheel rolls one way while it slides the other. "
+        "Thomson, Lord Kelvin's elder brother, wanted every motion a rolling "
+        "one: the disc rolls the ball, the ball rolls the cylinder.\n"
+        "Kelvin built five into his harmonic analyser, to find the waves in "
+        "a tide record; the Differential Analyser, at the end of the hall, "
+        "joined such integrators in a loop.",
+    )],
+    "ball-disk-square": [(
+        "SQUARES",
+        "The ball led out 2 cm a turn",
+        "The hand leads the ball out as the disc turns, y~=~2x. The area "
+        "under that line, from 0 to x, is x squared: after 3 turns the "
+        "cylinder reads 9, after 2.5, 6.25.\n"
+        "Press 4: the ball starts 5~cm left of the centre and goes through "
+        "it. The cylinder turns back, then forward as far: 0.",
+    )],
+    "ball-disk-wave": [(
+        "A WAVE",
+        "The area under y = 5 sin",
+        "The hand leads the ball along a wave: out to 5 after one turn, back "
+        "to the centre after two, to the other side and back after four.\n"
+        "Half a wave: the cylinder reads its area, 6.37. A whole wave: the "
+        "area below the line takes away the area above, and it reads 0. "
+        "This is how Kelvin's harmonic analyser weighed a tide's waves.",
+    )],
     "galton": (                       # (Tisley and Spiller made Galton's in 1873: UCL, LDUGC-063)
         "THE GALTON BOARD",
         "Francis Galton's quincunx, 1873",

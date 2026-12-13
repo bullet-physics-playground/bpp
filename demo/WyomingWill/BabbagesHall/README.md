@@ -32,11 +32,12 @@ comes to life.
 | east 6 | **Amsler's planimeter**: lead a point round a figure, and a wheel rolling and sliding on the paper reads its area; Tab: the pole inside, and the zero circle | `exhibits/Planimeter/` |
 | west 7 | **The Galton board**: balls falling through pins pile up in the bell of the normal curve | `exhibits/GaltonBoard/` |
 | east 7 | **The splitter board**: a Galton board whose pins are independent coins, with a wall that swallows balls (first passage, exactly), or walls that send them back | `exhibits/GaltonBoard/` |
-| west 8 | **Lehmer's number sieve**: wheels with holes that sieve for factors | `exhibits/LehmerSieve/` |
-| east 8 | **The Digi-Comp II**: balls that compute in binary on a two-level board of flip-flops (counting, adding, multiplying, subtracting and dividing) | `exhibits/DigiComp2/` |
-| west 9 | Kelvin's tide predictor | in preparation |
-| east 9 | The Differential Analyser | in preparation |
-| west 10 | The Difference Engine | in preparation |
+| west 8 | **Thomson's integrator**: a disc turns, a ball on it at y from its centre rolls a cylinder, and the cylinder turns by the integral of y dx; Tab: multiplying, squares, a wave | `exhibits/BallDisk/` |
+| east 8 | **Lehmer's number sieve**: wheels with holes that sieve for factors | `exhibits/LehmerSieve/` |
+| west 9 | **The Digi-Comp II**: balls that compute in binary on a two-level board of flip-flops (counting, adding, multiplying, subtracting and dividing) | `exhibits/DigiComp2/` |
+| east 9 | Kelvin's tide predictor | in preparation |
+| west 10 | The Differential Analyser | in preparation |
+| east 10 | The Difference Engine | in preparation |
 
 `HANDOFF.md` is where a new chat starts: how to work, build and test, and
 what's next. `MACHINES.md` lists every machine considered for the hall (51 of them),
@@ -61,7 +62,7 @@ runs on its own from its folder.
 
 An exhibit can have **ways of its own**: the suanpan has three (adding,
 taking away, multiplying), the slide rule, Napier's bones, the combination
-lock, the bead sort (the spaghetti sort), the slide adder and the planimeter two each, and the splitter board five (a
+lock, the bead sort (the spaghetti sort), the slide adder and the planimeter two each, Thomson's integrator three (multiplying, squares, a wave), and the splitter board five (a
 wall that catches balls, gambler's ruin, a wall that sends balls back, the
 pile going flat, no walls). Each is a stop of its own, after the first's
 approach: Tab steps on through them, and the lectern's card changes to
@@ -188,8 +189,8 @@ museum label on a brass post at its table's right front corner, turned to
 face the visitor walking up (the exhibit's first stop), is built when
 its card is there: `python3 make-lecterns.py` (Pillow, DejaVu) writes each
 card, the name, a line and a few sentences, as
-`hall-meshes/lectern-<placard>.png` (36 x 24 cm). All twelve exhibits on
-show have one. A label can have **pages**, a list of cards: the first
+`hall-meshes/lectern-<placard>.png` (36 x 24 cm). Every exhibit on
+show has one. A label can have **pages**, a list of cards: the first
 `lectern-<key>.png`, then `lectern-<key>-2.png` and on, each numbered;
 `PgDn` turns them. An exhibit with ways has a label for each way (its
 mode's `card`): the splitter board's has two to four pages each, ending
@@ -225,7 +226,8 @@ Every exhibit stands on the same kind of table, drawn by `lib/exhibit-table.lua`
   sieve's 120 x 80 (with its board), the Galton board's 110 x 70 and the
   splitter board's 130 x 70 (each with its sign), the Pascaline's 110 x 80,
   the Domino Half Adder's 180 x 230, the Digi-Comp II's 110 x 220, the
-  planimeter's 170 x 130 (190 x 130 with the pole inside).
+  planimeter's 170 x 130 (190 x 130 with the pole inside), Thomson's
+  integrator's 100 x 100 (with its slate behind it).
 - **Place:** the hall moves each exhibit forward in its bay until the
   table's front edge is 60 cm behind the rail (`TABLE_GAP`), so the machine
   is seen close from the aisle. A table too deep for that stays in the

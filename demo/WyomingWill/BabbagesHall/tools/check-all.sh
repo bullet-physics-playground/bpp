@@ -106,6 +106,9 @@ check Differential alone "Differential, on its own"  2400 $H/exhibits/Differenti
 check Pascaline alone "Pascaline, on its own"     4200 $H/exhibits/Pascaline/pascaline.lua
 check Planimeter alone "Planimeter, on its own"   4400 $H/exhibits/Planimeter/planimeter.lua
 check Planimeter alone "Planimeter, the pole inside" 6200 $H/exhibits/Planimeter/planimeter.lua PL_WAY=inside
+check BallDisk alone "Integrator, on its own"     3200 $H/exhibits/BallDisk/ball-disk.lua
+check BallDisk alone "Integrator, squares, alone"  3200 $H/exhibits/BallDisk/ball-disk.lua BD_WAY=square
+check BallDisk alone "Integrator, a wave, alone"   2700 $H/exhibits/BallDisk/ball-disk.lua BD_WAY=wave
 check DominoAdder alone "Domino Half Adder, on its own" 2400 $H/exhibits/DominoAdder/domino-adder.lua DA_PACE=0
 check SlideAdder alone "Slide adder, on its own"   6500 $H/exhibits/SlideAdder/slide-adder.lua
 check SlideAdder alone "Slide adder, subtracting"  6500 $H/exhibits/SlideAdder/slide-adder.lua SA_WAY=subtract
@@ -145,6 +148,9 @@ check Linkages hall "Linkages Kempe's, hall"       1900 $H/hall.lua "HALL_START=
 check LehmerSieve hall "Lehmer's sieve, in the hall" 3000 $H/hall.lua HALL_START=lehmer
 check GaltonBoard hall "Galton board, in the hall"  6600 $H/hall.lua HALL_START=galton
 check GaltonBoard hall "Splitter board, in the hall" 7600 $H/hall.lua HALL_START=splitter
+check BallDisk hall "Integrator, in the hall"      3800 $H/hall.lua HALL_START=integrator
+check BallDisk hall "Integrator, squares, hall"    3800 $H/hall.lua "HALL_START=integrator: squares"
+check BallDisk hall "Integrator, a wave, hall"     3300 $H/hall.lua "HALL_START=integrator: a wave"
 check DigiComp2 hall "Digi-Comp II, in the hall" 135600 $H/hall.lua HALL_START=digi
 [ $skipped -gt 0 ] && echo "($skipped lines not run: no change reaches them; ALL=1 runs them)"
 if [ -n "$DRY" ]; then echo "($ran would run)"; exit 0; fi

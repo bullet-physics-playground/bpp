@@ -52,6 +52,14 @@ Half Adder sixth, with the Pascaline and the Galton board (all scored 4),
 and Lehmer's sieve second, for its modest mechanism, though factoring by
 modular wheels asks far more of a visitor than adding does.
 
+**Changes (2026-12-13):** Thomson's ball-and-disk integrator (number 21)
+built, in west 8: three ways, multiplying, squares and a wave. It stands
+after the splitter board, as the planimeter once did, so that the Galton
+board and the splitter board still face each other; the bays after it
+move on one (Lehmer's sieve to east 8, the Digi-Comp II to west 9, the
+covered bays to east 9, west 10 and east 10), and it fills the spare bay
+at the end: twenty bays, none empty.
+
 **Changes (2026-12-09):** Amsler's planimeter (number 19) built, in its
 bay at east 6: the pole outside four figures of 100 cm² each, and (Tab)
 the pole inside, with the zero circle. Its year is 1854, when Amsler
@@ -135,7 +143,7 @@ its first part); *bay*: has a covered bay "in preparation"; blank: not yet plann
 | 18 | 2 | Odhner pinwheel calculator (Brunsviga, Facit) | 1873 | pinwheels with retractable pins set the figures; turn the crank | flat pinwheels print well; the carry is the work | 4 | 3 |  |
 | 19 | 2 | Planimeter (Amsler's polar) | 1854 | trace a shape's outline and a rolling wheel reads its area | built: a pole arm and a tracer arm (20 cm each), printed, on a pole and a steel ball; a printed wheel and drum on an axle along the tracer arm, its rim on the paper (one turn, 100 cm²); the hand leads the tracer round four figures of 100 cm² (Tab: the pole inside, and the zero circle); the wheel's roll-and-slide needed two fixed friction directions, a bpp change (its FINDINGS) | 4 | 2 | built |
 | 20 | 2 | Integraph | 1880s | follows a curve and draws its integral | a wheel steering by its knife edge; a small step on from the planimeter | 4 | 3 |  |
-| 21 | 2 | Ball-and-disk integrator | 1876 | James Thomson's: a ball between a turning disc and a cylinder; the cylinder turns as the integral | the ball must roll without slipping; the integrator the tide predictor's brother and the analyser's ancestor | 4 | 2 |  |
+| 21 | 2 | Ball-and-disk integrator | 1876 | James Thomson's: a ball between a turning disc and a cylinder; the cylinder turns as the integral | built: a printed disc on its shaft, a 1 inch steel ball in a cage on a carriage along a radius, a printed cylinder resting on the ball in slotted posts; the hand turns the disc and leads the ball along y(x): multiplying, squares (y = 2x reads x²), a wave; the contacts grip in two fixed friction directions, as the planimeter's wheel, and the disc turns on a 6-DoF joint (a hinge went unstable: its FINDINGS) | 4 | 2 | built |
 | 22 | 2 | "Basic Mechanisms" kit | 1953 | the US Navy fire-control course's set: differential, cam function generator, slide multiplier, component solver | each a small exhibit; together, one bay that explains the aiming machines | 4 | 2 |  |
 | 23 | 2 | Digi-Comp I | 1963 | plastic sliders and pegs: three flip-flops and programmable logic | slides, pegs and a lever: simple parts, many of them | 4 | 2 |  |
 | 24 | 2 | Marble adders (Turing Tumble, Wandel's) | modern | marbles flip levers to add binary numbers | contact and gravity; very like the Digi-Comp II | 4 | 2 |  |
@@ -212,16 +220,18 @@ its first part); *bay*: has a covered bay "in preparation"; blank: not yet plann
 The hall's bays are walked in the list's order, so a new exhibit goes in
 its place in it and the bays after it move along one (the hall grows by a
 pair of facing bays when it needs one). With twenty bays (since
-2026-11-28) the hall holds the fifteen built and the four covered "in
-preparation", and one empty at the end, in this order: the suanpan and the
+2026-11-28) the hall holds the sixteen built and the four covered "in
+preparation" (since 2026-12-13, none empty), in this order: the suanpan and the
 slide rule (west 1, east 1), Napier's bones and the combination lock (west
 2, east 2), the bead sort and the Domino Half Adder (west 3, east 3), the
 slide adder and the linkages (west 4, east 4), the linkages that write
 and the Differential (west 5, east 5), the Pascaline and the planimeter
 (west 6, east 6), the Galton board and the splitter board facing each
-other (west 7, east 7), Lehmer's sieve and the Digi-Comp II (west 8, east
-8), the tide predictor and the Differential Analyser (west 9, east 9), and
-the Difference Engine (west 10). Two exceptions to the list's order: the
+other (west 7, east 7), Thomson's integrator and Lehmer's sieve (west 8,
+east 8), the Digi-Comp II and the tide predictor (west 9, east 9), and the
+Differential Analyser and the Difference Engine (west 10, east 10). Three
+exceptions to the list's order: Thomson's integrator (21) stands after the
+splitter board, for the same reason as the planimeter once did; the
 planimeter (19 in the list) stands before the Galton board, so that the
 Galton board and the splitter board still face each other (it waited after
 the splitter board until the linkages that write came in, 2026-11-28); and
@@ -244,4 +254,6 @@ add Bullet's own rope (`btSoftBodyHelpers::CreateRope`) to bpp, a C++
 change. The best candidates for new bays, for interest against effort,
 were the Galton board and the planimeter (quick and clear), and the Enigma
 and the Antikythera mechanism (striking, and within reach). The Galton
-board is built (2026-11-12), and the planimeter (2026-12-09).
+board is built (2026-11-12), and the planimeter (2026-12-09); then
+Thomson's integrator (2026-12-13), which the harmonic analyser and the
+Differential Analyser will need.
