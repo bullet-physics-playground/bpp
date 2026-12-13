@@ -40,7 +40,7 @@ sum.
 
 ![The whole board from above, as you stand at it, every domino where it stands: GO at the bottom, the two inputs with their switches, the collision line, the two taps up to SUM, the cut, and A's long delay line up to CARRY. Each output ends at a tell-tale.](manual/fig-plan.png)
 
-The board is about 1.2 by 1.6 m, and holds 268 dominoes, 2.6 cm apart.
+The board is about 0.95 by 1.5 m, and holds 219 dominoes, 2.6 cm apart.
 From the bottom:
 
 - **GO.** Push the first domino, gently, away from you. A fork sends the
@@ -119,10 +119,10 @@ From GO to the answer takes about four seconds.
 
 ## 5. Setting one up
 
-You need 268 dominoes of the standard size, 48 × 24 × 7.5 mm (a few boxes
+You need 219 dominoes of the standard size, 48 × 24 × 7.5 mm (a few boxes
 of ordinary dominoes, or printed ones, `domino.stl`, at 30% infill or more
-so that they weigh much the same), and a flat, hard table about 1.2 by
-1.6 m.
+so that they weigh much the same), and a flat, hard table about 0.95 by
+1.5 m.
 
 1. **The template.** `./make-stls.sh` makes the placement template as 39
    tiles, 200 mm square and 1.6 mm thick, with a pocket for every domino;
@@ -187,7 +187,8 @@ Every domino is a body, 8 g, standing in the template's pockets, whose
 walls are in the simulation too; the answer is read from which way the two
 tell-tales lie, each hinged to its plinth. All four sums came out right at
 friction 0.3, 0.4 and 0.5, with every domino placed at random within its
-pocket (and again with the plinths, December 2026). The sliders set the
+pocket (and again with the plinths, and with the shorter layout at 1200
+steps a second, December 2026). The sliders set the
 friction, the simulation's speed, and its steps a second. Resting the
 mouse on a domino says which line it belongs to and what that line does.
 

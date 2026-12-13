@@ -18,7 +18,7 @@ which fall over to show a 1:
 | 1 | 0 | 0 | 1 | 1 + 0 = 1 |
 | 1 | 1 | 1 | 0 | 1 + 1 = 10 (two) |
 
-268 dominoes, laid out over about 1.2 x 1.6 m of table. Open `domino-adder.lua` in bpp,
+219 dominoes, laid out over about 0.95 x 1.5 m of table. Open `domino-adder.lua` in bpp,
 or walk to it in Babbage's Hall. It starts with the tour: all four sums, one
 after the other. A slate on the table's right says which sum is running,
 its answer in binary, how many seconds till the next, and when the tour is
@@ -78,11 +78,11 @@ Everything goes into `stl/`.
 
 | Part | How many | |
 |---|---|---|
-| `domino.stl` | 268, plus spares | 48 x 24 x 7.5 mm. Or use a box of ordinary dominoes of that size. |
+| `domino.stl` | 219, plus spares | 48 x 24 x 7.5 mm. Or use a box of ordinary dominoes of that size. |
 | `tell.stl` | 2 | the tell-tales: 40 x 60 x 4 mm, digits engraved 0.6 mm deep |
 | `plinth.stl` | 2 | a tell-tale's plinth: 44 x 7 mm, 30 mm high; it stands in the tell-tale's pocket |
 | `inlay0.stl`, `inlay1.stl` | 2 each | the digits, in a contrasting colour, pressed into the engravings |
-| `tile-X-Y.stl` | 1 each (39) | the placement template, 200 mm tiles, 1.6 mm thick |
+| `tile-X-Y.stl` | 1 each (28) | the placement template, 200 mm tiles, 1.6 mm thick |
 | `pin.stl` | about 60 | 3 mm pins joining the tiles at their corners |
 | `sign-*.stl` | 1 each | A, B, GO, SUM, CARRY (each as big as it needs to read from where you stand, 2.2 to 5 times its first size, CARRY and SUM at the back the biggest, all leaning back toward you; CARRY, 35 cm wide, may need cutting in two to print) |
 | `template.svg` | | the same template 1:1 on paper, if you'd rather not print the tiles |
@@ -119,7 +119,13 @@ Units are centimetres, kilograms and seconds.
   (at the junctions), walls that would stand in another pocket are left out,
   as on the print. The lattice bars between pockets are not simulated; they
   are no higher than the walls.
-- **Steps:** 2400 physics steps a second.
+- **Steps:** 1200 physics steps a second (the "steps" slider; 2400 is as the
+  junctions were first tested, and every sum is right at both).
+- **Its sizes** (lib/domino-layout.lua): turns of radius 5 cm, feeders 24 cm,
+  the carry's delay 25 cm longer than the SUM route, its run past the cut
+  15 cm: 219 dominoes, where they were 7, 40, 40 and 30 cm and 268 until
+  December 2026 (`DA_LAYOUT=old`). Fewer dominoes fall, and the falling ones
+  are what the simulation spends its time on.
 - **Sound:** each domino clicks as it strikes the next (leaning past 23
   degrees, where its top meets the next one at this spacing), and each
   tell-tale as it lands: one of two clicks cut from a recording of dominoes

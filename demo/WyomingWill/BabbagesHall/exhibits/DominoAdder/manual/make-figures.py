@@ -27,7 +27,11 @@ if "--run" in sys.argv:
             r = subprocess.run(["build/release/bpp", "-f", "demo/WyomingWill/BabbagesHall/exhibits/DominoAdder/domino-adder.lua",
                                 "-n", "700"], cwd=TOP, env=env, capture_output=True, text=True)
             line = [l for l in r.stdout.splitlines() if "fell:" in l][0]
-            out.write(f"{ins or '-'}|{line.split('fell:')[1].strip()}\n")
+            # (and the answer the tell-tales gave: the last domino of a line now
+            # comes to rest against the tell-tale's plinth, short of fallen)
+            res = [l for l in r.stdout.splitlines() if "->" in l and "CARRY" in l][0]
+            c, sm = res.split("CARRY")[1].split()[0], res.split("SUM")[1].split()[0]
+            out.write(f"{ins or '-'}|{line.split('fell:')[1].strip()} | TELLS {c}{sm}\n")
             print(" ", name, "run")
 
 # the layout
@@ -46,6 +50,7 @@ for l in open(os.path.join(HERE, "fell.txt")).read().strip().splitlines():
     st = {}
     for part in rest.split(" | "):
         n, k, s = (part.split(" ") + [""])[:3]
+        if n == "TELLS": st[n] = k; continue
         st[n] = [c == "x" for c in s]
     FELL["" if ins == "-" else ins] = st
 
@@ -89,7 +94,7 @@ def plan(s, state=None, ins=None, labels=False, box=None, mark=None):
             if sw and state is None:
                 domino(x, z, h, None, (0, 0, 0), w=DW + 1.0, t=DT + 1.0)
     for name, (x, z, h) in TELL.items():
-        fallen = state is not None and ((name == "SUM" and state["SUM"][-1]) or (name == "CARRY" and state["A3"][-1]))
+        fallen = state is not None and ((name == "SUM" and state["TELLS"][1] == "1") or (name == "CARRY" and state["TELLS"][0] == "1"))
         if state is not None and fallen:
             domino(x, z + 3, 0, (255, 230, 120), (120, 100, 30), w=4.0, t=6.0)
         else:
@@ -133,7 +138,7 @@ save(im, "fig-plan.png", 640)
 ims = []
 for ins, name in CASES:
     im, P, g = plan(2.6, FELL[ins], ins)
-    c = 1 if FELL[ins]["A3"][-1] else 0; sm = 1 if FELL[ins]["SUM"][-1] else 0
+    c, sm = FELL[ins]["TELLS"][0], FELL[ins]["TELLS"][1]
     cap = Image.new("RGB", (im.width, 60), (255, 255, 255))
     gc = ImageDraw.Draw(cap)
     gc.text((im.width / 2, 8), f"{name} = {c}{sm}", font=font(26, True), fill=(30, 30, 30), anchor="mt")

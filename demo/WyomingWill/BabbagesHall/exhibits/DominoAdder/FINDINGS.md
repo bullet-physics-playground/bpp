@@ -151,3 +151,25 @@ speeds and all. It rests only between runs, so the runs themselves are as before
   takes seconds and 20 steps a second do: 4 a frame. These are 4.8 cm under
   981 cm/s2; a fall takes a tenth of a second and needs 40 steps a frame.
 
+## A shorter machine (December 2026)
+
+Fewer dominoes, as the falling ones are what costs. With the same junctions,
+only shorter: turns of radius 5 cm (not 7), feeders 24 cm (not 40), the
+carry's delay 25 cm longer than the SUM route (not 40), its run past the cut
+15 cm (not 30). 268 dominoes to 219, the template 39 tiles to 28.
+
+- **The cut's timing**, A alone (`tests/junctions.lua`, `GATE=machine SW=A`):
+  the inhibitor knocks the carry line's domino out at frame 148, and A's own
+  wave is still 6 dominoes short of it at frame 178: half a second spare,
+  more than before (0.35 s), as the SUM route is shorter too.
+- **At 1200 steps a second**, the machine's default now: all four sums right
+  at friction 0.3, 0.4 and 0.5, and with every domino jittered in its pocket
+  on 18 layouts; at 2400 too (friction 0.3 and 0.5, two jittered layouts).
+- **On screen** (a software-drawn window here), 0 + 1, 1 + 0 and 1 + 1 took
+  3.7, 3.9 and 4.2 s, against 5.2, 6.5 and 8.0 for the longer machine at
+  2400 steps: near real time, the sums 3.1 to 3.6 s of the machine's.
+- **Tried and not kept:** the straight runs spaced wider in their middles
+  (up to 4 cm, by 0.3 cm a domino): little saved (268 to about 245), most
+  of the machine being curves and the approaches to junctions; spaced wide
+  all at once (2.6 to 4 cm), the wave sometimes died at the step.
+

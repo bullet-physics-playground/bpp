@@ -156,7 +156,7 @@ end
 -- ---------------------------------------------------------------------
 v:addParam("friction", envnum("DA_FRICTION", 0.4), 0.3, 0.5, 0.05, "domino on domino, and on the table (0.3 to 0.5 checked)")
 v:addParam("speed", 1, 0.05, 2, 0.05, "simulated seconds per real second (Z: 1/4 <-> 1)")
-v:addParam("steps", envnum("DA_STEPS", 2400), 600, 4800, 600, "physics steps per simulated second")
+v:addParam("steps", envnum("DA_STEPS", 1200), 600, 4800, 600, "physics steps per simulated second (2400: as the junctions were first tested)")
 
 local STEP, NSTEPS, FRAME_DT = 1 / 2400, 40, 1 / 60
 local function applyTiming()
