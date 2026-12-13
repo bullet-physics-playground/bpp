@@ -569,7 +569,7 @@ end
 local REST_S = 0.5
 -- (the pacing: see preSim)
 local PACE = os.getenv("DA_PACE") ~= "0"
-local MAX_DT = 0.25                      -- (600 steps a frame at most)
+local MAX_DT = 1 / 12                    -- (200 steps a frame at most: at 0.25 s, 600, the wave fell in bursts)
 local lastClock = nil
 local frameDt = FRAME_DT                 -- (the machine's time this frame)
 local function clock() local ok, c = pcall(function() return v:getTime() end); return ok and c or nil end

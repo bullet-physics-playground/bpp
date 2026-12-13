@@ -135,8 +135,19 @@ speeds and all. It rests only between runs, so the runs themselves are as before
 - **Pacing.** A frame advanced the machine 1/60 s however long the frame
   took; on a screen getting a few frames a second, 0 + 1's wave (3.5 s)
   took 45 s. Each frame now advances it as long as the frame took on the
-  clock, up to 0.25 s, in the same 1/2400 s steps. In a software-drawn
+  clock, up to 1/12 s (at 0.25 s the wave fell in bursts, several
+  dominoes a frame), in the same 1/2400 s steps. In a software-drawn
   window here, the sums took 1.6, 9.8, 11.4 and 20 s; now 1.5, 6.5, 6.9 and
   7.3 s (the physics is then the limit on this slow machine). Headless test
   runs keep 1/60 s a frame, `DA_PACE=0`, so every run is the same.
+- **The pocket walls as one.** Over a thousand walls, each its own object,
+  are drawn one by one; as a few bodies of compound shapes (40 boxes each)
+  and one mesh, drawing took a quarter less time here. But the machine went
+  wrong on 2 of 16 jittered layouts (seeds 3 and 10), and as separate boxes
+  on none, nor with the boxes made in reverse order: a compound collides a
+  little differently. The walls stay separate boxes.
+- **Why the basic demo's dominoes are quick** (`demo/basic/11-domino.lua`):
+  they are 22 units tall under gravity of 9.81, giants if metres, so a fall
+  takes seconds and 20 steps a second do: 4 a frame. These are 4.8 cm under
+  981 cm/s2; a fall takes a tenth of a second and needs 40 steps a frame.
 
