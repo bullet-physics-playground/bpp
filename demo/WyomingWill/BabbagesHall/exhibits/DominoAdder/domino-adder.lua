@@ -421,11 +421,14 @@ end
 -- the tour, and reading the answer
 -- ---------------------------------------------------------------------
 local RUN_S = envnum("DA_RUN", 6.5)         -- (the longest a sum runs: it's read as soon as all is still)
--- (still that long: the sum is over. "Still": nothing faster than DONE_V
--- and DONE_W; the dominoes rock a little for a second or more after the
--- wave, under 2 cm/s, and waiting for bpp's rest, 0.3 cm/s, kept the
--- answer back. William, 2026-12-12: "there should be no pause")
-local STILL_S, DONE_V, DONE_W = 0.3, 2.0, 1.0
+-- (the sum is over when no wave is left: no domino or tell-tale that
+-- hasn't fallen -- leaning less than WAVE_LEAN degrees, a tell-tale less
+-- than its rest -- turning faster than WAVE_W, for WAVE_S. A wave's front
+-- domino turns at 5 to 20 rad/s. Waiting for all to be still kept the
+-- answer back up to a second of the machine's time, several on screen: a
+-- fallen domino now and then slips in its pocket. William, 2026-12-12:
+-- "it should be immediate")
+local WAVE_LEAN, WAVE_W, WAVE_S = 60, 1.5, 0.05
 local NEXT_S = envnum("DA_NEXT", 3)         -- (on the tour: the answer shown that long, counted down, before the next sum)
 local TOUR = { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 } }
 local tour = (os.getenv("DA_TOUR") or "1") ~= "0" and 1 or nil
@@ -520,8 +523,22 @@ local function slateNext(n) SLATE.show(SLATE.next, n and ("say-next-" .. n) or "
 
 -- (the moving parts, for telling when they've stopped)
 local restBodies = {}
+local waveBodies = {}                   -- (each with the lean it has fallen at: a domino's WAVE_LEAN, a tell-tale's 100)
 for _, d in ipairs(dominoes) do restBodies[#restBodies + 1] = d.obj.body end
 for _, tl in pairs(tells) do restBodies[#restBodies + 1] = tl.body end
+for _, d in ipairs(dominoes) do waveBodies[#waveBodies + 1] = { d.obj.body, WAVE_LEAN } end
+for _, tl in pairs(tells) do waveBodies[#waveBodies + 1] = { tl.body, 100 } end
+local COS = {}
+local function waveOn()                 -- (is any domino or tell-tale that hasn't fallen turning?)
+  for _, e in ipairs(waveBodies) do
+    local b, fallen = e[1], e[2]
+    if b:getAngularVelocity():length() > WAVE_W then
+      local c = COS[fallen] or math.cos(math.rad(fallen)); COS[fallen] = c
+      if b:getCenterOfMassTransform():getBasis():getColumn(1).y > c then return true end
+    end
+  end
+  return false
+end
 -- ---------------------------------------------------------------------
 -- at rest: once the hand has nothing to do and nothing has moved for
 -- REST_S, the simulation stops stepping. Nothing would change but the
@@ -606,10 +623,9 @@ v:postSim(function(N)
   end
   if not running then return end
   t = t + FRAME_DT
-  -- (read as soon as all is still: the dominoes have done)
-  local mv, mw = fastest()
-  if mv < DONE_V and mw < DONE_W then stillFor = stillFor + FRAME_DT else stillFor = 0 end
-  if (t >= RUN_S or (t >= 1.0 and stillFor >= STILL_S)) and not reported then
+  -- (read as soon as no wave is left)
+  if waveOn() then stillFor = 0 else stillFor = stillFor + FRAME_DT end
+  if (t >= RUN_S or (t >= 0.5 and stillFor >= WAVE_S)) and not reported then
     reported, running, stillFor = true, false, 0
     local ok = report()
     if not ok then fails = fails + 1 end
