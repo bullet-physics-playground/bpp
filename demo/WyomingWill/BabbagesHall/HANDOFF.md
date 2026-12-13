@@ -232,10 +232,16 @@ there, in `release/`, or on the path; or set `BPP`.
 - **Luabind objects** from `v:eachContact` can't be compared with `==`; look
   them up as table keys (`names[obj]`).
 - **Small steps:** the exhibits take 2400 steps a simulated second, stepped
-  by hand in `preSim` (`common.setTiming(STEP, 0, STEP)`); the teeth and the
-  dominoes need it. Sleeping is off for moving parts (state 4), so each
+  by hand in `preSim` (`common.setTiming(STEP, 0, STEP)`); the teeth need
+  it. Sleeping is off for moving parts (state 4), so each
   exhibit **rests** (stops stepping) once nothing moves; it changes nothing
-  computed.
+  computed. **The domino adder is the exception (2026-12-13)**: 600 steps
+  a second do for its dominoes (every gate as at 2400), standing dominoes
+  sleep until struck (`forceActivationState(1)` and
+  `setDeactivationTime`), and each frame steps the time the frame took (at
+  most 1/12 s), so it runs near real time; see section 7. Measured there
+  too: Bullet's threads don't help a falling chain (one island), and
+  compound shapes change contacts enough to change results.
 - **Springs** that matter are simulated as the printed part: the Pascaline's
   detent is a body on a hinge turned back by the leaf's stiffness from PLA
   (3EI/L), and its working range of thickness was found by sweeping it.
@@ -836,10 +842,81 @@ place, its rows sloped), the camera 7 cm left and a fifth further back.
 lib/slate-sign.lua (new) makes such a slate: board, frame, posts, picture
 tiles, glyph rows, held words. The Pascaline has one too, behind the machine:
 what it reads, and what the hand is adding to which wheel, live, under a
-line of what is happening (42 / 28 / 29); its camera aimed 3 cm higher. Their own wheels' numbers are machine lettering, not judged. Not yet: the Digi-Comp II's sign and program board, whose camera
-stands about 3 m off (at the standard its sign's digits would be 10 cm
-high); the program board has its own reading view (B), so the standard may
-be better asked of that view: William to choose.
+line of what is happening (42 / 28 / 29); its camera aimed 3 cm higher. Their own wheels' numbers are machine lettering, not judged. The Digi-Comp II's sign is read
+from a close view of its own (`V`, or the hall's next Tab: section 6,
+2026-12-11); the program board keeps its reading view (`B`).
+
+**William's walk through the hall (2026-12-11 to 12-13).** He is going
+through the exhibits one by one; seen and settled so far: the suanpan
+("looks great"), the slide rule (its slate's words: "rough estimate", not
+"an estimate the point"; step 4's line mended), the safecracker (what its
+single digit is, answered; its 0-100 axis now the size of the slate's
+words), the bead sort and spaghetti sort (a black view when moving the
+camera stepped in, once; gone on reloading the hall, not reproduced), the
+Differential and the Pascaline (their slates, above), the Digi-Comp II
+(its close view), the slide adder (seen half as close again through
+`EXHIBIT_FOV`, its cover's words larger: "looks great") and the domino
+adder (below). Fixed on the way: **the slide rule's side of the hall was
+dimmer**: bpp's fill light (`light1`) stayed where the first bay put it;
+`bayLight` in `hall.lua` now moves every light with w not 0 with the bay,
+so every exhibit is lit alike. **An unused glyph** waited behind its slate
+and could show at its edges; slates now park them under the floor (the
+lock, the slide rule, Napier's bones: `HIDE`). Ask him which exhibit is
+next on his walk.
+
+**The domino adder, reworked (2026-12-12 and 13, William watching each
+step).** `exhibits/DominoAdder/`; FINDINGS has the numbers.
+- **Tell-tales** (the two 0/1 tiles at the back) were hard to read lying
+  down: each now falls from a hinged plinth (`PLINTH` 3 cm,
+  `btHingeConstraint`, the plinth's front flush with the hinge, or its lip
+  held the tile at 87 degrees) and ends leaning, its 1 toward you; a
+  printed plinth (`parts/domino-adder.scad`, `plinth.stl`).
+- **A slate** at the table's right (`lib/slate-sign.lua`, the table 62 cm
+  wider): what is running ("GO: the waves run"), the sum, the answer and
+  "in binary" (that label only once there is an answer), then "next sum:
+  3 s", counting down in a colour of its own by the clock (NEXT_S 3; the
+  larger of wall time and frames/60, so a headless run counts too). No
+  pause after a sum.
+- **The answer the moment the last tell-tale falls**: done when no
+  standing domino (lean under 60 degrees) or tell (under 100) turns faster
+  than 1.5 rad/s for 0.05 s (`waveOn`); RUN_S 6.5 at most. Resting by
+  speeds (0.3 cm/s) waited seconds after the waves had ended.
+- **Speed.** William: the waves were far slower than real dominoes (the
+  second about 45 s). Now about real time on his Ryzen 7 3700X with turbo
+  on and his other jobs paused (0.85 to 1.01 of real time while waves
+  run; about half that with turbo off and the jobs running). How:
+  standing dominoes **sleep** (`forceActivationState(1)`,
+  `setDeactivationTime`; `DA_SLEEP=0` turns it off; GO's domino is woken);
+  **each frame steps as much simulated time as the frame took** (at least
+  1/60 s, at most **1/12 s**: at 1/4 it ran in bursts, William saw them;
+  `DA_PACE=0` for headless tests, which step 1/60 a frame); **219
+  dominoes, not 268** (`lib/domino-layout.lua`: tighter turns and
+  margins, shorter carry lines; `DA_LAYOUT=old` the old one; the board
+  about 0.95 x 1.5 m, 28 tiles with pockets, not 39); **600 steps a
+  second, not 2400** (the `steps` parameter, `DA_STEPS`); `DA_WALLS=off`
+  drops the walls' collisions, quicker still. `F` prints the speed:
+  frames a second, ms a frame, the physics' share, and simulated seconds
+  per real second.
+- **Sound**: each domino clicks as it strikes the next, and a tell as it
+  lands (`sounds/click-1.wav`, `click-2.wav`, cut from a freesound
+  recording William gave, by `sounds/make-sounds.py`; at most 4 a frame;
+  `DA_SOUND=0` silences).
+- Tried and dropped (FINDINGS): compound shapes for the walls (the physics
+  changed: 2 of 16 jittered layouts failed; luabind allows 40 children at
+  most); spacing that widens along a line (waves died at the step from 2.6
+  to 4 cm; graded, it saved little); bigger dominoes (physics is the same
+  at any scale for the same steps per fall: `demo/basic`'s dominoes are
+  quick because they step coarsely and run as a time-lapse); Bullet's
+  threads (`bundled_bullet` with `setThreads`: slower, 16.3 s against 11.5,
+  as a falling chain is one island).
+- Checks: `tests/junctions.lua` (`STEPS=600`) gives every gate the same as
+  at 1200 and 2400; 18 jittered tours pass at 600, 10 with the walls off.
+  Headless tour: 11.7 s at 1200 steps, 8.4 at 600, 4.8 with the walls off.
+  check-all runs it alone (2400 frames) and in the hall (3100), both with
+  `DA_PACE=0`. `manual/make-figures.py` now reads the answers from the
+  tells. Keys: T, A, B, G, R, Z, H, F.
+- Open: whether 600 steps and the speed hold on William's machine with
+  his jobs running; `DA_WALLS=off` as the default if he wants it quicker.
 A note for the lines of what is happening: the tool measures a line
 from the top of its tallest letter to the foot of its lowest (y, p, g), so
 mixed-case lines read a little smaller than capitals measured the same. And make each picture tile a sheet,
@@ -2401,8 +2478,9 @@ integraph, 20; Thomson's ball-and-disk, 21), William to choose.
 > also clone github.com/WyomingWill/writing-machines beside bpp (its
 > README.md sums up every experiment; BPP_DIR=/path/to/bpp lets its
 > scripts write the exhibit's data into bpp). Continue with HANDOFF.md
-> section 7: the exhibits (Amsler's planimeter, done 2026-12-09: what
-> William said when he saw it, then the next exhibit he chooses), and the
+> section 7: the exhibits (William is walking through the hall one
+> exhibit at a time, 2026-12-11 on: ask which is next; the domino adder
+> was reworked last, 2026-12-13), and the
 > alphabet of linkages, after cursive in built.lua (step 4 for cursive,
 > BU_FILE=cursive-built-data.lua), if that thread is yours. Deliver each
 > step as a patch on test-harness (bpp) or on main (writing-machines),
