@@ -120,8 +120,10 @@ Units are centimetres, kilograms and seconds.
   (at the junctions), walls that would stand in another pocket are left out,
   as on the print. The lattice bars between pockets are not simulated; they
   are no higher than the walls.
-- **Steps:** 1200 physics steps a second (the "steps" slider; 2400 is as the
-  junctions were first tested, and every sum is right at both).
+- **Steps:** 600 physics steps a second (the "steps" slider; 2400 is as the
+  junctions were first tested, and every sum is right at 600, 1200 and 2400).
+  `DA_WALLS=off`: the template's walls drawn but not touched, a third
+  quicker again; every sum right at friction 0.3 to 0.5 without them.
 - **Its sizes** (lib/domino-layout.lua): turns of radius 5 cm, feeders 24 cm,
   the carry's delay 25 cm longer than the SUM route, its run past the cut
   15 cm: 219 dominoes, where they were 7, 40, 40 and 30 cm and 268 until

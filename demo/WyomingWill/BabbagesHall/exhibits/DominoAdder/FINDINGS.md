@@ -173,3 +173,25 @@ carry's delay 25 cm longer than the SUM route (not 40), its run past the cut
   of the machine being curves and the approaches to junctions; spaced wide
   all at once (2.6 to 4 cm), the wave sometimes died at the step.
 
+## 600 steps a second (December 2026)
+
+On a slower screen (a Ryzen 7 3700X, its turbo off at first) the machine
+ran at a third, then half, of real time at 1200 steps a second: the physics
+took 150 to 400 ms of every frame, the drawing 15. So:
+
+- **600 steps a second**, now the default. Every junction the machine uses
+  (`tests/junctions.lua`: turns of radius 5, fork, merge, inhibit, tap both
+  ways, head-on, the half adder and the machine with each input) fell
+  domino for domino as at 1200. Only the stand-alone xor bench (C of 23)
+  differs, and it is wrong at 1200 too: not the machine's. The tour: all
+  four sums right at friction 0.3, 0.4, 0.5 and on 15 jittered layouts.
+- **The walls not touched** (`DA_WALLS=off`): right at friction 0.3 and 0.5
+  and on 8 jittered layouts, at 600 steps.
+- **The tour headless here:** 11.7 s at 1200, 8.4 at 600, 4.8 at 600 with
+  the walls off. In a window here, as the waves run, 1200 gave 0.57 to 0.75
+  of real time, 600 0.96 to 1.00 (21 frames a second), 600 without walls
+  1.00 (29 to 31).
+- **Threads** (bpp with Bullet's, `setThreads`): slower, 16.3 s against 11.5
+  with two. A fallen row lies domino on domino, one group to Bullet, and a
+  group can't be shared out.
+

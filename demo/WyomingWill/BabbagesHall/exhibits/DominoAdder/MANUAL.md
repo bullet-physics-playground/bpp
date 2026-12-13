@@ -188,7 +188,7 @@ walls are in the simulation too; the answer is read from which way the two
 tell-tales lie, each hinged to its plinth. All four sums came out right at
 friction 0.3, 0.4 and 0.5, with every domino placed at random within its
 pocket (and again with the plinths, and with the shorter layout at 1200
-steps a second, December 2026). The sliders set the
+and 600 steps a second, December 2026). The sliders set the
 friction, the simulation's speed, and its steps a second. Resting the
 mouse on a domino says which line it belongs to and what that line does.
 

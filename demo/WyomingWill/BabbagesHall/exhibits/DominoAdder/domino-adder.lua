@@ -157,7 +157,11 @@ end
 -- ---------------------------------------------------------------------
 v:addParam("friction", envnum("DA_FRICTION", 0.4), 0.3, 0.5, 0.05, "domino on domino, and on the table (0.3 to 0.5 checked)")
 v:addParam("speed", 1, 0.05, 2, 0.05, "simulated seconds per real second (Z: 1/4 <-> 1)")
-v:addParam("steps", envnum("DA_STEPS", 1200), 600, 4800, 600, "physics steps per simulated second (2400: as the junctions were first tested)")
+-- (600 steps a second: every junction the machine uses falls the same as at
+-- 1200 and 2400, and all four sums are right at friction 0.3 to 0.5 and on
+-- 15 jittered layouts. On a slower screen 1200 ran at half real time, the
+-- physics all of every frame. William, 2026-12-13.)
+v:addParam("steps", envnum("DA_STEPS", 600), 600, 4800, 600, "physics steps per simulated second (600; 2400: as the junctions were first tested)")
 
 local STEP, NSTEPS, FRAME_DT = 1 / 2400, 40, 1 / 60
 local function applyTiming()
@@ -231,6 +235,10 @@ do
       c.col = "#8a6d3b"
       c.friction = 1.0
       pcall(function() c.castShadow = false end)
+      -- (DA_WALLS=off: drawn, but nothing touches them: a third quicker
+      -- again. The template's walls hold a domino's foot when the friction
+      -- is low, under 0.3; at 0.3 to 0.5 every sum was right without them.)
+      if os.getenv("DA_WALLS") == "off" then c.collides = false end
       v:add(c)
     end
   end
