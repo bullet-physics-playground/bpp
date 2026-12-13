@@ -120,6 +120,14 @@ Units are centimetres, kilograms and seconds.
   as on the print. The lattice bars between pockets are not simulated; they
   are no higher than the walls.
 - **Steps:** 2400 physics steps a second.
+- **Sound:** each domino clicks as it strikes the next (leaning past 23
+  degrees, where its top meets the next one at this spacing), and each
+  tell-tale as it lands: one of two clicks cut from a recording of dominoes
+  falling, at random, a little louder or softer; at most four a frame.
+  `sounds/make-sounds.py` cuts them from the recording ("Dominos Falling" by
+  freesound_community on Pixabay, under the Pixabay Content License; the
+  recording isn't kept here) and says which clicks and how. `DA_SOUND=0`:
+  silent.
 - **Edges:** the printed dominoes' edges are rounded 0.8 mm; the simulation's
   are square.
 

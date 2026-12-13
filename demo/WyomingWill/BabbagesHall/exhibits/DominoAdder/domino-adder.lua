@@ -425,7 +425,9 @@ local function setUp()
   holdStart()
 end
 
+local clicked = {}                      -- (the dominoes and tell-tales that have clicked this sum: the sound, below)
 local function push()
+  clicked = {}                          -- (a new sum: every domino clicks again)
   local d = byLine.GO[1]
   d.obj.body:activate(true)             -- (asleep, it wouldn't move)
   local h, w = d.h, 4
@@ -630,6 +632,45 @@ v:preSim(function(N)
   for k = 1, n - 1 do v:stepSimulation(STEP, 0, STEP) end
 end)
 
+-- ---------------------------------------------------------------------
+-- the sound: each domino clicks as it strikes the next -- leaning past
+-- STRIKE degrees, where at this spacing its top meets the next one -- and a
+-- tell-tale as it lands. Two clicks cut from a recording of dominoes falling
+-- (sounds/make-sounds.py says which and how), one or the other at random,
+-- a little louder or softer, so a wave isn't one sample over and over. At
+-- most CLICKS_FRAME a frame: a slow frame can hold several. With no sound
+-- device bpp's loadSound gives -1 and playSound does nothing. William,
+-- 2026-12-13. DA_SOUND=0: silent.
+-- ---------------------------------------------------------------------
+local SOUNDS = {}
+if os.getenv("DA_SOUND") ~= "0" then
+  for i = 1, 2 do SOUNDS[i] = v:loadSound(DIR .. "sounds/click-" .. i .. ".wav") end
+end
+local STRIKE = math.deg(math.asin((L.SP - T) / H))         -- (23 degrees: 2.6 cm apart, 7.5 mm thick, 4.8 cm high)
+local COS_STRIKE, COS_LANDED = math.cos(math.rad(STRIKE)), math.cos(math.rad(115))
+local CLICKS_FRAME = 4
+local seed = 12345                                          -- (its own random numbers: DA_JIT's stay as they were)
+local function rnd() seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 end
+local function click(vol)
+  if #SOUNDS == 0 then return end
+  v:playSound(SOUNDS[1 + math.floor(rnd() * #SOUNDS)], vol * (0.75 + 0.25 * rnd()))
+end
+local function sounds()
+  local n = 0
+  for _, d in ipairs(dominoes) do
+    if not clicked[d] and d.obj.body:getCenterOfMassTransform():getBasis():getColumn(1).y < COS_STRIKE then
+      clicked[d] = true
+      if n < CLICKS_FRAME then click(0.6); n = n + 1 end
+    end
+  end
+  for _, tl in pairs(tells) do
+    if not clicked[tl] and tl.body:getCenterOfMassTransform():getBasis():getColumn(1).y < COS_LANDED then
+      clicked[tl] = true
+      click(1.0)
+    end
+  end
+end
+
 local fails = 0
 local stillFor = 0
 v:postSim(function(N)
@@ -657,6 +698,7 @@ v:postSim(function(N)
     return
   end
   if not running then return end
+  if #SOUNDS > 0 then sounds() end
   t = t + frameDt
   -- (read as soon as no wave is left)
   if waveOn() then stillFor = 0 else stillFor = stillFor + frameDt end
