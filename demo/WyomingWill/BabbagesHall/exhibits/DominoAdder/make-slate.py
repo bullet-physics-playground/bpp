@@ -20,6 +20,7 @@ open(os.path.join(OUT, ".nomenu"), "w").close()
 serif = lambda n: ImageFont.truetype(FONTS + "DejaVuSerif.ttf", n)
 bold = lambda n: ImageFont.truetype(FONTS + "DejaVuSerif-Bold.ttf", n)
 italic = lambda n: ImageFont.truetype(FONTS + "DejaVuSerif-Italic.ttf", n)
+condItalic = lambda n: ImageFont.truetype(FONTS + "DejaVuSerifCondensed-Italic.ttf", n)
 
 
 def fit(make, n, text, w):
@@ -31,7 +32,7 @@ def fit(make, n, text, w):
 def inked(make, text, ink, w):
     # the largest size at which the text's ink is at most ink px high and it
     # fits w (so labels with and without descenders read alike)
-    n = 180
+    n = 320
     while n > 20:
         f = make(n)
         b = f.getbbox(text or "x")
@@ -60,8 +61,15 @@ tile("g-blank", 100, 130, [""], [bold(104)])
 
 # the labels, beside the rows (serif, as the other slates' labels; short:
 # the slate is read from 2.4 m)
-for name, text in [("sum", "the sum"), ("answer", "in binary"), ("next", "next in"), ("none", "")]:
+for name, text in [("sum", "the sum"), ("answer", "in binary"), ("none", "")]:
     tile(f"label-{name}", 900, 200, [text], [inked(serif, text, 150, 860)], align="left", fill=DIM)
+
+# the count to the next sum, on the tour: a line of its own in the dimmer
+# chalk, italic, so it doesn't read as part of the answer (William,
+# 2026-12-12: "the 5 looks like part of the solution")
+for n in range(1, 10):
+    t = f"next sum: {n} s"
+    tile(f"say-next-{n}", 1800, 220, [t], [inked(condItalic, t, 180, 1740)], fill=DIM)
 
 # the line of what is happening: one short line
 SAYS = {

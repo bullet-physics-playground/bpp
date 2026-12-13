@@ -28,7 +28,7 @@ over (the exhibit's, not printed: `make-slate.py` draws its pictures).
 
 | Key | |
 |---|---|
-| `T` | the tour: 0+0, 0+1, 1+0, 1+1 (each answer read as soon as all is still, and shown 5 seconds, counted down on the slate) |
+| `T` | the tour: 0+0, 0+1, 1+0, 1+1 (each answer read as soon as the dominoes have stopped, and shown 3 seconds, counted down on the slate) |
 | `A`, `B` | an input: 1 <-> 0 (the board is set up again) |
 | `G` | GO: push the first domino |
 | `R` | stand them all up again |

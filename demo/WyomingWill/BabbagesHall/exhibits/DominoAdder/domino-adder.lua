@@ -421,8 +421,12 @@ end
 -- the tour, and reading the answer
 -- ---------------------------------------------------------------------
 local RUN_S = envnum("DA_RUN", 6.5)         -- (the longest a sum runs: it's read as soon as all is still)
-local STILL_S = 0.5                         -- (still that long: the sum is over)
-local NEXT_S = envnum("DA_NEXT", 5)         -- (on the tour: the answer shown that long, counted down, before the next sum)
+-- (still that long: the sum is over. "Still": nothing faster than DONE_V
+-- and DONE_W; the dominoes rock a little for a second or more after the
+-- wave, under 2 cm/s, and waiting for bpp's rest, 0.3 cm/s, kept the
+-- answer back. William, 2026-12-12: "there should be no pause")
+local STILL_S, DONE_V, DONE_W = 0.3, 2.0, 1.0
+local NEXT_S = envnum("DA_NEXT", 3)         -- (on the tour: the answer shown that long, counted down, before the next sum)
 local TOUR = { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 } }
 local tour = (os.getenv("DA_TOUR") or "1") ~= "0" and 1 or nil
 local table_ = {}
@@ -461,7 +465,7 @@ local function report()
   return ok
 end
 
-local waitFor = nil                         -- (on the tour, the answer shown: frames left till the next sum)
+local waitFor = nil                         -- (on the tour, the answer shown: { t0 = the clock, f = frames } since)
 local function startCase()
   if tour then inputs.A, inputs.B = TOUR[tour][1], TOUR[tour][2] end
   setUp()
@@ -496,20 +500,23 @@ do
   local GH = 8.4 * K
   local GW, GN, D = GH * 100 / 130, GH * 50 / 130, 9.2 * K
   s.rows, s.labels = {}, {}
-  for i, key in ipairs({ "sum", "answer", "next" }) do
+  for i, key in ipairs({ "sum", "answer" }) do
     local y = H - 0.5 - SH - 0.3 * K - D * (i - 0.5)
-    s.labels[key] = s.tile(20 * K, 4.45 * K, -W / 2 + 0.8 + 10 * K, y, i == 3 and "label-none" or "label-" .. key)
+    s.labels[key] = s.tile(20 * K, 4.45 * K, -W / 2 + 0.8 + 10 * K, y, i == 2 and "label-none" or "label-" .. key)
     s.rows[key] = s.glyphs(3, W / 2 - 0.8 - 3 * (GW + 0.05), y, GW, GN, GH)
   end
+  -- (the count to the next sum: a line of its own, dim, across the slate)
+  s.next = s.tile(40 * K, 4.9 * K, 0, H - 0.5 - SH - 0.3 * K - D * 2.5, "label-none")
   SLATE = s
 end
--- (the sum's row: "0+1"; its answer: CARRY and SUM, or blank; the count)
+-- (the sum's row: "0+1"; its answer, CARRY and SUM, with its label only
+-- once there is one; the count, "next sum: 3 s")
 local function slateSum() SLATE.number(SLATE.rows.sum, inputs.A .. "+" .. inputs.B) end
-local function slateAnswer(c, s) SLATE.number(SLATE.rows.answer, c and (" " .. c .. s) or "   ") end
-local function slateNext(n)
-  SLATE.show(SLATE.labels.next, n and "label-next" or "label-none")
-  SLATE.number(SLATE.rows.next, n and string.format("%3d", n) or "   ")
+local function slateAnswer(c, s)
+  SLATE.number(SLATE.rows.answer, c and (" " .. c .. s) or "   ")
+  SLATE.show(SLATE.labels.answer, c and "label-answer" or "label-none")
 end
+local function slateNext(n) SLATE.show(SLATE.next, n and ("say-next-" .. n) or "label-none") end
 
 -- (the moving parts, for telling when they've stopped)
 local restBodies = {}
@@ -576,12 +583,18 @@ local stillFor = 0
 v:postSim(function(N)
   carryInlays()
   SLATE.tick()
-  -- (on the tour, the answer shown: counted down by frames, a 60th of a
-  -- second each as you watch, the same in every run)
+  -- (on the tour, the answer shown NEXT_S seconds, counted down: by the
+  -- clock, or by frames at 60 a second when they come faster -- a headless
+  -- run's do, and its count is then by frames, the same in every run. By
+  -- frames alone, at the few a second the adder gets on screen, a second
+  -- took several. William, 2026-12-12)
   if waitFor then
-    waitFor = waitFor - 1
-    slateNext(math.ceil(waitFor / 60))
-    if waitFor <= 0 then waitFor = nil; slateNext(nil); startCase() end
+    waitFor.f = waitFor.f + 1
+    local now = 0
+    pcall(function() now = v:getTime() end)
+    local gone = math.max(now - waitFor.t0, waitFor.f / 60)
+    if gone >= NEXT_S then waitFor = nil; slateNext(nil); startCase()
+    else slateNext(math.max(1, math.ceil(NEXT_S - gone))) end
   end
   if holdNow then return end
   restPost()
@@ -595,7 +608,7 @@ v:postSim(function(N)
   t = t + FRAME_DT
   -- (read as soon as all is still: the dominoes have done)
   local mv, mw = fastest()
-  if mv < REST_V and mw < REST_W then stillFor = stillFor + FRAME_DT else stillFor = 0 end
+  if mv < DONE_V and mw < DONE_W then stillFor = stillFor + FRAME_DT else stillFor = 0 end
   if (t >= RUN_S or (t >= 1.0 and stillFor >= STILL_S)) and not reported then
     reported, running, stillFor = true, false, 0
     local ok = report()
@@ -611,8 +624,10 @@ v:postSim(function(N)
         print("RESULT domino-adder tour: " .. (fails == 0 and "PASS" or "FAIL"))
         SLATE.show(SLATE.say, "say-over")
       else
-        waitFor = math.floor(NEXT_S * 60 + 0.5)
-        slateNext(math.ceil(waitFor / 60))
+        local now = 0
+        pcall(function() now = v:getTime() end)
+        waitFor = { t0 = now, f = 0 }
+        slateNext(math.ceil(NEXT_S))
       end
     end
   end
