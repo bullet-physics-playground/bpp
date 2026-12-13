@@ -34,6 +34,7 @@ over (the exhibit's, not printed: `make-slate.py` draws its pictures).
 | `R` | stand them all up again |
 | `Z` | slow motion <-> real time |
 | `H` | the manual, `MANUAL.pdf`, opened in your PDF viewer |
+| `F` | how fast it goes, every 3 seconds in the console: frames a second, the milliseconds of a frame and of its physics, and the machine's seconds a real second (again: off) |
 
 ## How it computes
 

@@ -30,6 +30,7 @@
 --   R  set the board up again, the inputs as they are
 --   Z  slow motion (1/4) <-> real time
 --   H  the manual (MANUAL.pdf) in the PDF viewer
+--   F  how fast it goes, every 3 s in the console: frames, the physics' share
 --
 -- EVERY PART CAN BE PRINTED: see parts/ and README.md. The dominoes are the
 -- standard 48 x 24 x 7.5 mm; they stand in the pockets of a printed
@@ -620,6 +621,26 @@ end
 -- wave of 0 + 1, 3.5 s, took 45 s (William, 2026-12-12). Slower than
 -- 1/60 s a frame only; headless test runs, DA_PACE=0, keep 1/60, the same
 -- in every run.)
+-- (F: every 3 s the console says how fast it goes: frames a second, the
+-- milliseconds of a frame and of its physics, and the machine's seconds a
+-- real second. So it can be told whether the physics or the drawing is
+-- what holds a slow screen back.)
+local meter = nil
+v:addShortcut("F", function()
+  if meter then meter = nil; print("  (speed: off)")
+  else meter = { t0 = clock(), frames = 0, phys = 0, sim = 0 }; print("  (speed: every 3 s; F again: off)") end
+end)
+local function meterFrame(now, physMs, simDt)
+  if not meter or not now then return end
+  meter.frames, meter.phys, meter.sim = meter.frames + 1, meter.phys + physMs, meter.sim + simDt
+  local span = now - meter.t0
+  if span >= 3 then
+    local fr = meter.frames
+    print(string.format("  speed: %.1f frames a second, %.0f ms a frame, physics %.0f ms of it; the machine %.2f s a real second",
+      fr / span, 1000 * span / fr, meter.phys / fr, meter.sim / span))
+    meter.t0, meter.frames, meter.phys, meter.sim = now, 0, 0, 0
+  end
+end
 v:preSim(function(N)
   local now = clock()
   local dt = 1 / 60
@@ -627,9 +648,12 @@ v:preSim(function(N)
   lastClock = now
   local n = math.max(1, math.floor(NSTEPS * dt * 60 + 0.5))
   frameDt = n * STEP
-  if holdPre() then return end
-  if restPre() then return end
+  if holdPre() then meterFrame(now, 0, 0); return end
+  if restPre() then meterFrame(now, 0, 0); return end
+  local p0 = meter and clock()
   for k = 1, n - 1 do v:stepSimulation(STEP, 0, STEP) end
+  -- (bpp's own step after this one counted too: n of them, timed n - 1)
+  if meter then meterFrame(now, (n > 1) and (clock() - p0) * 1000 * n / (n - 1) or 0, frameDt) end
 end)
 
 -- ---------------------------------------------------------------------
@@ -770,7 +794,7 @@ pcall(function()
     "  T  the tour: all four sums      G  GO",
     "  A  input A: 1 <-> 0             B  input B: 1 <-> 0",
     "  R  stand them all up again      Z  slow motion <-> real time",
-    "  H  the manual (MANUAL.pdf, in your PDF viewer)",
+    "  H  the manual (MANUAL.pdf, in your PDF viewer)   F  how fast it goes (console)",
     "",
     "A computer of dominoes: it adds two one-bit numbers, A and B. The",
     "answer is the two tiles at the far end, CARRY and SUM: each shows 0,",
