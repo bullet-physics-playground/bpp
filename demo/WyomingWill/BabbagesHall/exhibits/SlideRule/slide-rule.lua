@@ -728,6 +728,8 @@ end)
 local HELP = {
   multiply = {
     "THE SLIDE RULE  (Babbage's Hall)",
+    "KEYS: 0-9 . a number; X or * times, / divided by; Return work it; Backspace a figure off; C close the rule;",
+    "T the tour; M close to the hairline (again: back)",
     "",
     "KEYS",
     "  0 - 9 .  a number      X  times      /  divided by      Return  work it",
@@ -744,6 +746,8 @@ local HELP = {
   },
   powers = {
     "THE SLIDE RULE: SQUARES, ROOTS, CUBES, LOGARITHMS  (Babbage's Hall)",
+    "KEYS: 0-9 . a number, then S its square, R its square root, K its cube, I its reciprocal, L its logarithm;",
+    "Backspace a figure off; C close the rule; T the tour; M close to the hairline (again: back)",
     "",
     "KEYS",
     "  0 - 9 .  a number, then  S its square   R its square root   K its cube",

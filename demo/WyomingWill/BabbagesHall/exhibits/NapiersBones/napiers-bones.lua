@@ -1041,6 +1041,8 @@ end)
 local HELP = {
   napier = {
     "NAPIER'S BONES  (Babbage's Hall)",
+    "KEYS: 0-9 a number, X or *, a multiplier, Return; Backspace a figure off; C clear the board;",
+    "M close to the board (again: back); T the tour",
     "",
     "KEYS",
     "  0 - 9  a number, X, a multiplier, Return      Backspace  a figure off",
@@ -1055,6 +1057,8 @@ local HELP = {
   },
   genaille = {
     "GENAILLE'S RODS  (Babbage's Hall)",
+    "KEYS: 0-9 a number, X or *, a multiplier, Return; Backspace a figure off; C clear the board;",
+    "M close to the board (again: back); T the tour",
     "",
     "KEYS",
     "  0 - 9  a number, X, a multiplier, Return      Backspace  a figure off",

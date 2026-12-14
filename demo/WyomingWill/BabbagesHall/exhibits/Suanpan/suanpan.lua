@@ -730,6 +730,7 @@ end)
 local HELP = {
   add = {
     "THE SUANPAN  (Babbage's Hall)",
+    "KEYS: 0-9 a number to add; Return add it; Backspace a digit off; C clear the abacus; T the tour",
     "",
     "KEYS",
     "  0 - 9  a number to add          Return  add it          Backspace  a digit off",
@@ -745,6 +746,7 @@ local HELP = {
   },
   subtract = {
     "THE SUANPAN: SUBTRACTION  (Babbage's Hall)",
+    "KEYS: 0-9 a number; Return take it away; A or + add it instead; Backspace a digit off; C clear; T the tour",
     "",
     "KEYS",
     "  0 - 9  a number                 Return  take it away    Backspace  a digit off",
@@ -760,6 +762,7 @@ local HELP = {
   },
   multiply = {
     "THE SUANPAN: MULTIPLICATION  (Babbage's Hall)",
+    "KEYS: 0-9 the numbers; X or * times; Return multiply; Backspace a digit off; C clear; T the tour",
     "",
     "KEYS",
     "  0 - 9  the numbers              X       times           Return  multiply",

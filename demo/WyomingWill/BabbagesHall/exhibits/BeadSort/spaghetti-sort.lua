@@ -763,6 +763,7 @@ end)
 pcall(function()
   v:setHelpText(table.concat({
     "THE SPAGHETTI SORT  (Babbage's Hall: the bead sort's second way)",
+    "KEYS: 0-9 a number, a rod cut for it; Return sort them; Backspace the last off; R eight at random; C the rods away; T the tour",
     "",
     "KEYS",
     "  0 - 9  a number: a rod cut for it (up to eight)",

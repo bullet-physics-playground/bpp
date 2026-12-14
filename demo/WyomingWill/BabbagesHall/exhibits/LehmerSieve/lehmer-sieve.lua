@@ -950,6 +950,7 @@ end)
 pcall(function()
   v:setHelpText(table.concat({
     "LEHMER'S NUMBER SIEVE  (Babbage's Hall)",
+    "KEYS: Space one turn; G turn until the probe falls through; N the next number; R back to its first x; T the tour; Z slow motion",
     "",
     "KEYS",
     "  Space  one turn         G  turn until the probe falls through",

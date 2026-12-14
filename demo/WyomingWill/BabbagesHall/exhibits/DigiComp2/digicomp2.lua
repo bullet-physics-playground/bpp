@@ -2566,6 +2566,8 @@ end)
 pcall(function()
   PR.top = table.concat({
     "THE DIGI-COMP II  (Babbage's Hall) -- counting, adding, multiplying, subtracting, dividing",
+    "KEYS: Space a ball; M MULTIPLY, C CLEAR, N COUNT, X COMPLEMENT, U AUTO/MANUAL, O OVERFLOW; G run the program; B the board, W the weight, V close to the sign (again: back);",
+    "1-7 A's rockers; H J K L the memory, 8 9 0 the MQ; D the distributor; T the tour; R set it back; Z slow motion; Q the hand on/off",
     "",
     "KEYS",
     "  Space  START: one ball     M  MULTIPLY    C  CLEAR    N  COUNT  (on/off)",

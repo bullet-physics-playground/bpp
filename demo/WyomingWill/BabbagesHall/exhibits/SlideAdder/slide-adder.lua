@@ -789,6 +789,7 @@ end)
 pcall(function()
   v:setHelpText(table.concat({
     "THE SLIDE ADDER  (Troncet's arithmographe, 1889; the Addiator, 1920)" .. (WAY == "subtract" and ": subtracting" or ""),
+    "KEYS: 0-9 a number; Return " .. (WAY == "add" and "add it" or "subtract it") .. "; + add it, - subtract it; Backspace a figure off; C every band to 0; R at random; T the tour",
     "",
     "KEYS",
     "  0 - 9   a number (up to six figures)",

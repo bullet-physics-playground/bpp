@@ -147,6 +147,7 @@ git push
 | `exhibits/Planimeter/manual/make-figures.py` | The planimeter's manual figures and its true-size sheets of figures (`sheet-*.pdf`), from `lib/planimeter.lua` (lua, matplotlib) |
 | `exhibits/BallDisk/lib/ball-disk-test.lua` | Thomson's integrator's twelve problems: each exact answer against Simpson's sum, each y'(x) against a difference, the ball within its travel (`lua ball-disk-test.lua`, from its `lib/`) |
 | `exhibits/BallDisk/manual/make-figures.py` | The integrator's manual figures, from its parts file and `lib/ball-disk.lua` (lua, matplotlib, openscad under xvfb-run) |
+| `tools/keys-listed.py` (with `keys-listed.lua`) | Every exhibit's keys named in its help's first 3 lines (section 6, step 8), every exhibit and way, as in the hall; names: only those (from bpp's top folder) |
 | `tools/text-sizes.py` (with `text-sizes.lua`) | The backboards' lettering against the hall's standard (section 6, step 8), every exhibit and way, from where Tab brings you; names: only those (from bpp's top folder) |
 | `tests/37-friction-directions.lua` (bpp's) | `v:setSolverInfo("frictionDirections", 2)`, `("slipFriction", 0)`: a wheel that rolls while it slides, against Bullet's default |
 | `exhibits/BeadSort/spaghetti-sort.lua` | The bead sort's second way (`BS_WAY=spaghetti`: `bead-sort.lua` hands over to it); `BS_TILT` tilts its palm, a test |
@@ -718,6 +719,20 @@ there, in `release/`, or on the path; or set `BPP`.
    the rows differed by a third), and where it is nearest the camera
    without hiding the machine (beside the drawing board, on an easel), the
    camera centred on both. Then one scale for the whole board, measured.
+   **But the machine comes first** (William, 2026-12-14: the Galton
+   board's sign "dominates the actual machine, which should be larger"):
+   bring the camera in so the machine fills the view, and stand the sign
+   beside it, nearer, rather than behind it (Thomson's integrator), or
+   shrink it: the Galton and splitter boards' signs are two thirds of the
+   standard, by William's choice (`tools/text-sizes.py` SHARE measures
+   them against two thirds).
+   **An exhibit's keys at the top of its help** (William, 2026-12-14):
+   the pane shows the hall's line, then the exhibit's help; its first
+   lines are all a small pane shows, so every key the exhibit takes is
+   named there, in a `KEYS:` line (two at most) under its title, the
+   fuller list further down if wanted. `tools/keys-listed.py` checks
+   every exhibit and way (the help's first 3 lines; H and F1 are the
+   hall's).
    **Words stay up long enough to read** (William, 2026-12-11: "an
    established number of seconds between changes to the static text";
    numbers are another matter, "seeing them change is important"): a line
@@ -764,6 +779,26 @@ there, in `release/`, or on the path; or set `BPP`.
 
 **Out of bpp (2026-12-04, William):** `linkages-write.lua`, the hall's west bay 5 (its linkages drawn flat, passing through one another: collisions were never part of it), with its `alphabet.lua`, `slate/`, `make-slate.py` and manual, and the one-crank linkages (`built-onecrank.lua`, `onecrank-built-data.lua`); all kept in writing-machines' `exhibit/`. Bay 5 is a covered bay (its EXHIBITS entry stays, so the bays after it keep their places); check-all lost its three lines. What remains: `built.lua` and its launchers `built-capitals.lua`, `built-cursive.lua`, `built-old.lua` (Tab: all at once, bent pens). Measured: the old linkages all at once, A, B, P, S, X have no clean version yet; every other letter has one.
 
+**Done (2026-12-14): William's walk, the second part.** Five patches:
+(1) **Thomson's integrator larger**: the camera in close and the slate
+beside the machine (it stood behind it, and the machine was small); the
+dial 60 mm across with its tenths 9 mm high on its rim, upright where they
+pass a new index at the front (they were 5 mm, edge-on); the disc's
+numbers 9 mm, the scale's 7 mm (the even ones). The dial's stand is a new
+part (`dial-index.stl`); the cylinder 120 g. Tours within 0.001 of
+before. (2) **The Galton and splitter boards' signs two thirds** of the
+standard, the camera nearer (`galton.lua` SIGN_SMALL, CAM_NEAR; the
+splitter's 0.88, its hopper in view): the boards fill the view's height.
+(3) **The linkages: pins and pens drawn** (a steel shank and brass head at
+every joint; a pen standing in the straight line's Q and Kempe's S), and
+**larger scales** (the inverter's 30 mm deep, 8 mm numbers; the
+multiplier's 9 to 11 mm, the crowded ones every other unit); the board 20
+mm wider on the right for the product's scale. (4) **The Pascaline**: its
+frame three quarters clear (a third before), and `M`, close up from above
+into the works. (5) **Every exhibit's keys under its title**
+(`tools/keys-listed.py`: all 30 ways named none of their keys in their
+first lines; the planimeter's were at the end). Not yet seen by William.
+
 **Done (2026-12-13): Thomson's ball-and-disk integrator** (MACHINES.md 21,
 west 8, William's choice of the two next). `exhibits/BallDisk/`. A printed
 disc, 16 cm, on an upright shaft (its turns are x, a hundred marks a turn
@@ -776,16 +811,17 @@ turn (a = 1 cm), so its dial reads the integral of y dx. Three ways (Tab;
 1.2 × 5), squares (y = 2x reads x²; the fourth through the centre, 0), a
 wave (y = 5 sin(πx/2): half a wave 6.37, a whole one 0, the cosine's
 quarter and three quarters, ±3.18). Keys 1 to 4, Return, M (close up on
-the ball, the cylinder and its dial), T, H. The slate stands behind the
-machine on its posts, the camera centred on both: DISC x, BALL y, READS,
-SHOULD, under a line of what is happening (47 / 30 / 30, measured).
+the ball, the cylinder and its dial), T, H. The slate stands beside the
+machine, on its right (until 2026-12-14 behind it, on posts, which made
+the machine small in the view): DISC x, BALL y, READS, SHOULD, under a
+line of what is happening (48 / 31 / 31, measured).
 The physics took little: the planimeter's two fixed friction directions
 carried over whole, and the ball meets the disc and the cylinder (cylinder
 shapes) exactly. The trouble was the disc's hinge (section 5): a
 Spring2 joint. The tours judge the reading against the integral along the
 ball's actual path (the machine: within 0.002 turns as built, under 0.005
 in every setting of the sweep) and against the exact answer (the hand
-too: within 0.013); moved along the radius, the ball rolls on the disc and
+too: within 0.014); moved along the radius, the ball rolls on the disc and
 slides along the cylinder at 2v (measured; FINDINGS section 6). It stands
 after the splitter board, so the Galton and splitter boards still face
 each other; Lehmer's sieve moved to east 8, the Digi-Comp II to west 9,

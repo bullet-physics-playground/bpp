@@ -536,6 +536,7 @@ end)
 pcall(function()
   v:setHelpText(table.concat({
     "THE DIFFERENTIAL  (Babbage's Hall)",
+    "KEYS: 1 / Q A one unit forward / back; 2 / W B one unit forward / back; 0 both back to 0; T the tour",
     "",
     "KEYS",
     "  1 / Q  A: one unit forward / back     2 / W  B: one unit forward / back",

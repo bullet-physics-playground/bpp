@@ -654,6 +654,7 @@ end)
 pcall(function()
   v:setHelpText(table.concat({
     "THE BEAD SORT  (Babbage's Hall)",
+    "KEYS: 0-9 a number, the next row; Return sort them; Backspace the last off; R eight at random; C the frame down; T the tour",
     "",
     "KEYS",
     "  0 - 9  a number, laid as the next row (up to eight)",

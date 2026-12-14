@@ -694,6 +694,8 @@ v:onParamChanged(function(N, name, value) if name == "speed" then applyTiming() 
 pcall(function()
   local lines = WAY == "outside" and {
     "AMSLER'S POLAR PLANIMETER (1854): the pole outside",
+    "KEYS: 1-" .. #FIGS .. " trace that figure; Return the last again; M close up on the wheel and the tracer point;",
+    "T the tour; H the manual. In the hall, Tab: the pole outside, the pole inside.",
     "",
     "The pole arm turns about the pole; the tracer arm is pivoted at its end, the elbow.",
     "Lead the tracer point once round a figure and the wheel on the tracer arm, rolling",
@@ -702,16 +704,14 @@ pcall(function()
     "on the paper is 100 cm^2, so each takes one turn. 1 to 4: trace that figure.",
   } or {
     "AMSLER'S POLAR PLANIMETER (1854): the pole inside",
+    "KEYS: 1-" .. #FIGS .. " trace that figure; Return the last again; M close up on the wheel and the tracer point;",
+    "T the tour; H the manual. In the hall, Tab: the pole outside, the pole inside.",
     "",
     "With the pole inside the figure, both arms go once round it as well, and the wheel",
     "reads the area less the zero circle's, pi (R^2 + L^2 - 2 a L) = 628.3 cm^2. Round the",
     "zero circle itself (red) the wheel only slides. 1: a circle of 28 cm; 2: the zero circle.",
   }
   for _, l in ipairs({ "",
-    "KEYS: 1-" .. #FIGS .. " trace that figure; Return the last again; M close up on the wheel and the",
-    "tracer point; T the tour; H the manual.",
-    "In the hall, Tab: the pole outside, the pole inside.",
-    "",
     "The arms and the wheel are bodies; the wheel turns on an axle along its arm, its rim on",
     "the paper by friction; the hand leads the tracer. Every reading is the wheel's own",
     "turning. The slate is the script's." }) do lines[#lines + 1] = l end

@@ -1435,6 +1435,8 @@ end)
 pcall(function()
   local h = {
     SAFE and "THE COMBINATION LOCK: THE SAFECRACKER'S WAY  (Babbage's Hall)" or "THE COMBINATION LOCK  (Babbage's Hall)",
+    "KEYS: 0-9 a combination, Return dial it; Backspace a figure off; L, R the dial a number left, right; Space right until it stops;",
+    "C close; T " .. (SAFE and "the safecracker's tour; F feel the contact points" or "the tour") .. "; M close to the dial, G to the gates (again: back)",
     "",
     SAFE and "  T  the safecracker's tour: graph the contact points, find the numbers, open it" or "",
     SAFE and "  F  feel the contact points, the wheels where they are (listen: a click each way)" or "",

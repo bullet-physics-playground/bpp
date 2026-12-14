@@ -797,6 +797,7 @@ end)
 pcall(function()
   v:setHelpText(table.concat({
     "THE DOMINO HALF ADDER  (Babbage's Hall)",
+    "KEYS: G GO; A, B the inputs, 1 <-> 0; R stand them up again; T the tour; Z slow motion; F how fast it goes (console)",
     "",
     "KEYS",
     "  T  the tour: all four sums      G  GO",
