@@ -28,7 +28,7 @@
 // Bought: 3 mm steel pins (or printed ones), a slate board.
 
 BOARD_T = 10;                    // the board, on the table
-BX0 = -165; BX1 = 125;           // its ends (x)
+BX0 = -165; BX1 = 145;           // its ends (x; the right 20 mm wider since 2026-12-14, for the product's larger scale)
 BZ0 = -140; BZ1 = 140;           // its back and front (z)
 GAP = 7; THICK = 3; BAR_W = 8;   // the planes; a bar's thickness and width
 function planeY(k) = BOARD_T + 6 + k * GAP;   // the middle of plane k
@@ -56,6 +56,14 @@ module carriage(h = 2 * GAP) {
   translate([-7, -2.5, -7]) cube([14, 4, 14]);
   translate([0, 1.5, 0]) rotate([-90, 0, 0]) cylinder(d = PIN_D, h = h + 3, $fn = 16);
 }
+// a pin at a joint (drawn), its foot at the lowest bar's underside: a steel shank h mm long
+// through the bars, a brass head on top
+module pivotShank(h) cylinder(d = PIN_D, h = h, $fn = 16);
+module pivotHead(h) translate([0, 0, h]) { cylinder(d = 6.5, h = 1.4, $fn = 24); translate([0, 0, 1.4]) scale([1, 1, 0.45]) sphere(d = 6.5, $fn = 24); }
+module pivot(h) rotate([-90, 0, 0]) { pivotShank(h); pivotHead(h); }
+// a pen (drawn), its tip at the origin on the paper, upright: a cone, a barrel, a red cap
+module penBarrel() rotate([-90, 0, 0]) { cylinder(d1 = 0.8, d2 = 6, h = 8, $fn = 20); translate([0, 0, 8]) cylinder(d = 7, h = 50, $fn = 24); }
+module penCap() rotate([-90, 0, 0]) translate([0, 0, 48]) { cylinder(d = 8, h = 20, $fn = 24); translate([0, 0, 20]) sphere(d = 8, $fn = 24); }
 module knob() { translate([0, 0, 0]) rotate([-90, 0, 0]) cylinder(d = 5, h = 14, $fn = 16); translate([0, 17, 0]) sphere(d = 11, $fn = 24); }
 
 // the board, with the slot for the inverter's input (along x, at z = 0),

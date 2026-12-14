@@ -88,7 +88,10 @@ crank) and the simulation's speed.
 
 Every **bar**, the **crank**, each **carriage**, the **lever**, the
 **bridge** and the two **blocks** is a body. Every **pin** is a hinge
-(Bullet's `btHingeConstraint`), and every **slot** a slider. The board
+(Bullet's `btHingeConstraint`), and every **slot** a slider; each pin is
+drawn at its joint, a steel shank through the bars and a brass head on
+top, and where a point draws (the straight line's Q, Kempe's S) a pen
+stands in its joint, its tip on the board (since 2026-12-14). The board
 lies flat, so the bars' weight acts across their plane of motion and none
 of it loads the linkage: only the hand's push does.
 
@@ -110,7 +113,7 @@ The **operator** is the script: it moves the input carriages with a motor
 on their sliders (at the hand's speed, no more than 5 N) or turns the
 crank with a motor on its hinge (speeding up and slowing down over a
 third of a second), and reads the output from where the output pin is.
-The slate, the scales, the pen's dots and the multiplier's index rod are
+The slate, the scales, the pins, the pen and its dots and the multiplier's index rod are
 drawn (the rod goes wherever the cross carriage is across the board).
 
 ## The parts
@@ -120,7 +123,7 @@ lie on the printer's bed (OpenSCAD); all are under 200 mm.
 
 | Part | Print | Notes |
 |---|---|---|
-| `board-inverter-0`–`3.stl` | 1 each | the board for the inverter and the straight line, 290 × 280 × 10 mm in quarters: the input's slot (50 mm, x from 4.5 to 9.5) and the holes for O and the crank's pivot |
+| `board-inverter-0`–`3.stl` | 1 each | the board for the inverter and the straight line, 310 × 280 × 10 mm in quarters (310 since 2026-12-14: the product's scale, larger, needs the 20 mm): the input's slot (50 mm, x from 4.5 to 9.5) and the holes for O and the crank's pivot |
 | `board-multiply-0`–`3.stl` | 1 each | the multiplier's board: the b carriage's slot across, the bridge's two slots along, O's hole |
 | `arm.stl` | 2 | 150.52 mm between pins, 8 mm wide, 3 mm thick |
 | `side.stl` | 4 | the rhombus's sides, 112.5 mm between pins |
@@ -137,7 +140,8 @@ pin and resting at its right on the scale's edge, bent down at its tip.
 
 **The scales.** `slate/scale-inverter.png`, `scale-a.png`, `scale-b.png`
 and `scale-product.png`, and `rule.png` (the straight line's), are 10
-pixels a millimetre: print them at that size and glue them beside their
+pixels a millimetre (larger since 2026-12-14: the inverter's 30 mm deep with 8 mm
+numbers, the multiplier's with numbers 9 to 11 mm), print them at that size and glue them beside their
 slots (`linkages.lua` places each; the product's at the board's right
 edge, 106 mm from the board's middle).
 

@@ -110,7 +110,7 @@ for way, says in SAYS.items():
 PX = 10
 
 
-def scale(name, w_mm, h_mm, marks, horizontal=True, ticks_left=False):
+def scale(name, w_mm, h_mm, marks, horizontal=True, ticks_left=False, FONT=52):
     """marks: (position mm from the strip's start, label or None, length):
     along the board from its left, across it from its back"""
     W, H = (w_mm * PX, h_mm * PX) if horizontal else (w_mm * PX, h_mm * PX)
@@ -119,47 +119,48 @@ def scale(name, w_mm, h_mm, marks, horizontal=True, ticks_left=False):
     for pos, lab, ln in marks:
         if horizontal:
             x = pos * PX
-            d.line([(x, 0), (x, ln * PX)], fill=INK, width=3 if lab else 2)
-            if lab: d.text((x, ln * PX + 4), lab, font=sansb(52), fill=INK, anchor="mt")
+            d.line([(x, 0), (x, ln * PX)], fill=INK, width=4 if lab else 3)
+            if lab: d.text((x, ln * PX + 6), lab, font=sansb(FONT), fill=INK, anchor="mt")
         else:
             # (across the board: the strip lies with its top away from you,
             # and a carriage moves toward you for larger numbers, so they
             # go down the strip)
             y = pos * PX
             if ticks_left:
-                d.line([(0, y), (ln * PX, y)], fill=INK, width=3 if lab else 2)
-                if lab: d.text((ln * PX + 8, y), lab, font=sansb(60), fill=INK, anchor="lm")
+                d.line([(0, y), (ln * PX, y)], fill=INK, width=4 if lab else 3)
+                if lab: d.text((ln * PX + 8, y), lab, font=sansb(FONT), fill=INK, anchor="lm")
             else:
-                d.line([(W - ln * PX, y), (W, y)], fill=INK, width=3 if lab else 2)
-                if lab: d.text((W - ln * PX - 8, y), lab, font=sansb(52), fill=INK, anchor="rm")
+                d.line([(W - ln * PX, y), (W, y)], fill=INK, width=4 if lab else 3)
+                if lab: d.text((W - ln * PX - 8, y), lab, font=sansb(FONT), fill=INK, anchor="rm")
     im.save(f"{OUT}/{name}.png")
 
 
 # the inverter: a strip 210 mm from O + 40 mm; x from 5 to 9 (input), 11 to 20 (output)
 marks = []
+# (larger since 2026-12-14, William: 8 mm numbers on a strip 30 mm deep; above 10, the even ones)
 for t in range(45, 95):                   # tenths of a cm, 4.5 .. 9.4: every 1 mm
-    marks.append(((t - 40) * 1.0, str(t // 10) if t % 10 == 0 else None, 6 if t % 10 == 0 else (4 if t % 5 == 0 else 2.5)))
+    marks.append(((t - 40) * 1.0, str(t // 10) if t % 10 == 0 else None, 9 if t % 10 == 0 else (6 if t % 5 == 0 else 3.5)))
 for t in range(105, 205):
-    marks.append(((t - 40) * 1.0, str(t // 10) if t % 10 == 0 else None, 6 if t % 10 == 0 else (4 if t % 5 == 0 else 2.5)))
-scale("scale-inverter", 210, 16, marks)
+    marks.append(((t - 40) * 1.0, str(t // 10) if t % 20 == 0 else None, 9 if t % 10 == 0 else (6 if t % 5 == 0 else 3.5)))
+scale("scale-inverter", 210, 30, marks, FONT=115)
 # the multiplier's a: along the board, 148 mm from O + 70 mm; a at 40 a mm from O
 marks = []
 for t in range(20, 51):                   # a in tenths, 2.0 .. 5.0
     marks.append((t * 4.0 - 70, f"{t // 10}" if t % 10 == 0 else ("½" if t % 10 == 5 else None), 6 if t % 10 == 0 else (4 if t % 5 == 0 else 2.5)))
-scale("scale-a", 148, 16, marks)
+scale("scale-a", 148, 26, marks, FONT=130)
 # its b: across, 86 mm long, b at 7.5 b mm from the axis, -5 .. 5 (the strip's middle the axis)
 marks = []
 for t in range(-50, 51):
     if t % 5: continue
-    marks.append((43 + t * 0.75, (f"{t // 10}" if t >= 0 else f"−{-t // 10}") if t % 10 == 0 else None, 6 if t % 10 == 0 else 3.5))
-scale("scale-b", 16, 86, marks, horizontal=False)
+    marks.append((43 + t * 0.75, (f"{t // 10}" if t >= 0 else f"−{-t // 10}") if t % 20 == 0 else None, 6 if t % 10 == 0 else 3.5))
+scale("scale-b", 24, 86, marks, horizontal=False, FONT=110)
 # the product: fixed across the board at its right edge, 260 mm, a x b at
 # 5 mm a unit, -25 .. 25; the ticks on its left, where the cross carriage's
 # index rod comes to them
 marks = []
 for t in range(-25, 26):
     marks.append((130 + t * 5.0, (f"{t}" if t >= 0 else f"−{-t}") if t % 5 == 0 else None, 6 if t % 5 == 0 else 3))
-scale("scale-product", 20, 260, marks, horizontal=False, ticks_left=True)
+scale("scale-product", 32, 260, marks, horizontal=False, ticks_left=True, FONT=110)
 # the straight line's rule, and its label
 im = Image.new("RGB", (8, 2600), RED); im.save(f"{OUT}/rule.png")
 tile("paper-the-line", 500, 90, ["the straight line"], [italic(56)], fill=RED, bg=PAPER)

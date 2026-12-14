@@ -104,7 +104,7 @@ local G = {
   -- (Kempe's reversor: O, the board's bar O-X of L, the crank s, the arm
   -- s^2 / L; the adder's arms a on the crank, b on the arm)
   KEMPE = { OX = -4.0, OZ = -3.0, L = 8.0, S = 4.0, A = 6.0, B = 3.0 },
-  BX0 = -16.5, BX1 = 12.5,
+  BX0 = -16.5, BX1 = 14.5,           -- (the right 2 cm wider since 2026-12-14: the product's larger scale)
 }
 G.K2 = G.L * G.L - G.S * G.S            -- 100.0
 local function planeY(k) return G.BOARD_T + 0.6 + k * G.GAP end
@@ -317,8 +317,8 @@ if WAY == "inverter" or WAY == "line" then
   hinge(Phub, PA, pP, PA.a, "P"); hinge(Phub, PB, pP, PB.a, "P")
   M.Q = function() return world(QA.body, QA.a) end
   M.bars = { OA = OA, OB = OB, PA = PA, PB = PB, QA = QA, QB = QB }
-  -- the output's pointer (a pin cap at Q) and, for the line, the pen
-  M.qcap = part("knob()"); M.qcap.col = "#c0392b"; v:add(M.qcap)
+  -- the output's pointer (a red knob at Q) or, for the line, the pen
+  if WAY == "line" then M.pen = "Q" else M.qcap = part("knob()"); M.qcap.col = "#c0392b"; v:add(M.qcap) end
 elseif WAY == "kempe" then
   -- Kempe's reversor (1876) and an adder. The reversor: two crossed
   -- parallelograms, similar, sharing the angle at O. The first: the board's
@@ -379,7 +379,7 @@ elseif WAY == "kempe" then
   M.armAngle = function() return angle(arm) end
   M.knob = function() local p = world(crank.body, crank.b); return btVector3(p.x, p.y, p.z) end
   M.Q = function() return world(ES.body, ES.b) end
-  M.qcap = part("knob()"); M.qcap.col = "#c0392b"; v:add(M.qcap)
+  M.pen = "S"
 else
   -- the multiplier: the lever from O; the b carriage across at O + D (its
   -- block below the lever); the bridge along (its block above). Planes:
@@ -455,6 +455,37 @@ else
 end
 
 -- ---------------------------------------------------------------------
+-- the pins at the joints and the pen (drawn: William, 2026-12-14, to see
+-- where the bars are pinned and what draws): one pin at each joint, from
+-- the lowest bar's underside to a brass head above the highest; the pen
+-- stands in its joint, its tip on the board
+-- ---------------------------------------------------------------------
+local pins = {}
+do
+  local byKey = {}
+  for _, hg in ipairs(hinges) do
+    local w = world(hg.B.body, hg.pb)
+    local key = string.format("%s@%.1f,%.1f", hg.name, w.x, w.z)
+    local p = byKey[key]
+    if not p then p = { hg = hg, lo = 99, hi = -1, name = hg.name }; byKey[key] = p; pins[#pins + 1] = p end
+    p.lo = math.min(p.lo, hg.A.plane, hg.B.plane); p.hi = math.max(p.hi, hg.A.plane, hg.B.plane)
+  end
+  local kept = {}
+  for _, p in ipairs(pins) do
+    if p.name ~= M.pen then
+      local h = (planeY(p.hi) - planeY(p.lo) + G.THICK) * 10
+      p.obj = part(string.format("pivot(%g)", h)); p.obj.col = "#b08d3c"; v:add(p.obj)
+      kept[#kept + 1] = p
+    end
+  end
+  pins = kept
+  if M.pen then
+    M.penBarrel = part("penBarrel()"); M.penBarrel.col = "#24324a"; v:add(M.penBarrel)
+    M.penCap = part("penCap()"); M.penCap.col = "#c0392b"; v:add(M.penCap)
+  end
+end
+
+-- ---------------------------------------------------------------------
 -- the scales (make-slate.py): on the board, and on the bridge
 -- ---------------------------------------------------------------------
 local QUP = qa(1, 0, 0, -90)            -- (a tile lying face up, its top away from you)
@@ -468,7 +499,7 @@ local function tile(w, h, x, y, z, picture, q)
 end
 local BOARD_Y = G.BOARD_T + 0.006
 if WAY == "inverter" then
-  tile(21.0, 1.6, G.OX + 4.0 + 10.5, BOARD_Y, 1.4, "scale-inverter", QUP)
+  tile(21.0, 3.0, G.OX + 4.0 + 10.5, BOARD_Y, 2.1, "scale-inverter", QUP)
 elseif WAY == "kempe" then
   -- (no scale: the slate reads the angles)
 elseif WAY == "line" then
@@ -476,13 +507,13 @@ elseif WAY == "line" then
   tile(0.08, 26, G.OX + G.K2 / (2 * G.C), BOARD_Y, 0, "rule", QUP)
   tile(5.0, 0.9, G.OX + G.K2 / (2 * G.C) + 3.2, BOARD_Y, 12.6, "paper-the-line", QUP)
 else
-  tile(14.8, 1.6, G.MOX + 14.0, BOARD_Y, 12.0, "scale-a", QUP)
-  tile(1.6, 8.6, G.MOX + G.MD - 1.6, BOARD_Y, 0, "scale-b", QUP)
+  tile(14.8, 2.6, G.MOX + 14.0, BOARD_Y, 11.6, "scale-a", QUP)
+  tile(2.4, 8.6, G.MOX + G.MD - 2.0, BOARD_Y, 0, "scale-b", QUP)
   -- (the product's scale is fixed at the board's right edge, clear of the
   -- lever and the bridge; a rod rides across the board with the cross
   -- carriage, as in the build, where the carriage grips a rod that slides
   -- across in a guide at the edge, and its tip points at the product)
-  tile(1.8, 26.0, G.PSCALE_X + 0.9, BOARD_Y, 0, "scale-product", QUP)
+  tile(3.2, 26.0, G.PSCALE_X + 1.6, BOARD_Y, 0, "scale-product", QUP)
   M.indexRod = Cube(G.PSCALE_X - G.INDEX_X0, 0.15, 0.2, 0)
   M.indexRod.collides = false; M.indexRod.col = "#7a2a1a"; v:add(M.indexRod)
   -- (at the scale it drops to the paper, and a red line across the scale
@@ -490,7 +521,7 @@ else
   -- against the wrong mark)
   M.indexDrop = Cube(0.12, planeY(5) - BOARD_Y, 0.12, 0)
   M.indexDrop.collides = false; M.indexDrop.col = "#7a2a1a"; v:add(M.indexDrop)
-  M.indexLine = tile(1.8, 0.05, G.PSCALE_X + 0.9, BOARD_Y + 0.003, 0, "rule", QUP)
+  M.indexLine = tile(3.2, 0.05, G.PSCALE_X + 1.6, BOARD_Y + 0.003, 0, "rule", QUP)
 end
 
 -- ---------------------------------------------------------------------
@@ -573,11 +604,19 @@ local function placeKnobs()
       local zp = M.zcar.body:getCenterOfMassPosition()
       M.indexRod.trans = btTransform(ident, btVector3((G.INDEX_X0 + G.PSCALE_X) / 2, planeY(5), zp.z))
       M.indexDrop.trans = btTransform(ident, btVector3(G.PSCALE_X - 0.06, (planeY(5) + BOARD_Y) / 2, zp.z))
-      M.indexLine.trans = btTransform(QUP, btVector3(G.PSCALE_X + 0.9, BOARD_Y + 0.003, zp.z))
+      M.indexLine.trans = btTransform(QUP, btVector3(G.PSCALE_X + 1.6, BOARD_Y + 0.003, zp.z))
     end
   end
-  if M.Q then
+  if M.Q and M.qcap then
     local q = M.Q(); M.qcap.trans = btTransform(ident, btVector3(q.x, planeY(WAY == "kempe" and 5 or 4) + 0.2, q.z))
+  end
+  if M.Q and M.pen then
+    local q = M.Q(); local t = btTransform(ident, btVector3(q.x, G.BOARD_T, q.z))
+    M.penBarrel.trans = t; M.penCap.trans = t
+  end
+  for _, p in ipairs(pins) do
+    local w = world(p.hg.B.body, p.hg.pb)
+    p.obj.trans = btTransform(ident, btVector3(w.x, planeY(p.lo) - G.THICK / 2, w.z))
   end
 end
 
@@ -960,12 +999,11 @@ pcall(function()
     },
   }
   local t = HELP[WAY]
-  local lines = { "LINKAGES THAT COMPUTE: " .. t[1], "" }
+  local lines = { "LINKAGES THAT COMPUTE: " .. t[1],
+    "KEYS: 0-9 . - Space a number; Return set it; Backspace a figure off; R at random; T the tour; H the manual.",
+    "In the hall, Tab: the inverter, the straight line, the multiplier, Kempe's.", "" }
   for i = 2, #t do lines[#lines + 1] = t[i] end
   for _, l in ipairs({ "",
-    "KEYS: 0-9 . - Space a number; Return set it; Backspace; R at random; T the tour;",
-    "H the manual. In the hall, Tab: the inverter, the straight line, the multiplier, Kempe's.",
-    "",
     "Every bar, carriage and block is a body, every pin a hinge, every slot a",
     "slider; the hand moves the inputs; every reading is where the output pin is.",
     "The slate and the scales are the script's." }) do lines[#lines + 1] = l end
