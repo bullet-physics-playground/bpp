@@ -145,6 +145,7 @@ would, and lies on the table in front between strokes.
 | `R` | back to 000 |
 | `D` | the tour again: 7, + 8, + 84, + 1 |
 | `Z` | slow motion (a quarter speed) on and off |
+| `M` | close up, from above and in front, looking down into the works behind the dials: the sautoirs and their pawls (again: back) |
 | `F1` | this manual |
 | `I` | in the hall: the lectern's label close up, and `PgDn` turns its pages |
 

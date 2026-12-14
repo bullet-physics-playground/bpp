@@ -67,7 +67,11 @@ carry), + 84 = 99, + 1 = 100 (a double ripple). It prints
 | `R` | reset to 000 |
 | `D` | the tour again |
 | `Z` | slow motion (1/4 speed) on and off |
+| `M` | close up, from above, into the works behind the dials (again: back) |
 | `F1` | the manual, `MANUAL.pdf`, opened in your PDF viewer |
+
+The frame is drawn three quarters clear (since 2026-12-14; a third before),
+so the works show through it from in front, and `M` looks down into them.
 
 Sliders: `friction` (0.15 to 0.45 checked), `turn rate` (how fast the hand
 turns a digit), `speed`.

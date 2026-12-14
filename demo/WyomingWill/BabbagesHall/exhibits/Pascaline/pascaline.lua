@@ -220,7 +220,7 @@ for i = 0, G.ND - 1 do
 end
 local frame = part("frame(false)")
 frame.col = "#3a2a1a"
-pcall(function() frame.transparency = 0.35 end)        -- (to see the works through it)
+pcall(function() frame.transparency = 0.75 end)        -- (to see the works through it: 0.35 until 2026-12-14, William)
 v:add(frame)
 frame.trans = btTransform(ident, MO)
 
@@ -654,6 +654,31 @@ if not hallPath then
   local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   v:addShortcut("F1", function() MANUAL.open(DIR, "the Pascaline's manual") end)
 end
+-- M: close up, from above and in front, looking down into the works behind the dials (the
+-- sautoirs and their pawls); again: back. More than 21 cm off, a narrow view (in the hall, nearer,
+-- the near clipping plane cuts into the table). William, 2026-12-14.
+local close, camBack = false, nil
+local FOV, CLOSE_FOV = math.pi / 4, 0.6
+local function closeOff(putBack)
+  if not close then return end
+  close = false
+  local cam = v.cam
+  pcall(function() cam:setFieldOfView(FOV) end)
+  cam:setUpVector(btVector3(0, 1, 0), true)
+  if putBack and camBack then cam.pos = camBack.pos; cam.look = camBack.look end
+  camBack = nil
+end
+v:addShortcut("M", function()
+  local cam = v.cam
+  if close then closeOff(true); return end
+  camBack = { pos = cam.pos, look = cam.look }
+  close = true
+  pcall(function() cam:setFieldOfView(CLOSE_FOV) end)
+  cam:setUpVector(btVector3(0, 1, 0), true)
+  cam.pos = btVector3(MO.x - 9, MO.y + 40, 13)
+  cam.look = btVector3(MO.x - 9, MO.y - 3, -2)
+end)
+pcall(function() v:onLeave(function() closeOff(false) end) end)
 v:addShortcut("Z", function()
   local sp = v:getParam("speed") < 0.5 and 1 or 0.25
   v:addParam("speed", sp, 0.05, 2, 0.05, "simulated seconds per real second (Z: 1/4 <-> 1)")
@@ -666,10 +691,13 @@ end)
 pcall(function()
   v:setHelpText(table.concat({
     "THE PASCALINE  (Babbage's Hall)",
+    "KEYS: U T H choose a wheel; 1-9 add to it; Space turn the chosen hole; R back to 000; D the tour; Z slow motion;",
+    "M close up, from above, into the works (again: back)",
     "",
     "KEYS",
     "  U T H  choose a wheel     1-9  add to it     Space  turn the chosen hole",
-    "  D  the tour      R  back to 000      Z  slow motion      F1  the manual (MANUAL.pdf)",
+    "  D  the tour      R  back to 000      Z  slow motion      M  close up, from above, into the works",
+    "  F1  the manual (MANUAL.pdf)",
     "",
     "Pascal's adding machine, 1642. Each digit is a wheel of pins with a snail",
     "cam behind it. Counting up from 0 to 9, the cam lifts a weighted lever,",
