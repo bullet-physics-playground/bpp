@@ -82,6 +82,11 @@ answer).
 | 80 passes | as built, to four places | as built | as built |
 | Bullet's friction along the slip | 0.0004, −0.0003, −0.0018, −0.0001; −0.0011, 0.0009, −0.0044, −0.0007 | −0.0037, −0.0038, −0.0019, −0.0073; −0.0115, −0.0102, −0.0057, −0.0178 | −0.0002, 0.0027, 0.0161, 0.0186; −0.0002, 0.0026, 0.0174, 0.0198 |
 
+(The sweep was run with the first dial, 44 mm across. On 2026-12-14 the dial
+grew to 60 mm, so its numbers could be read, and the cylinder with it to 120
+g; the tours as built then read within 0.001 of the table's first row, the
+largest error against the exact answer 0.0136, on the squares' fourth.)
+
 What the machine itself does (the first four numbers of each): with the
 ball held still, nothing, to four places, whatever the setting. With the
 ball moving, up to 0.002 turns as built and 0.0041 at the coarsest step, more the faster the ball moves (the hand

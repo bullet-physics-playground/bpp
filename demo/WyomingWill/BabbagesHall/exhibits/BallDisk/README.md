@@ -84,7 +84,7 @@ second.
   disc's speed is set each step; its turning is read from the body), and
   holds the carriage, putting it each step where the hand has it. Every
   reading is the cylinder's own turning, summed every step.
-- **The script's:** the slate (behind the machine, square to the camera's
+- **The script's:** the slate (beside the machine, on its right, square to the camera's
   line of sight, its lettering to the hall's standard: HANDOFF.md section
   6, step 8), the hand's path (y as a function of x), the cage's contact
   (the ball is held by a joint, not by the cage's walls).
@@ -94,7 +94,7 @@ The tour checks each reading two ways: against the integral along the
 path the ball actually took (the machine's own error), within two of the
 dial's hundred marks, 0.02 turns; and against the exact answer (the
 hand's error too), within 0.05. Measured: the machine within 0.002, the
-answer within 0.013 (`FINDINGS.md` section 5).
+answer within 0.014 (`FINDINGS.md` section 5).
 
 ## The parts
 
@@ -109,7 +109,8 @@ of its travel or in the middle (checked with trimesh and manifold3d).
 | `pillar.stl` | 1 | the disc's pillar: two 608 bearings, an 8 mm shaft |
 | `disc-index.stl` | 1 | a post at the front, its pointer over the disc's marks |
 | `cylinder.stl` | 1 | a sleeve 20 mm across, 160 long, on a 6 mm shaft; print on end; paint a stripe along it to see it turn |
-| `dial.stl` | 1 | 44 mm across, 100 marks round its rim; on the shaft's end, beside the right-hand post |
+| `dial.stl` | 1 | 60 mm across, 14 wide: 100 marks round its rim, the tenths 9 mm high, upright where they pass the index at the front; on the shaft's end, beside the right-hand post; print on its face |
+| `dial-index.stl` | 1 | the dial's index: a post on the base, its pointer beside the dial's right face, at the front |
 | `cyl-post.stl` | 2 | each with an upright slot the shaft rides in (it must rise and fall freely: the cylinder's weight is what presses the ball on the disc) |
 | `rail-post.stl` | 2 | each holds the two rails' ends |
 | `carriage.stl` | 1 | the block (on the rails), the arm and the cage (a 26 mm hole round the ball's middle: the ball turns freely in it and rises and falls); print top down |
@@ -124,8 +125,8 @@ disc); a 6 mm steel rod 225 mm long (the cylinder's shaft); a flat board
 **The base.** Mark its middle: the disc's shaft. The cylinder's posts stand
 either side at 92 mm along the line through it (their slots on that
 line), the rail posts at 128 mm either side, 124 mm behind it, the scale's
-legs at 66 mm either side, 102 mm behind, and the disc's index 88 mm in
-front. (`parts/ball-disk.scad` has every size.)
+legs at 66 mm either side, 102 mm behind, the disc's index 88 mm in
+front, and the dial's index 121 mm to the right, 29 mm in front. (`parts/ball-disk.scad` has every size.)
 
 **Assembly.** Press the bearings into the pillar and screw it to the
 base; glue the shaft into the disc's hub and drop it into the bearings.

@@ -31,7 +31,7 @@ turns by the integral of y dx.
 8. What the exhibit shows you
 9. Making one
 
-![The exhibit: the machine, and the slate behind it](manual/fig-exhibit.png)
+![The exhibit: the machine, and the slate beside it](manual/fig-exhibit.png)
 
 ## 1. The machine
 
@@ -53,7 +53,8 @@ turns by the integral of y dx.
   slots in two posts, so it rests on the ball by its weight and presses
   the ball onto the disc. A red stripe along it shows it turning.
 - **The dial**, on the cylinder's shaft beside the right-hand post: a
-  hundred marks a turn, the tenths numbered.
+  hundred marks round its rim, the tenths numbered 9 mm high, read at the
+  front against the index on its own stand.
 
 ![Side and end views: the ball at y, and what rolls what](manual/fig-principle.png)
 
@@ -152,7 +153,7 @@ turns, a fifth of a mark on the dial (`FINDINGS.md` section 5).
 
 ## 7. Using the exhibit
 
-The slate behind the machine shows, under a line of what is happening:
+The slate beside the machine shows, under a line of what is happening:
 
 - **DISC x**: the disc's turns since the problem began;
 - **BALL y**: where the ball is, in cm from the disc's centre;

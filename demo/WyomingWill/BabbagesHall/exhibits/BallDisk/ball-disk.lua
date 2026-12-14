@@ -148,12 +148,12 @@ end
 local ident = btQuaternion(0, 0, 0, 1)
 -- the camera, and the slate square to its line of sight (the hall's standard for lettering:
 -- HANDOFF.md section 6, step 8; tools/text-sizes.py measures)
--- (the slate stands behind the machine, raised on its posts so the machine's top doesn't hide
--- its rows; the camera centred on both)
-local CAM = { pos = { x = 0, y = 38, z = 54 }, look = { x = 0, y = 16, z = -12 } }
-local SLK = 2.6                                      -- (the slate's lettering, all of it)
+-- (the slate stands beside the machine, on its right, and the camera comes in close, so the
+-- machine is large in the view: William, 2026-12-14)
+local CAM = { pos = { x = 10, y = 27, z = 35 }, look = { x = 9, y = 4, z = -3 } }
+local SLK = 1.5                                      -- (the slate's lettering, all of it)
 local SLW, SLH = 15 * SLK, 13.3 * SLK
-local SLX, SLZ, SLY = 0, -22, 10
+local SLX, SLZ, SLY = 17 + SLW / 2, -3, 0.5
 local SLTURN, SLLEAN
 do
   local dx, dy, dz = CAM.pos.x - CAM.look.x, CAM.pos.y - CAM.look.y, CAM.pos.z - CAM.look.z
@@ -169,7 +169,7 @@ do
   TABLE = f()
 end
 do
-  local x0, x1, z0 = math.min(BX0, SLX - SLW / 2), math.max(BX1, SLX + SLW / 2), SLZ - 3
+  local x0, x1, z0 = math.min(BX0, SLX - SLW / 2), math.max(BX1, SLX + SLW / 2), math.min(BZ0, SLZ - 3)
   TABLE.build(x1 - x0, BZ1 - z0, { x = (x0 + x1) / 2, z = (z0 + BZ1) / 2, floor = 300 })
 end
 
@@ -284,12 +284,12 @@ end
 
 -- the cylinder: a PLA sleeve 2 cm across on a 6 mm steel shaft, with its dial, 110 g; its
 -- shaft's ends ride in the posts' slots, so it rests on the ball by its weight
-local M_CYL = 0.11
+local M_CYL = 0.12
 local cyl
 do
   local tr = btTransform(ident, btVector3(0, CYL_Y, 0))
   local b = btRigidBody(M_CYL, btDefaultMotionState(tr), btCylinderShapeX(btVector3(CYL_L / 2, A, A)),
-    btVector3(M_CYL * A * A / 2 + 0.004, M_CYL * CYL_L * CYL_L / 12, M_CYL * CYL_L * CYL_L / 12))   -- (+ the dial's)
+    btVector3(M_CYL * A * A / 2 + 0.06, M_CYL * CYL_L * CYL_L / 12, M_CYL * CYL_L * CYL_L / 12))   -- (+ the dial's)
   local o = part("cylinder_()"); o.col = "#a0692f"
   body(o, b, "the cylinder, 1 cm in radius: it turns by the integral of y dx, one turn for each turn of the disc with the ball 1 cm out", true)
   b:setCenterOfMassTransform(tr); o.trans = tr
@@ -607,6 +607,8 @@ v:onParamChanged(function(N, name, value) if name == "speed" then applyTiming() 
 pcall(function()
   local lines = {
     "THOMSON'S BALL-AND-DISK INTEGRATOR (1876): " .. W.title,
+    "KEYS: 1-" .. #W.problems .. " a problem; Return the last again; M close up on the ball and the cylinder's dial;",
+    "T the tour; H the manual. In the hall, Tab: multiplying, squares, a wave.",
     "",
     "The disc's turns are x; the ball's distance from its centre is y. The disc rolls the",
     "ball, and the ball rolls the cylinder: the disc's face under the ball goes 2 pi y a",
@@ -616,10 +618,6 @@ pcall(function()
   }
   for i, p in ipairs(W.problems) do lines[#lines + 1] = string.format("  %d  %s: should read %.2f", i, p.label, p.exact) end
   for _, l in ipairs({ "",
-    "KEYS: 1-" .. #W.problems .. " a problem; Return the last again; M close up on the ball and the",
-    "cylinder's dial; T the tour; H the manual.",
-    "In the hall, Tab: multiplying, squares, a wave.",
-    "",
     "The disc, the ball and the cylinder are bodies, and turn each other by friction alone;",
     "the hand turns the disc and moves the carriage. Every reading is the cylinder's own",
     "turning. The slate is the script's." }) do lines[#lines + 1] = l end

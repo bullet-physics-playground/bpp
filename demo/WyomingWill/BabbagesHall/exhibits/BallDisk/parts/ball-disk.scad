@@ -36,7 +36,7 @@ CYL_L = 160;
 CYL_Y = Y0 + BALL_D + CYL_A;     // its axis, resting on the ball
 SHAFT_D = 6;
 POST_X = 92;                     // the cylinder's posts, either side of the disc
-DIAL_X = 108; DIAL_R = 22; DIAL_T = 8;
+DIAL_X = 108; DIAL_R = 30; DIAL_T = 14;
 RAIL_Z = [-132, -116];           // the carriage's two rails, behind the disc
 RAIL_Y = BALL_Y; RAIL_X = 128;   // their height, and their posts' places (+-)
 CAR_W = 36;                      // the carriage's block, along the rails
@@ -70,8 +70,8 @@ module disc() difference() {
 module discMarks(h = 0.4) translate([0, Y0, 0]) {
   for (k = [0 : 99]) rotate([0, -k * 3.6, 0])
     translate([DISC_R - 9 - (k % 10 == 0 ? 5 : (k % 5 == 0 ? 2.5 : 0)), 0, -0.4]) cube([(k % 10 == 0 ? 7 : (k % 5 == 0 ? 4.5 : 2.5)) + 0, h, 0.8]);
-  for (k = [0 : 9]) rotate([0, -k * 36, 0]) translate([DISC_R - 21, 0, 0]) rotate([-90, 0, 0]) rotate([0, 0, -90])
-    linear_extrude(h) text(str(k), size = 6, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+  for (k = [0 : 9]) rotate([0, -k * 36, 0]) translate([DISC_R - 23, 0, 0]) rotate([-90, 0, 0]) rotate([0, 0, -90])
+    linear_extrude(h) text(str(k), size = 9, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
 }
 // the disc's index: a pointer on a post at the front, over the marks
 module discIndex() {
@@ -96,10 +96,14 @@ module dial() rotate([0, 90, 0]) difference() {
   translate([0, 0, -DIAL_T / 2]) cylinder(r = DIAL_R, h = DIAL_T, $fn = 120);
   translate([0, 0, -DIAL_T]) cylinder(d = SHAFT_D + 0.2, h = 2 * DIAL_T, $fn = 24);
 }
-module dialMarks() rotate([0, 90, 0]) {
-  for (k = [0 : 99]) rotate([0, 0, k * 3.6]) translate([DIAL_R - 0.2, -0.35, -DIAL_T / 2 + (k % 10 == 0 ? 0 : (k % 5 == 0 ? 2.5 : 4))]) cube([0.6, 0.7, DIAL_T / 2 + (k % 10 == 0 ? DIAL_T / 2 : (k % 5 == 0 ? 2 : 0))]);
-  for (k = [0 : 9]) rotate([0, 0, k * 36 + 18]) translate([DIAL_R - 0.1, 0, 0]) rotate([0, 90, 0]) rotate([0, 0, 90])
-    linear_extrude(0.5) text(str(k), size = 5, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+// (in the world's turn, the axis along x: a mark at angle a about +x, from +y towards +z, comes to
+// the front, where the index is, when the cylinder has turned (a - 90) / 360 the way it counts up:
+// the numbers read upright there, from the front, 9 mm high)
+module dialMarks(h = 0.5) {
+  for (j = [0 : 99]) rotate([90 + j * 3.6, 0, 0]) translate([-DIAL_T / 2 + (j % 10 == 0 ? 0 : (j % 5 == 0 ? 0 : 0)), DIAL_R - 0.2, -0.45])
+    cube([j % 10 == 0 ? DIAL_T : (j % 5 == 0 ? 4 : 2.5), h + 0.2, 0.9]);
+  for (k = [0 : 9]) rotate([90 + k * 36 + 18, 0, 0]) translate([1.5, DIAL_R - 0.2, 0]) rotate([-90, 0, 0])
+    linear_extrude(h + 0.2) text(str(k), size = 9, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
 }
 // a post with a slot the shaft rides up and down in (the cylinder rests on the ball by its weight)
 module cylPost(e) translate([e * POST_X, 0, 0]) difference() {
@@ -107,7 +111,11 @@ module cylPost(e) translate([e * POST_X, 0, 0]) difference() {
   translate([-7, CYL_Y - 6, -(SHAFT_D + 0.8) / 2]) cube([14, 18, SHAFT_D + 0.8]);
 }
 // the dial's index, on the right-hand post
-module dialIndex() translate([POST_X + 6, CYL_Y + DIAL_R + 3, 0]) hull() { cube([2, 4, 3], center = true); translate([DIAL_X - POST_X - 6, -1.5, 0]) cube([2, 1, 1], center = true); }
+module dialIndex() {
+  IX = DIAL_X + DIAL_T / 2 + 6;
+  translate([IX - 3, BASE_T, DIAL_R - 4]) cube([6, CYL_Y + 3 - BASE_T, 6]);
+  hull() { translate([IX - 3, CYL_Y - 1.5, DIAL_R - 4]) cube([6, 3, 6]); translate([DIAL_X + DIAL_T / 2 + 0.8, CYL_Y - 0.5, DIAL_R - 1.5]) cube([1, 1, 1]); }
+}
 
 // ---------------------------------------------------------------------
 // the carriage: a block on the two rails, an arm over the disc, a cage
@@ -140,7 +148,7 @@ module railPost(e) translate([e * RAIL_X, 0, 0]) difference() {
   for (z = RAIL_Z) translate([-8, RAIL_Y, z]) rotate([0, 90, 0]) cylinder(d = 8.1, h = 16, $fn = 24);
 }
 // the y scale: a bar between the rails and the disc, under the carriage's
-// pointer: mm marks, cm numbered, -6 to 6
+// pointer: 2 mm marks, cm long, the even cm numbered, -6 to 6
 SCALE_Y = BALL_Y - 12;           // its underside
 SCALE_Z0 = -106; SCALE_Z1 = -84; SCALE_X = Y_MAX + 10;
 module scaleBar() {
@@ -148,9 +156,9 @@ module scaleBar() {
   for (e = [-1, 1]) translate([e * (SCALE_X - 4) - 4, BASE_T, SCALE_Z0]) cube([8, SCALE_Y - BASE_T + 0.01, 8]);
 }
 module scaleMarks(h = 0.4) translate([0, SCALE_Y + 1.2, 0]) {
-  for (k = [-Y_MAX : 2 : Y_MAX]) translate([k - 0.35, 0, -99]) cube([0.7, h, k % 10 == 0 ? 7 : (k % 5 == 0 ? 5 : 3)]);
-  for (k = [-6 : 6]) translate([k * 10, 0, -88.5]) rotate([-90, 0, 0])
-    linear_extrude(h) text(str(k), size = 4.5, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+  for (k = [-Y_MAX : 2 : Y_MAX]) translate([k - 0.45, 0, -100]) cube([0.9, h, k % 10 == 0 ? 7 : (k % 5 == 0 ? 5 : 3)]);
+  for (k = [-6 : 2 : 6]) translate([k * 10, 0, -88]) rotate([-90, 0, 0])   // (the even cm: all thirteen crowded)
+    linear_extrude(h) text(str(k), size = 7, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
 }
 
 // the operator's finger, its tip at the origin, along +z (as the planimeter's)
@@ -173,8 +181,9 @@ if (PART == "pillar") translate([0, 0, -BASE_T]) rotate([90, 0, 0]) mirror([0, 0
 if (PART == "disc") translate([0, 0, Y0]) rotate([-90, 0, 0]) disc();                                     // (top face down: flat)
 if (PART == "disc-index") translate([0, 0, 3]) rotate([0, 90, 0]) discIndex();                             // (on its side)
 if (PART == "cylinder") translate([0, 0, CYL_L / 2]) rotate([0, -90, 0]) cylinder_();                     // (on end)
-if (PART == "dial") translate([0, 0, DIAL_T / 2]) rotate([0, -90, 0]) union() { dial(); dialMarks(); }
+if (PART == "dial") translate([0, 0, DIAL_T / 2]) rotate([0, -90, 0]) union() { dial(); dialMarks(); }   // (on its face)
 if (PART == "cyl-post") translate([0, 0, -BASE_T]) rotate([90, 0, 0]) cylPost(0);                         // (both alike: print two)
+if (PART == "dial-index") translate([0, 0, -BASE_T]) rotate([90, 0, 0]) translate([-(DIAL_X + DIAL_T / 2 + 6), 0, -(DIAL_R - 1)]) dialIndex();   // (upright)
 if (PART == "rail-post") translate([0, 0, -BASE_T]) rotate([90, 0, 0]) railPost(0);                       // (print two)
 if (PART == "carriage") translate([0, 0, 9]) rotate([-90, 0, 0]) difference() {                            // (top down)
   carriage(); carriageKnob(); carriagePointer(); }

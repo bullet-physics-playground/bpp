@@ -227,7 +227,7 @@ Every exhibit stands on the same kind of table, drawn by `lib/exhibit-table.lua`
   splitter board's 130 x 70 (each with its sign), the Pascaline's 110 x 80,
   the Domino Half Adder's 180 x 230, the Digi-Comp II's 110 x 220, the
   planimeter's 170 x 130 (190 x 130 with the pole inside), Thomson's
-  integrator's 100 x 100 (with its slate behind it).
+  integrator's 120 x 90 (with its slate beside it).
 - **Place:** the hall moves each exhibit forward in its bay until the
   table's front edge is 60 cm behind the rail (`TABLE_GAP`), so the machine
   is seen close from the aisle. A table too deep for that stays in the
