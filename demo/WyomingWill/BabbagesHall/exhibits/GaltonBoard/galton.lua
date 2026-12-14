@@ -230,7 +230,12 @@ end
 -- labels as big as the hall's standard for lettering asks from where the
 -- camera stands, HANDOFF.md section 6, step 8: SU is 1 for the camera ~1 m
 -- off, more for one further back, the splitter board's)
-local SU = BOARD.signScale or 1
+-- (since 2026-12-14 the sign is two thirds of that, William's choice, and the camera nearer by
+-- CAM_NEAR along its line of sight, so the board is larger in the view and the sign no longer
+-- dominates it; tools/text-sizes.py measures it against two thirds of the standard)
+local SIGN_SMALL = 2 / 3
+local CAM_NEAR = envnum and envnum("GB_CAM_NEAR", BOARD.cameraNear or 0.8) or (BOARD.cameraNear or 0.8)
+local SU = (BOARD.signScale or 1) * SIGN_SMALL * CAM_NEAR
 local SIGN = { TS = 36 * SU, LS = 24 * SU, FS = 22 * SU }   -- (digits, labels, the FAIR column)
 SIGN.FACE = SIGN.TS / 0.7                        -- (a card's height: its digit 0.7 of it)
 SIGN.DW = 0.62 * SIGN.TS + 8 * SU                -- (a card's width, and pitch)
@@ -1169,6 +1174,7 @@ end)
 pcall(function()
   v:setHelpText(table.concat(BOARD.help or {
     "THE GALTON BOARD  (Babbage's Hall)",
+    "KEYS: Space turn the crank, the balls run (again: stop); E empty the bins and pour them back; T the tour",
     "",
     "KEYS",
     "  Space  turn the crank: run the balls through (again: stop)",
@@ -1226,11 +1232,11 @@ if v.onHover then
   end)
 end
 
-if BOARD.camera then
-  local k = BOARD.camera
-  common.setCamera(btVector3(BX + k[1], k[2], k[3]), btVector3(BX + k[4], k[5], 0))
-else
-  common.setCamera(btVector3(BX + 9, 40, 98), btVector3(BX + 9, 28, 0))
+do   -- (the camera nearer by CAM_NEAR along its line of sight; aimed a little left, the sign narrower)
+  local k = BOARD.camera or { 9, 40, 98, 9, 28 }
+  local lx, ly, lz = BX + k[4] - (BOARD.cameraLeft or 3), k[5], 0
+  local px, py, pz = BX + k[1] - (BOARD.cameraLeft or 3), k[2], k[3]
+  common.setCamera(btVector3(lx + (px - lx) * CAM_NEAR, ly + (py - ly) * CAM_NEAR, lz + (pz - lz) * CAM_NEAR), btVector3(lx, ly, lz))
 end
 moveRiders()
 hand.update(0)

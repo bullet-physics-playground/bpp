@@ -154,7 +154,11 @@ the five walls worked exactly, a labelled screenshot).
   stack can brace itself against the bin's walls), the operator knocks the
   board: the balls in the bins get the small jolt upward a knock would give
   them.
-- **The sign** is the exhibit's display, not the machine's.
+- **The sign** is the exhibit's display, not the machine's. Since
+  2026-12-14 its lettering is two thirds of the hall's standard and the
+  camera is nearer (0.8 of the way; the splitter board's 0.88), so the
+  board is larger in the view than its sign (`galton.lua`, `SIGN_SMALL`,
+  `CAM_NEAR`).
 
 ## Printing and building
 

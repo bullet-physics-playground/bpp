@@ -14,7 +14,8 @@ pixels high. names: only the exhibits whose label or folder contains one.
 The hall's standard (HANDOFF.md, section 6): from where Tab brings you,
 a backboard's numbers 4.0 to 5.0% of the view's height (40 to 50 px in
 1000), its labels and its line of what is happening 2.5 to 3.2% (25 to 32
-px). Lettering on the machines themselves (a slide adder's bands, the
+px); the Galton and splitter boards' signs two thirds of that (SHARE,
+William's choice, 2026-12-14). Lettering on the machines themselves (a slide adder's bands, the
 linkages' scales) is listed as "machine" and not judged. Lettering
 modelled in an exhibit's parts (OpenSCAD text: the Galton board's sign,
 Lehmer's sieve's, the Digi-Comp II's) the exhibit lists in TEXT3D (see
@@ -31,6 +32,9 @@ from PIL import Image
 HALL = "demo/WyomingWill/BabbagesHall/"
 BPP = os.environ.get("BPP", "build/release/bpp")
 STD = {"number": (0.040, 0.050), "word": (0.025, 0.032)}
+# (exhibits whose backboards are a share of the standard, by William's choice: the Galton and
+# splitter boards' signs at two thirds, 2026-12-14, so the boards are larger than their signs)
+SHARE = {"galton": 2 / 3, "splitter": 2 / 3}
 NUMBER = {"ch", "digit", "g"}                       # (the backboards' numbers and result glyphs)
 WORD = {"label", "say", "state", "place", "rule", "foot"}   # (their labels, and the line of what is happening)
 MACHINE = {"band", "cover", "window", "labels", "scale", "axis", "mark"}   # (lettering on the machines themselves)
@@ -154,7 +158,9 @@ def main():
             for fam, hs in sorted(fams.items(), key=lambda kv: ("number word machine".split().index(kind(kv[0])), kv[0])):
                 k = kind(fam)
                 lo, hi = min(hs), max(hs)
-                flag = "" if k == "machine" else "  below" if lo < STD[k][0] else "  above" if hi > STD[k][1] else "  ok"
+                f = SHARE.get(label, 1)
+                flag = "" if k == "machine" else "  below" if lo < f * STD[k][0] else "  above" if hi > f * STD[k][1] else "  ok"
+                if f != 1 and flag: flag += f" (of {f:.2f} the standard)"
                 print(f"{label + (', ' + key if key else ''):34s} {k:6s} {fam:8s} {len(hs):5d} {100 * lo:5.2f}-{100 * max(hs):5.2f}% {1000 * lo:6.0f}-{1000 * max(hs):3.0f}{flag}")
 
 
