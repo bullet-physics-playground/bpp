@@ -65,6 +65,7 @@ jobs = [
  ("linkages", "LINKAGES THAT COMPUTE", 4.2, 0.5),
  ("linkages-write", "LINKAGES THAT WRITE", 4.2, 0.5),
  ("differential", "THE DIFFERENTIAL", 4.2, 0.5),
+ ("schickard", "SCHICKARD’S CALCULATING CLOCK", 4.2, 0.5),
  ("pascaline", "THE PASCALINE", 4.2, 0.5),
  ("difference-engine", "THE DIFFERENCE ENGINE", 4.2, 0.5),
  ("tide-predictor", "KELVIN’S TIDE PREDICTOR", 4.2, 0.5),

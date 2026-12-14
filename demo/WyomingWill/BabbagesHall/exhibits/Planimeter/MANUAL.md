@@ -152,7 +152,7 @@ circle.
 
 ## 6. Using the exhibit
 
-In the hall, walk to east bay 6 and step in; Tab steps on to the pole
+In the hall, walk to west bay 7 and step in; Tab steps on to the pole
 inside, each with its own lectern card.
 
 **The pole outside.** Press 1 (the square), 2 (the circle), 3 (the

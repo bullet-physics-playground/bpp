@@ -34,24 +34,26 @@ next. The list of machines is `MACHINES.md`; the hall itself is described in
   **the linkages that write** (west 5, since 2026-11-28: an alphabet of
   one-crank linkages, a pen to each stroke; covered again since 2026-12-04,
   below), **the Differential** (east 5),
-  **the Pascaline** (west 6), **Amsler's planimeter** (east 6, since
-  2026-12-09: the pole outside four figures of 100 cm²; Tab: the pole
-  inside, and the zero circle), **the Galton
-  board** (west 7, since 2026-11-12), **the splitter board** (east 7,
-  facing it, since 2026-11-14), **Thomson's integrator** (west 8, since
-  2026-12-13: a ball between a disc and a cylinder; multiplying, squares,
-  a wave), **Lehmer's number sieve** (east 8), and
-  the **Digi-Comp II** (west 9: it counts, adds, multiplies,
+  **Schickard's calculating clock** (west 6, since 2026-12-14: six digits,
+  the single-tooth carry through intermediate wheels, and the bell; Tab:
+  taking away, 999,999 + 1), **the Pascaline** (east 6, facing it),
+  **Amsler's planimeter** (west 7, since 2026-12-09: the pole outside four
+  figures of 100 cm²; Tab: the pole inside, and the zero circle),
+  **Thomson's integrator** (east 7, facing it, since 2026-12-13: a ball
+  between a disc and a cylinder; multiplying, squares, a wave), **the
+  Galton board** (west 8, since 2026-11-12), **the splitter board** (east
+  8, facing it, since 2026-11-14), **Lehmer's number sieve** (west 9), and
+  the **Digi-Comp II** (east 9: it counts, adds, multiplies,
   subtracts and divides, runs programs, and in AUTO runs a multiply by
   itself, or a division to OVERFLOW's halt; its weight and fly are parts:
   a cup of balls and a bought rotary damper; each program has only its
   parts on the board, and the operator's hand is shown).
   Covered bays wait for a buildable linkages that write (west 5), Kelvin's
-  tide predictor (east 9), the Differential Analyser (west 10) and the
-  Difference Engine (east 10): twenty bays, none empty (since 2026-12-13).
-  (The planimeter stands before the Galton board, and Thomson's integrator
-  after the splitter board, both out of MACHINES.md's order, so that the
-  Galton and splitter boards still face each other.)
+  tide predictor (west 10), the Differential Analyser (east 10) and the
+  Difference Engine (west 11); east 11 is spare (since 2026-12-14).
+  (Since 2026-12-14 every exhibit stands in MACHINES.md's order again:
+  the clock's bay put the planimeter and Thomson's integrator, which had
+  stood out of order, facing each other before the Galton board.)
 - William M. Spears (`williammspears@gmail.com`) owns the WyomingWill demos;
   Jakob (koppi) wrote bpp. Clocks are William's own separate collection.
 
@@ -655,6 +657,21 @@ there, in `release/`, or on the path; or set `BPP`.
   exact answer it is the hand too. Mixed, 0.02 mm of the hand looked like
   the machine reading 0.07 turns wrong.
 - **bpp's `Sphere(r, mass)` takes a radius.**
+- **A part made with `collides = false` takes its body out of the
+  collisions** (Schickard's clock, 2026-12-14: the single tooth swept
+  through the pins and the tour read no carries). Give a body's visual
+  part `collides` true (the Pascaline's `part(call, solid)`).
+- **A long chain of contacts multiplies everything** (Schickard's
+  999,999 + 1): each stage's play, over-push and speed. Six meshes of
+  colliding teeth, each free in 7 degrees of play, passed or failed on a
+  few degrees. For a 1:1 mesh, `btGearConstraint` (it ties speeds: ratio
+  1 turns them opposite ways about parallel axes) plus a stiff spring
+  between the two angles (2e5 per radian, a damper of 200, at 2400 steps)
+  holds them exactly. Under the chain's force a thin contact (2 mm pins)
+  creeps through if pushed slowly; pushed fast, the far stages fly on.
+- **`tools/shots.sh` with a wrapper script:** put the wrapper in the
+  exhibit's folder and `dofile` the exhibit by its file name: bpp runs a
+  script from its own folder, and an exhibit's DIR loop looks there.
 ## 6. How to make an exhibit
 
 1. Pick it from `MACHINES.md`; it goes in its place in the list's walking
@@ -778,6 +795,35 @@ there, in `release/`, or on the path; or set `BPP`.
 **Moved (2026-12-04): the linkages that write's `synthesis/` and `study/` (and `make-alphabet.py`) are now their own repository, writing-machines (https://github.com/WyomingWill/writing-machines), with their history; below, `synthesis/...` and `study/...` mean its folders.** The exhibit stays here (`linkages-write.lua`, `built.lua`, the data files, `legend/`, `make-legend.py`, `make-slate.py`, FINDINGS, MANUAL); writing-machines' scripts write the data files into this checkout (`BPP_DIR=/path/to/bpp`). Its README.md sums up every experiment.
 
 **Out of bpp (2026-12-04, William):** `linkages-write.lua`, the hall's west bay 5 (its linkages drawn flat, passing through one another: collisions were never part of it), with its `alphabet.lua`, `slate/`, `make-slate.py` and manual, and the one-crank linkages (`built-onecrank.lua`, `onecrank-built-data.lua`); all kept in writing-machines' `exhibit/`. Bay 5 is a covered bay (its EXHIBITS entry stays, so the bays after it keep their places); check-all lost its three lines. What remains: `built.lua` and its launchers `built-capitals.lua`, `built-cursive.lua`, `built-old.lua` (Tab: all at once, bent pens). Measured: the old linkages all at once, A, B, P, S, X have no clean version yet; every other letter has one.
+
+**Done (2026-12-14): Schickard's calculating clock** (MACHINES.md 13,
+west 6, facing the Pascaline; William's choice: "the adder first").
+`exhibits/Schickard/`. Six digits, each a wheel of ten teeth with a dial;
+on its axle, in a carry plane of its own (in front of the wheel for even
+digits, behind for odd), the single tooth, a blade 41.1 mm long. As a
+digit goes from 9 to 0 it pushes the ten pins of the intermediate wheel
+below and to its left a tenth of a turn; the intermediate's teeth turn the
+next digit on by one (or back: the borrow). Ball-nosed PLA leaf detents;
+past the last digit, the bell's lever (the bell rings at 30 degrees). The
+slate shows IT READS, THE HAND (+n on which wheel) and PUSH, the hand's
+torque at most (7 N cm a step, 30 to 40 a carry, 857 for 999,999 + 1).
+Three ways (`SK_WAY`; Tab): adding, taking away (from 1,000), 999,999 + 1
+and back. Keys `,` `.` (choose a dial), 1 to 9, `-` `+`, T, R, Z, M
+(close up from in front and below on the works). The carry took most of
+a day: the mesh's teeth locked, the tooth carried twice or jammed (as
+Schickard warned), the window had to clear the whole numbers by 0.2, and
+the meshes' play made a six-digit carry pass or fail on a few degrees;
+each intermediate wheel is now held to its next digit by a gear
+constraint and a stiff spring (its teeth drawn, not collided), the carry
+itself by contact (FINDINGS has the history, and what was tried and
+dropped: a Geneva lock, a cam-shaped tooth, detents on the
+intermediates). The tooth works from 4.09 to 4.13 cm (4.11), the hand from
+0.15 to 0.3 turns a second. The hall grew a row: Schickard west 6, the
+Pascaline east 6, the planimeter and integrator at 7, Galton and splitter
+at 8, Lehmer and the Digi-Comp at 9, the covered tide predictor and
+Analyser at 10, the Difference Engine west 11, east 11 spare (README,
+MACHINES.md, the moved exhibits' bay numbers and PDF subtitles). Napier's
+cylinders, the clock's multiplying part, are the next patch.
 
 **Done (2026-12-14): William's walk, the second part.** Five patches:
 (1) **Thomson's integrator larger**: the camera in close and the slate
@@ -2582,8 +2628,9 @@ led along a curve together, William to choose.
 > README.md sums up every experiment; BPP_DIR=/path/to/bpp lets its
 > scripts write the exhibit's data into bpp). Continue with HANDOFF.md
 > section 7: the exhibits (William is walking through the hall one
-> exhibit at a time, 2026-12-11 on: ask which is next; the domino adder
-> was reworked last, 2026-12-13), and the
+> exhibit at a time, 2026-12-11 on: ask which is next; Schickard's
+> calculating clock was built last, 2026-12-14, its Napier's cylinders
+> still to come), and the
 > alphabet of linkages, after cursive in built.lua (step 4 for cursive,
 > BU_FILE=cursive-built-data.lua), if that thread is yours (if not, don't
 > touch LinkagesWrite). Deliver each step as a git format-patch on

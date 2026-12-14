@@ -52,6 +52,17 @@ Half Adder sixth, with the Pascaline and the Galton board (all scored 4),
 and Lehmer's sieve second, for its modest mechanism, though factoring by
 modular wheels asks far more of a visitor than adding does.
 
+**Changes (2026-12-14):** Schickard's calculating clock (number 13)
+built, its adder: six digits, the single-tooth carry through intermediate
+wheels, and the bell; three ways, adding, taking away and 999,999 + 1. It
+stands in west 6, facing the Pascaline across the nave (now east 6), the
+two first carries side by side. The planimeter and Thomson's integrator
+face each other at 7 (back in the list's order), the Galton and splitter
+boards at 8, Lehmer's sieve and the Digi-Comp II at 9, the tide predictor
+and the Differential Analyser (covered) at 10, and the Difference Engine
+(covered) at west 11: the hall grows a row, its last bay spare. Napier's
+cylinders, the clock's multiplying part, are still to come.
+
 **Changes (2026-12-13):** Thomson's ball-and-disk integrator (number 21)
 built, in west 8: three ways, multiplying, squares and a wave. It stands
 after the splitter board, as the planimeter once did, so that the Galton
@@ -135,7 +146,7 @@ its first part); *bay*: has a covered bay "in preparation"; blank: not yet plann
 | 10 | 1 | Three-dimensional cams | 1930s | a cam shaped by two inputs gives a function of both (fire control's tables) | one shaped cam and a follower; prints well | 3 | 2 |  |
 | 11 | 1 | Petrol-pump price computer | 1930s | multiplies the litres pumped by the price per litre, continuously, with variable-ratio gearing | a variator and counters; small | 3 | 2 |  |
 | 12 | 2 | The Differential | 1827 | gears that add and subtract (Pecqueur's patent; older in clocks) | built: printed bevel gears | 3 | 2 | built |
-| 13 | 2 | Schickard's calculating clock | 1623 | the first known calculator: adding wheels and Napier's bones | a one-tooth carry gear (it jams on long carries: worth showing beside the Pascaline) | 3 | 3 |  |
+| 13 | 2 | Schickard's calculating clock | 1623 | the first known calculator: adding wheels and Napier's bones | the adder built: six digits, each a wheel of ten teeth and a single tooth on its axle that pushes the pins of an intermediate wheel round a tenth of a turn as the digit goes from 9 to 0 (or back: the borrow); ball-nosed PLA leaf detents; the bell's lever past the last digit. The tooth's length works only in a narrow band (40.9 to 41.3 mm), as Schickard warned; 999,999 + 1 takes 860 N cm of the hand against 7 for a step. Facing the Pascaline. Napier's cylinders still to come | 3 | 3 | built |
 | 14 | 2 | Pascaline | 1642 | adds, with Pascal's falling-weight carry | built: three digits, sautoirs, detents, stylus and stop | 4 | 3 | built |
 | 15 | 2 | Comptometer | 1887 | key-driven adder: press a key and the column moves at once | keys, sectors and carry; no crank | 4 | 3 |  |
 | 16 | 2 | Leibniz's stepped reckoner | 1694 | the first four-function calculator: the stepped drum | the stepped drum is the heart of the next three machines | 4 | 3 |  |

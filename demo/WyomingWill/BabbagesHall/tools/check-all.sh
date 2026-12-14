@@ -103,6 +103,9 @@ check CombinationLock alone "Combination lock, the safecracker's" 32000 $H/exhib
 check BeadSort alone "Bead sort, on its own"    4000 $H/exhibits/BeadSort/bead-sort.lua
 check BeadSort alone "Spaghetti sort, on its own" 5000 $H/exhibits/BeadSort/bead-sort.lua BS_WAY=spaghetti
 check Differential alone "Differential, on its own"  2400 $H/exhibits/Differential/differential.lua
+check Schickard alone "Schickard's clock, on its own" 1600 $H/exhibits/Schickard/schickard.lua
+check Schickard alone "Schickard's clock, taking away" 1400 $H/exhibits/Schickard/schickard.lua SK_WAY=subtract
+check Schickard alone "Schickard's clock, 999,999 + 1"  1200 $H/exhibits/Schickard/schickard.lua SK_WAY=overflow
 check Pascaline alone "Pascaline, on its own"     4200 $H/exhibits/Pascaline/pascaline.lua
 check Planimeter alone "Planimeter, on its own"   4400 $H/exhibits/Planimeter/planimeter.lua
 check Planimeter alone "Planimeter, the pole inside" 6200 $H/exhibits/Planimeter/planimeter.lua PL_WAY=inside
@@ -135,6 +138,9 @@ check CombinationLock hall "Combination lock, safecracker, hall" 32600 $H/hall.l
 check BeadSort hall "Bead sort, in the hall"   4600 $H/hall.lua HALL_START=bead
 check BeadSort hall "Spaghetti sort, in the hall" 5600 $H/hall.lua HALL_START=spaghetti
 check Differential hall "Differential, in the hall" 3000 $H/hall.lua HALL_START=differential
+check Schickard hall "Schickard's clock, in the hall" 2200 $H/hall.lua HALL_START=schickard
+check Schickard hall "Schickard's clock, taking away, hall" 2000 $H/hall.lua "HALL_START=taking away"
+check Schickard hall "Schickard's clock, 999,999 + 1, hall" 1800 $H/hall.lua HALL_START=999,999
 check Pascaline hall "Pascaline, in the hall"    4000 $H/hall.lua HALL_START=pascaline
 check Planimeter hall "Planimeter, in the hall"   5000 $H/hall.lua HALL_START=planimeter
 check Planimeter hall "Planimeter, pole inside, hall" 6800 $H/hall.lua "HALL_START=pole inside"

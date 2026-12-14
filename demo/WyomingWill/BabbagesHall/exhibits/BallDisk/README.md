@@ -1,6 +1,6 @@
 # Thomson's Ball-and-Disk Integrator
 
-*Babbage's Hall, west bay 8: a disc turns, a ball rests on it, a cylinder
+*Babbage's Hall, east bay 7: a disc turns, a ball rests on it, a cylinder
 lies on the ball, and the cylinder turns by the integral of y dx.*
 
 **`MANUAL.pdf`** is the manual: how to work the integrator, why it
@@ -8,10 +8,11 @@ integrates, with pictures, and the exhibit's keys (`H` opens it, here or
 in the hall). This README is the builder's reference; `FINDINGS.md` has
 the measurements.
 
-The integrator stands after the splitter board, facing Lehmer's sieve: it
-comes before the Galton board in `MACHINES.md` (21), but there, as the
-planimeter once did, it would have parted the Galton board from the
-splitter board, which face each other. It is the planimeter's wheel made
+The integrator stands after the planimeter, facing it across the nave
+(since 2026-12-14, when Schickard's calculating clock came in before the
+Pascaline): it comes after the planimeter in `MACHINES.md` (21), and
+before the Galton board and the splitter board, which still face each
+other, a bay on. It is the planimeter's wheel made
 exact. James Thomson, William Thomson's (Lord Kelvin's) elder brother,
 described it to the Royal Society in February 1876: the planimeter's
 wheel slides sideways as it rolls, and he wanted a machine in which

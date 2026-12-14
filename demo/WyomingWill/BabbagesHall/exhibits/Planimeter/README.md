@@ -1,6 +1,6 @@
 # Amsler's Planimeter
 
-*Babbage's Hall, east bay 6: lead a point round a figure, and a wheel
+*Babbage's Hall, west bay 7: lead a point round a figure, and a wheel
 rolling and sliding on the paper reads its area.*
 
 **`MANUAL.pdf`** is the manual: how to use the planimeter, why it gives

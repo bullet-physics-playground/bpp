@@ -28,16 +28,18 @@ comes to life.
 | east 4 | **Linkages that compute**: hinged bars flat on a board. Peaucellier's inverter puts Q at 100 / x; Tab: his straight line, drawn by a pen; a slotted-lever multiplier (a × b, and squares); Kempe's reversor, which doubles an angle, and an adder whose pen draws a limaçon | `exhibits/Linkages/` |
 | west 5 | **Linkages that write**, covered (2026-12-04): the first exhibit's linkages collided, and the bay waits for a buildable one. Meanwhile `exhibits/LinkagesWrite/built-capitals.lua`, `built-cursive.lua` and `built-old.lua` show the letters built as real parts | `exhibits/LinkagesWrite/` |
 | east 5 | **The Differential**: bevel gears that add and subtract | `exhibits/Differential/` |
-| west 6 | **The Pascaline**: Pascal's adding machine, with his falling-weight carry | `exhibits/Pascaline/` |
-| east 6 | **Amsler's planimeter**: lead a point round a figure, and a wheel rolling and sliding on the paper reads its area; Tab: the pole inside, and the zero circle | `exhibits/Planimeter/` |
-| west 7 | **The Galton board**: balls falling through pins pile up in the bell of the normal curve | `exhibits/GaltonBoard/` |
-| east 7 | **The splitter board**: a Galton board whose pins are independent coins, with a wall that swallows balls (first passage, exactly), or walls that send them back | `exhibits/GaltonBoard/` |
-| west 8 | **Thomson's integrator**: a disc turns, a ball on it at y from its centre rolls a cylinder, and the cylinder turns by the integral of y dx; Tab: multiplying, squares, a wave | `exhibits/BallDisk/` |
-| east 8 | **Lehmer's number sieve**: wheels with holes that sieve for factors | `exhibits/LehmerSieve/` |
-| west 9 | **The Digi-Comp II**: balls that compute in binary on a two-level board of flip-flops (counting, adding, multiplying, subtracting and dividing) | `exhibits/DigiComp2/` |
-| east 9 | Kelvin's tide predictor | in preparation |
-| west 10 | The Differential Analyser | in preparation |
-| east 10 | The Difference Engine | in preparation |
+| west 6 | **Schickard's calculating clock**: the first machine that carried by itself (1623): on each digit's axle one more tooth, which pushes an intermediate wheel round as the digit goes from 9 to 0, and the next digit turns on; Tab: adding, taking away, 999,999 + 1 and the bell | `exhibits/Schickard/` |
+| east 6 | **The Pascaline**: Pascal's adding machine, with his falling-weight carry | `exhibits/Pascaline/` |
+| west 7 | **Amsler's planimeter**: lead a point round a figure, and a wheel rolling and sliding on the paper reads its area; Tab: the pole inside, and the zero circle | `exhibits/Planimeter/` |
+| east 7 | **Thomson's integrator**: a disc turns, a ball on it at y from its centre rolls a cylinder, and the cylinder turns by the integral of y dx; Tab: multiplying, squares, a wave | `exhibits/BallDisk/` |
+| west 8 | **The Galton board**: balls falling through pins pile up in the bell of the normal curve | `exhibits/GaltonBoard/` |
+| east 8 | **The splitter board**: a Galton board whose pins are independent coins, with a wall that swallows balls (first passage, exactly), or walls that send them back | `exhibits/GaltonBoard/` |
+| west 9 | **Lehmer's number sieve**: wheels with holes that sieve for factors | `exhibits/LehmerSieve/` |
+| east 9 | **The Digi-Comp II**: balls that compute in binary on a two-level board of flip-flops (counting, adding, multiplying, subtracting and dividing) | `exhibits/DigiComp2/` |
+| west 10 | Kelvin's tide predictor | in preparation |
+| east 10 | The Differential Analyser | in preparation |
+| west 11 | The Difference Engine | in preparation |
+| east 11 | (spare) | |
 
 `HANDOFF.md` is where a new chat starts: how to work, build and test, and
 what's next. `MACHINES.md` lists every machine considered for the hall (51 of them),

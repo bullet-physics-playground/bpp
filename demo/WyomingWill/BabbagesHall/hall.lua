@@ -222,6 +222,21 @@ EXHIBITS = EXHIBITS or {
     prefix = "Differential: ", floorY = -100,
     about = "The Differential: gears that add. The carrier turns (A + B) / 2, and its\n" ..
             "ring, with twice as many numbers, reads A + B. Turn one input back and it subtracts." },
+  { dir = "exhibits/Schickard/", file = "schickard.lua", name = "Schickard's calculating clock", label = "schickard",
+    prefix = "Schickard: ", floorY = -100,
+    about = "Schickard's calculating clock (1623): the first machine that carried by itself. On each\n" ..
+            "digit's axle, one more tooth: as the digit goes from 9 to 0 it pushes an intermediate wheel\n" ..
+            "a tenth of a turn, and that wheel turns the next digit on by one. , . choose a dial; 1 to 9\n" ..
+            "turn it on; - then 1 to 9: back. T: the tour. Tab: taking away; 999,999 + 1 and the bell.",
+    modes = {
+      { key = "add", name = "Schickard's calculating clock", card = "schickard", env = { SK_WAY = "add" } },
+      { key = "subtract", name = "Schickard's calculating clock: taking away", card = "schickard-subtract", env = { SK_WAY = "subtract" },
+        about = "Schickard's clock, taking away: a dial turned back from 0 to 9 makes its single tooth push\n" ..
+                "the intermediate wheel back, and the next digit borrows one. 1,000 - 1: three borrows at once." },
+      { key = "overflow", name = "Schickard's calculating clock: 999,999 + 1", card = "schickard-overflow", env = { SK_WAY = "overflow" },
+        about = "999,999 + 1: all six digits carry at once, each turning faster than the one before, and the\n" ..
+                "hand must push them all (the slate's PUSH). Past the last digit, the single tooth rings the bell." },
+    } },
   { dir = "exhibits/Pascaline/", file = "pascaline.lua", name = "the Pascaline", label = "pascaline",
     prefix = "Pascaline: ", floorY = -100,
     about = "The Pascaline (1642): Pascal's adding machine. Each wheel, passing 9,\n" ..
@@ -241,6 +256,27 @@ EXHIBITS = EXHIBITS or {
         about = "The planimeter with its pole inside the figure: both arms go once round the pole too,\n" ..
                 "and the zero circle's area, 2010.6 cm^2, is added to what the wheel reads. Round the\n" ..
                 "zero circle itself (red) the wheel only slides. 1: a circle of 28 cm; 2: the zero circle." },
+    } },
+  -- (Thomson's integrator, 21 in MACHINES.md, faces the planimeter, 19:
+  -- back in the list's order since 2026-12-14, when Schickard's clock came
+  -- in before the Pascaline; the Galton board and the splitter board still
+  -- face each other, a bay on)
+  { dir = "exhibits/BallDisk/", file = "ball-disk.lua", name = "Thomson's integrator", label = "ball-disk",
+    prefix = "Integrator: ", floorY = -100,
+    about = "James Thomson's ball-and-disk integrator (1876): a disc turns, x; a steel ball rests on it,\n" ..
+            "held at y from its centre; a cylinder lies on the ball. The disc rolls the ball, the ball\n" ..
+            "rolls the cylinder, y times as far: the cylinder turns by the integral of y dx. 1 to 4: a\n" ..
+            "problem; T: the tour. Tab: squares (y = 2x reads x squared), then a wave; PgDn turns pages.",
+    modes = {
+      { key = "multiply", name = "Thomson's integrator", card = "ball-disk", env = { BD_WAY = "multiply" } },
+      { key = "square", name = "Thomson's integrator: squares", card = "ball-disk-square", env = { BD_WAY = "square" },
+        about = "Thomson's integrator, squares: the hand leads the ball out 2 cm for every turn of the disc,\n" ..
+                "y = 2x, and the cylinder turns the integral of 2x dx: x squared. The fourth starts the ball\n" ..
+                "5 cm on the other side and leads it through the centre: back and forth, 0." },
+      { key = "wave", name = "Thomson's integrator: a wave", card = "ball-disk-wave", env = { BD_WAY = "wave" },
+        about = "Thomson's integrator, a wave: the hand leads the ball along y = 5 sin(pi x / 2). The\n" ..
+                "cylinder adds up the area under it: half a wave 20 / pi = 6.37, a whole one back to 0.\n" ..
+                "Kelvin's harmonic analyser found the tides' waves with integrators like this one." },
     } },
   { dir = "exhibits/GaltonBoard/", file = "galton.lua", name = "the Galton board", label = "galton",
     prefix = "Galton: ", floorY = -100,
@@ -266,29 +302,6 @@ EXHIBITS = EXHIBITS or {
       { key = "flat", name = "the splitter board: the pile goes flat", card = "splitter-flat",
         env = { SB_WALLS = "flat" } },
       { key = "none", name = "the splitter board: no walls", card = "splitter-none", env = { SB_WALLS = "none" } },
-    } },
-  -- (the planimeter comes before the Galton board in MACHINES.md; it waits
-  -- here, after the splitter board, so that the Galton board and the
-  -- splitter board still face each other across the nave)
-  -- (Thomson's integrator, 21 in MACHINES.md, comes before the Galton board;
-  -- it stands here, after the splitter board, as the planimeter once did, so
-  -- that the Galton board and the splitter board still face each other)
-  { dir = "exhibits/BallDisk/", file = "ball-disk.lua", name = "Thomson's integrator", label = "ball-disk",
-    prefix = "Integrator: ", floorY = -100,
-    about = "James Thomson's ball-and-disk integrator (1876): a disc turns, x; a steel ball rests on it,\n" ..
-            "held at y from its centre; a cylinder lies on the ball. The disc rolls the ball, the ball\n" ..
-            "rolls the cylinder, y times as far: the cylinder turns by the integral of y dx. 1 to 4: a\n" ..
-            "problem; T: the tour. Tab: squares (y = 2x reads x squared), then a wave; PgDn turns pages.",
-    modes = {
-      { key = "multiply", name = "Thomson's integrator", card = "ball-disk", env = { BD_WAY = "multiply" } },
-      { key = "square", name = "Thomson's integrator: squares", card = "ball-disk-square", env = { BD_WAY = "square" },
-        about = "Thomson's integrator, squares: the hand leads the ball out 2 cm for every turn of the disc,\n" ..
-                "y = 2x, and the cylinder turns the integral of 2x dx: x squared. The fourth starts the ball\n" ..
-                "5 cm on the other side and leads it through the centre: back and forth, 0." },
-      { key = "wave", name = "Thomson's integrator: a wave", card = "ball-disk-wave", env = { BD_WAY = "wave" },
-        about = "Thomson's integrator, a wave: the hand leads the ball along y = 5 sin(pi x / 2). The\n" ..
-                "cylinder adds up the area under it: half a wave 20 / pi = 6.37, a whole one back to 0.\n" ..
-                "Kelvin's harmonic analyser found the tides' waves with integrators like this one." },
     } },
   { dir = "exhibits/LehmerSieve/", file = "lehmer-sieve.lua", name = "Lehmer's number sieve", label = "lehmer",
     prefix = "Sieve: ", floorY = -100,

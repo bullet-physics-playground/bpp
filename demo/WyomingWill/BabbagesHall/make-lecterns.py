@@ -296,6 +296,54 @@ LABELS = {
         "The same gears let a car's wheels turn at different speeds on a bend. "
         "Fire-control computers and Bush's Differential Analyser used them to add.",
     ),
+    "schickard": [(                   # (Schickard to Kepler, 20 Sept. 1623 and 25 Feb. 1624; Freytag-Loringhoff's reconstruction, Tubingen)
+        "SCHICKARD'S CALCULATING CLOCK",
+        "Wilhelm Schickard, Tübingen, 1623",
+        "Schickard wrote to Kepler that he had built a machine that adds and "
+        "subtracts at once by itself: the first that carried. Each digit is "
+        "a wheel of ten teeth with a dial; turn a dial on by a number to add "
+        "it.\n"
+        "On each digit's axle is one more tooth. As the digit goes from 9 to "
+        "0 it pushes an intermediate wheel a tenth of a turn, and that wheel "
+        "turns the next digit on by one.",
+    ), (
+        "THE SINGLE TOOTH",
+        "Why the wheel between",
+        "Two wheels meshing turn opposite ways; the intermediate wheel, "
+        "between the single tooth and the next digit, makes it turn the same "
+        "way as the first. Its pins stand in the single tooth's plane, its "
+        "teeth in the next digit's.\n"
+        "Watch close up (M): the blade comes round, catches a pin, "
+        "and the tens turn with the units for a moment. Then it lets go.",
+    )],
+    "schickard-subtract": [(
+        "TAKING AWAY",
+        "Turning the dials back",
+        "Turn a dial back by a number to take it away. A digit going back "
+        "from 0 to 9 makes its single tooth push the intermediate wheel "
+        "back, and the next digit borrows one.\n"
+        "1,000~−~1: the units borrow from the tens, the tens from the "
+        "hundreds, the hundreds from the thousands: 999. Pascal's machine "
+        "could not turn back; it subtracted by adding complements.",
+    )],
+    "schickard-overflow": [(
+        "999,999 + 1",
+        "Every digit at once",
+        "The single tooth carries with the hand's own push. In 999,999~+~1 "
+        "all six digits turn together, each faster than the one before, and "
+        "the hand must push them all through their springs: the slate's "
+        "PUSH, about 860~N~cm against 7 for a plain step.\n"
+        "Past the last digit, the tooth swings a lever, and the bell rings: "
+        "the number no longer fits.",
+    ), (
+        "A WEAK POINT",
+        "What Schickard warned of",
+        "Set the single tooth wrong, Schickard wrote, and it pushes the next "
+        "digit on twice. Here a tooth 0.4~mm longer or shorter than this one failed.\n"
+        "Bölter, rebuilding the adder, found a carry over more than three "
+        "places hard to push through with a stylus. Pascal's machine, across "
+        "the nave, stores each carry's push in a lifted weight instead.",
+    )],
     "pascaline": (
         "THE PASCALINE",
         "Blaise Pascal's adding machine, 1642",

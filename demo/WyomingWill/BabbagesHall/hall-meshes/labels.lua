@@ -12,6 +12,7 @@ return {
   ["linkages"] = { file = "label-linkages.obj", w = 78.06, h = 4.20 },
   ["linkages-write"] = { file = "label-linkages-write.obj", w = 68.33, h = 4.20 },
   ["differential"] = { file = "label-differential.obj", w = 59.98, h = 4.20 },
+  ["schickard"] = { file = "label-schickard.obj", w = 104.80, h = 4.20 },
   ["pascaline"] = { file = "label-pascaline.obj", w = 46.61, h = 4.20 },
   ["difference-engine"] = { file = "label-difference-engine.obj", w = 76.11, h = 4.20 },
   ["tide-predictor"] = { file = "label-tide-predictor.obj", w = 78.78, h = 4.20 },
