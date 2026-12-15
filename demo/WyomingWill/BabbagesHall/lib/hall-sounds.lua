@@ -7,19 +7,20 @@
 --     pieces, played one after another while you're within AMB_R of its
 --     bay, softer and duller the farther you are. (Only the exhibit you're
 --     at runs; the others can't make their sounds live.)
---   The visitors: a soft murmur, everywhere (sounds/murmur-NN.wav).
 --
--- bpp can't stop a sound once it plays, so everything continuous comes in
--- pieces of a few seconds that overlap a little: F4 (all sound off) is
--- heard within a piece. The "Hall: sound" slider sets the volume.
+-- bpp can't stop a sound once it plays, so a recording comes in pieces of
+-- a few seconds that overlap a little: F4 (all sound off), walking away
+-- or pausing bpp is heard within a piece. The "Hall: sound" slider sets
+-- the volume. (A murmur of visitors, everywhere, was tried and taken out:
+-- too loud, and it went on while bpp was paused.)
 
 local H = {}
 
-local PIECE = 3.0            -- s: a piece of the murmur or of a machine's recording (with 0.25 s fades)
+local PIECE = 3.0            -- s: a piece of a machine's recording (with 0.25 s fades)
 local OVERLAP = 0.25         -- s: each piece starts this long before the last ends
-local MURMUR = 0.22          -- the murmur's loudness (of the hall's volume)
 local AMB = 0.55             -- a machine's recording, right beside it
 local AMB_R = 900            -- cm: heard within this of its bay's middle (two bays along the nave)
+local PAUSED = 0.5           -- s: no step for this long, real time, and bpp is paused: the recordings wait
 
 local function exists(path)
   local f = io.open(path, "rb")
@@ -29,22 +30,13 @@ end
 
 -- here: the hall's folder; v: bpp's viewer
 function H.new(v, here, volume)
-  local h = { v = v, on = true, volume = volume or 0.8, murmur = {}, nextMurmur = 0, sources = {}, seed = 7,
+  local h = { v = v, on = true, volume = volume or 0.8, sources = {}, stepAt = nil,
               log = os.getenv("HALL_SOUND_LOG") == "1" }         -- (what plays, on bpp's standard error: the console is the window's)
   local function load(path)
     if not (v.loadSound and exists(path)) then return nil end
     local ok, id = pcall(function() return v:loadSound(path) end)
     if ok and id and id >= 0 then return id end
     return nil
-  end
-  local function pick(n)
-    h.seed = (h.seed * 1103515245 + 12345) % 2147483648
-    return 1 + math.floor(h.seed / 2147483648 * n)
-  end
-  for k = 1, 99 do
-    local id = load(string.format("%ssounds/murmur-%02d.wav", here, k))
-    if not id then break end
-    h.murmur[#h.murmur + 1] = id
   end
   -- a machine's recording: <dir>sounds/ambient-<name>-NN.wav (dir: the
   -- exhibit's folder, as the hall has it), name its way's lectern card
@@ -66,15 +58,14 @@ function H.new(v, here, volume)
     if self.log then io.stderr:write(string.format("HALL SOUND live %s %.2f\n", g.name, (level or 1) * self.volume)) end
     pcall(function() v:playSound(id, math.min(1, (level or 1) * self.volume)) end)
   end
+  -- each step of the simulation: t, real seconds (bpp draws while paused,
+  -- but doesn't step)
+  function h:stepped(t) self.stepAt = t end
   -- each frame: t, real seconds; cam, the camera's position; active, the
   -- exhibit you're at (its own recording isn't played: you hear it live)
   function h:frame(t, cam, active)
     if not self.on or self.volume <= 0 then return end
-    if #self.murmur > 0 and t >= self.nextMurmur then
-      pcall(function() v:playSound(self.murmur[pick(#self.murmur)], MURMUR * self.volume) end)
-      if self.log then io.stderr:write(string.format("HALL SOUND %.1f the murmur\n", t)) end
-      self.nextMurmur = t + PIECE - OVERLAP
-    end
+    if not self.stepAt or t - self.stepAt > PAUSED then return end
     for _, s in ipairs(self.sources) do
       local g = s.g
       if t >= s.next then

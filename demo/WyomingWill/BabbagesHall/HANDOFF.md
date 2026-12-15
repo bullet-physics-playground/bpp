@@ -658,8 +658,8 @@ there, in `release/`, or on the path; or set `BPP`.
   the machine reading 0.07 turns wrong.
 - **bpp's `Sphere(r, mass)` takes a radius.**
 - **bpp can't stop a sound once it plays**, and `playSound` returns no
-  channel to change its volume: anything continuous (a murmur, a
-  machine's recording) comes in pieces of a few seconds, overlapping by
+  channel to change its volume: anything continuous (a machine's
+  recording) comes in pieces of a few seconds, overlapping by
   their fades, so F4 or walking away is heard within a piece.
 - **In the window, `print` goes to bpp's console pane, not standard
   output** (`tools/shots.sh` logs only standard error): a log meant for a
@@ -823,11 +823,13 @@ hall's volume); the machines within 9 m play their tours' recordings,
 softer with distance (to the 1.5 power), duller (`tools/make-ambient.py`
 runs a way's tour headless with SOUND_LOG=1 and lays its sounds down,
 low-passed, with a little echo and six seconds' quiet after, in 3 s
-pieces); the visitors' murmur everywhere, in 3 s pieces (a stand-in made
-from synthesized voices in `tools/make-hall-sounds.py`: William may find
-a recording of a quiet gallery to replace it). F4 all sound off and on;
+pieces), and wait while bpp is paused (no step for half a second). A
+murmur of visitors everywhere, synthesized, was tried and taken out
+(William, 2026-12-15: "far too loud", and it went on while bpp was
+paused); a quiet gallery's recording may come back, softer, and paused
+with the rest. F4 all sound off and on;
 the "Hall: sound" slider (`HALL_SOUND`). `lib/sounds.lua` for the
-exhibits. Shared sounds in `sounds/`: the murmur, brass clicks, and the
+exhibits. Shared sounds in `sounds/`: brass clicks, and the
 Clocks' tick and tock (from a recording). The first exhibit with sounds:
 Schickard's clock (a tick as each detent drops, as loud as it falls; a
 brass click as a single tooth catches a pin; the bell). The plan, in

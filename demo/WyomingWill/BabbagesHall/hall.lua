@@ -24,8 +24,8 @@
 --               "Hall: stop" slider's); Tab, Shift+Tab pick among the
 --               matches, Return goes there, Esc (or F3) leaves it
 --   F4          all sound off, and on again (the "Hall: sound" slider: how
---               loud): the exhibit you're at, the machines nearby, the
---               visitors' murmur (lib/hall-sounds.lua)
+--               loud): the exhibit you're at, the machines nearby
+--               (lib/hall-sounds.lua)
 --   I           at an exhibit with a lectern: its label, close up (again: back)
 --   PgDn, PgUp  at an exhibit whose label has more than one page: the next
 --               page, the one before
@@ -450,7 +450,7 @@ local FREEZE_LOG_MS = tonumber(os.getenv("HALL_FREEZE_MS") or "") or 250
 local exhibits = {}        -- the live ones, in walking order
 local active = nil         -- the exhibit you're at (nil: one of the views)
 -- what you hear (lib/hall-sounds.lua): the exhibit you're at, live; the
--- machines nearby, their recorded tours; the visitors' murmur. F4: all
+-- machines nearby, their recorded tours (waiting while bpp is paused). F4: all
 -- sound off and on; the "Hall: sound" slider, its volume.
 local SOUND_PARAM = "Hall: sound"
 local HEAR = dofile(HERE .. "lib/hall-sounds.lua").new(realV, HERE, tonumber(os.getenv("HALL_SOUND") or "") or 0.8)
@@ -1750,6 +1750,7 @@ realV:preSim(function(N)
   tStep = now()
 end)
 realV:postSim(function(N)
+  HEAR:stepped(realMs() / 1000)     -- (paused, bpp draws but doesn't step: the recordings nearby wait)
   loadSome()
   local t = now()
   if tStep and active then meter.phys = meter.phys + (t - tStep) end
