@@ -53,7 +53,7 @@ runs on its own from its folder.
 
 | Key | |
 |---|---|
-| `Tab` | walk on: the view from the entrance, the exhibits, the view from the title wall. An exhibit with a lectern is two stops: walking up to it (the table and its lectern), then stepping in (`Shift+Tab` the same, back). Walking up, you see it standing still; it starts the first time you step in (or press one of its keys), and from then on carries on whenever you're at it |
+| `Tab` | walk on: the view from the entrance, the exhibits, the view from the title wall. An exhibit with a lectern is two stops: walking up to it (the table and its lectern), then stepping in (`Shift+Tab` the same, back). Walking up, you see it standing still; it starts the first time you step in (or press one of its keys), and from then on carries on whenever you're at it. Tab or Shift+Tab to another of an exhibit's ways and back, though, and that way starts again from the beginning, as if just set up: its tour plays again (to see part of a tour again, Tab away and back) |
 | `Shift+Tab` | walk back |
 | | (an exhibit with a close view, the Digi-Comp II: one more `Tab` after stepping in goes close to the machine and its sign; `Shift+Tab` back) |
 | `]`, `[` | on to the next exhibit, back to the one before: past the stepping in and an exhibit's other ways, to where Tab first arrives (the views at either end count as exhibits) |

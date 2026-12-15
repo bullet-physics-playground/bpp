@@ -25,6 +25,8 @@
 --   1 to 9  turn it on by that much (subtracting: back)
 --   -  +    the keys subtract / add from now on
 --   T     the tour (it starts with it)
+--   Y     the part of the tour shown last, again, on its own
+--   N     the tour's next part, on its own
 --   R     set it back to 000000
 --   Z     slow motion (1/4) <-> real time
 --   M     close up, from in front, on the works
@@ -48,9 +50,10 @@
 -- second, 200 solver iterations.
 --
 -- Units: centimetres, kilograms, seconds.
--- Headless: SK_WAY, SK_TOUR=0 (no tour), SK_FRICTION, SK_RATE (the hand's
--- speed, turns a second), SK_RT (the single tooth's length, cm); the tour
--- prints RESULT schickard <way> tour: PASS or FAIL.
+-- Headless: SK_WAY, SK_TOUR=0 (no tour), SK_PART=n (part n of the tour
+-- alone), SK_FRICTION, SK_RATE (the hand's speed, turns a second), SK_RT
+-- (the single tooth's length, cm); the tour prints RESULT schickard <way>
+-- tour: PASS or FAIL (a part alone: RESULT schickard <way> part n: ...).
 --
 
 local common = require "common"
@@ -506,13 +509,29 @@ local queue = {}                               -- moves still to make: { digit, 
 local fails, wait, started = 0, 0, false
 local rang = false                             -- the bell rang during this step
 local subtracting = (WAY == "subtract")
+local only = false                            -- (Y or N: one part of the tour alone, then stop)
+local lastPart = 0                             -- (the part of the tour shown last)
 local function tourStep()
   local s = TOUR[tour]
+  lastPart = tour
   print(s.text)
   say(s.say)
   rang = false
   for _, m in ipairs(s.moves) do queue[#queue + 1] = { m[1], m[2] } end
 end
+-- one part of the tour on its own, from the number it starts at: Y the part
+-- shown last (or showing) again, N the next part (after the last: the first)
+local function tourPart(k)
+  queue = {}
+  setTo(k == 1 and TOUR.start or TOUR[k - 1].want)
+  tour, only, fails, started, wait, pushMax = k, true, 0, true, 0, 0
+  holdStart()
+  print(string.format("\nthe tour, part %d of %d", k, #TOUR))
+  tourStep()
+end
+local PART = tonumber(os.getenv("SK_PART") or "")   -- (headless: that part of the tour alone)
+if PART and not TOUR[PART] then PART = nil end
+if PART then tour = nil end
 if tour then print("\nSCHICKARD'S CALCULATING CLOCK -- the tour (" .. WAY .. ")") end
 
 -- ---------------------------------------------------------------------
@@ -582,7 +601,8 @@ v:postSim(function(N)
   restPost()
   if not started then
     started = true
-    if tour then setTo(TOUR.start); tourStep() end
+    if PART then tourPart(PART)
+    elseif tour then setTo(TOUR.start); tourStep() end
   end
   -- the hand: the next move when it is free
   if not hand and #queue > 0 then
@@ -616,7 +636,10 @@ v:postSim(function(N)
       end
       say(ok and "right" or "wrong")
       tour = tour + 1
-      if tour > #TOUR then
+      if only then
+        print("RESULT schickard " .. WAY .. " part " .. (tour - 1) .. ": " .. (fails == 0 and "PASS" or "FAIL"))
+        tour, only = nil, false
+      elseif tour > #TOUR then
         tour = nil
         print("RESULT schickard " .. WAY .. " tour: " .. (fails == 0 and "PASS" or "FAIL"))
       else
@@ -643,7 +666,9 @@ end
 v:addShortcut("-", function() subtracting = true; say("keys-sub") end)
 v:addShortcut("+", function() subtracting = false; say("keys-add") end)
 v:addShortcut("R", function() tour = nil; queue = {}; setTo(0); pushMax = 0; holdStart(); say("reset") end)
-v:addShortcut("T", function() queue = {}; setTo(TOUR.start); tour = 1; fails = 0; started = true; pushMax = 0; holdStart(); print("\nthe tour"); tourStep() end)
+v:addShortcut("T", function() queue = {}; setTo(TOUR.start); tour = 1; only = false; fails = 0; started = true; pushMax = 0; holdStart(); print("\nthe tour"); tourStep() end)
+v:addShortcut("Y", function() tourPart(math.max(1, lastPart)) end)
+v:addShortcut("N", function() tourPart(lastPart % #TOUR + 1) end)
 if not hallPath then
   local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   v:addShortcut("F1", function() MANUAL.open(DIR, "Schickard's clock's manual") end)
@@ -690,8 +715,8 @@ local TITLE = { add = "SCHICKARD'S CALCULATING CLOCK  (Babbage's Hall)",
 pcall(function()
   v:setHelpText(table.concat({
     TITLE[WAY],
-    "KEYS: , . choose a wheel; 1-9 turn it on (or back); - + subtract / add; T the tour; R back to 000000;",
-    "Z slow motion; M close up on the works",
+    "KEYS: , . choose a wheel; 1-9 turn it on (or back); - + subtract / add; T the tour; Y its last part again,",
+    "N its next part; R back to 000000; Z slow motion; M close up on the works",
     "",
     "The adding machine of Wilhelm Schickard's calculating clock (1623), the first",
     "machine that carried by itself. Each digit is a wheel of ten teeth with a dial;",

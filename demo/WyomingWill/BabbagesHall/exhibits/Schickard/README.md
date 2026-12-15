@@ -56,6 +56,8 @@ from one number to the next.
 | `1` to `9` | turn it on by that much (after `-`: back by that much) |
 | `-` `+` | the number keys subtract / add from now on |
 | `T` | the tour again |
+| `Y` | the part of the tour shown last, again, on its own (from the number it starts at) |
+| `N` | the tour's next part, on its own (after the last, the first) |
 | `R` | back to 000000 |
 | `Z` | slow motion (1/4 speed) on and off |
 | `M` | close up, from in front and a little below, on the works of the first three digits (again: back) |
@@ -72,7 +74,8 @@ so the wheels, the single teeth and the intermediate wheels show through.
 Sliders: `friction` (0.15 to 0.45 checked), `turn rate` (how fast the hand
 turns a dial: 0.15 to 0.3 turns a second checked), `speed`.
 
-Environment, for testing: `SK_WAY`, `SK_TOUR=0` (no tour), `SK_FRICTION`,
+Environment, for testing: `SK_WAY`, `SK_TOUR=0` (no tour), `SK_PART=n`
+(part n of the tour on its own), `SK_FRICTION`,
 `SK_RATE`, `SK_RT` (the single tooth's length, cm), `SK_GRIP` (the hand's
 greatest push, N cm: 1000), `SK_DEBUG=1` (prints the digits' values after
 each step), `SK_EXPORT=1` (rewrites `parts/geometry.scad`), `SK_REST=0`

@@ -796,6 +796,22 @@ there, in `release/`, or on the path; or set `BPP`.
 
 **Out of bpp (2026-12-04, William):** `linkages-write.lua`, the hall's west bay 5 (its linkages drawn flat, passing through one another: collisions were never part of it), with its `alphabet.lua`, `slate/`, `make-slate.py` and manual, and the one-crank linkages (`built-onecrank.lua`, `onecrank-built-data.lua`); all kept in writing-machines' `exhibit/`. Bay 5 is a covered bay (its EXHIBITS entry stays, so the bays after it keep their places); check-all lost its three lines. What remains: `built.lua` and its launchers `built-capitals.lua`, `built-cursive.lua`, `built-old.lua` (Tab: all at once, bent pens). Measured: the old linkages all at once, A, B, P, S, X have no clean version yet; every other letter has one.
 
+**Done (2026-12-14): a way starts again when you Tab back to it.**
+William: switching to another way of an exhibit and back should start it
+again, "you have to watch all the way through", so a tour's part can be
+seen again by Shift+Tab, Tab. `restartWay` in hall.lua: arriving by Tab
+or Shift+Tab from another way of the same exhibit, at a way that had
+started, takes out everything it put in its world (objects, and now its
+constraints, which the sandbox keeps as it keeps objects), and runs its
+script again in a new sandbox (`makeEnv`: fresh globals and modules), its
+sliders, keys, help, view and random numbers as at first. Its parts are
+in bpp's cache, so it loads at once (if not, it finishes loading with the
+others). Walking to another exhibit and back still carries on where it
+was. Checked headless with HALL_KEYS (Tab away and back: the tour runs
+again and passes) at Schickard's clock, the suanpan, the combination lock,
+the splitter board and the planimeter. Schickard's clock also has Y (the
+tour's last part again, on its own) and N (its next part).
+
 **Done (2026-12-14): Schickard's calculating clock** (MACHINES.md 13,
 west 6, facing the Pascaline; William's choice: "the adder first").
 `exhibits/Schickard/`. Six digits, each a wheel of ten teeth with a dial;

@@ -164,6 +164,8 @@ steps through its three ways: adding, taking away, and 999,999 + 1.
 | `-` `+` | the number keys take away / add from now on |
 | `R` | back to 000000 |
 | `T` | the tour again |
+| `Y` | the part of the tour shown last, again, on its own |
+| `N` | the tour's next part, on its own (after the last, the first) |
 | `Z` | slow motion (a quarter speed) on and off |
 | `M` | close up, from in front and a little below, on the works of the first three digits (again: back) |
 | `F1` | this manual |

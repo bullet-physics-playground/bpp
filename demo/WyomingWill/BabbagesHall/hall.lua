@@ -7,7 +7,9 @@
 -- covered, "in preparation".
 --
 -- Only the exhibit you are standing at runs. Walk away and it stops where
--- it is; come back and it carries on from there.
+-- it is; come back and it carries on from there. But Tab or Shift+Tab on
+-- to another of an exhibit's ways, then back, and the way you come back to
+-- starts again from the beginning, loaded afresh (since 2026-12-14).
 --
 -- KEYS (click the 3D view first so it has the keyboard):
 --   Tab         walk to the next exhibit (and the views from either end); at
@@ -227,7 +229,8 @@ EXHIBITS = EXHIBITS or {
     about = "Schickard's calculating clock (1623): the first machine that carried by itself. On each\n" ..
             "digit's axle, one more tooth: as the digit goes from 9 to 0 it pushes an intermediate wheel\n" ..
             "a tenth of a turn, and that wheel turns the next digit on by one. , . choose a dial; 1 to 9\n" ..
-            "turn it on; - then 1 to 9: back. T: the tour. Tab: taking away; 999,999 + 1 and the bell.",
+            "turn it on; - then 1 to 9: back. T: the tour; Y: its last part again; N: its next part.\n" ..
+            "Tab: taking away; 999,999 + 1 and the bell.",
     modes = {
       { key = "add", name = "Schickard's calculating clock", card = "schickard", env = { SK_WAY = "add" } },
       { key = "subtract", name = "Schickard's calculating clock: taking away", card = "schickard-subtract", env = { SK_WAY = "subtract" },
@@ -520,7 +523,7 @@ local function hideObjects(g, hide)
 end
 local function makeExhibit(e, bay)
   local g = { e = e, name = e.name, dir = e.dir, callbacks = {}, shortcuts = {}, help = "", down = {}, objects = {},
-              timing = {}, N = 0, draws = 0, prefix = e.prefix or (e.name .. ": "), vset = {}, view = {} }
+              timing = {}, N = 0, draws = 0, prefix = e.prefix or (e.name .. ": "), vset = {}, view = {}, constraints = {} }
   for k, val in pairs(BPP_TIMING) do g.timing[k] = val end
   g.world = realV:newWorld()
   -- its bay: where its world is drawn, turned to face the aisle (its +z,
@@ -594,6 +597,16 @@ local function makeExhibit(e, bay)
   local vpFns = {}
   local special = {
     addShortcut = function(_, keys, fn) g.shortcuts[keys] = fn end,
+    -- (its constraints, kept, so that a way can be taken down and loaded
+    -- afresh: see restartWay)
+    addConstraint = function(_, c, ...)
+      g.constraints[#g.constraints + 1] = c
+      return realV:addConstraint(c, ...)
+    end,
+    removeConstraint = function(_, c, ...)
+      for i = #g.constraints, 1, -1 do if rawequal(g.constraints[i], c) then table.remove(g.constraints, i); break end end
+      return realV:removeConstraint(c, ...)
+    end,
     removeShortcut = function(_, keys) g.shortcuts[keys] = nil end,
     addParam = function(_, n, ...) return realV:addParam(g.prefix .. n, ...) end,
     getParam = function(_, n) return realV:getParam(g.prefix .. n) end,
@@ -659,98 +672,106 @@ local function makeExhibit(e, bay)
     end,
   })
 
-  local env = setmetatable({}, { __index = _G })
-  env._G = env
-  env.v = vp
-  env.Mesh = function(path, ...) return realMesh(fix(path), ...) end
-  -- (a file of its own, found from the hall: for what bpp opens itself, as
-  -- an object's tex)
-  env.hallPath = fix
-  env.galleryPath = fix        -- (Euler's Gallery's name for it)
-  -- its ground plane: in its own world, as on its own, but not drawn (the
-  -- hall's floor is drawn there, at the same height: it's drawn a hundredth
-  -- of a centimetre across)
-  env.Plane = function(nx, ny, nz, c)
-    local p = realPlane(nx, ny, nz, c, 0.01)   -- (drawn a hundredth of a cm across)
-    -- (and not in a POV-Ray scene, where a plane has no size: it would lie
-    -- across the whole floor, at the floor's own height)
-    pcall(function() p.pov_export = false end)
-    return p
-  end
-  -- its random numbers: the same sequence it gets on its own (see setRandom)
-  env.math = setmetatable({
-    random = function(...) g.draws = g.draws + 1; return math.random(...) end,
-    randomseed = function(sd) g.seed, g.draws = sd, 0; return math.randomseed(sd) end,
-  }, { __index = math })
-  -- (one of an exhibit's ways: its environment variables, as if set when
-  -- bpp was started)
-  if e.env then
-    env.os = setmetatable({
-      getenv = function(k) local val = e.env[k]; if val ~= nil then return val end; return os.getenv(k) end,
-    }, { __index = os })
-  end
-  env.io = setmetatable({
-    open = function(path, mode) return io.open(fix(path), mode) end,
-    lines = function(path, ...) if path == nil then return io.lines() end return io.lines(fix(path), ...) end,
-  }, { __index = io })
-  env.loadfile = function(path) return loadIn(fix(path), env) end
-  env.dofile = function(path)
-    local f = assert(env.loadfile(path))
-    return f()
-  end
-  local loaded = {}
-  env.require = function(mod)
-    if loaded[mod] then return loaded[mod] end
-    for pattern in package.path:gmatch("[^;]+") do
-      local file = pattern:gsub("%?", (mod:gsub("%.", "/")))
-      if exists(file) then
-        local f = assert(loadIn(file, env))
-        loaded[mod] = f(mod) or true
-        return loaded[mod]
-      end
+  -- its globals: made afresh at every load (a way loaded again, see
+  -- restartWay, starts from nothing, its modules included)
+  local function makeEnv()
+    local env = setmetatable({}, { __index = _G })
+    env._G = env
+    env.v = vp
+    env.Mesh = function(path, ...) return realMesh(fix(path), ...) end
+    -- (a file of its own, found from the hall: for what bpp opens itself, as
+    -- an object's tex)
+    env.hallPath = fix
+    env.galleryPath = fix        -- (Euler's Gallery's name for it)
+    -- its ground plane: in its own world, as on its own, but not drawn (the
+    -- hall's floor is drawn there, at the same height: it's drawn a hundredth
+    -- of a centimetre across)
+    env.Plane = function(nx, ny, nz, c)
+      local p = realPlane(nx, ny, nz, c, 0.01)   -- (drawn a hundredth of a cm across)
+      -- (and not in a POV-Ray scene, where a plane has no size: it would lie
+      -- across the whole floor, at the floor's own height)
+      pcall(function() p.pov_export = false end)
+      return p
     end
-    return require(mod)
-  end
-  -- (its parts built in the background while it loads: OpenSCAD asks bpp
-  -- to build the part if it isn't in the cache yet, and the load waits, its
-  -- coroutine yielding, while the hall goes on; then the part comes from the
-  -- cache at once. Outside its load, or with a bpp that can't, as before.)
-  if openscadBuild then
-    env.OpenSCAD = function(text, ...)
-      if loading == g and coroutine.running() then
-        while openscadBuild(text) == "building" do
-          g.waitingFor = (g.waitingFor or 0) + 1
-          coroutine.yield()
+    -- its random numbers: the same sequence it gets on its own (see setRandom)
+    env.math = setmetatable({
+      random = function(...) g.draws = g.draws + 1; return math.random(...) end,
+      randomseed = function(sd) g.seed, g.draws = sd, 0; return math.randomseed(sd) end,
+    }, { __index = math })
+    -- (one of an exhibit's ways: its environment variables, as if set when
+    -- bpp was started)
+    if e.env then
+      env.os = setmetatable({
+        getenv = function(k) local val = e.env[k]; if val ~= nil then return val end; return os.getenv(k) end,
+      }, { __index = os })
+    end
+    env.io = setmetatable({
+      open = function(path, mode) return io.open(fix(path), mode) end,
+      lines = function(path, ...) if path == nil then return io.lines() end return io.lines(fix(path), ...) end,
+    }, { __index = io })
+    env.loadfile = function(path) return loadIn(fix(path), env) end
+    env.dofile = function(path)
+      local f = assert(env.loadfile(path))
+      return f()
+    end
+    local loaded = {}
+    env.require = function(mod)
+      if loaded[mod] then return loaded[mod] end
+      for pattern in package.path:gmatch("[^;]+") do
+        local file = pattern:gsub("%?", (mod:gsub("%.", "/")))
+        if exists(file) then
+          local f = assert(loadIn(file, env))
+          loaded[mod] = f(mod) or true
+          return loaded[mod]
         end
       end
-      return OpenSCAD(text, ...)       -- (ready: from the cache; failed: it says why)
+      return require(mod)
     end
-    -- (Lua 5.1 can't wait inside a pcall: while it loads, its pcall runs the
-    -- call as a coroutine of its own, passing any wait on up)
-    local function copcall(f, ...)
-      local co = coroutine.create(f)
-      local r = { coroutine.resume(co, ...) }
-      while coroutine.status(co) ~= "dead" do
-        r = { coroutine.resume(co, coroutine.yield(unpack(r, 2))) }
+    -- (its parts built in the background while it loads: OpenSCAD asks bpp
+    -- to build the part if it isn't in the cache yet, and the load waits, its
+    -- coroutine yielding, while the hall goes on; then the part comes from the
+    -- cache at once. Outside its load, or with a bpp that can't, as before.)
+    if openscadBuild then
+      env.OpenSCAD = function(text, ...)
+        if loading == g and coroutine.running() then
+          while openscadBuild(text) == "building" do
+            g.waitingFor = (g.waitingFor or 0) + 1
+            coroutine.yield()
+          end
+        end
+        return OpenSCAD(text, ...)       -- (ready: from the cache; failed: it says why)
       end
-      if r[1] then return true, unpack(r, 2) end
-      return false, r[2]
-    end
-    env.pcall = function(f, ...)
-      if loading == g and coroutine.running() then return copcall(f, ...) end
-      return pcall(f, ...)
-    end
-    env.xpcall = function(f, h)
-      if loading == g and coroutine.running() then
-        local r = { copcall(f) }
-        if r[1] then return unpack(r) end
-        return false, h(r[2])
+      -- (Lua 5.1 can't wait inside a pcall: while it loads, its pcall runs the
+      -- call as a coroutine of its own, passing any wait on up)
+      local function copcall(f, ...)
+        local co = coroutine.create(f)
+        local r = { coroutine.resume(co, ...) }
+        while coroutine.status(co) ~= "dead" do
+          r = { coroutine.resume(co, coroutine.yield(unpack(r, 2))) }
+        end
+        if r[1] then return true, unpack(r, 2) end
+        return false, r[2]
       end
-      return xpcall(f, h)
+      env.pcall = function(f, ...)
+        if loading == g and coroutine.running() then return copcall(f, ...) end
+        return pcall(f, ...)
+      end
+      env.xpcall = function(f, h)
+        if loading == g and coroutine.running() then
+          local r = { copcall(f) }
+          if r[1] then return unpack(r) end
+          return false, h(r[2])
+        end
+        return xpcall(f, h)
+      end
     end
+    return env
   end
-  g.env = env
-  g.load = function() env.dofile(e.file) end
+  g.load = function()
+    local env = makeEnv()
+    g.env = env
+    env.dofile(e.file)
+  end
   return g
 end
 
@@ -1317,7 +1338,7 @@ finishLoad = function(g, ok, err)
   if ok then
     g.ready = true
     if g.parked then hideObjects(g, true) end      -- (one of an exhibit's ways, not shown)
-    exhibits[#exhibits + 1] = g
+    if not g.listed then g.listed = true; exhibits[#exhibits + 1] = g end
     print(string.format("HALL: %s is in its bay (%s%s, %.1f s)", g.name, e.dir, e.file, (realMs() - t0) / 1000))
     -- its first frame, now: everything put where it begins, so it shows
     -- from anywhere in the hall, not only once you're at it (and it then
@@ -1559,6 +1580,7 @@ local function moveCam(pos, look, instant, direct, fov)
   c.look = look            -- (in that order: the look turns the view from where it now is)
 end
 
+local restartWay           -- (one of an exhibit's ways, taken down and loaded afresh: below)
 local function goTo(s, instant, stepIn)
   -- let go of any keys still held at the exhibit we're leaving (its world
   -- then waits, untouched, until you come back; stepping in or back at the
@@ -1576,7 +1598,15 @@ local function goTo(s, instant, stepIn)
     if f then local ok, err = pcall(f, active.N); if not ok then print("HALL: " .. active.name .. " onLeave: " .. tostring(err)) end end
   end
   local same = here == s or (here.group ~= nil and here.group == s.group)   -- (stepping in or back, or on to another way, at the same exhibit)
+  -- (on to another way of the same exhibit, Tab or Shift+Tab: that way
+  -- starts again from the beginning, as if the machine had been set up
+  -- afresh, if it had run before; so to see a tour's part again, Tab away
+  -- and back)
+  local otherWay = here ~= s and here.group ~= nil and here.group == s.group
   here = s
+  if otherWay and s.ready and s.started then
+    if not restartWay(s) then return end                 -- (not loaded at once: it comes to life when it has)
+  end
   steppedIn = (stepIn and not s.isView and s.approach) and s or nil
   atClose = nil
   if s ~= startIn then startIn = nil end
@@ -2043,6 +2073,30 @@ end
 -- (up to MAX_LOADS exhibits loading at once, their parts building side by
 -- side; one more started each frame; the one you're at always started)
 local MAX_LOADS, underWay, allShown = 3, {}, false
+-- A way loaded afresh: everything it put in its world taken out, and its
+-- script run again from the start in a new sandbox, with its sliders, keys,
+-- help and random numbers as at first. True if it loaded at once (its parts
+-- are in bpp's cache by now); else it carries on loading with the others.
+restartWay = function(g)
+  local was = realV:currentWorld()
+  realV:useWorld(g.world)
+  for i = #g.constraints, 1, -1 do pcall(function() realV:removeConstraint(g.constraints[i]) end) end
+  for i = #g.objects, 1, -1 do pcall(function() realV:remove(g.objects[i]) end) end
+  realV:useWorld(was)
+  if active == g then active = nil end
+  g.constraints, g.objects, g.cast = {}, {}, {}
+  g.callbacks, g.shortcuts, g.down, g.vset, g.view = {}, {}, {}, {}, {}
+  g.help, g.statusText, g.N, g.draws, g.seed = "", nil, 0, 0, nil
+  g.ready = false
+  print("HALL: " .. g.name .. ": again from the beginning")
+  startLoad(g)
+  for _ = 1, 200 do
+    if resumeLoad(g) then return g.ready end
+  end
+  underWay[#underWay + 1] = g
+  allShown = false
+  return false
+end
 local function loaded(g)
   lastShown = nil                                  -- (loading isn't a freeze)
   if here == g then goTo(g, not FLY_ON, steppedIn == g or startIn == g)   -- (you're there: it comes to life)
