@@ -838,7 +838,10 @@ a sautoir lands; 2026-12-15), the domino adder (done: it already clicked;
 now through `lib/sounds.lua`, and its tour recorded), the Galton
 and splitter boards (done: every ball's jump in velocity, five a frame;
 a way with no recording of its own borrows its exhibit's, its card less
-the last "-part"), the Digi-Comp II, then the rest; the
+the last "-part"), the Digi-Comp II (done: its balls' hits, the
+rockers landing, the anchor's tick and tock; its main chunk is at Lua's
+200 locals at the program board, so its sound setup comes after that),
+then the rest; the
 covered bays with their machines.
 
 **Done (2026-12-14): a way starts again when you Tab back to it.**

@@ -216,6 +216,16 @@ holding the first number. To subtract, complement the number to take away
 - **The lower level** through the plate: done balls rolling down, a clear
   ball running down the green lane past the feet, and the memory's dropped
   balls going to the return lane on the left.
+- **What you hear** (`../../lib/sounds.lua`), from the physics, frame to
+  frame: a ball's velocity jumping (over 12 cm/s, with a frame of
+  gravity's taken out: a ball at rest makes none) is a click, steel on
+  printed plastic, as loud as the jump; the loudest is a ball coming down
+  the lower level at about 180 cm/s and stopping at the bottom. A rocker
+  landing on its stop peg (its turn stopping by more than 2.5 rad/s) is a
+  brass knock, its steel ball; the anchor letting a ball go, the clock's
+  tick and tock. Each part is heard once in 0.05 s, at most six sounds a
+  frame. `DC_SNDCAL=1` prints each sound's cause. From nearby in the hall
+  you hear the tour's opening, recorded (`sounds/ambient-digicomp-*.wav`).
 - **The sign** on the table: what the accumulator, the memory and the MQ
   read, in binary and as numbers, and how many balls have been let in.
   Under them, **THIS BALL**: before each ball, what it will do ("D1, D3,

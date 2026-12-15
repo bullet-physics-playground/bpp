@@ -1402,6 +1402,7 @@ function hand.carry(list, count)
       b.body:forceActivationState(4)
       local p = (w == 0) and ballHome(k) or W3(WH.x, G.R + 0.002, top - k * (2 * G.R + 0.005))
       place(b.body, btTransform(ident, p))
+      b.sx = nil                                          -- (put down: no hit heard)
     end
     hand.carried = {}
     hand.moved()
@@ -1426,7 +1427,7 @@ local function reload()
   -- nearly down)
   if not drive.started then
     drive.started = true; drive.reset()
-    for i, b in ipairs(balls) do place(b.body, btTransform(ident, ballHome(i))) end
+    for i, b in ipairs(balls) do place(b.body, btTransform(ident, ballHome(i))); b.sx = nil end
     return
   end
   local list = {}
@@ -2133,6 +2134,7 @@ local function stopProgram(why)
     else
       print(string.format("  %s (frame %d)", PR.fails == 0 and "all right" or (PR.fails .. " WRONG"), frameNow))
       print("RESULT digicomp2 " .. (PR.run.tour and "tour" or "programs") .. ": " .. (PR.fails == 0 and "PASS" or "FAIL"))
+      print("  its sounds: " .. PR.snd:report())
       PR.run = nil
     end
   end
@@ -2372,6 +2374,66 @@ local function startTour()
 end
 
 -- ---------------------------------------------------------------------
+-- what you hear (../../lib/sounds.lua), from the physics, frame to frame:
+-- a ball's velocity jumping (a hit), a rocker's or the anchor's turn
+-- jumping (landing on its stop)
+-- ---------------------------------------------------------------------
+-- (the main chunk is at Lua's 200 locals where the program board is made,
+-- above: so made here, and its report printed through PR.snd)
+local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 6 })
+snd:load("ball", { "sounds/plastic-click-1.wav", "sounds/plastic-click-2.wav" })     -- (steel on printed plastic)
+snd:load("rocker", { "sounds/brass-click-1.wav", "sounds/brass-click-2.wav", "sounds/brass-click-3.wav" })   -- (its steel ball's knock)
+snd:load("anchor", { "sounds/tick.wav", "sounds/tock.wav" })   -- (an escapement: a clock's)
+PR.snd = snd
+local listen, soundT = nil, 0           -- (in a block: the main chunk can hold only 200 locals)
+do
+  local SND_CAL = os.getenv("DC_SNDCAL") == "1"     -- (prints each sound's cause)
+  -- (measured over the tour's start, DC_SNDCAL: a ball rolling changes its
+  -- velocity a few cm/s a frame, a hit 15 to 50; a rocker pressed by a ball
+  -- turns faster by under 1.5 rad/s a frame, landing on its stop peg stops
+  -- 3.5 to 5; the anchor, letting a ball go, jumps 3 and 5)
+  local BALL_AT, BALL_FULL = 12, 50                 -- cm/s
+  local TURN_AT, TURN_FULL = 2.5, 5                 -- rad/s
+  local AGAIN = 0.05                                -- s: one body's hit heard once in this
+  -- (a ball: the change less a frame of gravity's, or plus it, whichever is
+  -- least -- one falling free, or at rest on the floor, jittering between
+  -- still and a frame's fall, makes no sound)
+  local function jumpOf(rec, vec, ball)
+    local x, y, z = vec.x, vec.y, vec.z
+    local j = 0
+    if rec.sx then
+      local dx, dy, dz = x - rec.sx, y - rec.sy, z - rec.sz
+      j = math.sqrt(dx * dx + dy * dy + dz * dz)
+      if ball then
+        local g = v.gravity
+        local gx, gy, gz = g.x * FRAME_DT, g.y * FRAME_DT, g.z * FRAME_DT
+        j = math.min(j, math.sqrt((dx - gx) ^ 2 + (dy - gy) ^ 2 + (dz - gz) ^ 2),
+                        math.sqrt((dx + gx) ^ 2 + (dy + gy) ^ 2 + (dz + gz) ^ 2))
+      end
+    end
+    rec.sx, rec.sy, rec.sz = x, y, z
+    return j
+  end
+  local function hit(rec, kind, j, at, full, top, what)
+    if j <= at or soundT - (rec.heard or -1) < AGAIN then return end
+    rec.heard = soundT
+    if SND_CAL then print(string.format("CAL %.2f %s %s %.2f", soundT, kind, what, j)) end
+    snd:play(kind, top * (0.15 + 0.85 * math.min(1, (j - at) / full)))
+  end
+  listen = function()
+    for i, b in ipairs(balls) do
+      if b.held then b.sx = nil                           -- (in the hand: no hits)
+      else
+        local j = jumpOf(b, b.body:getLinearVelocity(), true)
+        hit(b, "ball", j, BALL_AT, BALL_FULL, 0.8, "ball" .. i)
+      end
+    end
+    for _, fl in ipairs(flips) do hit(fl, "rocker", jumpOf(fl, fl.body:getAngularVelocity()), TURN_AT, TURN_FULL, 0.7, fl.name) end
+    hit(anchor, "anchor", jumpOf(anchor, anchor.body:getAngularVelocity()), TURN_AT, TURN_FULL, 0.6, "anchor")
+  end
+end
+
+-- ---------------------------------------------------------------------
 -- stepping
 -- ---------------------------------------------------------------------
 v:preSim(function(N)
@@ -2382,6 +2444,8 @@ v:preSim(function(N)
     v:stepSimulation(STEP, 0, STEP)
   end
   handBusy = handPre()
+  soundT = soundT + FRAME_DT; snd.t = soundT; snd:frame()
+  listen()
 end)
 
 local function startTurn()
