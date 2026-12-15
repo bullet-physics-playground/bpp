@@ -136,7 +136,10 @@ Units are centimetres, kilograms and seconds.
   `sounds/make-sounds.py` cuts them from the recording ("Dominos Falling" by
   freesound_community on Pixabay, under the Pixabay Content License; the
   recording isn't kept here) and says which clicks and how. `DA_SOUND=0`:
-  silent.
+  silent. They play through `../../lib/sounds.lua`, which logs them; from
+  that log `../../tools/make-ambient.py` recorded the tour (all four sums,
+  some 480 clicks) for the hall, which plays it softly to visitors in the
+  bays nearby (`sounds/ambient-domino-adder-*.wav`).
 - **Edges:** the printed dominoes' edges are rounded 0.8 mm; the simulation's
   are square.
 

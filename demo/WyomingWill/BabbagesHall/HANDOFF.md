@@ -834,7 +834,8 @@ Clocks' tick and tock (from a recording). The first exhibit with sounds:
 Schickard's clock (a tick as each detent drops, as loud as it falls; a
 brass click as a single tooth catches a pin; the bell). The plan, in
 order: the Pascaline (done: a tick as each detent drops in, a clack as
-a sautoir lands; 2026-12-15), the domino adder's cascade, the Galton
+a sautoir lands; 2026-12-15), the domino adder (done: it already clicked;
+now through `lib/sounds.lua`, and its tour recorded), the Galton
 and splitter boards' pins (capped), the Digi-Comp II, then the rest; the
 covered bays with their machines.
 
