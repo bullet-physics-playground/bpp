@@ -99,6 +99,15 @@ The finger, the slate and the reading of the beads are the script's: a
 person works an abacus, and the slate is there to show what the person
 knows. `FINDINGS.md` has the measurements.
 
+What you hear (`../../lib/sounds.lua`) comes from the physics: a bead
+that has moved and comes to rest, against the beam, the frame or its
+neighbours, clacks (the hall's plastic click), as loud as it was going;
+the beads pushed together along a rod, one clack. The finger eases each
+bead in, so there is no sudden stop to hear: its coming to rest is the
+sound. `SU_SNDCAL=1` prints each. From nearby in the hall you hear a
+stretch of the adding tour, recorded (`sounds/ambient-suanpan-*.wav`;
+subtracting and multiplying borrow it).
+
 ## The parts
 
 Every part is printed but the rods. `./make-stls.sh` makes them, each turned

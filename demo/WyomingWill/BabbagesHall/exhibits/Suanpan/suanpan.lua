@@ -212,6 +212,9 @@ local function earthDown(k) return EARTH_LO + (5 - k + 0.5) * BEAD_T end
 local function heavenDown(j) return BEAM_Y + BEAM_W + (j - 0.5) * BEAD_T end
 local function heavenUp(j) return HEAVEN_HI - (2 - j + 0.5) * BEAD_T end
 
+-- the beads' sound (what makes it: listen, before the stepping)
+local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 6 })
+snd:load("clack", { "sounds/plastic-click-1.wav", "sounds/plastic-click-2.wav" })
 local rods = {}          -- rods[i] = { earth = { beads }, heaven = { beads } }
 local allBeads, beadKey = {}, {}
 local function makeBead(i, s, lo, hi, col, what)
@@ -597,6 +600,7 @@ local function tourNext()
     local last = TOUR[#TOUR]
     print("RESULT suanpan " .. (WAY == "add" and "" or (WAY .. " ")) .. "tour: " ..
           (fails == 0 and reading() == last[#last] and "PASS" or "FAIL"))
+    print("  its sounds: " .. snd:report())
     show(slate.rule, READY)
     return
   end
@@ -631,11 +635,40 @@ local function restPost()
   if REST_ON and restFor >= REST_S then resting = true; v.timeStep = 0 end
 end
 
+-- ---------------------------------------------------------------------
+-- what you hear (../../lib/sounds.lua), from the physics: a bead coming
+-- to rest after it moved -- against the beam, the frame or its neighbours
+-- -- clacks, as loud as it was going. (The finger eases each bead in: its
+-- speed falls from 5 cm/s to nothing over a few frames, no sudden stop to
+-- hear; so its coming to rest is the click.) The beads pushed together
+-- along one rod: one clack. (snd: made with the beads)
+-- ---------------------------------------------------------------------
+local SND_CAL = os.getenv("SU_SNDCAL") == "1"
+local MOVING, STILL = 1.5, 0.3                  -- cm/s: a bead moving; come to rest
+local LOUD = 8                                  -- cm/s: moving this fast, it clacks its loudest
+local soundT, rodHeard = 0, {}
+local function listen()
+  for _, bd in ipairs(allBeads) do
+    local sp = bd.body:getLinearVelocity():length()
+    if sp > MOVING then bd.peak = math.max(bd.peak or 0, sp)
+    elseif bd.peak and sp < STILL then
+      if soundT > 0.5 and soundT - (rodHeard[bd.rod] or -1) > 0.08 then   -- (not the beads settling where they were made)
+        rodHeard[bd.rod] = soundT
+        if SND_CAL then print(string.format("CAL %.3f rod %d bead at rest from %.2f cm/s", soundT, bd.rod, bd.peak)) end
+        snd:play("clack", 0.15 + 0.6 * math.min(1, bd.peak / LOUD))
+      end
+      bd.peak = nil
+    end
+  end
+end
+
 v:preSim(function(N)
   if holdPre() then return end
   if restPre() then return end
   steer()
   for k = 1, NSTEPS - 1 do v:stepSimulation(STEP, 0, STEP); steer() end
+  soundT = soundT + FRAME_DT; snd.t = soundT; snd:frame()
+  listen()
 end)
 local started = false
 v:postSim(function(N)
