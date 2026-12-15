@@ -836,7 +836,9 @@ brass click as a single tooth catches a pin; the bell). The plan, in
 order: the Pascaline (done: a tick as each detent drops in, a clack as
 a sautoir lands; 2026-12-15), the domino adder (done: it already clicked;
 now through `lib/sounds.lua`, and its tour recorded), the Galton
-and splitter boards' pins (capped), the Digi-Comp II, then the rest; the
+and splitter boards (done: every ball's jump in velocity, five a frame;
+a way with no recording of its own borrows its exhibit's, its card less
+the last "-part"), the Digi-Comp II, then the rest; the
 covered bays with their machines.
 
 **Done (2026-12-14): a way starts again when you Tab back to it.**

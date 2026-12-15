@@ -39,17 +39,27 @@ function H.new(v, here, volume)
     return nil
   end
   -- a machine's recording: <dir>sounds/ambient-<name>-NN.wav (dir: the
-  -- exhibit's folder, as the hall has it), name its way's lectern card
+  -- exhibit's folder, as the hall has it), name its way's lectern card.
+  -- A way with none of its own borrows its exhibit's: its name less the
+  -- last "-part" (the splitter board's five walls sound alike: splitter-ruin
+  -- plays splitter's)
+  local loaded = {}
   function h:source(g, dir, name)
     local s = { g = g, pieces = {}, i = 1, next = 0 }
-    for k = 1, 999 do
-      local id = load(string.format("%ssounds/ambient-%s-%02d.wav", dir, name, k))
-      if not id then break end
-      s.pieces[#s.pieces + 1] = id
+    local n = name
+    while n do
+      if loaded[dir .. n] then s.pieces = loaded[dir .. n]; break end
+      for k = 1, 999 do
+        local id = load(string.format("%ssounds/ambient-%s-%02d.wav", dir, n, k))
+        if not id then break end
+        s.pieces[#s.pieces + 1] = id
+      end
+      if #s.pieces > 0 then loaded[dir .. n] = s.pieces; break end
+      n = n:match("^(.+)%-[^%-]+$")
     end
     if #s.pieces > 0 then
       self.sources[#self.sources + 1] = s
-      if self.log then io.stderr:write(string.format("HALL SOUND %s: its tour's recording, %d pieces\n", name, #s.pieces)) end
+      if self.log then io.stderr:write(string.format("HALL SOUND %s: its tour's recording (%s), %d pieces\n", name, n, #s.pieces)) end
     end
   end
   -- the exhibit's own sounds: only the one you're at, at the hall's volume
@@ -75,7 +85,7 @@ function H.new(v, here, volume)
         local d = math.sqrt(dx * dx + dz * dz)
         if shown and not here and d < AMB_R then
           local level = AMB * (1 - d / AMB_R) ^ 1.5 * self.volume
-          pcall(function() v:playSound(s.pieces[s.i], level) end)
+          if level >= 0.01 then pcall(function() v:playSound(s.pieces[s.i], level) end) end   -- (fainter isn't heard)
           if self.log then io.stderr:write(string.format("HALL SOUND %.1f %s, %.0f cm off: piece %d at %.2f\n", t, g.name, d, s.i, level)) end
           s.i = s.i % #s.pieces + 1
           s.next = t + PIECE - OVERLAP

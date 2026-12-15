@@ -154,6 +154,18 @@ the five walls worked exactly, a labelled screenshot).
   stack can brace itself against the bin's walls), the operator knocks the
   board: the balls in the bins get the small jolt upward a knock would give
   them.
+- **What you hear** (`../../lib/sounds.lua`), from the physics: each
+  ball's velocity, frame to frame, with gravity's part (or the floor's)
+  taken out; a jump over 15 cm/s is a hit. Among the pins and in the
+  funnel, steel on printed plastic: the domino adder's clicks (copied to
+  the hall's `sounds/plastic-click-*.wav`); in the bins, the drawer and
+  the hopper, steel on steel: the hall's brass clicks. A run is about 150
+  hits a second; only the five largest each frame play, at most half as
+  loud as a domino's click (a ball is 0.9 g). `GB_SNDCAL=1` prints how big
+  the jumps are; `GB_HIT_AT`, `GB_HIT_FULL` set the thresholds. The
+  splitter board shares it. From nearby in the hall you hear a run of
+  each, recorded (`sounds/ambient-galton-*`, `ambient-splitter-*`: the
+  splitter's other walls borrow its recording).
 - **The sign** is the exhibit's display, not the machine's. Since
   2026-12-14 its lettering is two thirds of the hall's standard and the
   camera is nearer (0.8 of the way; the splitter board's 0.88), so the

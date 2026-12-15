@@ -5,6 +5,9 @@ python3 tools/make-hall-sounds.py; needs numpy).
 
   brass-click-1.wav .. -3.wav      a brass part striking another: a sharp
       knock ringing a few high modes (2.4 to 9 kHz), 60 ms; three takes.
+  plastic-click-1.wav, -2.wav      (copied from exhibits/DominoAdder/sounds/:
+      a domino striking the next, from a recording; a steel ball on a
+      printed pin)
   tick.wav, tock.wav               (copied from ../Clocks/sound/: a clock's
       escapement, from a recording; the detents' click)
 

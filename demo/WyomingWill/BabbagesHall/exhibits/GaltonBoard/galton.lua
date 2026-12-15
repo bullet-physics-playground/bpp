@@ -514,6 +514,10 @@ local function applyContacts()
   for _, b in ipairs({ boardBody, slideBox.body, wheels[1].body, wheels[2].body }) do b:setRestitution(1); b:setFriction(1) end
 end
 applyContacts()
+-- the balls' sounds (what makes them: listen, below the tour)
+local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 5 })
+snd:load("pin", { "sounds/plastic-click-1.wav", "sounds/plastic-click-2.wav" })
+snd:load("clink", { "sounds/brass-click-1.wav", "sounds/brass-click-2.wav", "sounds/brass-click-3.wav" })
 
 -- where the balls are: in the hopper (above the wheel's housing), in the
 -- bins, in the drawer, or on their way
@@ -1051,6 +1055,7 @@ local function tourNext()
   if tour > #TOUR then
     tour = nil
     say("RESULT " .. (BOARD.result or "galton") .. " tour: " .. ((tourFails == 0 and #tourRuns == RUNS) and "PASS" or "FAIL"))
+    say("  its sounds: " .. snd:report())
   else tourStep() end
 end
 
@@ -1095,6 +1100,50 @@ local function crankMotor()
     wh.hinge:enableAngularMotor(true, wh.side < 0 and w or -w, (cranking and 5 or 0.5) * STEP * 60)
   end
 end
+-- ---------------------------------------------------------------------
+-- what you hear (../../lib/sounds.lua), from the physics: each ball's
+-- velocity, frame to frame (gravity's part, or the floor's, taken out); a jump is a hit,
+-- as loud as the jump. In the pins and the funnel, steel on printed
+-- plastic: the domino adder's clicks; in the bins, the drawer and the
+-- hopper, steel on steel: the hall's brass clicks. Only the loudest few a
+-- frame (a run is hundreds of hits a second).
+-- ---------------------------------------------------------------------
+-- (snd: made with the balls, above)
+local SND_CAL = os.getenv("GB_SNDCAL") == "1"
+local HIT_AT, HIT_FULL = envnum("GB_HIT_AT", 15), envnum("GB_HIT_FULL", 60)   -- cm/s: a jump heard from this, loudest at this
+local soundT = 0
+local calHist, calHits = {}, 0
+local function listen(dt)
+  local hits = {}
+  for _, b in ipairs(balls) do
+    local vel = b.body:getLinearVelocity()
+    local vx, vy = vel.x, vel.y
+    if b.vx then
+      -- (the change, and the change less gravity's: a ball falling free
+      -- has only the second, one at rest only the first; a hit has both)
+      local dx = vx - b.vx
+      local j = math.sqrt(dx * dx + math.min((vy - b.vy) ^ 2, (vy - b.vy + 981 * dt) ^ 2))
+      if SND_CAL then local k = math.min(20, math.floor(j / 5)); calHist[k] = (calHist[k] or 0) + 1 end
+      if j > HIT_AT then hits[#hits + 1] = { j = j, b = b }; if SND_CAL then calHits = calHits + 1 end end
+    end
+    b.vx, b.vy = vel.x, vel.y
+  end
+  table.sort(hits, function(p, q) return p.j > q.j end)
+  for k = 1, math.min(#hits, 5) do
+    local h = hits[k]
+    local x, y = boardXY(h.b.body:getCenterOfMassPosition())
+    local inPins = y < G.WHEEL_Y and y >= G.Y_DIV and math.abs(x) <= G.W
+    -- (at most half as loud as a domino's click: a ball is 0.9 g, a domino 8)
+    snd:play(inPins and "pin" or "clink", 0.05 + 0.45 * math.min(1, (h.j - HIT_AT) / HIT_FULL))
+  end
+  if SND_CAL and math.floor(soundT * 60 + 0.5) % 600 == 0 then
+    local t = {}
+    for k = 0, 20 do t[#t + 1] = string.format("%d:%d", k * 5, calHist[k] or 0) end
+    print(string.format("CAL %.0f %s   hits over %d: %d", soundT, table.concat(t, " "), HIT_AT, calHits))
+    calHist, calHits = {}, 0
+  end
+end
+
 local started = false
 v:preSim(function(N)
   if holdPre() then return end
@@ -1105,6 +1154,8 @@ v:preSim(function(N)
     v:stepSimulation(STEP, 0, STEP)
     if PATHS then trackPaths() end
   end
+  soundT = soundT + FRAME_DT; snd.t = soundT; snd:frame()
+  listen(FRAME_DT)
 end)
 v:postSim(function(N)
   moveRiders()
