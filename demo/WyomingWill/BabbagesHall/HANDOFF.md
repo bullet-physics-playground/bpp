@@ -657,6 +657,16 @@ there, in `release/`, or on the path; or set `BPP`.
   exact answer it is the hand too. Mixed, 0.02 mm of the hand looked like
   the machine reading 0.07 turns wrong.
 - **bpp's `Sphere(r, mass)` takes a radius.**
+- **bpp can't stop a sound once it plays**, and `playSound` returns no
+  channel to change its volume: anything continuous (a murmur, a
+  machine's recording) comes in pieces of a few seconds, overlapping by
+  their fades, so F4 or walking away is heard within a piece.
+- **In the window, `print` goes to bpp's console pane, not standard
+  output** (`tools/shots.sh` logs only standard error): a log meant for a
+  screenshot run writes `io.stderr`. And headless there is no drawing, so
+  `postDraw` never runs (the hall's sounds are driven from it: test them
+  through `tools/shots.sh`, with `SDL_AUDIODRIVER=dummy` and
+  `HALL_SOUND_LOG=1`).
 - **A part made with `collides = false` takes its body out of the
   collisions** (Schickard's clock, 2026-12-14: the single tooth swept
   through the pins and the tour read no carries). Give a body's visual
@@ -750,6 +760,15 @@ there, in `release/`, or on the path; or set `BPP`.
    fuller list further down if wanted. `tools/keys-listed.py` checks
    every exhibit and way (the help's first 3 lines; H and F1 are the
    hall's).
+   **Its sounds** (William, 2026-12-15: clicks and clacks; "we can
+   pretend other people are there", and the machines nearby heard
+   softly): from the physics, never the script's timetable, through
+   `lib/sounds.lua` (takes of each sound, a loudness from the impact, a
+   cap per frame, `SOUND_LOG=1` logs them). Then record each way's tour
+   for the hall's "machines nearby": `python3 tools/make-ambient.py
+   <exhibit.lua> <card> <frames> ENV=...` (from the hall's folder) writes
+   `sounds/ambient-<card>-NN.wav`, which the hall finds by itself.
+   Shared sounds are in the hall's `sounds/` (`tools/make-hall-sounds.py`).
    **Words stay up long enough to read** (William, 2026-12-11: "an
    established number of seconds between changes to the static text";
    numbers are another matter, "seeing them change is important"): a line
@@ -795,6 +814,26 @@ there, in `release/`, or on the path; or set `BPP`.
 **Moved (2026-12-04): the linkages that write's `synthesis/` and `study/` (and `make-alphabet.py`) are now their own repository, writing-machines (https://github.com/WyomingWill/writing-machines), with their history; below, `synthesis/...` and `study/...` mean its folders.** The exhibit stays here (`linkages-write.lua`, `built.lua`, the data files, `legend/`, `make-legend.py`, `make-slate.py`, FINDINGS, MANUAL); writing-machines' scripts write the data files into this checkout (`BPP_DIR=/path/to/bpp`). Its README.md sums up every experiment.
 
 **Out of bpp (2026-12-04, William):** `linkages-write.lua`, the hall's west bay 5 (its linkages drawn flat, passing through one another: collisions were never part of it), with its `alphabet.lua`, `slate/`, `make-slate.py` and manual, and the one-crank linkages (`built-onecrank.lua`, `onecrank-built-data.lua`); all kept in writing-machines' `exhibit/`. Bay 5 is a covered bay (its EXHIBITS entry stays, so the bays after it keep their places); check-all lost its three lines. What remains: `built.lua` and its launchers `built-capitals.lua`, `built-cursive.lua`, `built-old.lua` (Tab: all at once, bent pens). Measured: the old linkages all at once, A, B, P, S, X have no clean version yet; every other letter has one.
+
+**Done (2026-12-15): sound in the hall** (William: clicks and clacks in
+every exhibit, a murmur of visitors, the machines nearby heard softly).
+`lib/hall-sounds.lua`: the exhibit you're at plays its own sounds live
+(the sandbox's `playSound` passes only the active exhibit's, at the
+hall's volume); the machines within 9 m play their tours' recordings,
+softer with distance (to the 1.5 power), duller (`tools/make-ambient.py`
+runs a way's tour headless with SOUND_LOG=1 and lays its sounds down,
+low-passed, with a little echo and six seconds' quiet after, in 3 s
+pieces); the visitors' murmur everywhere, in 3 s pieces (a stand-in made
+from synthesized voices in `tools/make-hall-sounds.py`: William may find
+a recording of a quiet gallery to replace it). F4 all sound off and on;
+the "Hall: sound" slider (`HALL_SOUND`). `lib/sounds.lua` for the
+exhibits. Shared sounds in `sounds/`: the murmur, brass clicks, and the
+Clocks' tick and tock (from a recording). The first exhibit with sounds:
+Schickard's clock (a tick as each detent drops, as loud as it falls; a
+brass click as a single tooth catches a pin; the bell). The plan, in
+order: the Pascaline's sautoir, the domino adder's cascade, the Galton
+and splitter boards' pins (capped), the Digi-Comp II, then the rest; the
+covered bays with their machines.
 
 **Done (2026-12-14): a way starts again when you Tab back to it.**
 William: switching to another way of an exhibit and back should start it

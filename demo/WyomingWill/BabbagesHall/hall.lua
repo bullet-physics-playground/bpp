@@ -23,6 +23,9 @@
 --   F3          find an exhibit: type part of its name, or its number (the
 --               "Hall: stop" slider's); Tab, Shift+Tab pick among the
 --               matches, Return goes there, Esc (or F3) leaves it
+--   F4          all sound off, and on again (the "Hall: sound" slider: how
+--               loud): the exhibit you're at, the machines nearby, the
+--               visitors' murmur (lib/hall-sounds.lua)
 --   I           at an exhibit with a lectern: its label, close up (again: back)
 --   PgDn, PgUp  at an exhibit whose label has more than one page: the next
 --               page, the one before
@@ -446,6 +449,11 @@ local FREEZE_LOG_MS = tonumber(os.getenv("HALL_FREEZE_MS") or "") or 250
 -- ---------------------------------------------------------------------
 local exhibits = {}        -- the live ones, in walking order
 local active = nil         -- the exhibit you're at (nil: one of the views)
+-- what you hear (lib/hall-sounds.lua): the exhibit you're at, live; the
+-- machines nearby, their recorded tours; the visitors' murmur. F4: all
+-- sound off and on; the "Hall: sound" slider, its volume.
+local SOUND_PARAM = "Hall: sound"
+local HEAR = dofile(HERE .. "lib/hall-sounds.lua").new(realV, HERE, tonumber(os.getenv("HALL_SOUND") or "") or 0.8)
 local flight = nil         -- the camera on its way to the next stop (see "walking on")
 local loading = nil        -- the exhibit being loaded
 local loadSome             -- (loads the next exhibit; below)
@@ -619,6 +627,8 @@ local function makeExhibit(e, bay)
       if active == g and not finder then realV.statusText = g.statusText end
     end,
     loadSound = function(_, path) return realV:loadSound(fix(path)) end,
+    -- (heard only while you're at it, at the hall's volume: lib/hall-sounds.lua)
+    playSound = function(_, id, level) HEAR:live(g, active, id, level) end,
     -- (its own steps, timed for the meter)
     stepSimulation = function(_, ...)
       local t = now()
@@ -1338,7 +1348,11 @@ finishLoad = function(g, ok, err)
   if ok then
     g.ready = true
     if g.parked then hideObjects(g, true) end      -- (one of an exhibit's ways, not shown)
-    if not g.listed then g.listed = true; exhibits[#exhibits + 1] = g end
+    if not g.listed then
+      g.listed = true
+      exhibits[#exhibits + 1] = g
+      HEAR:source(g, e.dir, e.card or e.label)      -- (its tour's recording, for when you're nearby, if it has one)
+    end
     print(string.format("HALL: %s is in its bay (%s%s, %.1f s)", g.name, e.dir, e.file, (realMs() - t0) / 1000))
     -- its first frame, now: everything put where it begins, so it shows
     -- from anywhere in the hall, not only once you're at it (and it then
@@ -1440,6 +1454,7 @@ local function hallHelp(s)
          "] / [             on to the next exhibit / back to the one before\n" ..
          "F3                find an exhibit: type part of its name, or its\n" ..
          "                  number (the \"Hall: stop\" slider's), then Return\n" ..
+         "F4                all sound off / on (how loud: the \"Hall: sound\" slider)\n" ..
          "H (or F1)          at an exhibit: its manual (a PDF); here: the hall's guide\n" ..
          "the mouse          looks round as usual\n"
 end
@@ -1752,6 +1767,7 @@ realV:preDraw(function(N)
 end)
 realV:postDraw(function(N)
   local t = now()
+  HEAR:frame(realMs() / 1000, realV.cam.pos, active)
   if tDraw then meter.draw = meter.draw + (t - tDraw); meter.draws = meter.draws + 1 end
   callActive("postDraw")
   local w = realMs()
@@ -1852,6 +1868,13 @@ local function hallKey(N, key, down)
   -- (the finder has every key while it's open)
   if finder then
     if down then finderKey(key) end
+    return true
+  end
+  if key == "F4" then
+    if down then
+      HEAR.on = not HEAR.on
+      print("HALL: sound " .. (HEAR.on and "on" or "off"))
+    end
     return true
   end
   if key == "F3" then
@@ -1992,6 +2015,7 @@ if next(KEYS_AT) then keysStep = function(N)
 end end
 
 realV:onParamChanged(function(N, name, value)
+  if name == SOUND_PARAM then HEAR.volume = value; return end
   if name == METER_PARAM then
     local on = value >= 0.5
     if on ~= METER then
@@ -2042,6 +2066,7 @@ if realV.onHover then
 end
 
 if realV.onePerFrame ~= nil then realV.onePerFrame = true end
+realV:addParam(SOUND_PARAM, HEAR.volume, 0, 1, 0.05, "the hall's sound: 0 silent to 1 (F4: all sound off and on)")
 realV:addParam(METER_PARAM, METER and 1 or 0, 0, 1, 1, "the cost meter in the console every " .. METER_PRINT .. " s: 1 on, 0 off")
 -- (START: begin at that exhibit's name, for trying one out)
 local START = os.getenv("HALL_START")

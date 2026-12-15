@@ -56,6 +56,10 @@ look after themselves.
 
 ![The works, from above and in front (the plates taken away): each digit's wheel, its single tooth pointing out from its hub, in front of the wheel or behind it; the intermediate wheels below, their pins on a plate; the bell's lever and the bell on the left.](manual/fig-works.png)
 
+Listen as you turn a dial: each number clicks as the detent's ball drops
+into the next gap, and a carry adds a sharper click, the single tooth
+catching a pin, with the next digit's tick after it.
+
 On each digit's axle, next to its wheel, is a hub with **one tooth**, a
 long blade reaching out toward the intermediate wheel below and to its
 left. For most of a turn the blade sweeps past the intermediate wheel's

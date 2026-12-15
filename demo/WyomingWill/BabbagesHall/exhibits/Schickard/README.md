@@ -106,9 +106,15 @@ stepping until the next key or tour step.
   far more than a finger's. The slate's PUSH is the torque the hinge
   reports.
 - **The bell** rings when its lever has swung 30 degrees, where the hammer
-  meets the bell: the bell is drawn, not collided. You hear it
-  (`sounds/bell.wav`, from `make-sounds.py`: a small brass bell, made
-  from its modes, not from the physics).
+  meets the bell: the bell is drawn, not collided.
+- **What you hear** (`../../lib/sounds.lua`), all from the physics: a
+  tick each time a detent's nose falls back into its gap (the hall's
+  clock tick and tock, as loud as the nose falls fast: a carry's snap
+  ticks louder than a step); a brass click when a single tooth catches a
+  pin (the pins' wheel jumping from still); the bell (`sounds/bell.wav`,
+  from `make-sounds.py`: a small brass bell made from its modes). From
+  nearby in the hall you hear its tours, recorded
+  (`sounds/ambient-*.wav`, `../../tools/make-ambient.py`).
 - **The script's:** the readings (each digit's angle, to the nearest tenth
   of a turn), the tours, and the slate's words.
 
@@ -164,6 +170,6 @@ carries twice
 | `parts/schickard.scad`, `parts/geometry.scad` | the printed parts (`geometry.scad` is written from the Lua) |
 | `make-stls.sh` | the STLs and the plates' outlines |
 | `make-slate.py`, `slate/` | the slate's pictures |
-| `make-sounds.py`, `sounds/` | the bell's sound |
+| `make-sounds.py`, `sounds/` | the bell's sound; `sounds/ambient-*`: its tours as heard from nearby (`../../tools/make-ambient.py`) |
 | `manual/make-figures.py` | the manual's figures (`fig-exhibit.png`, `fig-close.png`: screenshots) |
 | `README.md`, `FINDINGS.md`, `MANUAL.md` | and their PDFs (`../../make-pdfs.sh`) |

@@ -567,16 +567,42 @@ local function moveDials()
   for _, d in ipairs(dials) do d.obj.trans = digits[d.i].body:getCenterOfMassTransform() end
 end
 
--- the bell's sound (make-sounds.py: a small brass bell, struck once),
--- heard only while you're at the clock (in the hall, v:onEnter/onLeave)
-local BELL = { heard = not hallPath }
-if v.loadSound and v.playSound then
-  local ok, id = pcall(function() return v:loadSound(DIR .. "sounds/bell.wav") end)
-  if ok and id and id >= 0 then BELL.id = id end
-end
-pcall(function() v:onEnter(function() BELL.heard = true end) end)
-local function ring()
-  if BELL.heard and BELL.id then pcall(function() v:playSound(BELL.id, 0.7) end) end
+-- its sounds (lib/sounds.lua), from the physics: a detent's nose dropping
+-- into its gap (a tick: the hall's clock tick and tock, from a recording), the single tooth catching a pin (a brass click: the pins'
+-- wheel jumping from still), and the bell (make-sounds.py) when the hammer
+-- reaches it; each as loud as the jump. In the hall, heard only while
+-- you're at the clock.
+local SOUNDS = dofile(DIR .. "../../lib/sounds.lua")
+local snd = SOUNDS.new(v, { lib = DIR .. "../../", own = DIR })
+snd:load("tick", { "sounds/tick.wav", "sounds/tock.wav" })
+snd:load("click", { "sounds/brass-click-1.wav", "sounds/brass-click-2.wav", "sounds/brass-click-3.wav" })
+snd:load("bell", "own:sounds/bell.wav")
+local SND_CAL = os.getenv("SK_SNDCAL") == "1"
+local DET_FULL = 12                         -- (a nose falling at this, rad/s about the leaf's root, ticks its loudest)
+local PIN_AT, PIN_FULL = 7, 20               -- (the pins' wheel's speed jump, rad/s: heard from, loudest at this much more)
+local simT = 0
+local function listen()
+  -- a detent drops: its nose, lifted over a tooth (the hinge past 0.1 rad),
+  -- falls back into the gap (past 0): a tick, as loud as it falls fast
+  for i = 0, ND - 1 do
+    local dt = detents[i]
+    local a = dt.hinge:getHingeAngle()
+    if a > 0.1 then dt.lifted = true
+    elseif dt.lifted and a < 0 then
+      dt.lifted = false
+      local w = math.abs(dt.body:getAngularVelocity().z)
+      if SND_CAL then print(string.format("CAL detent %d %.2f", i, w)) end
+      snd:play("tick", 0.15 + 0.85 * math.min(1, w / DET_FULL))
+    end
+  end
+  for i = 0, ND - 2 do                       -- (a pin caught: its wheel jumps into motion)
+    local w = math.abs(inters[i].body:getAngularVelocity().z)
+    local j = snd:jump("i" .. i, w, SND_CAL and 0.5 or PIN_AT)
+    if j then
+      if SND_CAL then print(string.format("CAL pins %d %.2f", i, j)) end
+      snd:play("click", (j - PIN_AT) / PIN_FULL)
+    end
+  end
 end
 
 v:preSim(function(N)
@@ -585,6 +611,9 @@ v:preSim(function(N)
   for k = 1, NSTEPS do
     steer()
     if k < NSTEPS then v:stepSimulation(STEP_DT, 0, STEP_DT) end
+    simT = simT + STEP_DT
+    snd.t = simT
+    listen()
     if hand then
       local ok, tq = pcall(function() return digits[hand].hinge:torqueB().z end)
       if ok then push = math.abs(tq); pushMax = math.max(pushMax, push) end
@@ -594,7 +623,7 @@ v:preSim(function(N)
       rang = true
       print("  the bell rings: the machine has overflowed")
       say("bell")
-      ring()
+      snd:play("bell", 0.8)
     end
   end
 end)
@@ -605,6 +634,7 @@ local function showPush()
 end
 
 v:postSim(function(N)
+  snd:frame()
   SLATE.tick()
   SLATE.number(SLATE.reads, string.format("%06d", number()))
   moveDials()
@@ -654,6 +684,7 @@ v:postSim(function(N)
       elseif tour > #TOUR then
         tour = nil
         print("RESULT schickard " .. WAY .. " tour: " .. (fails == 0 and "PASS" or "FAIL"))
+        print("  its sounds: " .. snd:report())
       else
         tourStep()
       end
@@ -711,7 +742,7 @@ v:addShortcut("M", function()
   cam.look = btVector3(MO.x - 5.5, MO.y - 2.2, 0)     -- below: the single teeth, the intermediates' pins and teeth;
                                                       -- 27 cm off: in the hall nothing nearer than 21 cm is drawn)
 end)
-pcall(function() v:onLeave(function() closeOff(false); BELL.heard = false end) end)
+pcall(function() v:onLeave(function() closeOff(false) end) end)
 v:addShortcut("Z", function()
   local sp = v:getParam("speed") < 0.5 and 1 or 0.25
   v:addParam("speed", sp, 0.05, 2, 0.05, "simulated seconds per real second (Z: 1/4 <-> 1)")
