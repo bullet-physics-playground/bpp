@@ -295,7 +295,6 @@ for i = 0, ND - 1 do
   for _, d in ipairs({ { "dial(false)", "#efe6cf" }, { "dialNumbers()", "#1e1812" } }) do
     local m = part(d[1])
     m.col = d[2]
-    if d[1] == "dial(false)" then pcall(function() m.transparency = 0.35 end) end   -- (the wheel behind shows through)
     v:add(m)
     m.trans = btTransform(ident, digits[i].pos)
     dials[#dials + 1] = { obj = m, i = i }
@@ -568,6 +567,18 @@ local function moveDials()
   for _, d in ipairs(dials) do d.obj.trans = digits[d.i].body:getCenterOfMassTransform() end
 end
 
+-- the bell's sound (make-sounds.py: a small brass bell, struck once),
+-- heard only while you're at the clock (in the hall, v:onEnter/onLeave)
+local BELL = { heard = not hallPath }
+if v.loadSound and v.playSound then
+  local ok, id = pcall(function() return v:loadSound(DIR .. "sounds/bell.wav") end)
+  if ok and id and id >= 0 then BELL.id = id end
+end
+pcall(function() v:onEnter(function() BELL.heard = true end) end)
+local function ring()
+  if BELL.heard and BELL.id then pcall(function() v:playSound(BELL.id, 0.7) end) end
+end
+
 v:preSim(function(N)
   if holdPre() then return end
   if restPre() then return end
@@ -583,6 +594,7 @@ v:preSim(function(N)
       rang = true
       print("  the bell rings: the machine has overflowed")
       say("bell")
+      ring()
     end
   end
 end)
@@ -699,7 +711,7 @@ v:addShortcut("M", function()
   cam.look = btVector3(MO.x - 5.5, MO.y - 2.2, 0)     -- below: the single teeth, the intermediates' pins and teeth;
                                                       -- 27 cm off: in the hall nothing nearer than 21 cm is drawn)
 end)
-pcall(function() v:onLeave(function() closeOff(false) end) end)
+pcall(function() v:onLeave(function() closeOff(false); BELL.heard = false end) end)
 v:addShortcut("Z", function()
   local sp = v:getParam("speed") < 0.5 and 1 or 0.25
   v:addParam("speed", sp, 0.05, 2, 0.05, "simulated seconds per real second (Z: 1/4 <-> 1)")

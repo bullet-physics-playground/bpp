@@ -68,8 +68,8 @@ and **PUSH**: the most the hand pushed (N cm) while turning the dial. A
 plain step is about 7 N cm. One carry is 30 to 40. Three borrows are about
 340, and six carries about 860.
 
-The front plate is drawn clear (70%), and the dials' faces a third clear,
-so the wheels, the single teeth and the intermediate wheels show through.
+The front plate is drawn clear (85%), so the single teeth and the
+intermediate wheels show through.
 
 Sliders: `friction` (0.15 to 0.45 checked), `turn rate` (how fast the hand
 turns a dial: 0.15 to 0.3 turns a second checked), `speed`.
@@ -106,7 +106,9 @@ stepping until the next key or tour step.
   far more than a finger's. The slate's PUSH is the torque the hinge
   reports.
 - **The bell** rings when its lever has swung 30 degrees, where the hammer
-  meets the bell: the bell is drawn, not collided.
+  meets the bell: the bell is drawn, not collided. You hear it
+  (`sounds/bell.wav`, from `make-sounds.py`: a small brass bell, made
+  from its modes, not from the physics).
 - **The script's:** the readings (each digit's angle, to the nearest tenth
   of a turn), the tours, and the slate's words.
 
@@ -162,5 +164,6 @@ carries twice
 | `parts/schickard.scad`, `parts/geometry.scad` | the printed parts (`geometry.scad` is written from the Lua) |
 | `make-stls.sh` | the STLs and the plates' outlines |
 | `make-slate.py`, `slate/` | the slate's pictures |
+| `make-sounds.py`, `sounds/` | the bell's sound |
 | `manual/make-figures.py` | the manual's figures (`fig-exhibit.png`, `fig-close.png`: screenshots) |
 | `README.md`, `FINDINGS.md`, `MANUAL.md` | and their PDFs (`../../make-pdfs.sh`) |

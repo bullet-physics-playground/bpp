@@ -100,7 +100,7 @@ about 860 for six carries.
 
 Past the last digit there is no intermediate wheel, only the bell's lever.
 The hundred thousands' single tooth swings it, and its hammer strikes the
-bell: the number has gone past 999,999, and the machine shows 000000.
+bell, and you hear it ring: the number has gone past 999,999, and the machine shows 000000.
 (Turning back from 000000 to 999,999 swings the lever the other way,
 away from the bell.)
 
