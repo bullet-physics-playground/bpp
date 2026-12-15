@@ -435,11 +435,13 @@ local function reset()
     local L = levers[i]
     L.body:setCenterOfMassTransform(L.rest); L.pawl:setCenterOfMassTransform(L.prest)
     for _, b in ipairs({ L.body, L.pawl }) do b:setLinearVelocity(btVector3(0, 0, 0)); b:setAngularVelocity(btVector3(0, 0, 0)) end
+    L.falling = nil                                  -- (put back, it hasn't fallen: no clack)
   end
   for i = 0, ND - 1 do
     local b = detents[i].body
     b:setCenterOfMassTransform(detents[i].rest)
     b:setLinearVelocity(btVector3(0, 0, 0)); b:setAngularVelocity(btVector3(0, 0, 0))
+    detents[i].lifted = nil
   end
   for i = 0, ND - 1 do value(i) end
   hand, queue, stylusOn = nil, {}, nil
@@ -556,16 +558,59 @@ local function restPost()
   end
 end
 
+-- ---------------------------------------------------------------------
+-- what you hear (../../lib/sounds.lua), from the physics: a tick as a
+-- detent's nose drops into the next gap, as loud as it falls; the clack of
+-- a sautoir landing after it falls (the carry), as loud as it lands
+-- ---------------------------------------------------------------------
+local SOUNDS = dofile(DIR .. "../../lib/sounds.lua")
+local snd = SOUNDS.new(v, { lib = DIR .. "../../", own = DIR })
+snd:load("tick", { "sounds/tick.wav", "sounds/tock.wav" })
+snd:load("clack", { "sounds/brass-click-1.wav", "sounds/brass-click-2.wav", "sounds/brass-click-3.wav" })
+local SND_CAL = os.getenv("PA_SNDCAL") == "1"   -- (prints each sound's cause)
+local DET_UP, DET_IN = -0.06, -0.01   -- rad: a detent lifted over a tooth (its hinge, toward -0.118), and back in its gap
+local DET_FULL = 10                   -- rad/s: a nose falling this fast ticks its loudest (a step's about 4, a carry's snap 20)
+local FALL, LANDED = 1.2, 0.5         -- rad/s: a sautoir falling (its turn, down), and stopped again: it has landed
+local FALL_FULL = 4                   -- rad/s: falling this fast, it lands its loudest (the units' about 2.5, the tens' 3.8)
+local simT = 0
+local function listen()
+  for i = 0, ND - 1 do
+    local dt = detents[i]
+    local a = dt.hinge:getHingeAngle()
+    if a < DET_UP then dt.lifted = true
+    elseif dt.lifted and a > DET_IN then
+      dt.lifted = false
+      local w = math.abs(dt.body:getAngularVelocity().z)
+      if SND_CAL then print(string.format("CAL %.3f detent %d %.2f", simT, i, w)) end
+      snd:play("tick", 0.15 + 0.85 * math.min(1, w / DET_FULL))
+    end
+  end
+  for i = 0, ND - 2 do
+    local L = levers[i]
+    local w = L.body:getAngularVelocity().z         -- (negative: falling)
+    if w < -FALL then L.falling = math.max(L.falling or 0, -w)
+    elseif L.falling and w > -LANDED then
+      if SND_CAL then print(string.format("CAL %.3f sautoir %d landed from %.2f", simT, i, L.falling)) end
+      snd:play("clack", 0.3 + 0.7 * math.min(1, L.falling / FALL_FULL))
+      L.falling = nil
+    end
+  end
+end
+
 v:preSim(function(N)
   if holdPre() then return end
   if restPre() then return end
   for k = 1, NSTEPS do
     steer()
     if k < NSTEPS then v:stepSimulation(STEP_DT, 0, STEP_DT) end
+    simT = simT + STEP_DT
+    snd.t = simT
+    listen()
   end
 end)
 
 v:postSim(function(N)
+  snd:frame()
   SLATE.tick()
   SLATE.number(SLATE.reads, string.format("%03d", number()))
   moveDials()
@@ -612,6 +657,7 @@ v:postSim(function(N)
       if tour > #TOUR then
         tour = nil
         print("RESULT pascaline tour: " .. (fails == 0 and "PASS" or "FAIL"))
+        print("  its sounds: " .. snd:report())
       else
         tourStep()
       end

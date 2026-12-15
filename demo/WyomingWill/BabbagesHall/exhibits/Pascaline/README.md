@@ -109,6 +109,13 @@ simulation reported); `fig-exhibit.png` is a screenshot.
   (3EI/L), with the 0.5 mm preload it has in place.
 - **The hand** turns one digit at a time by its hinge's motor, one step per
   press, then lets go.
+- **What you hear** (`../../lib/sounds.lua`), from the physics: a tick
+  each time a detent's nose drops back into its gap, as loud as it falls
+  (a carry snaps a wheel round, and its nose bounces once: a little
+  rattle); a clack as a sautoir lands after its fall, as loud as it fell
+  (the hall's brass clicks). From nearby in the hall you hear its tour,
+  recorded (`sounds/ambient-pascaline-*.wav`,
+  `../../tools/make-ambient.py`). `PA_SNDCAL=1` prints each sound's cause.
 - **The slate** (the exhibit's, not printed), behind the machine: what the
   console says, what it reads and what the hand is adding to which wheel,
   as it turns, under a line of what is happening (`make-slate.py` draws its

@@ -69,6 +69,10 @@ cam, pivoted at its far end and carrying a weight.
   back over the next pin instead of catching it, and a small tail weight
   swings it back ready.
 
+Listen to it: each step ticks as the detent drops in; a carry is a clack,
+the sautoir landing, with the next wheel's tick, louder, as it is kicked
+on.
+
 So the hand does the work of lifting, a little at each step, and the carry
 spends it. 99 + 1 = 100 needs no more force than 1 + 1: the units' weight
 kicks the tens, the tens pass 9 and their weight kicks the hundreds. The
