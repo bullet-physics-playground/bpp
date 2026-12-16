@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """
 A machine heard from nearby: its tour, as it sounds, for the hall to play
-while you're within a bay or two of it (lib/hall-sounds.lua).
+while you're in a bay beside it (within 6 m) (lib/hall-sounds.lua).
 
 Only the exhibit you are at runs, so the others can't make their sounds
 live. Instead, each way's tour is run headless with SOUND_LOG=1, and every
 sound it plays (lib/sounds.lua prints "SOUND t file level") is laid down
 at its time and loudness: the tour as you'd hear it. Then heard from a few
 metres off: softer above 1.5 kHz (two gentle low-passes) and with a little
-of the hall's echo, and six seconds' quiet after it. Cut into 3 s pieces with 0.25 s fades (the hall plays
+of the hall's echo, and six seconds' quiet after it. Each sound is laid
+down somewhere within its frame, at random: bpp starts its sounds on the
+frames, 1/60 s apart, and a cascade of clicks (the domino adder's, the
+Galton board's) laid down on the frames themselves is a 60 Hz buzz, heard
+from far off (William, 2026-12-15: "I hear this from almost anywhere"). Cut into 3 s pieces with 0.25 s fades (the hall plays
 them one after another, overlapping by the fades), into the exhibit's
 sounds/ambient-<card>-NN.wav (card: the way's lectern card, the name the
 hall knows it by).
@@ -61,10 +65,11 @@ cache = {}
 t0 = max(0.0, events[0][0] - 0.3)
 end = events[-1][0] - t0 + 1.8 + PAUSE      # (and a pause before it starts again, as a visitor would leave it)
 mix = np.zeros(int(end * RATE))
+within = np.random.default_rng(7)            # (where in its frame each sound falls)
 for t, f, lvl in events:
     if f not in cache: cache[f] = load(f)
     x = cache[f]
-    i = int((t - t0) * RATE)
+    i = int((t - t0 + within.uniform(0, 1 / 60)) * RATE)
     n = min(len(x), len(mix) - i)
     if n > 0: mix[i:i + n] += lvl * x[:n]
 b, a = butter(1, 1500 / (RATE / 2))

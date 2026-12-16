@@ -657,6 +657,12 @@ there, in `release/`, or on the path; or set `BPP`.
   exact answer it is the hand too. Mixed, 0.02 mm of the hand looked like
   the machine reading 0.07 turns wrong.
 - **bpp's `Sphere(r, mass)` takes a radius.**
+- **bpp starts every sound on a frame, 1/60 s apart.** A cascade of
+  clicks, several a frame (dominoes falling, balls on pins), is then a
+  60 Hz buzz, not a patter: William heard the recordings of the domino
+  adder's cascades as a tone, "from almost anywhere". The recordings now
+  lay each sound down somewhere within its frame (`tools/make-ambient.py`);
+  live, at the exhibit, they are still on the frames.
 - **bpp can't stop a sound once it plays**, and `playSound` returns no
   channel to change its volume: anything continuous (a machine's
   recording) comes in pieces of a few seconds, overlapping by
@@ -819,7 +825,9 @@ there, in `release/`, or on the path; or set `BPP`.
 every exhibit, a murmur of visitors, the machines nearby heard softly).
 `lib/hall-sounds.lua`: the exhibit you're at plays its own sounds live
 (the sandbox's `playSound` passes only the active exhibit's, at the
-hall's volume); the machines within 9 m play their tours' recordings,
+hall's volume); the machines within 6 m (the bays beside you along the
+nave; it was 9 m and louder, and one was heard almost anywhere) play
+their tours' recordings,
 softer with distance (to the 1.5 power), duller (`tools/make-ambient.py`
 runs a way's tour headless with SOUND_LOG=1 and lays its sounds down,
 low-passed, with a little echo and six seconds' quiet after, in 3 s

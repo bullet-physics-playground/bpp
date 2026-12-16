@@ -18,8 +18,11 @@ local H = {}
 
 local PIECE = 3.0            -- s: a piece of a machine's recording (with 0.25 s fades)
 local OVERLAP = 0.25         -- s: each piece starts this long before the last ends
-local AMB = 0.55             -- a machine's recording, right beside it
-local AMB_R = 900            -- cm: heard within this of its bay's middle (two bays along the nave)
+local AMB = 0.4              -- a machine's recording, right beside it
+local AMB_R = 600            -- cm: heard within this of its bay's middle: the bays beside you along
+                             -- the nave (4.4 m), softly; not across the aisle (7.8 m). (It was 9 m,
+                             -- at 0.55: with seven machines recorded, one was heard almost
+                             -- anywhere. William, 2026-12-15)
 local PAUSED = 0.5           -- s: no step for this long, real time, and bpp is paused: the recordings wait
 
 local function exists(path)
