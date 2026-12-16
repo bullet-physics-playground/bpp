@@ -804,6 +804,28 @@ local function hallAdd(o)
   realV:add(o)
   return o
 end
+-- Resting bodies must be let sleep: the Digi-Comp II and Lehmer's sieve rest
+-- on hundreds of contacts, and with sleeping off every one is worked out
+-- again on each of 40 steps a frame (William, 2026-12-15: 2.5 s a frame at
+-- the Digi-Comp, its tour, everything else in the window crawling). It is
+-- bpp's (D, or the toolbar's button; its yellow dot at the top right), kept
+-- from one run to the next, and a script can't set it: so a body is tried,
+-- and if it can't sleep the console says so.
+do
+  local ok, can = pcall(function()
+    local o = Cube(1, 1, 1, 1)
+    o.collides = false
+    realV:add(o)
+    local s = o.body:getActivationState()
+    realV:remove(o)
+    return s ~= 4                                   -- (4: DISABLE_DEACTIVATION)
+  end)
+  if ok and not can then
+    print("HALL: bodies can't sleep (bpp's deactivation is off): the Digi-Comp II and Lehmer's sieve will crawl,\n" ..
+          "      and everything with them. Turn it on -- the toolbar's button by the restart arrow, or D in the\n" ..
+          "      window with no script's key in the way (its yellow dot at the top right) -- and start the hall again.")
+  end
+end
 -- Shadows: bpp's shadows come from one light above, so the roof, its ribs
 -- and the walls would shade everything. Only what stands on the floor casts:
 -- the exhibits, their plinths, the columns' feet, the placards.
@@ -1958,6 +1980,12 @@ local function hallKey(N, key, down)
   if not g then
     if key == "P" then
       if down then print("HALL: P (save every frame for POV-Ray) is held back here; use the POV-Ray menu.") end
+      return true
+    end
+    -- (and D, bpp's sleeping on and off: off, the heavy exhibits crawl,
+    -- and bpp keeps it off for the next run)
+    if key == "D" then
+      if down then print("HALL: D (bodies sleeping on and off) is held back here; the toolbar's button does it.") end
       return true
     end
     return false

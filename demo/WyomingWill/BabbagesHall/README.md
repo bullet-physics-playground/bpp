@@ -57,6 +57,7 @@ runs on its own from its folder.
 | `Shift+Tab` | walk back |
 | | (an exhibit with a close view, the Digi-Comp II: one more `Tab` after stepping in goes close to the machine and its sign; `Shift+Tab` back) |
 | `]`, `[` | on to the next exhibit, back to the one before: past the stepping in and an exhibit's other ways, to where Tab first arrives (the views at either end count as exhibits) |
+| `D` | held back, here as at the exhibits: in bpp it lets bodies sleep, or not, for the whole hall, and bpp keeps the choice for the next run. Off, the Digi-Comp II and Lehmer's sieve crawl, and everything with them; the hall says so in the console as it starts. Turn it back on with the toolbar's button by the restart arrow (its yellow dot at the top right) |
 | `F4` | all sound off, and on again. What you hear: the exhibit you're at, live, from its physics; the machines in the bays beside you along the nave, within 6 m, softly (each one's own tour, recorded: `tools/make-ambient.py`; they wait while bpp is paused). The "Hall: sound" slider sets how loud (`HALL_SOUND=0.5` to start at that) |
 | `F3` | find an exhibit: type part of its name (any of its ways', a view's) or its number, the "Hall: stop" slider's. The status line shows the match and the pane the list; `Tab` and `Shift+Tab` pick among the matches, `Backspace` takes a letter off, `Return` goes there, `Esc` (or `F3`) leaves it. Every key is the finder's while it's open |
 | `I` | at an exhibit with a lectern: its label, close up; again, back |

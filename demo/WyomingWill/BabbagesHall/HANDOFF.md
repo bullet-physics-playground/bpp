@@ -657,6 +657,26 @@ there, in `release/`, or on the path; or set `BPP`.
   exact answer it is the hand too. Mixed, 0.02 mm of the hand looked like
   the machine reading 0.07 turns wrong.
 - **bpp's `Sphere(r, mass)` takes a radius.**
+- **Bodies must be let sleep.** bpp's D key (and the toolbar's button by
+  the restart arrow; a yellow dot at the top right while it's on) lets
+  resting bodies sleep, or not. bpp keeps the choice from one run to the
+  next, in the window only: a headless run (`-f`) always lets them sleep.
+  Off, every body is added with DISABLE_DEACTIVATION, and every resting
+  contact is worked out again on every step: the Digi-Comp II, resting on
+  hundreds of contacts, 40 steps a frame, took 2.5 s a frame on William's
+  computer (2026-12-15), against 16 to 28 ms with it on; Lehmer's sieve
+  crawled too, and with them the whole window, menus included. Found from
+  `BPP_FRAME_TIMING=500` (bpp's own: the time all in "animation step") and
+  gdb's stacks (all in Bullet's GJK and EPA, inside compound shapes), and
+  from its being fast headless on the same computer. Probably switched
+  off by a D at one of the hall's views, where the hall didn't hold it
+  back. Now it does, and the hall tries a body as it starts and says in
+  the console if bodies can't sleep (a script can't switch it). Ruled out
+  on the way: the sounds (the Digi-Comp from before them was as slow);
+  Bullet built with threads (`CONFIG+=bundled_bullet`,
+  `scripts/bullet-threads.sh`: as fast as the system's, 29 s against 35 s
+  for 1500 frames of the Digi-Comp, here, threads not asked for); Lua's
+  memory (steady, 14 to 18 MB).
 - **bpp starts every sound on a frame, 1/60 s apart.** A cascade of
   clicks, several a frame (dominoes falling, balls on pins), is then a
   60 Hz buzz, not a patter: William heard the recordings of the domino
