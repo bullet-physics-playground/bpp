@@ -670,6 +670,43 @@ do
     end
   end
 end
+-- ---------------------------------------------------------------------
+-- what you hear (../../lib/sounds.lua), from the physics: a part coming
+-- to a stop after it moved. The stylus, steel, stopping against the end
+-- of a slot or a hook's turn: a tick (the hall's brass click); a band
+-- (or the zeroing bar) stopping: a clack (the hall's plastic click); each
+-- as loud as it was going, one of each a frame (a band and the stylus
+-- drawing it stop together). SA_SNDCAL=1 prints each.
+-- ---------------------------------------------------------------------
+local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 3 })
+snd:load("tick", { "sounds/brass-click-1.wav", "sounds/brass-click-2.wav", "sounds/brass-click-3.wav" })
+snd:load("clack", { "sounds/plastic-click-1.wav", "sounds/plastic-click-2.wav" })
+local SND = { cal = os.getenv("SA_SNDCAL") == "1", t = 0, MOVING = 1.0, STILL = 0.1, LOUD = 10, st = {} }   -- cm/s
+local function stopped(key, body)
+  local sp = body:getLinearVelocity():length()
+  local st = SND.st[key] or {}
+  SND.st[key] = st
+  if sp > SND.MOVING then st.peak = math.max(st.peak or 0, sp)
+  elseif st.peak and sp < SND.STILL then local p = st.peak; st.peak = nil; return p end
+  return nil
+end
+local function listen()
+  SND.t = SND.t + FRAME_DT; snd.t = SND.t; snd:frame()
+  local p = stopped("stylus", ST.body)
+  if p then
+    if SND.cal then print(string.format("CAL %.3f the stylus stops from %.2f cm/s", SND.t, p)) end
+    snd:play("tick", 0.1 + 0.5 * math.min(1, p / SND.LOUD))
+  end
+  local most, which = 0, nil
+  for j, bd in ipairs(bands) do local q = stopped(j, bd.body); if q and q > most then most, which = q, "band " .. j end end
+  local q = stopped("bar", bar.body)
+  if q and q > most then most, which = q, "the bar" end
+  if which then
+    if SND.cal then print(string.format("CAL %.3f %s stops from %.2f cm/s", SND.t, which, most)) end
+    snd:play("clack", 0.15 + 0.55 * math.min(1, most / SND.LOUD))
+  end
+end
+
 local touring, fails = nil, 0
 local function tourStart()
   touring, fails = 1, 0
@@ -682,6 +719,7 @@ local function tourNext()
     touring = nil
     print("RESULT slide adder " .. WAY .. " tour: " .. (fails == 0 and "PASS" or "FAIL")
           .. string.format("  (%d sums, %d wrong; frame %d)", #TOUR, fails, G.frame or 0))
+    print("  its sounds: " .. snd:report())
     return
   end
   local t = TOUR[touring]
@@ -735,6 +773,7 @@ v:postSim(function(N)
     end
     if (os.getenv("SA_TOUR") or "1") ~= "0" then tourStart() end
   end
+  if not resting then listen() end
   stepJob(FRAME_DT)
   showSlate()
   tourNext()

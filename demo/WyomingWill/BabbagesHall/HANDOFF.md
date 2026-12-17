@@ -890,7 +890,7 @@ its front when the shader is off (`Mesh::renderInLocalFrame()`,
 `glSceneShaderBound()` in shadowmap.h), as the shader does: the plate
 is the same colour with shadows on and off.
 **Open:** (1) Sounds for the rest: the
-slide adder, the slide rule; not LinkagesWrite. (2) At
+slide rule; not LinkagesWrite. (2) At
 an exhibit, sounds still start on the frames: a cascade (the dominoes,
 the Galton board's balls) may buzz up close (the recordings don't);
 copies of each click with short silences before them would fix it.
@@ -951,8 +951,9 @@ Napier's bones (done 2026-12-17: a rod let go of clacks as it comes to
 rest against its neighbour and the ledge, or in the tray), the
 planimeter (done 2026-12-17: the tracer's scratch and the wheel's roll,
 grains made by `make-sounds.py`, from the tracer's speed and the wheel's
-rolling: round the zero circle the wheel is nearly silent), then the
-rest; the
+rolling: round the zero circle the wheel is nearly silent), the slide
+adder (done 2026-12-17: the stylus stopping ticks, a band or the
+zeroing bar stopping clacks), then the rest; the
 covered bays with their machines.
 
 **Done (2026-12-14): a way starts again when you Tab back to it.**

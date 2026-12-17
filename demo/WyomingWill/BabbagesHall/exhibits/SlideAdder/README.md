@@ -109,6 +109,17 @@ show through the bottom channel as well as through its window, since the
 channel runs across every band below its pegs; the windows are the
 reading.
 
+What you hear (`../../lib/sounds.lua`) comes from the physics: a part
+coming to a stop after it moved. The steel stylus stopping, set into a
+gap or at the end of a slot or a hook's turn, ticks (the hall's brass
+click); a band stopping, drawn down or pushed up, or every band and the
+zeroing bar as it clears them, clacks (the hall's plastic click); each as
+loud as it was going (the stylus about 7 cm/s, a band about 4), one of
+each a frame: the stylus and the band it draws stop together, a tick
+and a clack. `SA_SNDCAL=1` prints each. From nearby in the hall you hear
+the start of each way's tour, recorded (`sounds/ambient-slide-adder-*.wav`,
+`ambient-slide-adder-subtract-*.wav`, `../../tools/make-ambient.py`).
+
 ## The parts
 
 All printed. `./make-stls.sh` makes the STLs, each turned to lie on the
@@ -155,3 +166,4 @@ feet.
 | `make-slate.py`, `slate/` | the slate's pictures, and the adder's printed labels |
 | `make-stls.sh` | the STL files (not kept in the repository) |
 | `FINDINGS.md` | what was measured |
+| `sounds/` | both ways' tours, recorded for the hall; the clicks are the hall's own |
