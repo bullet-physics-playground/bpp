@@ -267,7 +267,7 @@ module frame() { base(); feet(); bearing(); shaftWasher(); axle(); axleTop(); gu
 // up, z out of its face; the face at z = 0, its bottom left corner at 0, 0.
 // The simulation lays it out (the windows and the labels) and turns the drums.
 // ---------------------------------------------------------------------------
-WORDS = ["", "is not a square", "is a square"];
+WORDS = ["", "not a square", "a square"];   // (x^2 - N: shorter, to fit beside "of 4")
 // wins: [x, y, width] of each card's window (its centre); the box stands on
 // a plinth 1.5 cm high
 module boardBox(W, H, wins, f = 1.0) difference() {

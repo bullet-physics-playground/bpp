@@ -449,12 +449,12 @@ do
   local PITCH = DW + 0.3
   local ROWP = FACE + 1.3
   local HP = 0.5 * ROWP                        -- (the wheels' row, over the remainders: half a row)
-  local W, H = 35.5, 5 * ROWP + HP + 1.2
+  local W, H = 37.0, 5 * ROWP + HP + 1.2
   local TOP = H - 0.6
   local ROW = { TOP - 0.5 * ROWP }
   ROW.wheels = TOP - ROWP - 0.5 * HP
   for i = 2, 5 do ROW[i] = TOP - ROWP - HP - ROWP * (i - 1.5) end
-  local labels, drums = {}, {}
+  local labels, drums, loose = {}, {}, {}
   -- (where it stands: its plinth's front bottom left corner at O, on the
   -- table; leaning back TILT degrees about it and turned YAW, so that from
   -- the camera every row looks the same size)
@@ -473,9 +473,9 @@ do
     TEXT3D[#TEXT3D + 1] = { kind = k, h = h, at = onBoard(x, y, 0.3),
       up = btVector3(math.sin(a) * math.sin(b), math.cos(a), math.sin(a) * math.cos(b)) }
   end
-  local function label(t, x, row, size, n)     -- (n: how many characters wide it is, for the measure)
+  local function label(t, x, row, size, n, kind)   -- (n: how many characters wide it is, for the measure; kind: "number" for a part of a value)
     labels[#labels + 1] = string.format('["%s", %.2f, %.2f, %.2f]', t, x, ROW[row], size or LS)
-    measured("word", size or LS, x + (n or #t) * 0.3 * (size or LS), ROW[row])
+    measured(kind or "word", size or LS, x + (n or #t) * 0.3 * (size or LS), ROW[row])
   end
   -- a run of n digit cards, left to right from x (their left edge)
   local function digits(name, x, row, n)
@@ -487,26 +487,37 @@ do
     end
     drums[name] = d
   end
-  -- (the labels' widths, as OpenSCAD draws them at 1.5: N 1.33, x 1.02,
-  -- through 6.79, of 4 3.36, x2-N 4.22, y 1.04, factors 6.05, the times
-  -- sign 1.07; each run of digits starts 0.5 after its label)
-  label("N", 1.0, 1); digits("N", 2.9, 1, 4)
-  label("x", 13.0, 1); digits("x", 14.5, 1, 3)
+  -- (Laid out as the hall's other slates: labels at a column's left in the
+  -- labels' size, each value right-aligned to its column's edge, so units
+  -- stand under units; what is part of a value -- "of 4", the times sign --
+  -- the digits' size, in dim chalk. William, 2026-12-17: "font size
+  -- issues", "awkward spacing". The labels' widths at 1.5: N 1.33, x
+  -- 1.02, wheel 4.6, remainder 8.7, through 6.79, x2-N 4.22, y 1.04,
+  -- factors 6.05; at 2.3, of 4 5.15, the times sign 1.64)
+  local EA, LB, EB = 17.0, 21.0, 31.5          -- (column A's values' right edge; column B's labels' left, its values' right edge)
+  local function digitsTo(name, e, row, n) digits(name, e - DW - (n - 1) * PITCH, row, n) end
+  label("N", 1.0, 1); digitsTo("N", EA, 1, 4)
+  label("x", LB, 1); digitsTo("x", EB, 1, 3)
   -- (the remainders as a table: a column for each wheel, its modulus over
-  -- it in dim chalk and x's remainder on it below, green where the wheel's
-  -- hole is open. It was "mod 5 1 mod 7 1 ...": William, 2026-12-16,
-  -- "confusing ... especially with the change of font sizes")
+  -- it and x's remainder on it below, green where the wheel's hole is open.
+  -- It was "mod 5 1 mod 7 1 ...": William, 2026-12-16, "confusing")
   label("wheel", 1.0, "wheels"); label("remainder", 1.0, 2)
   for j, m in ipairs({ 5, 7, 8, 9 }) do
-    local x = 11.5 + (j - 1) * 5.0
-    label(tostring(m), x + DW / 2 - 0.37, "wheels", nil, 1); digits("r" .. m, x, 2, 1)
+    local cx = EA - DW / 2 + (j - 1) * (EB - EA) / 3     -- (the first under column A's units, the last under column B's)
+    label(tostring(m), cx - 0.37, "wheels", nil, 1); digits("r" .. m, cx - DW / 2, 2, 1)
   end
-  label("through", 1.0, 3); digits("through", 8.3, 3, 1); label("of 4", 10.7, 3)
-  drums.verdict = { { x = W - 7.7, y = ROW[3], w = 13.4, words = true } }
-  measured("word", LS, W - 7.7, ROW[3])
-  label("x\\u00b2\\u2212N", 1.0, 4, nil, 4); digits("xsq", 5.7, 4, 5)
-  label("y", 18.0, 4); digits("y", 19.5, 4, 3)
-  label("factors", 1.0, 5); digits("f1", 7.6, 5, 3); label("\\u00d7", 14.8, 5, nil, 1); digits("f2", 16.4, 5, 3)
+  -- (what belongs to a value, "of 4" and the times sign, is shown with it
+  -- and blank with it: a part of its own, in loose)
+  local function part2(name, t, x, row, n)
+    loose[name] = string.format('["%s", %.2f, %.2f, %.2f]', t, x, ROW[row], TS)
+    measured("number", TS, x + n * 0.3 * TS, ROW[row])
+  end
+  label("through", 1.0, 3); digitsTo("through", EA, 3, 1); part2("of4", "of 4", EA + 0.7, 3, 4)
+  drums.verdict = { { x = 30.4, y = ROW[3], w = 11.0, words = true } }   -- (centred: "not a square" 9.9 wide, clear of "of 4")
+  measured("word", LS, 30.4, ROW[3])
+  label("x\\u00b2\\u2212N", 1.0, 4, nil, 4); digitsTo("xsq", EA, 4, 5)
+  label("y", LB, 4); digitsTo("y", EB, 4, 3)
+  label("factors", 1.0, 5); digitsTo("f1", EA, 5, 3); part2("times", "\\u00d7", EA + 0.9, 5, 1); digits("f2", EA + 3.2, 5, 3)
   local tr = btTransform(q, onBoard(0, 0, 0))
   local prop = part(string.format("boardProps(%.2f, %.2f, %.2f)", W, H, TILT))   -- (two props behind it, standing on the table)
   prop.col = CARD.props
@@ -522,6 +533,14 @@ do
   v:add(lab)
   pcall(function() lab.castShadow = false end)
   lab.trans = tr
+  local looseParts = {}
+  for name, t in pairs(loose) do
+    local o = part(string.format("boardLabels([%s])", t))
+    o.col = CARD.label
+    v:add(o)
+    pcall(function() o.castShadow = false end)
+    looseParts[name] = o
+  end
   local ZC = 0.25                              -- (the cards stand 2.5 mm proud of the face: level with it, they speckle)
   for name, list in pairs(drums) do
     for _, d in ipairs(list) do
@@ -538,9 +557,16 @@ do
       if d.words then d.cur, d.want = 0, 0 end
     end
   end
-  BOARD = { tr = tr, drums = drums, box = box, labels = lab, zc = ZC }
+  BOARD = { tr = tr, drums = drums, box = box, labels = lab, zc = ZC, loose = looseParts }
 end
 local CARD_HIDE = btTransform(ident, btVector3(0, -60, 0))
+-- ("of 4" with the depth, the times sign with the factors: shown or blank with them)
+local LOOSE_OF = { through = "of4", f1 = "times" }
+local function showLoose(name, on)
+  local o = BOARD.loose[name]
+  if o then o.trans = on and BOARD.tr or CARD_HIDE end
+end
+for name in pairs(BOARD.loose) do showLoose(name, false) end
 local function placeDrum(d)
   local t = btTransform()
   t:mult(BOARD.tr, btTransform(qa(1, 0, 0, d.a), btVector3(d.x, d.y, BOARD.zc)))
@@ -564,6 +590,7 @@ local function showNumber(name, value)
     local j = #s - (#list - k)
     list[k].want = (j >= 1) and tonumber(s:sub(j, j)) or 10
   end
+  if LOOSE_OF[name] then showLoose(LOOSE_OF[name], value ~= nil) end
 end
 local function showWords(k) BOARD.drums.verdict[1].want = k end
 for _, list in pairs(BOARD.drums) do for _, d in ipairs(list) do placeDrum(d) end end

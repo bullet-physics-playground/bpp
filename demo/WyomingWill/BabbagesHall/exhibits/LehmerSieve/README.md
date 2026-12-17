@@ -81,7 +81,9 @@ the true answer, carrying on past a false stop.
 
 - **The board** on the table to the left, one of the hall's slates (HANDOFF
   section 6, step 8: chalk figures, dim labels, green yes, red no, the answer
-  gold; no cards), shows what an operator would write up. N and x; a small
+  gold; no cards; in two columns, each value right-aligned, "of 4" and the
+  times sign as large as the digits and shown with them), shows what an
+  operator would write up. N and x; a small
   table, a column for each wheel (5, 7, 8 and 9) and under each wheel x's
   remainder on it: the hole now under the probe, green if it is open and
   red if it is pegged; how
