@@ -289,7 +289,14 @@ tube (or out on the right), and the survivors, each against fair coins;
 with reflecting walls, the bins by the wall, next and the rest (or the
 left, middle and right bins).
 The tour judges each run by a chi-square of the tubes and bins against
-the exact counts (cells under 5 pooled), at the 1% level.
+the exact counts (cells under 5 pooled), at the 1% level; gambler's ruin
+at 0.1% (`BOARD.chi001`; William, 2026-12-17). Its one run of 150 is a
+chaotic machine's: a change elsewhere that adds or takes away bodies has
+Bullet take them in another order, and the run is a different 150 balls.
+When the sign's cards went it scored 22.1 on 7 degrees of freedom, past
+1% (18.5), not 0.1% (24.3); the same board nudged (the crank 0.45 and 0.55
+turns a second, friction 0.28 and 0.32) passed four times out of four:
+7.6, 5.0, 8.7, 13.6.
 
     bpp -f splitter-board.lua                       # first passage
     SB_WALLS=ruin SB_START=1 bpp -f splitter-board.lua

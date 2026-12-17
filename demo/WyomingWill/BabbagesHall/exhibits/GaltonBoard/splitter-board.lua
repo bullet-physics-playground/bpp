@@ -59,6 +59,7 @@ end
 BOARD = {
   noWrite = walls ~= "first" or options.TOOTH_NECK ~= 10 or os.getenv("SB_WALL") ~= nil,   -- (only the default writes the sizes file; the others hand theirs to OpenSCAD in the part's text)
   name = "The splitter board",
+  chi001 = walls == "ruin",             -- (its test at 0.1%, not 1%: galton.lua, CHI01)
   manual = "MANUAL-splitter.pdf",       -- (H: its own manual; the Galton board's is MANUAL.pdf, in this folder too)
   result = "splitter",
   title = "THE SPLITTER BOARD",

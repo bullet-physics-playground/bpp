@@ -111,7 +111,7 @@ seventh bin, a `+` pools it with the cells after):
 | the pile goes flat | b6 43 (50), b7 59 (50), b8 48 (50) | 2.7 (9.2) |
 | no walls | b1+++ 6 (11), b5 21 (18), b6 27 (29), b7 44 (34), b8 28 (29), b9 15 (18), b10+ 9 (11) | 6.8 (16.8) |
 
-| gambler's ruin, start 1 | L1 76 (75), L3 21 (19), L5 3 (9), L7++ 13 (8), R3 19 (19), R5 7 (9), R7++ 7 (8), b7+ 4 (2) | 9.4 (18.5) |
+| gambler's ruin, start 1 | L1 74 (75), L3 10 (19), L5 18 (9), L7++ 6 (8), R3 17 (19), R5 10 (9), R7++ 8 (8), b7+ 7 (2) | 22.1 (0.1%: 24.3) |
 
 Every one "as expected".
 

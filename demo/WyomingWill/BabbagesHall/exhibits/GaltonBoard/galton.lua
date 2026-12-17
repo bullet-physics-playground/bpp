@@ -845,6 +845,13 @@ local pourNext = 1
 -- (a splitter board: the caught and the survivors against the exact chances,
 -- a chi-square with cells under 5 expected pooled, as walls.py does)
 local CHI1 = { 6.6, 9.2, 11.3, 13.3, 15.1, 16.8, 18.5, 20.1, 21.7, 23.2, 24.7, 26.2, 27.7, 29.1, 30.6, 32.0, 33.4, 34.8, 36.2, 37.6 }
+-- (and at 0.1%, for a board that asks it, BOARD.chi001: gambler's ruin,
+-- its single run of 150 a chaotic machine's, which a change elsewhere --
+-- bodies added or taken away, Bullet taking them in another order -- can
+-- push past 1% by chance: 22.1 on 7 degrees of freedom, 2026-12-16, when
+-- the sign's cards went, the same board nudged passing four times out of
+-- four. William chose 0.1% for it)
+local CHI01 = { 10.8, 13.8, 16.3, 18.5, 20.5, 22.5, 24.3, 26.1, 27.9, 29.6, 31.3, 32.9, 34.5, 36.1, 37.7, 39.3, 40.8, 42.3, 43.8, 45.3 }
 local function splitterVerdict(c)
   local n = c.tubes + c.bins
   local groups = { {}, {}, {} }
@@ -872,14 +879,16 @@ local function splitterVerdict(c)
       shown[#shown + 1] = string.format("%s %d (%.0f)", cell[1], cell[2], cell[3])
     end
   end
-  local crit = CHI1[math.max(1, math.min(#CHI1, df))]
+  local LEVEL = BOARD.chi001 and CHI01 or CHI1
+  local crit = LEVEL[math.max(1, math.min(#LEVEL, df))]
+  local pct = BOARD.chi001 and "0.1%%" or "1%%"
   say("  " .. table.concat(shown, ", "))
   local L, Rt = sides(c)
   if #G.tubes == 0 then   -- (no walls, or walls that reflect: every ball in the bins)
-    say(string.format("  %d in the bins, of %d; chi-square %.1f on %d degrees of freedom (1%% level %.1f); %d backs of the crank; %.1f s",
+    say(string.format("  %d in the bins, of %d; chi-square %.1f on %d degrees of freedom (" .. pct .. " level %.1f); %d backs of the crank; %.1f s",
                       c.bins, NBALLS, chi, df, crit, backs, modeT))
   else
-  say(string.format("  caught %d left, %d right, %d survived, of %d; chi-square %.1f on %d degrees of freedom (1%% level %.1f); %d backs of the crank; %.1f s",
+  say(string.format("  caught %d left, %d right, %d survived, of %d; chi-square %.1f on %d degrees of freedom (" .. pct .. " level %.1f); %d backs of the crank; %.1f s",
                     L, Rt, c.bins, NBALLS, chi, df, crit, backs, modeT))
   end
   return n == NBALLS and chi < crit
