@@ -1301,15 +1301,50 @@ function hand.job(p, act, hold, under, untilFn)
 end
 function hand.busy() return #hand.q > 0 or (hand.cur ~= nil and not hand.cur.home) end
 -- each frame
+hand.ESCORT_Y, hand.ESCORT_EASE = 6, 0.15     -- (cm over the ball; of the way to it, each frame)
+-- the ball to escort: moving on the top level, the furthest down the
+-- board; none held, and none that has been down to the lower level since
+-- the hand last put it in (at the board's foot a ball rolling home comes
+-- up level with the plate again, by the trip lever and the store)
+function hand.escortBall()
+  local best, bestZ = nil, -1e9
+  for _, b in ipairs(balls) do
+    if b.held then b.down = nil
+    else
+      local _, y, z = ballAt(b)
+      if y < -PT then b.down = true end
+      if not b.down and y >= -PT and z > bestZ and b.body:getLinearVelocity():length() > 2.0 then best, bestZ = b, z end
+    end
+  end
+  return best
+end
 function hand.update(dt)
   local c = hand.cur
   if c and c.home and #hand.q > 0 then c = nil end      -- (going back to wait: something to do instead)
   if not c then
     local j = table.remove(hand.q, 1)
+    -- (nothing to do: it escorts the ball rolling on the top level, a
+    -- little above it, until the ball goes down through a hole. William,
+    -- 2026-12-17: "the hand would follow the ball, and the camera follow
+    -- the hand")
+    if not j and hand.on then
+      local b = hand.escortBall()
+      hand.escorting = b ~= nil
+      if b then
+        local x, y, z = ballAt(b)
+        local p, k = hand.pos, hand.ESCORT_EASE
+        hand.pos = { p[1] + (x - p[1]) * k, p[2] + (y + hand.ESCORT_Y - p[2]) * k, p[3] + (z - p[3]) * k }
+        hand.under, hand.idle = false, 0
+        hand.draw()
+        return
+      end
+    else hand.escorting = false end
     if not j then
       hand.idle = (hand.idle or 0) + dt
       local R = hand.REST
-      if hand.idle > (hand.on and 1.0 or 0) and (hand.pos[1] ~= R[1] or hand.pos[2] ~= R[2] or hand.pos[3] ~= R[3]) then
+      -- (home to wait, unless a program is running: then it waits where it
+      -- is, for its next step, not down at the board's foot and back)
+      if hand.idle > (hand.on and 1.0 or 0) and not (hand.stay and hand.stay()) and (hand.pos[1] ~= R[1] or hand.pos[2] ~= R[2] or hand.pos[3] ~= R[3]) then
         j = { p = R, home = true, hold = 0 }
       else hand.draw(); return end
     end
@@ -1444,7 +1479,7 @@ local function reload()
   -- nearly down)
   if not drive.started then
     drive.started = true; drive.reset()
-    for i, b in ipairs(balls) do place(b.body, btTransform(ident, ballHome(i))); b.sx = nil end
+    for i, b in ipairs(balls) do place(b.body, btTransform(ident, ballHome(i))); b.sx = nil; b.down = nil end
     return
   end
   local list = {}
@@ -2006,6 +2041,7 @@ local refillWait = 0                  -- (s: the hand has just put balls back; s
 -- the help pane's title and keys, PR.help the rest of it, PR.pane the two
 -- with the program's line between: below)
 local PR = { prog = nil, run = nil, fails = 0, help = "" }
+hand.stay = function() return PR.prog ~= nil end   -- (a program running: the hand waits where it is)
 do
 local PROG_DIR = DIR .. "programs/"
 local function readLines(path)
@@ -2641,9 +2677,11 @@ end)
 -- F: the camera follows the hand (William, 2026-12-16: "I wonder if a
 -- 'follow hand' camera angle would be useful"): while the hand works, it
 -- looks at the hand from a third of the whole board's distance, along the
--- same line, so the board never turns; it eases there a little each frame;
--- while it doesn't, at the ball that is moving. When nothing has moved for
--- a moment, it eases back out to the whole board.
+-- same line, so the board never turns; it eases there a little each frame.
+-- With nothing to do the hand escorts the ball across the top level, so
+-- the camera follows the ball too, until it goes down a hole. When the
+-- hand has rested a moment, and no program is running, the camera eases
+-- back out to the whole board.
 -- Again: back where it was. Leaving the exhibit in the hall ends it.
 -- (In a block: the main chunk is near Lua's 200 locals.)
 do
@@ -2666,31 +2704,14 @@ do
       PR.setStatus("F: the camera follows the hand (F again: back)")
     end
   end)
-  -- (when the hand isn't working: the ball that is moving, the fastest on
-  -- the top level, where it computes, or else below, rolling home.
-  -- William, 2026-12-17: "it just hovers. It would be better for it to
-  -- follow the ball")
-  local function movingBall()
-    local best, bestV, bestUp = nil, 2.0, false            -- (cm/s: slower is resting)
-    for _, b in ipairs(balls) do
-      if not b.held then
-        local sp = b.body:getLinearVelocity():length()
-        local _, y = ballAt(b)
-        local up = y >= -PT
-        if sp > 2.0 and ((up and not bestUp) or (up == bestUp and sp > bestV)) then best, bestV, bestUp = b, sp, up end
-      end
-    end
-    return best
-  end
   PR.follow = function()
     if not F.on then return end
     local at = nil
-    if hand.busy() and hand.on then local p = hand.pos; at = W3(p[1], p[2], p[3])
-    else local b = movingBall(); if b then at = b.body:getCenterOfMassPosition() end end
+    if hand.on and (hand.busy() or hand.escorting) then local p = hand.pos; at = W3(p[1], p[2], p[3]) end
     idle = at and 0 or idle + FRAME_DT
     if at then F.at = at end
     local look, pos
-    if idle < REST and F.at then
+    if F.at and (idle < REST or (hand.on and hand.stay())) then   -- (in a program, it stays on the hand between steps)
       look = F.at
       pos = look + (WIDE_POS - WIDE_LOOK) * NEAR
     else
@@ -2753,7 +2774,7 @@ pcall(function()
     "  D      set the distributor to start a cycle",
     "  T      the tour: the library, in turn   R  set it back   Z  slow motion",
     "  Q      the hand shown <-> off (off: what it does is done at once)",
-    "  F      the camera follows the hand, and the ball it lets go (all still: the whole board); again: back",
+    "  F      the camera follows the hand, which escorts each ball across the top (resting: the whole board); again: back",
     "  F1     the manual (MANUAL.pdf, in your PDF viewer)",
   }, "\n")
   PR.help = table.concat({
