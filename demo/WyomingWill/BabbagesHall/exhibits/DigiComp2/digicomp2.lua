@@ -1182,6 +1182,23 @@ local function atRest(b)
   local x, y, z = ballAt(b)
   return (y < -PT and z > G.TRIP.ZB - 2.5) or inPocket(x, y, z)
 end
+-- (how many balls are down on the lower level, in the collector or a pocket;
+-- and of those, how many are still on their way to it)
+function balls.below()
+  local n = 0
+  for _, b in ipairs(balls) do if not b.held then local _, y = ballAt(b); if y < -PT then n = n + 1 end end end
+  return n
+end
+function balls.rolling()
+  local n = 0
+  for _, b in ipairs(balls) do
+    if not b.held then
+      local x, y, z = ballAt(b)
+      if y < -PT and not collected(b) and not inPocket(x, y, z) then n = n + 1 end
+    end
+  end
+  return n
+end
 local function nCollected()
   local n = 0
   for _, b in ipairs(balls) do if collected(b) then n = n + 1 end end
@@ -1670,6 +1687,19 @@ local still = 0                       -- how long nothing has moved (s)
 local function restPost()
   local mv = fastest()
   if mv < REST_V then still = still + FRAME_DT else still = 0 end
+  -- (and the top level alone: its rockers and switches, and the balls on it,
+  -- not those already through to the lower level and rolling home. Kept on
+  -- the balls table: the main chunk is near Lua's 200 locals)
+  local up = 0
+  for _, fl in ipairs(flips) do up = math.max(up, fl.body:getLinearVelocity():length()) end
+  for _, sw in pairs(switches) do up = math.max(up, sw.body:getLinearVelocity():length()) end
+  for _, b in ipairs(balls) do
+    if not b.held then
+      local _, y = ballAt(b)
+      if y >= -PT then up = math.max(up, b.body:getLinearVelocity():length()) end
+    end
+  end
+  balls.upStill = (up < REST_V) and (balls.upStill or 0) + FRAME_DT or 0
   if resting then return end
   if busy() then restFor = 0; return end
   if mv < REST_V then restFor = restFor + FRAME_DT else restFor = 0 end
@@ -2203,6 +2233,7 @@ local function progStep()
   elseif P.phase == "show" then
     if P.wait > SHOW_S then
       P.phase, P.wait = "ball", 0; P.before = reading(); stopSeen = false
+      P.below0 = balls.below()
       P.overBefore = overSeen; feed()
       P.trips = trip.events
     end
@@ -2239,7 +2270,16 @@ local function progStep()
       P.phase, P.wait = "pause", 0
     end
   elseif P.phase == "ball" then
-    if not busy() and refillWait <= 0 and P.wait > 0.5 and (still > 0.4 or P.wait > 15) then
+    -- (done when all is still; or sooner, as soon as the ball has gone down
+    -- through a hole to the lower level and the top is still: its work is
+    -- done, and the rest is its roll home. William, 2026-12-17: "why not
+    -- initiate the next move as soon as the ball goes down into a hole".
+    -- The ball still rolling isn't in the collector yet: in flight)
+    -- (but not with CLEAR on: then the ball works on the lower level, down
+    -- the clear lane under A's rockers, pushing them back to 0)
+    local down = not isOn("CLEAR") and balls.upStill > 0.4 and balls.below() > (P.below0 or 0)
+    if not busy() and refillWait <= 0 and P.wait > 0.5 and (still > 0.4 or P.wait > 15 or down) then
+      P.inFlight = (still > 0.4) and 0 or balls.rolling()
       P.overNow = overSeen and not P.overBefore
       if not checkBall(P) then P.fails = P.fails + 1 end
       if op.op == "ball" then P.phase, P.wait = "pause", 0; return end
@@ -2601,8 +2641,9 @@ end)
 -- F: the camera follows the hand (William, 2026-12-16: "I wonder if a
 -- 'follow hand' camera angle would be useful"): while the hand works, it
 -- looks at the hand from a third of the whole board's distance, along the
--- same line, so the board never turns; it eases there a little each frame.
--- When the hand has rested a moment, it eases back out to the whole board.
+-- same line, so the board never turns; it eases there a little each frame;
+-- while it doesn't, at the ball that is moving. When nothing has moved for
+-- a moment, it eases back out to the whole board.
 -- Again: back where it was. Leaving the exhibit in the hall ends it.
 -- (In a block: the main chunk is near Lua's 200 locals.)
 do
@@ -2625,13 +2666,32 @@ do
       PR.setStatus("F: the camera follows the hand (F again: back)")
     end
   end)
+  -- (when the hand isn't working: the ball that is moving, the fastest on
+  -- the top level, where it computes, or else below, rolling home.
+  -- William, 2026-12-17: "it just hovers. It would be better for it to
+  -- follow the ball")
+  local function movingBall()
+    local best, bestV, bestUp = nil, 2.0, false            -- (cm/s: slower is resting)
+    for _, b in ipairs(balls) do
+      if not b.held then
+        local sp = b.body:getLinearVelocity():length()
+        local _, y = ballAt(b)
+        local up = y >= -PT
+        if sp > 2.0 and ((up and not bestUp) or (up == bestUp and sp > bestV)) then best, bestV, bestUp = b, sp, up end
+      end
+    end
+    return best
+  end
   PR.follow = function()
     if not F.on then return end
-    idle = (hand.busy() and hand.on) and 0 or idle + FRAME_DT
+    local at = nil
+    if hand.busy() and hand.on then local p = hand.pos; at = W3(p[1], p[2], p[3])
+    else local b = movingBall(); if b then at = b.body:getCenterOfMassPosition() end end
+    idle = at and 0 or idle + FRAME_DT
+    if at then F.at = at end
     local look, pos
-    if idle < REST then
-      local p = hand.pos
-      look = W3(p[1], p[2], p[3])
+    if idle < REST and F.at then
+      look = F.at
       pos = look + (WIDE_POS - WIDE_LOOK) * NEAR
     else
       look, pos = WIDE_LOOK, WIDE_POS
@@ -2693,7 +2753,7 @@ pcall(function()
     "  D      set the distributor to start a cycle",
     "  T      the tour: the library, in turn   R  set it back   Z  slow motion",
     "  Q      the hand shown <-> off (off: what it does is done at once)",
-    "  F      the camera follows the hand, close (resting, it shows the whole board); again: back",
+    "  F      the camera follows the hand, and the ball it lets go (all still: the whole board); again: back",
     "  F1     the manual (MANUAL.pdf, in your PDF viewer)",
   }, "\n")
   PR.help = table.concat({

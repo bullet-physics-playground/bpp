@@ -197,7 +197,7 @@ other way then gives the cycles begun).
 | `R` | set it back by hand: every part on the board, the balls to the top, everything to 0, COUNT on, the others off, OVERFLOW RUN, MANUAL |
 | `Z` | slow motion (1/4 speed) on and off |
 | `Q` | the hand shown, or off: off, what it does is done at once and it isn't drawn (`DC_HAND=0`: off from the start) |
-| `F` | the camera follows the hand: while it works, close on it (a third of the whole board's distance, along the same line, so the board never turns), easing after it; when it has rested 1.5 s, back out to the whole board; again, back where it was. Leaving the exhibit in the hall ends it (`DC_FOLLOW=1`: on from the start) |
+| `F` | the camera follows the hand: while it works, close on it (a third of the whole board's distance, along the same line, so the board never turns), easing after it; while it doesn't, the ball that is moving (on the top level first); when nothing has moved for 1.5 s, back out to the whole board; again, back where it was. Leaving the exhibit in the hall ends it (`DC_FOLLOW=1`: on from the start) |
 | `F1` | the manual, `MANUAL.pdf`, opened in your PDF viewer |
 
 To multiply: set the accumulator to 0 (or CLEAR it), the memory to one
@@ -265,7 +265,12 @@ would.
 `programs/`, one step a line (the keys you would press, and `SET`, `UNTIL`,
 `OVERFLOW`, `AUTO`, `MANUAL`, `RUN`, `CHECK` and `PARTS`), listed in `programs/LIBRARY`. Choose one with the
 **program** slider and press `G`: the hand does it line by line, every ball
-shown before it goes and checked after. The program is shown on the
+shown before it goes and checked after. A ball is done, and the next line
+begun, as soon as it has gone down through a hole to the lower level and
+the top is still: the rest is its roll home (since 2026-12-17; before, the
+hand waited for it to stop in the store). With CLEAR on it waits for all
+to be still, as the ball does its work on the lower level, down the clear
+lane. The program is shown on the
 **program board**, on a stand behind the machine's top end, the line being
 done lit (`B` brings the camera close enough to read it, and back); the
 Shortcuts pane names it (the keys first), and the status bar shows the line. The library has count, clear,
