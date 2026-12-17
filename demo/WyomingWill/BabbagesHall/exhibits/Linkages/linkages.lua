@@ -821,6 +821,43 @@ local function clampVals(t)
 end
 
 -- ---------------------------------------------------------------------
+-- what you hear (../../lib/sounds.lua), from the physics: the bars turn
+-- on their pins without a sound, but a printed carriage slides on its
+-- steel rod with a dull hiss (the inverter's carriage; the multiplier's
+-- bridge, its b carriage and the cross carriage riding the slot), and the
+-- pen's nib scratches on the paper (the straight line's, Kempe's). Each
+-- from that part's own speed, measured frame to frame: while it moves, a
+-- grain of 0.18 s every 0.12 s (make-sounds.py), as loud as it goes;
+-- still, silent. LN_SNDCAL=1 prints each.
+-- ---------------------------------------------------------------------
+local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 2 })
+snd:load("slide", { "own:sounds/slide-1.wav", "own:sounds/slide-2.wav" })
+snd:load("scratch", { "own:sounds/scratch-1.wav", "own:sounds/scratch-2.wav" })
+local SND = { cal = os.getenv("LN_SNDCAL") == "1", t = 0, next = 0, last = {} }
+SND.MIN, SND.LOUD, SND.GRAIN = 0.2, 8, 0.12      -- cm/s: moving, heard; this fast, its loudest; s between grains
+if WAY == "line" or WAY == "kempe" then
+  SND.name, SND.parts = "scratch", { M.Q }
+elseif WAY == "inverter" then
+  SND.name, SND.parts = "slide", { M.knob }
+else
+  SND.name, SND.parts = "slide", { M.knobs[1], M.knobs[2], function() return M.zcar.body:getCenterOfMassPosition() end }
+end
+local function listen()
+  SND.t = SND.t + FRAME_DT; snd.t = SND.t; snd:frame()
+  local sp = 0
+  for i, f in ipairs(SND.parts) do
+    local p = f()
+    local q = SND.last[i]
+    if q then sp = math.max(sp, math.sqrt((p.x - q.x) ^ 2 + (p.y - q.y) ^ 2 + (p.z - q.z) ^ 2) / FRAME_DT) end
+    SND.last[i] = { x = p.x, y = p.y, z = p.z }
+  end
+  if sp < SND.MIN or SND.t < SND.next then return end
+  SND.next = SND.t + SND.GRAIN
+  if SND.cal then print(string.format("CAL %.3f the %s at %.2f cm/s", SND.t, SND.name == "scratch" and "pen" or "carriage", sp)) end
+  snd:play(SND.name, 0.03 + 0.14 * math.min(1, sp / SND.LOUD))
+end
+
+-- ---------------------------------------------------------------------
 -- the tour
 -- ---------------------------------------------------------------------
 local TOUR = WAY == "inverter" and { { 5 }, { 6.25 }, { 8 }, { 9 } }
@@ -853,6 +890,7 @@ local function tourNext()
     print("RESULT linkages " .. WAY .. " tour: " .. (fails == 0 and "PASS" or "FAIL")
           .. string.format("  (%d %s, %d wrong; frame %d)", #TOUR,
              (WAY == "line" or WAY == "kempe") and (#TOUR == 1 and "sweep" or "sweeps") or "settings", fails, G.frame or 0))
+    print("  its sounds: " .. snd:report())
     return
   end
   local t = TOUR[touring]
@@ -905,6 +943,7 @@ v:postSim(function(N)
     end
     if (os.getenv("LN_TOUR") or "1") ~= "0" then tourStart() end
   end
+  if not resting then listen() end
   stepJob(FRAME_DT)
   tourNext()
   restPost()

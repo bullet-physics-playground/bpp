@@ -116,6 +116,18 @@ third of a second), and reads the output from where the output pin is.
 The slate, the scales, the pins, the pen and its dots and the multiplier's index rod are
 drawn (the rod goes wherever the cross carriage is across the board).
 
+**What you hear** (`../../lib/sounds.lua`), from the physics: the bars
+turn on their pins without a sound, but a printed carriage slides on its
+steel rod with a dull hiss (the inverter's carriage; the multiplier's
+bridge, its b carriage and the cross carriage in the slot), and the pen's
+nib scratches on the paper (the straight line's and Kempe's). Each from
+that part's own speed, frame to frame: while it moves, a grain of 0.18 s
+every 0.12 s (made by `make-sounds.py`, not recorded), as loud as it goes
+(loudest at 8 cm/s); still, silent. It is quiet: the machines beside it
+click louder. `LN_SNDCAL=1` prints each. From nearby in the hall you hear
+each way's tour, recorded (`sounds/ambient-linkages-*.wav`,
+`../../tools/make-ambient.py`).
+
 ## The parts
 
 All printed but the pins. `./make-stls.sh` makes the STLs, each turned to
@@ -160,5 +172,6 @@ rocking: rock lets Q wander off the answer.
 | `linkages.lua` | the exhibit, all four ways |
 | `parts/linkages.scad` | every part's shape, and the sizes the exhibit uses |
 | `make-slate.py`, `slate/` | the slate's pictures and the scales |
+| `make-sounds.py`, `sounds/` | the carriages' and the pen's sounds, made (numpy, scipy); `sounds/ambient-*`, each way's tour recorded for the hall |
 | `make-stls.sh` | the STL files (not kept in the repository) |
 | `FINDINGS.md` | what was measured |

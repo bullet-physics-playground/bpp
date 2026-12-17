@@ -889,8 +889,8 @@ than with shadows on). bpp now lights the back of a see-through mesh as
 its front when the shader is off (`Mesh::renderInLocalFrame()`,
 `glSceneShaderBound()` in shadowmap.h), as the shader does: the plate
 is the same colour with shadows on and off.
-**Open:** (1) Sounds for the rest: the
-linkages, Napier's bones, the
+**Open:** (1) Sounds for the rest:
+Napier's bones, the
 planimeter, the slide adder, the slide rule; not LinkagesWrite. (2) At
 an exhibit, sounds still start on the frames: a cascade (the dominoes,
 the Galton board's balls) may buzz up close (the recordings don't);
@@ -945,7 +945,10 @@ tooth on its pin, from its spin against the carrier), Lehmer's sieve
 (done 2026-12-17: the detents' noses snapping into their gaps tick,
 the probe landing on a wheel clacks, right through onto the bell rings
 it, a bell of its own; its sound in one table, SND, to keep the main
-chunk's locals few), then the rest; the
+chunk's locals few), the linkages (done 2026-12-17: the pins are
+silent, so the carriages' hiss on their rods and the pen's scratch,
+grains made by `make-sounds.py`, from the parts' speeds, quiet), then
+the rest; the
 covered bays with their machines.
 
 **Done (2026-12-14): a way starts again when you Tab back to it.**
