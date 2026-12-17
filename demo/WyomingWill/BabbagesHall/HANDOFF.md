@@ -890,7 +890,6 @@ its front when the shader is off (`Mesh::renderInLocalFrame()`,
 `glSceneShaderBound()` in shadowmap.h), as the shader does: the plate
 is the same colour with shadows on and off.
 **Open:** (1) Sounds for the rest: the
-lock (its clicks recorded for the hall), the
 differential, Lehmer's sieve, the linkages, Napier's bones, the
 planimeter, the slide adder, the slide rule; not LinkagesWrite. (2) At
 an exhibit, sounds still start on the frames: a cascade (the dominoes,
@@ -937,7 +936,11 @@ RMS 0.003, as the clicking machines'), the bead and spaghetti sorts
 (done 2026-12-17: a bead that slid down its rod clacks as it stops, one
 clack a column, measured along the rod, since the frame's turning
 carries the beads; a rod dropped in clacks as it lands, the palm taps
-the tallest as it meets it), then the rest; the
+the tallest as it meets it), the combination lock (done 2026-12-17: its
+clicks through `lib/sounds.lua`, so they are recorded; both ways now
+tick as a pin picks up a wheel and clunk as the fence drops into the
+gates, its half-millimetre dips over one gate not heard), then the
+rest; the
 covered bays with their machines.
 
 **Done (2026-12-14): a way starts again when you Tab back to it.**

@@ -694,35 +694,38 @@ local function startJob()
 end
 local frame = 0                                   -- (frames simulated: for the log)
 -- ---------------------------------------------------------------------
--- the safecracker's ears (its way only): a click as the fence meets a
--- notch wall, what a contact microphone on the case would pick up
--- (make-sounds.py: the steep wall's brighter, the sloping wall's duller),
--- played the moment the wall stops the dial (and the chalk laid there).
--- The click says when the fence meets a wall; the reading is where the
--- dial is then. Heard only while you're at the lock (in the hall,
--- v:onEnter/onLeave).
+-- what you hear (../../lib/sounds.lua), from the physics. Both ways: a
+-- lighter tick as a pin picks up a wheel (the wheel, still, starts
+-- turning), and a clunk (the hall's brass click) as the fence drops into
+-- the gates, all three under it, as loud as it falls. The safecracker's
+-- way: a click as the fence meets a notch wall, what a contact microphone
+-- on the case would pick up (make-sounds.py: the steep wall's brighter,
+-- the sloping wall's duller), played the moment the wall stops the dial
+-- (and the chalk laid there). The click says when the fence meets a wall;
+-- the reading is where the dial is then. In the hall the hall decides
+-- what is heard (only the exhibit you're at, live). LK_SNDCAL=1 prints
+-- each sound's cause.
 -- ---------------------------------------------------------------------
-local EAR = { snd = {}, heard = not hallPath }
-if SAFE and v.loadSound and v.playSound then
-  for _, k in ipairs({ "steep", "slope", "pickup" }) do
-    local ok, id = pcall(function() return v:loadSound(DIR .. "sounds/click-" .. k .. ".wav") end)
-    if ok and id and id >= 0 then EAR.snd[k] = id end
-  end
-end
-if SAFE and LOG then print(string.format("    sound: clicks %s", (EAR.snd.steep and EAR.snd.slope) and "loaded" or "not loaded (no audio device?)")) end
+local EAR = {}
+EAR.snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR })
+for _, k in ipairs({ "steep", "slope", "pickup" }) do EAR.snd:load(k, "own:sounds/click-" .. k .. ".wav") end
+EAR.snd:load("clunk", { "sounds/brass-click-1.wav", "sounds/brass-click-2.wav", "sounds/brass-click-3.wav" })
+local SND_CAL = os.getenv("LK_SNDCAL") == "1"
 function EAR.click(dir)                          -- (dir -1: turning right, onto the steep wall)
   local k = dir < 0 and "steep" or "slope"
-  if LOG then print(string.format("    sound: click, the %s wall (f%d%s)", dir < 0 and "steep" or "sloping", frame, EAR.heard and "" or "; not heard")) end
-  local id = EAR.snd[k]
-  if EAR.heard and id then pcall(function() v:playSound(id, 0.8) end) end
+  if LOG or SND_CAL then print(string.format("    sound: click, the %s wall (f%d)", dir < 0 and "steep" or "sloping", frame)) end
+  EAR.snd:play(k, 0.8)
 end
-function EAR.hear(on) EAR.heard = on end
 -- (a pin picking up a wheel: the wheel, still, starts moving -- faster than
 -- 3 numbers a second, having been slower than 0.5 for a tenth of a second,
 -- so the fence's nudges don't count)
 EAR.wheels = { {}, {}, {} }
-function EAR.pickups(dt)
-  if not SAFE then return end
+-- (the fence dips 0.4 to 0.6 mm, at 20 to 36 mm/s, over a gate or into the cam's notch
+-- while the other wheels hold it up: too little to hear. Into every gate, 4 mm at 175: a clunk)
+local FALLING, FALLEN, FALL_LOUD = 60, 2, 200     -- mm/s: the fence dropping; come to rest; dropping this fast, its loudest
+function EAR.listen(dt)
+  EAR.snd.t = EAR.snd.t + dt
+  EAR.snd:frame()
   local picked = {}                 -- (wheels pressed together start at once: one click)
   for i, w in ipairs(wheels) do
     local st = EAR.wheels[i]
@@ -733,9 +736,19 @@ function EAR.pickups(dt)
     end
   end
   if #picked > 0 then
-    if LOG then print(string.format("    sound: a pin picks up wheel%s %s (f%d%s)", #picked > 1 and "s" or "",
-                                    table.concat(picked, ", "), frame, EAR.heard and "" or "; not heard")) end
-    if EAR.heard and EAR.snd.pickup then pcall(function() v:playSound(EAR.snd.pickup, 0.6) end) end
+    if LOG or SND_CAL then print(string.format("    sound: a pin picks up wheel%s %s (f%d)", #picked > 1 and "s" or "",
+                                               table.concat(picked, ", "), frame)) end
+    EAR.snd:play("pickup", 0.6)
+  end
+  -- (the fence: how fast it falls, from how far it has fallen, frame to frame)
+  local f = fenceFall()
+  local sp = EAR.lastFall and (f - EAR.lastFall) / dt or 0
+  EAR.lastFall = f
+  if sp > FALLING then EAR.fallPeak = math.max(EAR.fallPeak or 0, sp)
+  elseif EAR.fallPeak and math.abs(sp) < FALLEN then
+    if LOG or SND_CAL then print(string.format("    sound: the fence drops in, from %.0f mm/s, %.2f mm fallen (f%d)", EAR.fallPeak, f, frame)) end
+    EAR.snd:play("clunk", 0.2 + 0.6 * math.min(1, EAR.fallPeak / FALL_LOUD))
+    EAR.fallPeak = nil
   end
 end
 -- each simulation step: the dial's motor
@@ -1241,6 +1254,7 @@ local function tourNext()
         (fails == 0 and tried > 0) and "PASS" or "FAIL", tried, fails, frame))
       show(slate.say, "say-ready")
     end
+    print("  its sounds: " .. EAR.snd:report())
     return
   end
   local t = TOUR[touring]
@@ -1361,7 +1375,7 @@ v:postSim(function(N)
     if (os.getenv("LK_TOUR") or "1") ~= "0" then tourStart() end
   end
   stepJob(FRAME_DT)
-  EAR.pickups(FRAME_DT)
+  if not resting then EAR.listen(FRAME_DT) end
   SC.next()
   tourNext()
   restPost()
@@ -1427,8 +1441,7 @@ if not hallPath then
   local MANUAL = dofile(DIR .. "../../lib/open-manual.lua")
   for _, k in ipairs({ "H", "F1" }) do v:addShortcut(k, function() MANUAL.open(DIR, "the combination lock's manual") end) end
 end
-pcall(function() v:onLeave(function() viewOff(false); EAR.hear(false) end) end)
-pcall(function() v:onEnter(function() EAR.hear(true) end) end)
+pcall(function() v:onLeave(function() viewOff(false) end) end)
 v:onParamChanged(function(N, name, value)
   if name == "speed" then applyTiming() end
 end)
