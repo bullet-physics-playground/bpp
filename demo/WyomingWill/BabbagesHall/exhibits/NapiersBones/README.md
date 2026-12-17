@@ -108,6 +108,15 @@ A rod turned wrong, or lying a row out, gives a wrong answer, and the
 slate says so. The slate, the red strip and dots, and the adding along the
 diagonals and of the rows are the script's: a person does those.
 
+What you hear (`../../lib/sounds.lua`) comes from the physics: a rod the
+hand has let go of coming to rest, pressed against its neighbour and the
+ledge (about 17 cm/s) or laid back in the tray (about 1 cm/s), clacks
+(the hall's plastic click), as loud as it was going; a neighbour it
+nudges, softly too. The rod in the hand makes none. `NB_SNDCAL=1` prints
+each. From nearby in the hall you hear the start of each way's tour,
+recorded (`sounds/ambient-napier-*.wav`, `ambient-napier-genaille-*.wav`,
+`../../tools/make-ambient.py`).
+
 ## The parts
 
 `./make-stls.sh` makes the STLs (OpenSCAD), each turned to lie on the
@@ -144,4 +153,5 @@ needs two sets of rods, or the second strips wrapped over the first.
 | `make-slate.py`, `slate/` | the slate's pictures, and the steps' words |
 | `make-stls.sh` | the STL files (not kept in the repository) |
 | `FINDINGS.md` | what was measured |
+| `sounds/` | both ways' tours, recorded for the hall; the clacks are the hall's own |
 | `MANUAL.md`, `manual/` | the manual and its figures (`python3 manual/make-figures.py` redraws them from the faces and `bones.lua`, but for `fig-exhibit.png`, a screenshot) |

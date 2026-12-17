@@ -873,6 +873,29 @@ local function work(s, mul)
   clearBoard()
 end
 
+-- what you hear (../../lib/sounds.lua), from the physics: a rod the hand
+-- has let go of, moving (set down, pressed left and down, laid back in the
+-- tray), coming to rest against its neighbour, the ledge or the tray
+-- clacks (the hall's plastic click), as loud as it was going. The rod in
+-- the hand, steered, makes none. NB_SNDCAL=1 prints each.
+local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 3 })
+snd:load("clack", { "sounds/plastic-click-1.wav", "sounds/plastic-click-2.wav" })
+local SND = { cal = os.getenv("NB_SNDCAL") == "1", t = 0, MOVING = 0.5, STILL = 0.05, LOUD = 20 }  -- cm/s (pressed into place, 17; laid in the tray, 1.3)
+local function listen()
+  SND.t = SND.t + FRAME_DT; snd.t = SND.t; snd:frame()
+  for _, r in ipairs(rods) do
+    if held and held.r == r then r.peak = nil else
+      local sp = r.body:getLinearVelocity():length()
+      if sp > SND.MOVING then r.peak = math.max(r.peak or 0, sp)
+      elseif r.peak and sp < SND.STILL then
+        if SND.cal then print(string.format("CAL %.3f rod %s comes to rest from %.2f cm/s", SND.t, tostring(r.k), r.peak)) end
+        snd:play("clack", 0.15 + 0.6 * math.min(1, r.peak / SND.LOUD))
+        r.peak = nil
+      end
+    end
+  end
+end
+
 -- the tours
 local TOURS = {
   napier = { { "425", "6" }, { "6785", "8" }, { "2222", "9" }, { "4138", "567" } },
@@ -905,6 +928,7 @@ local function tourNext()
     touring = nil
     print(string.format("RESULT napier %stour: %s  (%d products, %d wrong; frame %d)", WAY == "napier" and "" or "genaille ",
           (fails == 0 and worked > 0) and "PASS" or "FAIL", worked, fails, frame))
+    print("  its sounds: " .. snd:report())
     push({ home = true })
     return
   end
@@ -975,6 +999,7 @@ v:postSim(function(N)
     started = true
     if (os.getenv("NB_TOUR") or "1") ~= "0" then tourStart() end
   end
+  if not resting then listen() end
   stepJob(FRAME_DT)
   tourNext()
   restPost()
