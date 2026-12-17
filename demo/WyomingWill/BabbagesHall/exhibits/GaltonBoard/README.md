@@ -170,7 +170,10 @@ the five walls worked exactly, a labelled screenshot).
   2026-12-14 its lettering is two thirds of the hall's standard and the
   camera is nearer (0.8 of the way; the splitter board's 0.88), so the
   board is larger in the view than its sign (`galton.lua`, `SIGN_SMALL`,
-  `CAM_NEAR`).
+  `CAM_NEAR`). Since 2026-12-16 it is one of the hall's slates (HANDOFF
+  section 6, step 8, the hall's colours): chalk figures, each turning over
+  as it changes, and dim labels on a flat slate face; it was cream cards in
+  windows on a brown board.
 
 ## Printing and building
 

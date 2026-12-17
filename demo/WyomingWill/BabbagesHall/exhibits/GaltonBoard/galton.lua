@@ -602,14 +602,18 @@ local FAIR_MEAN, FAIR_SD = G.DECISIONS / 2, math.sqrt(G.DECISIONS) / 2
 
 -- ---------------------------------------------------------------------
 -- the sign beside it (the exhibit's): the run, the balls in the bins, their
--- mean bin and their spread, on number cards in windows (SIGN.drums: their places)
+-- mean bin and their spread (SIGN.drums: their places). One of the hall's
+-- slates (HANDOFF.md section 6, step 8, the hall's colours; William,
+-- 2026-12-16: "the cards should be consistent"): a flat slate face, chalk
+-- figures turning over as they change, dim labels. (It was cream cards in
+-- windows on a brown board.)
 -- ---------------------------------------------------------------------
 do
   local W, H = SIGN_W, SIGN_H
   local Sg = SIGN
   local ROW = {}
   for i = 1, 4 do ROW[i] = H - 10 * SU - Sg.ROWP * (i - 0.5) end
-  local wins, labels, drums = {}, {}, {}
+  local labels, drums = {}, {}
   local function onSign(x, y, z)                -- (the sign's mm to the hall's cm: as tr below)
     local t = math.rad(-12)
     x, y, z = x * MM, y * MM, z * MM
@@ -626,7 +630,6 @@ do
     local d = {}
     local cx = Sg.DX + Sg.DW / 2
     for k = 1, n do
-      wins[#wins + 1] = string.format("[%.1f, %.1f, %.1f]", cx, ROW[row], Sg.DW)
       d[k] = { x = cx, y = ROW[row], w = Sg.DW }
       measured("number", Sg.TS, cx, ROW[row], 2.8)
       cx = cx + Sg.PITCH
@@ -666,38 +669,35 @@ do
     fair(string.format("FAIR %.2f", FAIR_SD), 4)
   end
   local tr = btTransform(qa(0, 1, 0, -12), btVector3(SIGN_X, 1.5, -2))
-  local box = part(string.format("signBox(%.1f, %.1f, [%s], %.2f)", W, H, table.concat(wins, ","), 0.62 * Sg.FACE))   -- (r: the hollow behind each window as tall as a card)
-  box.col = "#3a2818"
+  local box = part(string.format("signBox(%.1f, %.1f, [], %.2f)", W, H, 0.62 * Sg.FACE))   -- (no windows: a slate's flat face; r: its depth, as before)
+  box.col = "#22282a"
   v:add(box)
   pcall(function() box.castShadow = false end)
   box.trans = tr
   local lab = part(string.format("signLabels([%s])", table.concat(labels, ",")))
-  lab.col = "#e8d7a8"
+  lab.col = "#d0ccba"
   v:add(lab)
   pcall(function() lab.castShadow = false end)
   lab.trans = tr
-  -- (a card in each window, its digit turned over onto it when it changes,
-  -- as a flap's: drums as big as these digits would be 17 cm across, and
-  -- a row's would run into the next's)
+  -- (each figure turns over to its new one when it changes, as a flap's:
+  -- drums as big as these digits would be 17 cm across, and a row's would
+  -- run into the next's)
   for _, list in pairs(drums) do
     for _, d in ipairs(list) do
-      d.body = part(string.format("signCard(%.1f, %.1f)", d.w, Sg.FACE)); d.body.col = "#efe6cf"; v:add(d.body)
-      pcall(function() d.body.castShadow = false end)   -- (the sign's own shadows on its cards were speckle)
       d.digits = {}
       for k = 0, 9 do
-        d.digits[k] = part(string.format("cardDigit(%d, %.1f)", k, Sg.TS)); d.digits[k].col = "#1e1812"; v:add(d.digits[k])
+        d.digits[k] = part(string.format("cardDigit(%d, %.1f)", k, Sg.TS)); d.digits[k].col = "#ece8d6"; v:add(d.digits[k])
         pcall(function() d.digits[k].castShadow = false end)
       end
       d.cur, d.want, d.a = 10, 10, 0             -- (10: blank; a: the flap's angle, turning down to 0)
     end
   end
-  Sg.tr, Sg.drums, Sg.box, Sg.labels, Sg.zc = tr, drums, box, lab, 2.5 * MM   -- (the cards 2.5 mm proud of the face: level with it, they speckled)
+  Sg.tr, Sg.drums, Sg.box, Sg.labels, Sg.zc = tr, drums, box, lab, 2.5 * MM   -- (the figures 2.5 mm proud of the face: level with it, they speckled)
 end
 local CARD_HIDE = btTransform(ident, btVector3(0, -60, 0))
 local function placeDrum(d)
   local t = btTransform()
   t:mult(SIGN.tr, btTransform(qa(1, 0, 0, d.a), btVector3(d.x * MM, d.y * MM, SIGN.zc)))
-  d.body.trans = t
   for k = 0, 9 do d.digits[k].trans = (k == d.cur) and t or CARD_HIDE end
 end
 local function turnDrums()
