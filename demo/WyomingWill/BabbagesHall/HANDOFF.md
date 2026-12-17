@@ -868,6 +868,32 @@ there, in `release/`, or on the path; or set `BPP`.
 
 **Out of bpp (2026-12-04, William):** `linkages-write.lua`, the hall's west bay 5 (its linkages drawn flat, passing through one another: collisions were never part of it), with its `alphabet.lua`, `slate/`, `make-slate.py` and manual, and the one-crank linkages (`built-onecrank.lua`, `onecrank-built-data.lua`); all kept in writing-machines' `exhibit/`. Bay 5 is a covered bay (its EXHIBITS entry stays, so the bays after it keep their places); check-all lost its three lines. What remains: `built.lua` and its launchers `built-capitals.lua`, `built-cursive.lua`, `built-old.lua` (Tab: all at once, bent pens). Measured: the old linkages all at once, A, B, P, S, X have no clean version yet; every other letter has one.
 
+**Done (2026-12-16/17), and what is open.** Done: the dominoes at half
+their loudness (heard from the lock, the next bay along); every sign a
+slate, and the hall's colours for figures (section 6, step 8): Lehmer's
+sieve's board (no cards; two columns, values right-aligned; the
+remainders a table under the wheels' numbers; "of 4" and the times sign
+as large as the digits and shown with them; the verdict "a square" or
+"not a square"), and the Galton and splitter boards' sign; gambler's
+ruin judged at 0.1% (galton.lua, CHI01); the Digi-Comp II's F, a camera
+that follows the hand, and the hand that escorts each ball across the
+top level until it goes down a hole; its program runner taking the next
+step as soon as the ball is through (with CLEAR on, once all is still).
+**Open:** (1) two dark triangles on the Digi-Comp II's board, in the
+hall only: very likely the bay lamp's shadows of small upright pieces
+by the MQ labels (no triangular part exists; alone, lit its own way,
+they aren't there). William to try bpp's View menu, shadows off; if
+they go, stop those pieces casting. (2) Sounds for the rest: the
+integrator, bead sort, the lock (its clicks recorded for the hall), the
+differential, Lehmer's sieve, the linkages, Napier's bones, the
+planimeter, the slide adder, the slide rule; not LinkagesWrite. (3) At
+an exhibit, sounds still start on the frames: a cascade (the dominoes,
+the Galton board's balls) may buzz up close (the recordings don't);
+copies of each click with short silences before them would fix it.
+(4) The Galton and splitter boards' loudness, by ear. (5) Napier's
+cylinders for Schickard's clock. (6) Lehmer's sieve is heavy: about
+60 ms a frame alone, sleeping on.
+
 **Done (2026-12-15): sound in the hall** (William: clicks and clacks in
 every exhibit, a murmur of visitors, the machines nearby heard softly).
 `lib/hall-sounds.lua`: the exhibit you're at plays its own sounds live
