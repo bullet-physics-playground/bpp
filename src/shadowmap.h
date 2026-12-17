@@ -49,6 +49,17 @@ class QOpenGLShaderProgram;
 void glSceneShaderTextured(bool on);
 
 /**
+ * @brief Whether the scene shader is bound: shadows on, or the script's own
+ * lights.
+ *
+ * Without it the fixed-function pipeline lights the scene, which lights the
+ * back of a surface from the wrong side (dark), where the shader lights both
+ * sides alike. Mesh uses this to light the back of what is see-through as
+ * its front.
+ */
+bool glSceneShaderBound();
+
+/**
  * @brief An off-screen depth map of the scene as the light sees it.
  *
  * One instance belongs to the Viewer and lives as long as it does; the GL

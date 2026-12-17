@@ -12,6 +12,7 @@
 #include <vector>
 #include "glutils.h"
 #include "mesh.h"
+#include "shadowmap.h"
 
 #ifdef WIN32
 #include <windows.h>
@@ -592,6 +593,29 @@ void Mesh::renderInLocalFrame(btVector3 &minaabb, btVector3 &maxaabb) {
   glMaterialfv(GL_FRONT, GL_SHININESS, high_shininess);
   glMaterialfv(GL_FRONT, GL_EMISSION, no_mat);
   glApplyColor();
+
+  // See-through, and lit by the fixed-function pipeline (shadows off): its
+  // back lit as its front, as the scene shader does. Without this that
+  // pipeline lights the back of a surface from the wrong side, so a closed
+  // mesh's far side, seen through the near one, comes out dark; and as the
+  // two are blended in the order the triangles come, whole triangles of it
+  // showed over the near side (the Digi-Comp II's plate in Babbage's Hall).
+  // (Meshes only: their triangles are wound alike, which two-sided lighting
+  // goes by, where glutils.cpp's spheres and cylinders are not. Nothing
+  // changes with the shader bound, or in the shadow map's depth pass, which
+  // has lighting off, or its record.)
+  struct TwoSided {
+    bool on;
+    explicit TwoSided(bool o) : on(o) {
+      if (on)
+        glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
+    }
+    ~TwoSided() {
+      if (on)
+        glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
+    }
+  } twoSided(transparency > 0.0 && !glSceneShaderBound() &&
+             !glRecordingList() && glIsEnabled(GL_LIGHTING));
 
   // Replay the cached display list, (re)building it when there's none yet
   // for this GL context or the geometry has changed since it was built.

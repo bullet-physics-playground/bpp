@@ -75,6 +75,8 @@ void glSceneShaderTextured(bool on) {
   }
 }
 
+bool glSceneShaderBound() { return s_boundProgram != nullptr; }
+
 // Reproduces what the fixed-function pipeline computed per vertex, but per
 // fragment, and hands the fragment shader its position in the light's clip
 // space as well.

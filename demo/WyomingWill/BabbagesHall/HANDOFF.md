@@ -879,19 +879,25 @@ ruin judged at 0.1% (galton.lua, CHI01); the Digi-Comp II's F, a camera
 that follows the hand, and the hand that escorts each ball across the
 top level until it goes down a hole; its program runner taking the next
 step as soon as the ball is through (with CLEAR on, once all is still).
-**Open:** (1) two dark triangles on the Digi-Comp II's board, in the
-hall only: very likely the bay lamp's shadows of small upright pieces
-by the MQ labels (no triangular part exists; alone, lit its own way,
-they aren't there). William to try bpp's View menu, shadows off; if
-they go, stop those pieces casting. (2) Sounds for the rest: the
+Fixed (2026-12-17): two dark triangles on the Digi-Comp II's
+see-through upper plate, with shadows off. Without the scene shader the
+fixed-function pipeline lit the plate's underside from the wrong side,
+dark, and the two sides were blended in the order of the triangles, so
+on some graphics cards whole triangles of the underside showed over the
+top (on Mesa's the underside won everywhere: the plate was just darker
+than with shadows on). bpp now lights the back of a see-through mesh as
+its front when the shader is off (`Mesh::renderInLocalFrame()`,
+`glSceneShaderBound()` in shadowmap.h), as the shader does: the plate
+is the same colour with shadows on and off.
+**Open:** (1) Sounds for the rest: the
 integrator, bead sort, the lock (its clicks recorded for the hall), the
 differential, Lehmer's sieve, the linkages, Napier's bones, the
-planimeter, the slide adder, the slide rule; not LinkagesWrite. (3) At
+planimeter, the slide adder, the slide rule; not LinkagesWrite. (2) At
 an exhibit, sounds still start on the frames: a cascade (the dominoes,
 the Galton board's balls) may buzz up close (the recordings don't);
 copies of each click with short silences before them would fix it.
-(4) The Galton and splitter boards' loudness, by ear. (5) Napier's
-cylinders for Schickard's clock. (6) Lehmer's sieve is heavy: about
+(3) The Galton and splitter boards' loudness, by ear. (4) Napier's
+cylinders for Schickard's clock. (5) Lehmer's sieve is heavy: about
 60 ms a frame alone, sleeping on.
 
 **Done (2026-12-15): sound in the hall** (William: clicks and clacks in
