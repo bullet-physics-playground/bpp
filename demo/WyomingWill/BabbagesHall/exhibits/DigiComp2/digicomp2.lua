@@ -2476,6 +2476,7 @@ v:postSim(function(N)
     end)
   end
   hand.update(FRAME_DT)
+  if PR.follow then PR.follow() end
   if holdNow then return end
   if wake > 0 then wake = wake - FRAME_DT end
   restPost()
@@ -2597,6 +2598,52 @@ v:addShortcut("W", function()
     put(look + btVector3(38, -8, 17), look)
   end
 end)
+-- F: the camera follows the hand (William, 2026-12-16: "I wonder if a
+-- 'follow hand' camera angle would be useful"): while the hand works, it
+-- looks at the hand from a third of the whole board's distance, along the
+-- same line, so the board never turns; it eases there a little each frame.
+-- When the hand has rested a moment, it eases back out to the whole board.
+-- Again: back where it was. Leaving the exhibit in the hall ends it.
+-- (In a block: the main chunk is near Lua's 200 locals.)
+do
+  local F = { on = false }
+  local WIDE_POS, WIDE_LOOK = btVector3(-6, 228, 208), btVector3(-6, 22, -32)   -- (the exhibit's own camera: setCamera, at the end)
+  local NEAR = 0.33                     -- (of the whole board's distance)
+  local EASE = 0.06                     -- (of the way there, each frame)
+  local REST = 1.5                      -- s: the hand idle this long, and the camera goes back out
+  local idle = 0
+  v:addShortcut("F", function()
+    local c = v.cam
+    c:setUpVector(btVector3(0, 1, 0), true)
+    if F.on then
+      F.on = false
+      if F.back then c.pos = F.back.pos; c.look = F.back.look; F.back = nil end
+      PR.setStatus("F: the camera back")
+    else
+      F.on, idle = true, 0
+      F.back = { pos = c.pos, look = c.look }
+      PR.setStatus("F: the camera follows the hand (F again: back)")
+    end
+  end)
+  PR.follow = function()
+    if not F.on then return end
+    idle = (hand.busy() and hand.on) and 0 or idle + FRAME_DT
+    local look, pos
+    if idle < REST then
+      local p = hand.pos
+      look = W3(p[1], p[2], p[3])
+      pos = look + (WIDE_POS - WIDE_LOOK) * NEAR
+    else
+      look, pos = WIDE_LOOK, WIDE_POS
+    end
+    local c = v.cam
+    local cp, cl = c.pos, c.look
+    c.pos = cp + (pos - cp) * EASE          -- (the place, then the look)
+    c.look = cl + (look - cl) * EASE
+  end
+  pcall(function() v:onLeave(function() F.on = false; F.back = nil end) end)
+  if os.getenv("DC_FOLLOW") == "1" then F.on = true end   -- (to start with it on: for pictures)
+end
 v:addShortcut("T", function() PR.prog = nil; PR.run = nil; startTour() end)
 v:addShortcut("R", function() PR.prog = nil; PR.run = nil; queue = 0; parts.set(nil); setUp(); hidePath(); PR.setStatus("") end)
 -- programs: the slider chooses, G runs it (G again: stop)
@@ -2631,7 +2678,7 @@ pcall(function()
   PR.top = table.concat({
     "THE DIGI-COMP II  (Babbage's Hall) -- counting, adding, multiplying, subtracting, dividing",
     "KEYS: Space a ball; M MULTIPLY, C CLEAR, N COUNT, X COMPLEMENT, U AUTO/MANUAL, O OVERFLOW; G run the program; B the board, W the weight, V close to the sign (again: back);",
-    "1-7 A's rockers; H J K L the memory, 8 9 0 the MQ; D the distributor; T the tour; R set it back; Z slow motion; Q the hand on/off",
+    "1-7 A's rockers; H J K L the memory, 8 9 0 the MQ; D the distributor; T the tour; R set it back; Z slow motion; Q the hand on/off; F follow the hand",
     "",
     "KEYS",
     "  Space  START: one ball     M  MULTIPLY    C  CLEAR    N  COUNT  (on/off)",
@@ -2646,6 +2693,7 @@ pcall(function()
     "  D      set the distributor to start a cycle",
     "  T      the tour: the library, in turn   R  set it back   Z  slow motion",
     "  Q      the hand shown <-> off (off: what it does is done at once)",
+    "  F      the camera follows the hand, close (resting, it shows the whole board); again: back",
     "  F1     the manual (MANUAL.pdf, in your PDF viewer)",
   }, "\n")
   PR.help = table.concat({

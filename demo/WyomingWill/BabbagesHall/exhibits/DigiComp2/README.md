@@ -197,6 +197,7 @@ other way then gives the cycles begun).
 | `R` | set it back by hand: every part on the board, the balls to the top, everything to 0, COUNT on, the others off, OVERFLOW RUN, MANUAL |
 | `Z` | slow motion (1/4 speed) on and off |
 | `Q` | the hand shown, or off: off, what it does is done at once and it isn't drawn (`DC_HAND=0`: off from the start) |
+| `F` | the camera follows the hand: while it works, close on it (a third of the whole board's distance, along the same line, so the board never turns), easing after it; when it has rested 1.5 s, back out to the whole board; again, back where it was. Leaving the exhibit in the hall ends it (`DC_FOLLOW=1`: on from the start) |
 | `F1` | the manual, `MANUAL.pdf`, opened in your PDF viewer |
 
 To multiply: set the accumulator to 0 (or CLEAR it), the memory to one
