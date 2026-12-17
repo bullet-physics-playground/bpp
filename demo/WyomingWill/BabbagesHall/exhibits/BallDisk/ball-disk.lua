@@ -486,6 +486,32 @@ local function queueProblem(i)
 end
 
 -- ---------------------------------------------------------------------
+-- what you hear (../../lib/sounds.lua), from the physics: the steel ball
+-- rolling on the printed disc, a soft whirr (make-sounds.py: a hiss ticked
+-- as the ball crosses the top layer's lines, 0.45 mm apart). Its speed is
+-- the ball's own turning (its angular speed times its radius, as the disc
+-- and the cylinder roll it); while it rolls, a grain of 0.18 s every
+-- 0.12 s, the one made nearest that speed, as loud as it goes. Still, it
+-- is silent. BD_SNDCAL=1 prints each.
+-- ---------------------------------------------------------------------
+local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 2 })
+for _, n in ipairs({ "slow", "mid", "fast" }) do
+  snd:load("roll-" .. n, { "own:sounds/roll-" .. n .. "-1.wav", "own:sounds/roll-" .. n .. "-2.wav" })
+end
+local SND_CAL = os.getenv("BD_SNDCAL") == "1"
+local ROLL_MIN, ROLL_LOUD = 0.5, 18     -- cm/s: rolling, heard; rolling this fast, its loudest
+local GRAIN = 0.12                      -- s between grains
+local soundT, nextGrain = 0, 0
+local function listen()
+  local sp = ball.body:getAngularVelocity():length() * RB
+  if sp < ROLL_MIN or soundT < nextGrain then return end
+  nextGrain = soundT + GRAIN
+  local name = sp < 7 and "roll-slow" or (sp < 14 and "roll-mid" or "roll-fast")
+  if SND_CAL then print(string.format("CAL %.3f the ball rolls at %.2f cm/s: %s", soundT, sp, name)) end
+  snd:play(name, 0.03 + 0.14 * math.min(1, sp / ROLL_LOUD))      -- (a soft whirr: under the clicks of the machines beside it)
+end
+
+-- ---------------------------------------------------------------------
 -- the tour: every problem in turn
 -- ---------------------------------------------------------------------
 local touring, fails = nil, 0
@@ -501,6 +527,7 @@ local function tourNext()
     touring = nil
     print("RESULT ball-disk " .. WAY .. " tour: " .. (fails == 0 and "PASS" or "FAIL")
           .. string.format("  (%d problems, %d wrong; frame %d)", #W.problems, fails, S.frame or 0))
+    print("  its sounds: " .. snd:report())
     return
   end
   local i = touring
@@ -542,6 +569,8 @@ v:preSim(function(N)
     steer()
     if k < NSTEPS then v:stepSimulation(STEP, 0, STEP); track() end
   end
+  soundT = soundT + FRAME_DT; snd.t = soundT; snd:frame()
+  listen()
 end)
 v:postSim(function(N)
   SLATE.tick()

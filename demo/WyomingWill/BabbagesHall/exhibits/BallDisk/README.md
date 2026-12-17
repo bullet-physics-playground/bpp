@@ -89,6 +89,16 @@ second.
   line of sight, its lettering to the hall's standard: HANDOFF.md section
   6, step 8), the hand's path (y as a function of x), the cage's contact
   (the ball is held by a joint, not by the cage's walls).
+- **What you hear** (`../../lib/sounds.lua`), from the physics: the steel
+  ball rolling on the printed disc, a soft whirr, as fast and as loud as
+  the ball turns (its angular speed times its radius); still, it is
+  silent. The whirr is made, not recorded (`make-sounds.py`: a hiss ticked
+  as the ball crosses the top layer's lines, 0.45 mm apart, at three
+  speeds; a grain of 0.18 s every 0.12 s, the nearest speed's). It is
+  quiet: the machines beside it click louder. From nearby in the hall you
+  hear the multiplying tour's first two problems, recorded
+  (`sounds/ambient-ball-disk-*.wav`, `../../tools/make-ambient.py`;
+  squares and the wave borrow it). `BD_SNDCAL=1` prints each grain's speed.
 - 2400 steps a second, 40 solver passes.
 
 The tour checks each reading two ways: against the integral along the
@@ -156,10 +166,12 @@ to the cylinder (a ring on its shaft, outside the posts).
 | `parts/ball-disk.scad` | Every part, for the simulation's drawing and the prints |
 | `make-stls.sh` | The STL files, into `stl/` (not kept in git) |
 | `make-slate.py`, `slate/` | The slate's lettering (Pillow) |
+| `make-sounds.py`, `sounds/` | The ball's rolling, made (numpy, scipy); `sounds/ambient-*`, its tour recorded for the hall |
 | `manual/make-figures.py` | The manual's figures, from the parts file and `lib/ball-disk.lua` (lua, matplotlib, openscad) |
 | `MANUAL.md`, `FINDINGS.md` | The manual; the measurements |
 
 Headless: `BD_WAY` (multiply, square, wave), `BD_TOUR=0`, `BD_PROB=n` (a
 problem at the start), `BD_TURN` (turns a second), `BD_HZ`, `BD_ITER`,
-`BD_MU` (the ball's friction), `BD_LOG=1` (progress), `BD_FRICTION=slip`
-(Bullet's friction along the slip, as on an older bpp: a test).
+`BD_MU` (the ball's friction), `BD_LOG=1` (progress), `BD_SNDCAL=1` (each
+sound), `BD_FRICTION=slip` (Bullet's friction along the slip, as on an
+older bpp: a test).
