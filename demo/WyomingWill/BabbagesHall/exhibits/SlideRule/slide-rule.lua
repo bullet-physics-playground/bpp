@@ -557,6 +557,33 @@ local function workOne(t)
     work(p)
   end
 end
+-- ---------------------------------------------------------------------
+-- what you hear (../../lib/sounds.lua), from the physics: the slide
+-- running in its dovetail, a dull hiss, and the cursor's tongues along the
+-- stock's edges, a lighter one; each from that part's own speed along its
+-- groove, frame to frame: while it moves, a grain of 0.18 s every 0.12 s
+-- (make-sounds.py), as loud as it goes; still, silent. SR_SNDCAL=1
+-- prints each.
+-- ---------------------------------------------------------------------
+local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 2 })
+snd:load("slide", { "own:sounds/slide-1.wav", "own:sounds/slide-2.wav" })
+snd:load("cursor", { "own:sounds/cursor-1.wav", "own:sounds/cursor-2.wav" })
+local SND = { cal = os.getenv("SR_SNDCAL") == "1", t = 0, next = {}, last = {},
+              MIN = 0.2, LOUD = 8, GRAIN = 0.12 }          -- cm/s: moving, heard; this fast, its loudest
+local function listen()
+  SND.t = SND.t + FRAME_DT; snd.t = SND.t; snd:frame()
+  for _, m in ipairs({ slide, cursor }) do
+    local x = m.c:getLinearPos()
+    local sp = SND.last[m.name] and math.abs(x - SND.last[m.name]) / FRAME_DT or 0
+    SND.last[m.name] = x
+    if sp >= SND.MIN and SND.t >= (SND.next[m.name] or 0) then
+      SND.next[m.name] = SND.t + SND.GRAIN
+      if SND.cal then print(string.format("CAL %.3f the %s at %.2f cm/s", SND.t, m.name, sp)) end
+      snd:play(m.name, 0.03 + 0.14 * math.min(1, sp / SND.LOUD))
+    end
+  end
+end
+
 local touring = nil
 local function tourStart()
   touring, fails, worked = 1, 0, 0
@@ -572,6 +599,7 @@ local function tourNext()
     touring = nil
     print(string.format("RESULT slide rule %stour: %s  (%d readings, %d wrong; frame %d)", WAY == "multiply" and "" or "powers ",
           (fails == 0 and worked > 0) and "PASS" or "FAIL", worked, fails, frame))
+    print("  its sounds: " .. snd:report())
     home()
     return
   end
@@ -635,6 +663,7 @@ v:postSim(function(N)
     started = true
     if (os.getenv("SR_TOUR") or "1") ~= "0" then tourStart() end
   end
+  if not resting then listen() end
   stepJob(FRAME_DT)
   tourNext()
   restPost()

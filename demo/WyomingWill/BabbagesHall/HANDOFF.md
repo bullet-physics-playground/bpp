@@ -889,8 +889,11 @@ than with shadows on). bpp now lights the back of a see-through mesh as
 its front when the shader is off (`Mesh::renderInLocalFrame()`,
 `glSceneShaderBound()` in shadowmap.h), as the shader does: the plate
 is the same colour with shadows on and off.
-**Open:** (1) Sounds for the rest: the
-slide rule; not LinkagesWrite. (2) At
+**Open:** (1) Done (2026-12-17): every exhibit on show has its sounds,
+and every way a recording for the hall, its own or its exhibit's
+(LinkagesWrite, as asked, has none). Not yet heard by William: the
+loudness was set by measuring (the recordings' RMS 0.0003 to 0.007,
+the quiet machines' grains kept under the clicks), not by ear. (2) At
 an exhibit, sounds still start on the frames: a cascade (the dominoes,
 the Galton board's balls) may buzz up close (the recordings don't);
 copies of each click with short silences before them would fix it.
@@ -953,7 +956,9 @@ planimeter (done 2026-12-17: the tracer's scratch and the wheel's roll,
 grains made by `make-sounds.py`, from the tracer's speed and the wheel's
 rolling: round the zero circle the wheel is nearly silent), the slide
 adder (done 2026-12-17: the stylus stopping ticks, a band or the
-zeroing bar stopping clacks), then the rest; the
+zeroing bar stopping clacks), and the slide rule (done 2026-12-17: the
+slide's and the cursor's hiss in their grooves, grains made by
+`make-sounds.py`, quiet); the
 covered bays with their machines.
 
 **Done (2026-12-14): a way starts again when you Tab back to it.**

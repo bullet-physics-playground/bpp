@@ -111,6 +111,16 @@ slate shows what the person knows. The parts do not touch in the
 simulation: the sliders are the grooves (its help says so).
 `FINDINGS.md` has the measurements.
 
+What you hear (`../../lib/sounds.lua`) comes from the physics: the slide
+running in its dovetail, a dull hiss, and the cursor along the stock's
+edges, a lighter one; each from that part's own speed along its groove,
+frame to frame: while it moves, a grain of 0.18 s every 0.12 s (made by
+`make-sounds.py`, not recorded), as loud as it goes (the finger moves
+them at 6 cm/s; loudest at 8); still, silent. Quiet: a slide rule makes
+little noise. `SR_SNDCAL=1` prints each. From nearby in the hall you hear
+the start of each way's tour, recorded (`sounds/ambient-slide-rule-*.wav`,
+`ambient-slide-rule-powers-*.wav`, `../../tools/make-ambient.py`).
+
 ## The parts
 
 Printed but the cursor's window. `./make-stls.sh` makes the STLs, each
@@ -158,5 +168,6 @@ rule on the feet, their pegs in the holes behind the lower stator.
 | `parts/slide-rule.scad` | every part's shape |
 | `make-scales.py`, `scales/`, `scales.pdf` | the scales: textures for the simulation, and the sheet to print (`--svg` also keeps it as SVG) |
 | `make-slate.py`, `slate/` | the slate's pictures, and the steps' words |
+| `make-sounds.py`, `sounds/` | the slide's and the cursor's sounds, made (numpy, scipy); `sounds/ambient-*`, both tours recorded for the hall |
 | `make-stls.sh` | the STL files (not kept in the repository) |
 | `FINDINGS.md` | what was measured |
