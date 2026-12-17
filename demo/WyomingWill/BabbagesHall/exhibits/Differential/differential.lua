@@ -385,6 +385,33 @@ local function say()
   local a, b, c = reading()
   print(string.format("  A %5.2f   B %5.2f   ->  ring %5.2f   (A + B = %5.2f)", a, b, c, a + b))
 end
+-- ---------------------------------------------------------------------
+-- what you hear (../../lib/sounds.lua), from the physics: the teeth
+-- meshing. Each time a spider turns one tooth on its pin (a sixteenth of a
+-- turn, measured from its spin against the carrier), a tooth of it meets
+-- the next of each side gear: a soft tick (the hall's plastic click), as
+-- loud as it turns fast. The cluster turning as one, the spiders still on
+-- their pin, nothing meshes and nothing is heard. DF_SNDCAL=1 prints each.
+-- ---------------------------------------------------------------------
+local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 2 })
+snd:load("tick", { "sounds/plastic-click-1.wav", "sounds/plastic-click-2.wav" })
+local SND_CAL = os.getenv("DF_SNDCAL") == "1"
+local PITCH = 2 * math.pi / N                    -- a tooth
+local TICK_LOUD = 2 * math.pi * 0.4              -- rad/s: a spider turning this fast, its loudest
+local soundT, toothPhase = 0, 0
+local function listen()
+  soundT = soundT + FRAME_DT; snd.t = soundT; snd:frame()
+  local w, wc = G.S1.body:getAngularVelocity(), carrier:getAngularVelocity()
+  local ax = G.S1.body:getCenterOfMassTransform():getBasis():getColumn(2)
+  local spin = (w.x - wc.x) * ax.x + (w.y - wc.y) * ax.y + (w.z - wc.z) * ax.z
+  toothPhase = toothPhase + spin * FRAME_DT
+  if math.abs(toothPhase) >= PITCH then
+    toothPhase = toothPhase - (toothPhase > 0 and PITCH or -PITCH)
+    if SND_CAL then print(string.format("CAL %.3f a tooth meshes, the spider at %.2f rad/s", soundT, spin)) end
+    snd:play("tick", 0.1 + 0.4 * math.min(1, math.abs(spin) / TICK_LOUD))
+  end
+end
+
 local function tourStep()
   local s = TOUR[tour]
   target.A, target.B = s[1], s[2]
@@ -470,6 +497,7 @@ v:postSim(function(N)
   moveRiders()
   if holdNow then return end
   restPost()
+  if not resting then listen() end
   t = t + FRAME_DT
   if not started then
     started = true
@@ -503,6 +531,7 @@ v:postSim(function(N)
         if tour > #TOUR then
           tour = nil
           print("RESULT differential tour: " .. (fails == 0 and "PASS" or "FAIL"))
+          print("  its sounds: " .. snd:report())
         else
           tourStep()
         end

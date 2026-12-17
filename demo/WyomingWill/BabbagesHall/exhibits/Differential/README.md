@@ -104,6 +104,15 @@ Units are centimetres, kilograms and seconds.
 - **Friction and steps:** tooth friction 0.3 (a slider), 2400 steps a second.
 - **Left out:** the carrier's bearing on the hubs, and the rods' bearings in
   the posts.
+- **What you hear** (`../../lib/sounds.lua`), from the physics: the teeth
+  meshing. Each time a spider turns one tooth on its pin (a sixteenth of a
+  turn, from its spin against the carrier), a tooth meets the next of
+  each side gear: a soft tick (the hall's plastic click), as loud as it
+  turns fast. With both inputs turned alike the cluster would turn as one,
+  the spiders still on their pin: nothing meshes, nothing is heard.
+  `DF_SNDCAL=1` prints each. From nearby in the hall you hear the tour,
+  recorded (`sounds/ambient-differential-*.wav`,
+  `../../tools/make-ambient.py`).
 - **The slate** (the exhibit's, not printed), left of the machine: what the
   console says, A, B, what the ring reads and A + B, as it turns, under a
   line of what is happening (`make-slate.py` draws its pictures into
