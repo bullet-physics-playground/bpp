@@ -889,8 +889,8 @@ than with shadows on). bpp now lights the back of a see-through mesh as
 its front when the shader is off (`Mesh::renderInLocalFrame()`,
 `glSceneShaderBound()` in shadowmap.h), as the shader does: the plate
 is the same colour with shadows on and off.
-**Open:** (1) Sounds for the rest:
-Lehmer's sieve, the linkages, Napier's bones, the
+**Open:** (1) Sounds for the rest: the
+linkages, Napier's bones, the
 planimeter, the slide adder, the slide rule; not LinkagesWrite. (2) At
 an exhibit, sounds still start on the frames: a cascade (the dominoes,
 the Galton board's balls) may buzz up close (the recordings don't);
@@ -941,7 +941,11 @@ clicks through `lib/sounds.lua`, so they are recorded; both ways now
 tick as a pin picks up a wheel and clunk as the fence drops into the
 gates, its half-millimetre dips over one gate not heard), the
 Differential (done 2026-12-17: a soft tick each time a spider turns a
-tooth on its pin, from its spin against the carrier), then the rest; the
+tooth on its pin, from its spin against the carrier), Lehmer's sieve
+(done 2026-12-17: the detents' noses snapping into their gaps tick,
+the probe landing on a wheel clacks, right through onto the bell rings
+it, a bell of its own; its sound in one table, SND, to keep the main
+chunk's locals few), then the rest; the
 covered bays with their machines.
 
 **Done (2026-12-14): a way starts again when you Tab back to it.**

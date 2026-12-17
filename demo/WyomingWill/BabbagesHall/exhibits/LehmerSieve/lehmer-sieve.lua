@@ -812,6 +812,59 @@ end
 if tour then print("\nLEHMER'S NUMBER SIEVE -- the tour: factoring " .. N .. " by Fermat's way") end
 
 -- ---------------------------------------------------------------------
+-- what you hear (../../lib/sounds.lua), from the physics (one table, SND:
+-- the main chunk keeps its locals few). A detent's nose, lifted over a
+-- star's point (more than 0.5 mm out), snapping back into its gap: a tick
+-- (the hall's clock tick and tock), one a frame for the stack, as loud as
+-- the fastest nose fell (the four seat within a few frames: a little
+-- rattle). The probe let down by the cam: a clack (the
+-- hall's brass click) where it comes to rest on a wheel, as loud as it
+-- fell; right through every wheel, onto the bell at the bottom: the bell
+-- (make-sounds.py). LS_SNDCAL=1 prints each.
+-- ---------------------------------------------------------------------
+local SND = { s = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR }),
+              cal = os.getenv("LS_SNDCAL") == "1", t = 0, noses = {} }
+SND.s:load("tick", { "sounds/tick.wav", "sounds/tock.wav" })
+SND.s:load("clack", { "sounds/brass-click-1.wav", "sounds/brass-click-2.wav", "sounds/brass-click-3.wav" })
+SND.s:load("bell", "own:sounds/bell.wav")
+SND.LIFTED, SND.SEATED, SND.NOSE_LOUD = 0.5, 0.15, 1.5   -- mm out: over a point; back in its gap; fallen this far in a frame, loudest
+SND.FALLING, SND.STILL, SND.FALL_LOUD = 2, 0.2, 25       -- cm/s: the probe falling; at rest; falling this fast, loudest
+function SND.listen()
+  local s = SND.s
+  SND.t = SND.t + FRAME_DT; s.t = SND.t; s:frame()
+  local drop, n = 0, 0
+  for i, d in ipairs(detents) do
+    local out = 10 * G.DET_L * d.s * (turnOf(d.body, d.st) - d.st.zero)
+    local was = SND.noses[i] or out
+    SND.noses[i] = out
+    if out > SND.LIFTED then d.lifted = true
+    elseif d.lifted and math.abs(out) < SND.SEATED then
+      d.lifted = false
+      -- (a snap: it fell at least 0.05 mm in the frame. Passing back
+      -- through the gap as the star turns on, it doesn't, and rises again)
+      if was - out > 0.05 then drop, n = math.max(drop, was - out), n + 1 end
+    end
+  end
+  if n > 0 then
+    if SND.cal then print(string.format("CAL %.3f %d detent%s seated, the fastest %.2f mm in a frame", SND.t, n, n > 1 and "s" or "", drop)) end
+    s:play("tick", 0.2 + 0.6 * math.min(1, drop / SND.NOSE_LOUD))
+  end
+  local y = tipY()
+  local sp = SND.tip and (SND.tip - y) / FRAME_DT or 0          -- (falling: positive)
+  SND.tip = y
+  if sp > SND.FALLING then SND.peak = math.max(SND.peak or 0, sp)
+  elseif SND.peak and math.abs(sp) < SND.STILL and SND.t <= 0.5 then
+    SND.peak = nil                                               -- (settling where it was made: not heard)
+  elseif SND.peak and math.abs(sp) < SND.STILL then
+    local onBell = through() == NW
+    if SND.cal then print(string.format("CAL %.3f the probe lands %s from %.1f cm/s", SND.t, onBell and "on the bell" or ("after " .. through() .. " wheels"), SND.peak)) end
+    if onBell then s:play("bell", 0.6)
+    else s:play("clack", 0.15 + 0.6 * math.min(1, SND.peak / SND.FALL_LOUD)) end
+    SND.peak = nil
+  end
+end
+
+-- ---------------------------------------------------------------------
 -- at rest: once the hand has nothing to do and nothing has moved for
 -- REST_S, the simulation stops stepping (LS_REST=0: never; LS_REST_LOG=1:
 -- say so, and print the fastest part's speeds each second)
@@ -882,6 +935,7 @@ local function afterReading(stop)
     local okF = found[1] * found[2] == N and found[1] > 1
     if not okF then fails = fails + 1 end
     print("RESULT lehmer-sieve tour: " .. ((fails == 0 and okF) and "PASS" or "FAIL"))
+    print("  its sounds: " .. SND.s:report())
   elseif tour then
     running = true
     if stop then wait = -1.5 end            -- (a moment to look)
@@ -901,6 +955,7 @@ v:postSim(function(N_)
   turnDrums()
   if holdNow then return end
   restPost()
+  if not resting then SND.listen() end
   if LOG == "2" then
     logT = (logT or 0) + FRAME_DT
     if logT >= envnum("LS_LOGDT", 0.5) then

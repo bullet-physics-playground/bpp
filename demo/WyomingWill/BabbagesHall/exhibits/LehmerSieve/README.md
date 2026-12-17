@@ -128,7 +128,19 @@ factor), `LS_GO=1` (turn until the probe falls through, without the tour),
 `LS_FRICTION`, `LS_RATE`, `LS_LOG=1` (every turn's reading), `LS_LOG=2`
 (also the handle, the wheels' places, the probe and the detents every half
 second; `LS_LOGDT` sets how often), `LS_HZ` (steps a second, 2400),
-`LS_ITER` (solver passes, 20), `LS_REST=0` (never rest), `LS_REST_LOG=1`.
+`LS_ITER` (solver passes, 20), `LS_REST=0` (never rest), `LS_REST_LOG=1`,
+`LS_SNDCAL=1` (each sound's cause).
+
+What you hear (`../../lib/sounds.lua`) comes from the physics: a tick
+(the hall's clock tick and tock) as each detent's nose, lifted over a
+star's point, snaps back into its gap, the four in a few frames, a little
+rattle at the end of every turn; a clack (the hall's brass click) where
+the probe, let down by the cam, comes to rest on a wheel, as loud as it
+fell; and when it falls right through every wheel onto the bell at the
+bottom, the bell (`sounds/bell.wav`, from `make-sounds.py`: a small brass
+desk bell made from its modes). From nearby in the hall you hear the
+start of the tour, to the first bell, recorded
+(`sounds/ambient-lehmer-*.wav`, `../../tools/make-ambient.py`).
 
 Once the hand is done and nothing moves, the machine rests: it stops
 stepping until the next key, which saves the processor and changes nothing
