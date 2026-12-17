@@ -79,9 +79,12 @@ the true answer, carrying on past a false stop.
 
 **Where to look.**
 
-- **The board** on the table to the left shows what an operator would write
-  up. N and x; under "mod 5", "mod 7", "mod 8" and "mod 9", the hole now under
-  the probe on each wheel, green if it is open and red if it is pegged; how
+- **The board** on the table to the left, one of the hall's slates (HANDOFF
+  section 6, step 8: chalk figures, dim labels, green yes, red no, the answer
+  gold; no cards), shows what an operator would write up. N and x; a small
+  table, a column for each wheel (5, 7, 8 and 9) and under each wheel x's
+  remainder on it: the hole now under the probe, green if it is open and
+  red if it is pegged; how
   many wheels the probe went through (blank while the wheels move). When the
   probe goes right through, it shows x * x - N and whether that is a square,
   and if it is, y and the two factors. The board is the exhibit's, not part

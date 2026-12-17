@@ -779,6 +779,33 @@ there, in `release/`, or on the path; or set `BPP`.
    shrink it: the Galton and splitter boards' signs are two thirds of the
    standard, by William's choice (`tools/text-sizes.py` SHARE measures
    them against two thirds).
+   **The hall's colours: every sign a slate** (William, 2026-12-16:
+   "the cards should be consistent", "I don't like the outline of the
+   cards", "we should have a rule for the colors of the digits that is
+   used throughout the hall"). A sign's face is slate, `#22282a`
+   (34, 40, 42), flat: no cards, no windows, nothing outlined behind a
+   figure; a frame or stand of wood, `#6b4a2b`. On it:
+
+   | colour | | for |
+   |---|---|---|
+   | chalk | (236, 232, 214) `#ece8d6` | every number; the line of what is happening |
+   | dim chalk | (208, 204, 186) `#d0ccba` | labels: what a number is |
+   | green | (150, 214, 150) `#96d696`; lit, `#3ccf4e` | yes: open, passes, unlocked, correct |
+   | red | (236, 140, 120) `#ec8c78`; lit, `#ff5544` | no: shut, pegged, fails, blocked |
+   | gold | (240, 200, 90) `#f0c85a` | the answer: the one number to look at |
+   | blue | (126, 200, 240) `#7ec8f0` | a reading taken off the machine, kept apart (the lock's dial); seldom |
+
+   A colour says something, or it isn't used: a number is chalk unless it
+   is a yes, a no or the answer. The slates' pictures (`make-slate.py`)
+   take the first values; a sign modelled in OpenSCAD and lit as an
+   object (Lehmer's sieve's, the Galton and splitter boards') takes the
+   "lit" green and red, deeper, or the light washes them out. Figures
+   that change turn over as they change, the figure alone (a flap's
+   quarter turn), with nothing behind it. Lettering on paper (the
+   planimeter's and the linkages' drawings) is ink, not chalk, and keeps
+   its own dark red; so does lettering on a machine itself, which is the
+   machine's (the slide adder's subtraction figures, red on its cover, as
+   on the real ones).
    **An exhibit's keys at the top of its help** (William, 2026-12-14):
    the pane shows the hall's line, then the exhibit's help; its first
    lines are all a small pane shows, so every key the exhibit takes is

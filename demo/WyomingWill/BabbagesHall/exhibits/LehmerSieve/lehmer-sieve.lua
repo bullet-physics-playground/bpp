@@ -424,6 +424,20 @@ end
 -- whether it is a square; and, when it is, y and the factors.
 -- ---------------------------------------------------------------------
 local BOARD
+-- The board is one of the hall's slates (HANDOFF.md, "the hall's colours";
+-- William, 2026-12-16: "the cards should be consistent", "I don't like the
+-- outline of the cards"): a flat dark face, no cards or windows, chalk
+-- digits turning over as they change, the labels dim chalk, the remainders
+-- green (the wheel's hole open) or red (pegged), the factors -- the answer --
+-- gold. (It was cream cards in windows on a brown board.)
+local CARD = {
+  board = "#22282a", props = "#6b4a2b", label = "#d0ccba",
+  ink = "#ece8d6", answer = "#f0c85a",
+  mark = function(d, open)
+    for _, f in pairs(d.faces) do f.col = (open == nil) and d.ink or (open and "#3ccf4e" or "#ff5544") end
+  end,
+}
+
 do
   -- (sized to the hall's standard for lettering, HANDOFF.md section 6, step
   -- 8; tools/text-sizes.py: from the camera, 63 cm off, digits 2.3 cm high
@@ -434,10 +448,13 @@ do
   local DW = 0.62 * TS + 0.5                   -- (a digit card's width, and their spacing)
   local PITCH = DW + 0.3
   local ROWP = FACE + 1.3
-  local W, H = 35.5, 5 * ROWP + 1.2
-  local ROW = {}
-  for i = 1, 5 do ROW[i] = H - 0.6 - ROWP * (i - 0.5) end
-  local wins, labels, drums = {}, {}, {}
+  local HP = 0.5 * ROWP                        -- (the wheels' row, over the remainders: half a row)
+  local W, H = 35.5, 5 * ROWP + HP + 1.2
+  local TOP = H - 0.6
+  local ROW = { TOP - 0.5 * ROWP }
+  ROW.wheels = TOP - ROWP - 0.5 * HP
+  for i = 2, 5 do ROW[i] = TOP - ROWP - HP - ROWP * (i - 1.5) end
+  local labels, drums = {}, {}
   -- (where it stands: its plinth's front bottom left corner at O, on the
   -- table; leaning back TILT degrees about it and turned YAW, so that from
   -- the camera every row looks the same size)
@@ -465,23 +482,26 @@ do
     local d = {}
     for k = 1, n do
       local cx = x + DW / 2 + (k - 1) * PITCH
-      wins[#wins + 1] = string.format("[%.2f, %.2f, %.2f]", cx, ROW[row], DW)
       d[k] = { x = cx, y = ROW[row], w = DW, words = false }
       measured("number", TS, cx, ROW[row])
     end
     drums[name] = d
   end
   -- (the labels' widths, as OpenSCAD draws them at 1.5: N 1.33, x 1.02,
-  -- mod 5 5.59, through 6.79, of 4 3.36, x2-N 4.22, y 1.04, factors 6.05,
-  -- the times sign 1.07; each card run starts 0.5 after its label)
+  -- through 6.79, of 4 3.36, x2-N 4.22, y 1.04, factors 6.05, the times
+  -- sign 1.07; each run of digits starts 0.5 after its label)
   label("N", 1.0, 1); digits("N", 2.9, 1, 4)
   label("x", 13.0, 1); digits("x", 14.5, 1, 3)
+  -- (the remainders as a table: a column for each wheel, its modulus over
+  -- it in dim chalk and x's remainder on it below, green where the wheel's
+  -- hole is open. It was "mod 5 1 mod 7 1 ...": William, 2026-12-16,
+  -- "confusing ... especially with the change of font sizes")
+  label("wheel", 1.0, "wheels"); label("remainder", 1.0, 2)
   for j, m in ipairs({ 5, 7, 8, 9 }) do
-    local x = 1.0 + (j - 1) * 8.6
-    label("mod " .. m, x, 2); digits("r" .. m, x + 6.1, 2, 1)
+    local x = 11.5 + (j - 1) * 5.0
+    label(tostring(m), x + DW / 2 - 0.37, "wheels", nil, 1); digits("r" .. m, x, 2, 1)
   end
   label("through", 1.0, 3); digits("through", 8.3, 3, 1); label("of 4", 10.7, 3)
-  wins[#wins + 1] = string.format("[%.2f, %.2f, %.2f]", W - 7.7, ROW[3], 13.4)
   drums.verdict = { { x = W - 7.7, y = ROW[3], w = 13.4, words = true } }
   measured("word", LS, W - 7.7, ROW[3])
   label("x\\u00b2\\u2212N", 1.0, 4, nil, 4); digits("xsq", 5.7, 4, 5)
@@ -489,30 +509,27 @@ do
   label("factors", 1.0, 5); digits("f1", 7.6, 5, 3); label("\\u00d7", 14.8, 5, nil, 1); digits("f2", 16.4, 5, 3)
   local tr = btTransform(q, onBoard(0, 0, 0))
   local prop = part(string.format("boardProps(%.2f, %.2f, %.2f)", W, H, TILT))   -- (two props behind it, standing on the table)
-  prop.col = "#3a2818"
+  prop.col = CARD.props
   v:add(prop)
   prop.trans = btTransform(qa(0, 1, 0, YAW), O)
-  local box = part(string.format("boardBox(%.2f, %.2f, [%s], %.2f)", W, H, table.concat(wins, ","), FACE))
-  box.col = "#3a2818"
+  local box = part(string.format("boardBox(%.2f, %.2f, [], %.2f)", W, H, FACE))   -- (no windows: a slate's flat face)
+  box.col = CARD.board
   v:add(box)
   pcall(function() box.castShadow = false end)
   box.trans = tr
   local lab = part(string.format("boardLabels([%s])", table.concat(labels, ",")))
-  lab.col = "#e8d7a8"
+  lab.col = CARD.label
   v:add(lab)
   pcall(function() lab.castShadow = false end)
   lab.trans = tr
   local ZC = 0.25                              -- (the cards stand 2.5 mm proud of the face: level with it, they speckle)
-  for _, list in pairs(drums) do
+  for name, list in pairs(drums) do
     for _, d in ipairs(list) do
-      d.body = part(string.format("boardCard(%.2f, %.2f)", d.w, FACE))
-      d.body.col = "#efe6cf"
-      v:add(d.body)
-      pcall(function() d.body.castShadow = false end)
+      d.ink = (name == "f1" or name == "f2") and CARD.answer or CARD.ink
       d.faces = {}
       for k = d.words and 1 or 0, d.words and 2 or 9 do   -- (the word card's blank, 0, has nothing on it)
         d.faces[k] = part(d.words and string.format("cardWords(%d, %.2f)", k, LS) or string.format("cardDigit(%d, %.2f)", k, TS))
-        d.faces[k].col = "#1e1812"
+        d.faces[k].col = d.ink
         v:add(d.faces[k])
         pcall(function() d.faces[k].castShadow = false end)
       end
@@ -527,7 +544,6 @@ local CARD_HIDE = btTransform(ident, btVector3(0, -60, 0))
 local function placeDrum(d)
   local t = btTransform()
   t:mult(BOARD.tr, btTransform(qa(1, 0, 0, d.a), btVector3(d.x, d.y, BOARD.zc)))
-  d.body.trans = t
   for k, f in pairs(d.faces) do f.trans = (k == d.cur and not (d.words and k == 0)) and t or CARD_HIDE end
 end
 -- each card turns over onto its new face, as a flap's
@@ -655,7 +671,7 @@ local function boardShow(n)
     local r = residue(i)
     local d = BOARD.drums["r" .. w.m][1]
     d.want = r
-    d.body.col = OPEN[i][r] and "#9fd29a" or "#e39b93"
+    CARD.mark(d, OPEN[i][r])
   end
   showNumber("through", n)
   if n == NW then
@@ -677,7 +693,7 @@ local function boardTurning()
 end
 local function boardClear()
   boardTurning(); showNumber("f1", nil); showNumber("f2", nil)
-  for _, w in ipairs(wheels) do BOARD.drums["r" .. w.m][1].body.col = "#efe6cf" end
+  for _, w in ipairs(wheels) do CARD.mark(BOARD.drums["r" .. w.m][1], nil) end
 end
 local function setProblem(n)
   N = n
@@ -990,7 +1006,7 @@ if v.onHover then
   for _, r in ipairs(drive.riders) do P_KEY[objectKey(r)] = "drive" end
   P_KEY[objectKey(bell)] = "bell"
   P_KEY[objectKey(BOARD.box)] = "board"; P_KEY[objectKey(BOARD.labels)] = "board"
-  for _, list in pairs(BOARD.drums) do for _, d in ipairs(list) do P_KEY[objectKey(d.body)] = "board"; for _, f in pairs(d.faces) do P_KEY[objectKey(f)] = "board" end end end
+  for _, list in pairs(BOARD.drums) do for _, d in ipairs(list) do for _, f in pairs(d.faces) do P_KEY[objectKey(f)] = "board" end end end
   P_KEY[objectKey(scaleMarks)] = "scale"
   v:onHover(function(N_, obj, x, y, z)
     local i = KEY[objectKey(obj)]
