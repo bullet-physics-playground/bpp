@@ -139,7 +139,9 @@ Units are centimetres, kilograms and seconds.
   silent. They play through `../../lib/sounds.lua`, which logs them; from
   that log `../../tools/make-ambient.py` recorded the tour (all four sums,
   some 480 clicks) for the hall, which plays it softly to visitors in the
-  bays nearby (`sounds/ambient-domino-adder-*.wav`).
+  bays nearby (`sounds/ambient-domino-adder-*.wav`). At half the loudness
+  they first had (`LOUD`; William, 2026-12-16: heard from the combination
+  lock, the next bay along, "the dominoes should be quieter").
 - **Edges:** the printed dominoes' edges are rounded 0.8 mm; the simulation's
   are square.
 

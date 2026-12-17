@@ -685,7 +685,8 @@ local COS_STRIKE, COS_LANDED = math.cos(math.rad(STRIKE)), math.cos(math.rad(115
 local CLICKS_FRAME = 4
 local seed = 12345                                          -- (its own random numbers: DA_JIT's stay as they were)
 local function rnd() seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 end
-local function click(vol) snd:play("click", vol * (0.75 + 0.25 * rnd())) end
+local LOUD = 0.5                                            -- (half what it was: William, 2026-12-16, "the dominoes should be quieter")
+local function click(vol) snd:play("click", LOUD * vol * (0.75 + 0.25 * rnd())) end
 local function sounds()
   local n = 0
   for _, d in ipairs(dominoes) do
