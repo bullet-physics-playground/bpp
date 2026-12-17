@@ -85,6 +85,17 @@ seconds per real second.
   camera's line of sight, its lettering to the hall's standard: HANDOFF.md
   section 6, step 8), the hand's path (the figures' outlines),
   the paper's labels.
+- **What you hear** (`../../lib/sounds.lua`), from the physics: the
+  tracer's point scratching on the paper, from its speed, and the wheel's
+  rim on the paper, from its rolling (its turning against its arm times
+  its radius: led round the zero circle, where it only slides, it is
+  nearly silent, 23 grains to the tracer's 193, most of them on the way
+  to the circle); each, while it moves, a grain of 0.18 s every 0.12 s
+  (made by `make-sounds.py`, not recorded), as loud as it goes (loudest at
+  4 cm/s); still, silent. Quiet, as a pen is. `PL_SNDCAL=1` prints each.
+  From nearby in the hall you hear each way's tour, recorded
+  (`sounds/ambient-planimeter-*.wav`, `ambient-planimeter-inside-*.wav`,
+  `../../tools/make-ambient.py`).
 - 2400 steps a second, 40 solver passes.
 
 The tour checks each reading against the area of the path the tracer
@@ -149,11 +160,13 @@ across: on glossy paper it will; use a matt drawing paper.
 | `parts/planimeter.scad` | Every part, for the simulation's drawing and the prints |
 | `make-stls.sh` | The STL files, into `stl/` (not kept in git) |
 | `make-slate.py`, `slate/` | The slate's lettering and the paper's labels (Pillow) |
+| `make-sounds.py`, `sounds/` | The tracer's scratch and the wheel's roll, made (numpy, scipy); `sounds/ambient-*`, both tours recorded for the hall |
 | `manual/make-figures.py` | The manual's figures and the sheets of figures, from `lib/planimeter.lua` (lua, matplotlib) |
 | `MANUAL.md`, `FINDINGS.md` | The manual; the measurements |
 
 Headless: `PL_WAY` (outside, inside), `PL_TOUR=0`, `PL_FIG` (a figure to
 trace at the start: square, circle, triangle, trefoil; big, zero),
 `PL_HAND` (cm/s), `PL_HZ`, `PL_ITER`, `PL_MU` (the rim's friction),
-`PL_LOG=1` (the wheel's load, progress), `PL_FRICTION=slip` (Bullet's
-friction along the slip, as on an older bpp: a test).
+`PL_LOG=1` (the wheel's load, progress), `PL_SNDCAL=1` (each sound),
+`PL_FRICTION=slip` (Bullet's friction along the slip, as on an older bpp:
+a test).
