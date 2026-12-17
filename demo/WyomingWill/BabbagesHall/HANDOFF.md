@@ -890,7 +890,7 @@ its front when the shader is off (`Mesh::renderInLocalFrame()`,
 `glSceneShaderBound()` in shadowmap.h), as the shader does: the plate
 is the same colour with shadows on and off.
 **Open:** (1) Sounds for the rest: the
-bead sort, the lock (its clicks recorded for the hall), the
+lock (its clicks recorded for the hall), the
 differential, Lehmer's sieve, the linkages, Napier's bones, the
 planimeter, the slide adder, the slide rule; not LinkagesWrite. (2) At
 an exhibit, sounds still start on the frames: a cascade (the dominoes,
@@ -933,7 +933,11 @@ in, no sudden stop to hear), Thomson's integrator (done 2026-12-17:
 nothing in it clicks, so the ball rolling on the disc, a soft whirr made
 by `make-sounds.py`, grains of 0.18 s every 0.12 s while the ball turns,
 at the speed and loudness of its turning; kept quiet, its recording's
-RMS 0.003, as the clicking machines'), then the rest; the
+RMS 0.003, as the clicking machines'), the bead and spaghetti sorts
+(done 2026-12-17: a bead that slid down its rod clacks as it stops, one
+clack a column, measured along the rod, since the frame's turning
+carries the beads; a rod dropped in clacks as it lands, the palm taps
+the tallest as it meets it), then the rest; the
 covered bays with their machines.
 
 **Done (2026-12-14): a way starts again when you Tab back to it.**

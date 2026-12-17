@@ -508,6 +508,39 @@ local function sortNumbers(list)
 end
 
 -- ---------------------------------------------------------------------
+-- what you hear (../../lib/sounds.lua), from the physics: a bead that has
+-- slid down its rod (its place along the rod, frame to frame, not its
+-- speed in the world, which the frame's turning carries) and stops, on
+-- the bead below or the frame's bar, clacks (the hall's plastic click),
+-- as loud as it was sliding; beads that fall together down one rod, as a
+-- column, one clack. (A bead nudged as it is threaded on, the frame flat,
+-- moves under 5 cm/s: not heard.) BS_SNDCAL=1 prints each.
+-- ---------------------------------------------------------------------
+local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 6 })
+snd:load("clack", { "sounds/plastic-click-1.wav", "sounds/plastic-click-2.wav" })
+local SND_CAL = os.getenv("BS_SNDCAL") == "1"
+local SLIDING, STOPPED = 5, 0.3                  -- cm/s along the rod: sliding (falling); stopped
+local LOUD = 45                                  -- cm/s: sliding this fast, it clacks its loudest
+local soundT, rodHeard = 0, {}
+local function listen()
+  soundT = soundT + FRAME_DT; snd.t = soundT; snd:frame()
+  for _, b in ipairs(beads) do
+    local s = b.c:getLinearPos()
+    local sp = b.lastS and math.abs(s - b.lastS) / FRAME_DT or 0
+    b.lastS = s
+    if sp > SLIDING then b.peak = math.max(b.peak or 0, sp)
+    elseif b.peak and sp < STOPPED then
+      if soundT - (rodHeard[b.rod] or -1) > 0.08 then           -- (a column landing: one clack)
+        rodHeard[b.rod] = soundT
+        if SND_CAL then print(string.format("CAL %.3f rod %d bead stops from %.2f cm/s", soundT, b.rod, b.peak)) end
+        snd:play("clack", 0.15 + 0.7 * math.min(1, b.peak / LOUD))
+      end
+      b.peak = nil
+    end
+  end
+end
+
+-- ---------------------------------------------------------------------
 -- the tour
 -- ---------------------------------------------------------------------
 local TOUR = {
@@ -538,6 +571,7 @@ local function tourNext()
   if touring > #TOUR then
     touring = nil
     print("RESULT bead sort tour: " .. (fails == 0 and "PASS" or "FAIL") .. string.format("  (%d lists, %d wrong)", #TOUR, fails))
+    print("  its sounds: " .. snd:report())
     return
   end
   local t = TOUR[touring]
@@ -595,6 +629,7 @@ v:postSim(function(N)
     if #list > 0 then sortNumbers(list) end
     if (os.getenv("BS_TOUR") or "1") ~= "0" then tourStart() end
   end
+  if not resting then listen() end
   stepJob(FRAME_DT)
   showRows()
   tourNext()

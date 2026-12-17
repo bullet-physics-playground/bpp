@@ -72,6 +72,16 @@ and a bead waiting on a rod would fall too. The hand, the slate, the digits
 by the rows and the reading of the rows are the script's. `FINDINGS.md`
 has the measurements.
 
+What you hear (`../../lib/sounds.lua`) comes from the physics: a bead
+that has slid down its rod and stops, on the bead below or the bottom
+bar, clacks (the hall's plastic click), as loud as it was sliding
+(measured from its place along the rod, not its speed in the world, which
+the frame's turning carries); beads falling together down one rod, a
+column, clack once. A bead nudged as it is threaded on, under 5 cm/s, is
+not heard. `BS_SNDCAL=1` prints each. From nearby in the hall you hear the
+tour, recorded (`sounds/ambient-beadsort-*.wav`,
+`../../tools/make-ambient.py`).
+
 ## The parts
 
 Every part is printed but the rods and the hinge's pin. `./make-stls.sh`
@@ -141,7 +151,12 @@ contacts between the palm and the rods, after every step. **The
 script's:** cutting the rods and dropping them in, drawing out the rod
 touched and laying it down (it leaves the simulation there and is
 carried), the slate and the digits. `FINDINGS.md`, "The spaghetti sort",
-has the measurements.
+has the measurements. **What you hear**, from the physics: a rod dropped
+into its slot clacks as it lands on the base, as loud as it fell; the palm
+taps the tallest rod as it meets it (their contact, the reading), softly,
+as slow as it came down (a second rod as tall, which the palm already
+rests on, no tap). Its tour is recorded for the hall too
+(`sounds/ambient-beadsort-spaghetti-*.wav`).
 
 | Part | Print | Notes |
 |---|---|---|
@@ -174,3 +189,4 @@ level: `FINDINGS.md` has how level.
 | `manual/make-figures.py`, `manual/make-figures-spaghetti.py` | the manual's figures, drawn with the exhibit's sizes and colours |
 | `MANUAL.md` | the manual |
 | `FINDINGS.md` | what was measured |
+| `sounds/` | both ways' tours, recorded for the hall (`../../tools/make-ambient.py`); the clacks are the hall's own |

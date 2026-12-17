@@ -417,6 +417,42 @@ local function touching()
 end
 
 -- ---------------------------------------------------------------------
+-- what you hear (../../lib/sounds.lua), from the physics: a rod dropped
+-- into its slot lands on the base and clacks, as loud as it fell (the
+-- hall's plastic click); the palm, coming down, taps the tallest rod
+-- when it meets it (their contact: the reading), softly, as slow as the
+-- palm came down; two rods met at once, one tap (and the second, the
+-- palm already resting on it, none). BS_SNDCAL=1 prints each.
+-- ---------------------------------------------------------------------
+local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 6 })
+snd:load("clack", { "sounds/plastic-click-1.wav", "sounds/plastic-click-2.wav" })
+local SND_CAL = os.getenv("BS_SNDCAL") == "1"
+local FALLING, STOPPED, LOUD = 5, 0.3, 40        -- cm/s: a rod falling; come to rest; falling this fast, its loudest
+local soundT, palmPeak = 0, 0
+local function listen()
+  soundT = soundT + FRAME_DT; snd.t = soundT; snd:frame()
+  palmPeak = math.max(palmPeak, -palm.body:getLinearVelocity().y)     -- (how fast it came down)
+  for _, r in ipairs(rods) do
+    if r.body then
+      local sp = r.body:getLinearVelocity():length()
+      if sp > FALLING then r.peak = math.max(r.peak or 0, sp)
+      elseif r.peak and sp < STOPPED then
+        if SND_CAL then print(string.format("CAL %.3f slot %d: the rod lands from %.2f cm/s", soundT, r.k, r.peak)) end
+        snd:play("clack", 0.15 + 0.6 * math.min(1, r.peak / LOUD))
+        r.peak = nil
+      end
+    end
+  end
+end
+local function tapped()
+  local sp = palmPeak
+  palmPeak = 0
+  if SND_CAL then print(string.format("CAL %.3f the palm meets a rod at %.2f cm/s", soundT, sp)) end
+  if sp < 0.3 then return end            -- (it was resting on this one already: a rod as tall as the last)
+  snd:play("clack", 0.12 + 0.4 * math.min(1, sp / 10))
+end
+
+-- ---------------------------------------------------------------------
 -- what the hands do: a queue of steps, one at a time
 -- ---------------------------------------------------------------------
 local LOG = os.getenv("BS_LOG")
@@ -488,6 +524,7 @@ local function stepJob(dt)
         local r = hit[1]
         palmWant = 0
         G.watch = false
+        tapped()
         job.n = job.n + 1
         local y = palmY()
         if LOG or #hit > 1 then
@@ -642,6 +679,7 @@ local function tourNext()
   if touring > #TOUR then
     touring = nil
     print("RESULT spaghetti sort tour: " .. (fails == 0 and "PASS" or "FAIL") .. string.format("  (%d lists, %d wrong; frame %d)", #TOUR, fails, G.frame or 0))
+    print("  its sounds: " .. snd:report())
     return
   end
   local t = TOUR[touring]
@@ -701,6 +739,7 @@ v:postSim(function(N)
     if #list > 0 then sortNumbers(list) end
     if (os.getenv("BS_TOUR") or "1") ~= "0" then tourStart() end
   end
+  if not resting then listen() end
   stepJob(FRAME_DT)
   showSlate()
   tourNext()
