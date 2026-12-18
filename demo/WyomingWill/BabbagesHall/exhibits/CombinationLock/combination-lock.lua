@@ -694,10 +694,12 @@ local function startJob()
 end
 local frame = 0                                   -- (frames simulated: for the log)
 -- ---------------------------------------------------------------------
--- what you hear (../../lib/sounds.lua), from the physics. Both ways: a
--- lighter tick as a pin picks up a wheel (the wheel, still, starts
--- turning), and a clunk (the hall's brass click) as the fence drops into
--- the gates, all three under it, as loud as it falls. The safecracker's
+-- what you hear (../../lib/sounds.lua), from the physics. Both ways,
+-- recorded by William (make-sounds.py cuts them): the soft rustle of a
+-- real combination lock's dial turning, while the dial turns, as loud as
+-- it goes; that lock's tick as a pin picks up a wheel (the wheel, still,
+-- starts turning); and a dull metal knock as the fence drops into the
+-- gates, all three under it, as loud as it falls. The safecracker's
 -- way: a click as the fence meets a notch wall, what a contact microphone
 -- on the case would pick up (make-sounds.py: the steep wall's brighter,
 -- the sloping wall's duller), played the moment the wall stops the dial
@@ -708,8 +710,14 @@ local frame = 0                                   -- (frames simulated: for the 
 -- ---------------------------------------------------------------------
 local EAR = {}
 EAR.snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR })
-for _, k in ipairs({ "steep", "slope", "pickup" }) do EAR.snd:load(k, "own:sounds/click-" .. k .. ".wav") end
-EAR.snd:load("clunk", { "sounds/brass-click-1.wav", "sounds/brass-click-2.wav", "sounds/brass-click-3.wav" })
+for _, k in ipairs({ "steep", "slope" }) do EAR.snd:load(k, "own:sounds/click-" .. k .. ".wav") end
+EAR.pieces = dofile(DIR .. "sounds/pieces.lua")    -- (how many ticks and knocks; the turning bursts' lengths)
+local function takes(name, n) local t = {} for i = 1, n do t[i] = string.format("own:sounds/%s-%02d.wav", name, i) end return t end
+EAR.snd:load("pickup", takes("tick", EAR.pieces.tick))
+EAR.snd:load("clunk", takes("fence", EAR.pieces.fence))
+for i = 1, #EAR.pieces.turn do EAR.snd:load("turn" .. i, string.format("own:sounds/turn-%02d.wav", i)) end
+EAR.turnNext, EAR.turnK, EAR.turnPrev = 0, 0, 0
+EAR.ON = { 0.85, 0.7, 1.0, 0.8, 0.95, 0.75 }       -- (the next burst, this far through the last)
 local SND_CAL = os.getenv("LK_SNDCAL") == "1"
 function EAR.click(dir)                          -- (dir -1: turning right, onto the steep wall)
   local k = dir < 0 and "steep" or "slope"
@@ -726,6 +734,18 @@ local FALLING, FALLEN, FALL_LOUD = 60, 2, 200     -- mm/s: the fence dropping; c
 function EAR.listen(dt)
   EAR.snd.t = EAR.snd.t + dt
   EAR.snd:frame()
+  -- (the dial turning: its rustle, one burst after another, softly)
+  local ds = math.abs(dialSpeed())
+  if ds > 0.5 and EAR.snd.t >= EAR.turnNext then
+    EAR.turnK = EAR.turnK + 1
+    local n = #EAR.pieces.turn
+    local i = (EAR.turnK * 7) % n + 1
+    if i == EAR.turnPrev then i = i % n + 1 end
+    EAR.turnPrev = i
+    EAR.turnNext = EAR.snd.t + EAR.pieces.turn[i] * EAR.ON[EAR.turnK % #EAR.ON + 1]
+    if SND_CAL then print(string.format("    sound: the dial turns at %.1f numbers a second, rustle %d (f%d)", ds, i, frame)) end
+    EAR.snd:play("turn" .. i, 0.04 + 0.11 * math.min(1, ds / 6))
+  end
   local picked = {}                 -- (wheels pressed together start at once: one click)
   for i, w in ipairs(wheels) do
     local st = EAR.wheels[i]

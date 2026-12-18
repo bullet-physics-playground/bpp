@@ -168,7 +168,7 @@ def hits(x, a):
                 end += 1
             s = max(0, k * hop - int(0.003 * RATE))
             p = y[s:end * hop]
-            if len(p) > int(0.02 * RATE):
+            if len(p) > int(0.02 * RATE) and np.abs(p).max() >= a.sharp * np.sqrt(np.mean(p ** 2)):
                 p = fade(p, 0.001, min(0.3 * len(p) / RATE, 0.08))
                 pieces.append(0.9 * p / np.abs(p).max())
             k = end + int(0.03 / 0.003)
@@ -193,6 +193,7 @@ def main():
     ap.add_argument("--above", type=float, default=None, help="dB over the quiet: sounding")
     ap.add_argument("--crest", type=float, default=None, help="texture, bursts: peak/RMS at most (no knocks; 5, 10)")
     ap.add_argument("--longest", type=float, default=0.5, help="hits, bursts: s")
+    ap.add_argument("--sharp", type=float, default=0, help="hits: peak/RMS at least (a click, not a rustle)")
     ap.add_argument("--shortest", type=float, default=0.12, help="bursts: s")
     ap.add_argument("--most", type=int, default=12)
     ap.add_argument("--lua", action="store_true")

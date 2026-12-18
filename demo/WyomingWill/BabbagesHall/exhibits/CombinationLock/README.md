@@ -110,17 +110,22 @@ a coroutine in the order a person takes them. The slate, its numbers, its
 graph and its warnings are the script's. Whether the lock opens is the
 bolt's own position at the end.
 
-What you hear (`../../lib/sounds.lua`) comes from the physics. Dialling,
-both ways: a light tick as a pin picks up a wheel (the wheel, still,
-starts to turn: wheels picked up together, one tick), and a clunk (the
-hall's brass click) as the fence drops into the gates, all three under it
+What you hear (`../../lib/sounds.lua`) comes from the physics, and most
+of it was recorded by William from a real combination lock and a metal
+knock (`../../sounds/recorded/Combination_Lock_Turning.m4a`,
+`Metal_Hitting_Metal2.m4a`; `make-sounds.py` cuts them with
+`../../tools/cut-recordings.py`). Dialling, both ways: the soft rustle of
+the dial turning, while it turns (faster than half a number a second),
+as loud as it goes; that lock's tick as a pin picks up a wheel (the
+wheel, still, starts to turn: wheels picked up together, one tick); and
+a dull metal knock as the fence drops into the gates, all three under it
 (about 4 mm, at 120 to 180 mm/s), as loud as it falls; its dips of half a
 millimetre over a single gate, under 40 mm/s, are too small to hear. The
-safecracker's way also clicks as the fence meets each notch wall (what a
-contact microphone on the case would pick up). `LK_SNDCAL=1` prints each
-sound's cause. From nearby in the hall you hear a stretch of each way,
-recorded (`sounds/ambient-lock-*.wav`, `ambient-lock-safecracker-*.wav`,
-`../../tools/make-ambient.py`).
+safecracker's way also clicks as the fence meets each notch wall: those
+are made, not recorded (what a contact microphone on the case would pick
+up). `LK_SNDCAL=1` prints each sound's cause. From nearby in the hall
+you hear a stretch of each way, recorded (`sounds/ambient-lock-*.wav`,
+`ambient-lock-safecracker-*.wav`, `../../tools/make-ambient.py`).
 
 ## The parts
 
@@ -188,7 +193,7 @@ fence (`FINDINGS.md`). Sand and wax the bolt, or use a stronger spring.
 | `lib/lock-test.lua` | every combination through the model: which the rules set, the forbidden zone, the tolerance, how many combinations open the lock; and the safecracker's method on 40 random locks (`lua lib/lock-test.lua`, 3.5 minutes) |
 | `parts/combination-lock.scad`, `parts/lock-geometry.scad` | every part's shape; the sizes (written by `lock.lua`: don't edit) |
 | `make-slate.py`, `slate/` | the slate's pictures, and the steps' words |
-| `make-sounds.py`, `sounds/` | the safecracker's clicks, one for each notch wall, and a lighter one as a pin picks up a wheel (`python3 make-sounds.py`; numpy); `sounds/ambient-*`, both ways recorded for the hall. The chalk on the dial is `chalkTick` and `chalkArc` in `parts/combination-lock.scad` |
+| `make-sounds.py`, `sounds/` | the dial's rustle, the pick-up tick and the fence's knock, cut from William's recordings, and the safecracker's clicks, made, one for each notch wall (`python3 make-sounds.py`; numpy, scipy, ffmpeg); `sounds/pieces.lua`, how many; `sounds/ambient-*`, both ways recorded for the hall. The chalk on the dial is `chalkTick` and `chalkArc` in `parts/combination-lock.scad` |
 | `make-stls.sh` | the STL files (not kept in the repository) |
 | `FINDINGS.md` | what was measured |
 | `MANUAL.md`, `manual/` | the manual and its figures (`python3 manual/make-figures.py` redraws them from `lock.lua` and the parts, but for `fig-exhibit.png`, a screenshot) |

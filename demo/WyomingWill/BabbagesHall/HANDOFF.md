@@ -905,8 +905,8 @@ name (`--after`) and leaves out pieces with a knock in them. Use them in
 place of the made sounds: the linkages and the slide rule first (his
 word; both done, 2026-12-18), then the integrator (done 2026-12-18: Glass_Ball_Rolling_on_Metal),
 the planimeter (done 2026-12-18: the linkages' creaks), the Differential
-(Rotating_Plastic_Gears), the lock (Metal_Hitting_Metal,
-Combination_Lock_Turning) and the clicks borrowed from the hall
+(Rotating_Plastic_Gears), the lock (done 2026-12-18: Combination_Lock_Turning,
+Metal_Hitting_Metal2) and the clicks borrowed from the hall
 (Wood_Hitting_Wood, Wood_Hitting_Metal, Glass_Hitting_Glass,
 New_Tick_Tock). (2) At
 an exhibit, sounds still start on the frames: a cascade (the dominoes,
@@ -960,7 +960,9 @@ carries the beads; a rod dropped in clacks as it lands, the palm taps
 the tallest as it meets it), the combination lock (done 2026-12-17: its
 clicks through `lib/sounds.lua`, so they are recorded; both ways now
 tick as a pin picks up a wheel and clunk as the fence drops into the
-gates, its half-millimetre dips over one gate not heard), the
+gates, its half-millimetre dips over one gate not heard; 2026-12-18,
+from William's recordings: the dial's rustle while it turns, a real
+lock's tick at each pickup, a dull metal knock for the fence), the
 Differential (done 2026-12-17: a soft tick each time a spider turns a
 tooth on its pin, from its spin against the carrier), Lehmer's sieve
 (done 2026-12-17: the detents' noses snapping into their gaps tick,

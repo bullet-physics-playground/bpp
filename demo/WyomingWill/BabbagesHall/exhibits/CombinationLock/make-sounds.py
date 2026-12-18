@@ -1,11 +1,25 @@
 #!/usr/bin/env python3
 """
-The safecracker's clicks: sounds/click-steep.wav and sounds/click-slope.wav,
-what a contact microphone on the lock's case picks up when the fence meets
-one of the cam's notch walls (the steep wall, turning right; the sloping
-one, turning left); and sounds/click-pickup.wav, a lighter tick, when a
-pin picks up a wheel (the dial's pin wheel 3, or a wheel's pin the next)
-on the turns.
+The lock's sounds.
+
+Recorded by William (../../sounds/recorded/, 2026-12-18), and cut here by
+../../tools/cut-recordings.py:
+
+  sounds/tick-01.wav ...   Combination_Lock_Turning: a real combination
+                           lock's dial turned slowly. Its sharp ticks ("hits",
+                           peak at least 8 times the RMS), one when a pin
+                           picks up a wheel
+  sounds/turn-01.wav ...   the same: the rustle of the dial turning between
+                           them ("bursts", each as it is, 0.18 to 0.6 s),
+                           soft, while the dial turns
+  sounds/fence-01.wav ...  Metal_Hitting_Metal2: a dull metal knock, as the
+                           fence drops into the gates
+  sounds/pieces.lua        the turning bursts' lengths, which the lock reads
+
+Made here: the safecracker's clicks, sounds/click-steep.wav and
+sounds/click-slope.wav, what a contact microphone on the lock's case picks
+up when the fence meets one of the cam's notch walls (the steep wall,
+turning right; the sloping one, turning left).
 
 Not worked out from the physics, as the Newton's cradle's clack is: a
 4 mm steel rod nudging a printed wall at 3 numbers a second makes almost no
@@ -15,9 +29,12 @@ few of the case's modes, each a decaying sine. The steep wall's is brighter
 (it stops the rod squarely), the sloping wall's duller and softer (the rod
 slides up it a little). 48 kHz, 16 bits, one channel, 0.15 s.
 
-Run from this folder: python3 make-sounds.py (needs numpy).
+Run from this folder: python3 make-sounds.py (needs numpy, scipy, ffmpeg).
 """
+import glob
 import os
+import subprocess
+import sys
 import wave
 import numpy as np
 
@@ -58,5 +75,34 @@ def write(path, x):
 
 os.makedirs("sounds", exist_ok=True)
 write("sounds/click-steep.wav", click([(2350, 0.012, 1.0), (4100, 0.007, 0.6), (6900, 0.004, 0.35), (880, 0.020, 0.3)], 6000, 0.9))
-write("sounds/click-pickup.wav", click([(3400, 0.006, 1.0), (5900, 0.004, 0.6), (8300, 0.003, 0.3)], 9000, 0.55))
+click([(3400, 0.006, 1.0), (5900, 0.004, 0.6), (8300, 0.003, 0.3)], 9000, 0.55)   # (the old pick-up tick, now recorded: drawn still, so the next is as it was)
 write("sounds/click-slope.wav", click([(1650, 0.014, 1.0), (2900, 0.008, 0.5), (620, 0.024, 0.35)], 2500, 0.7))
+
+# the recorded ones
+here = os.path.dirname(os.path.abspath(__file__))
+cut = os.path.join(here, "..", "..", "tools", "cut-recordings.py")
+for pat in ("tick-*.wav", "turn-*.wav", "fence-*.wav", "click-pickup.wav"):
+    for f in glob.glob("sounds/" + pat):
+        os.remove(f)
+for args in (["hits", "Combination_Lock_Turning", "sounds/tick", "--after", "2.4", "--band", "300", "14000",
+              "--above", "16", "--longest", "0.12", "--sharp", "8"],
+             ["bursts", "Combination_Lock_Turning", "sounds/turn", "--after", "2.4", "--band", "300", "14000",
+              "--longest", "0.6"],
+             ["hits", "Metal_Hitting_Metal2", "sounds/fence", "--after", "2.0", "--band", "100", "14000",
+              "--longest", "0.5"]):
+    subprocess.run([sys.executable, cut, *args, "--most", "40"], check=True)
+
+
+def count(pat):
+    return len(glob.glob("sounds/" + pat))
+
+
+turns = []
+for f in sorted(glob.glob("sounds/turn-*.wav")):
+    with wave.open(f) as w:
+        turns.append(round(w.getnframes() / w.getframerate(), 3))
+with open("sounds/pieces.lua", "w") as f:
+    f.write("-- made by make-sounds.py: how many ticks and fence knocks; the turning bursts' lengths (s)\n")
+    f.write("return { tick = %d, fence = %d, turn = { %s } }\n" % (count("tick-*.wav"), count("fence-*.wav"),
+                                                               ", ".join(str(t) for t in turns)))
+print("sounds/pieces.lua")
