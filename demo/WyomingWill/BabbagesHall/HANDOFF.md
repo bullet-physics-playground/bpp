@@ -891,9 +891,24 @@ its front when the shader is off (`Mesh::renderInLocalFrame()`,
 is the same colour with shadows on and off.
 **Open:** (1) Done (2026-12-17): every exhibit on show has its sounds,
 and every way a recording for the hall, its own or its exhibit's
-(LinkagesWrite, as asked, has none). Not yet heard by William: the
-loudness was set by measuring (the recordings' RMS 0.0003 to 0.007,
-the quiet machines' grains kept under the clicks), not by ear. (2) At
+(LinkagesWrite, as asked, has none). Heard by William (2026-12-17):
+the linkages' and the slide rule's are bad: the sounds made from noise
+(`make-sounds.py` grains) don't sound like the thing. So he recorded a
+library with his phone (`sounds/recorded/`, 2026-12-18: 18 recordings,
+each starting with him saying what it is; a glass marble for a steel
+ball; some very soft, some with stray noises), and
+`tools/cut-recordings.py` cuts pieces from them: "texture" (a sound that
+goes on while a part moves, cut into pieces of one length and loudness
+to play overlapping) and "hits" (each knock from its onset till it dies
+away). It keeps a band, takes out the room's hiss, skips the spoken
+name (`--after`) and leaves out pieces with a knock in them. Use them in
+place of the made sounds: the linkages and the slide rule first (his
+word), then the integrator (Glass_Ball_Rolling_on_Plastic, _on_Metal),
+the planimeter (Pencil_Across_Paper), the Differential
+(Rotating_Plastic_Gears), the lock (Metal_Hitting_Metal,
+Combination_Lock_Turning) and the clicks borrowed from the hall
+(Wood_Hitting_Wood, Wood_Hitting_Metal, Glass_Hitting_Glass,
+New_Tick_Tock). (2) At
 an exhibit, sounds still start on the frames: a cascade (the dominoes,
 the Galton board's balls) may buzz up close (the recordings don't);
 copies of each click with short silences before them would fix it.
