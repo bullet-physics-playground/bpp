@@ -869,13 +869,13 @@ local function listen()
     local i = choose("creak", #SND.pieces.creak)
     SND.next.creak = SND.t + SND.pieces.creak[i] * SND.ON[SND.k % #SND.ON + 1]
     if SND.cal then print(string.format("CAL %.3f the linkage moves at %.2f cm/s: creak %d", SND.t, sp, i)) end
-    snd:play("creak" .. i, 0.15 + 0.45 * loud)
+    snd:play("creak" .. i, 0.04 + 0.11 * loud)        -- (William, 2026-12-18: a quarter as loud as at first)
   end
   if SND.pen and SND.t >= SND.next.pen then
     local i = choose("pen", SND.pieces.pen)
     SND.next.pen = SND.t + SND.EVERY[SND.k % #SND.EVERY + 1]
     if SND.cal then print(string.format("CAL %.3f the pen at %.2f cm/s: piece %d", SND.t, sp, i)) end
-    snd:play("pen" .. i, 0.05 + 0.2 * loud)          -- (a pencil carries: under the creaks)
+    snd:play("pen" .. i, 0.0125 + 0.05 * loud)       -- (the same; a pencil carries: under the creaks)
   end
 end
 

@@ -966,7 +966,9 @@ chunk's locals few), the linkages (done 2026-12-17: the carriages'
 hiss on their rods and the pen's scratch, grains made by
 `make-sounds.py`; 2026-12-18, from William's recordings in their place:
 the joints creaking, 11 creaks of their own lengths played one after
-another while the linkage moves, and a pencil on paper for the pen),
+another while the linkage moves, and a pencil on paper for the pen;
+then turned to a quarter as loud, his word: these sounds only say that
+something moves smoothly),
 Napier's bones (done 2026-12-17: a rod let go of clacks as it comes to
 rest against its neighbour and the ledge, or in the tray), the
 planimeter (done 2026-12-17: the tracer's scratch and the wheel's roll,

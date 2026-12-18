@@ -127,7 +127,9 @@ and pieces of the pencil of 0.30 s, the room's hiss taken out
 frame to frame: the creaks from the fastest of the parts the hand moves
 (or the pen), one after another while the linkage moves; the pencil about
 every 0.2 s while it draws, kept under the creaks; each as loud as it
-goes (loudest at 8 cm/s); still, silent. `LN_SNDCAL=1` prints each. From
+goes (loudest at 8 cm/s), and soft: these sounds only say that
+something is moving smoothly (William turned them to a quarter of their
+first loudness, 2026-12-18); still, silent. `LN_SNDCAL=1` prints each. From
 nearby in the hall you hear each way's tour, recorded
 (`sounds/ambient-linkages-*.wav`, `../../tools/make-ambient.py`).
 
