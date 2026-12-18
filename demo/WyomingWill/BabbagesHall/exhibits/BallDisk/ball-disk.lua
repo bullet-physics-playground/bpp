@@ -487,28 +487,31 @@ end
 
 -- ---------------------------------------------------------------------
 -- what you hear (../../lib/sounds.lua), from the physics: the steel ball
--- rolling on the printed disc, a soft whirr (make-sounds.py: a hiss ticked
--- as the ball crosses the top layer's lines, 0.45 mm apart). Its speed is
--- the ball's own turning (its angular speed times its radius, as the disc
--- and the cylinder roll it); while it rolls, a grain of 0.18 s every
--- 0.12 s, the one made nearest that speed, as loud as it goes. Still, it
--- is silent. BD_SNDCAL=1 prints each.
+-- rolling, softly: recorded by William, a marble rolling on metal (the
+-- real ones were brass and steel), smoothed (make-sounds.py). It need only
+-- say that something is moving smoothly. Its speed is the ball's own
+-- turning (its angular speed times its radius, as the disc and the
+-- cylinder roll it); while it rolls, a piece of 0.5 s about every 0.32 s,
+-- unevenly (no beat), never the same twice running, as loud as it goes.
+-- Still, it is silent. BD_SNDCAL=1 prints each.
 -- ---------------------------------------------------------------------
 local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 2 })
-for _, n in ipairs({ "slow", "mid", "fast" }) do
-  snd:load("roll-" .. n, { "own:sounds/roll-" .. n .. "-1.wav", "own:sounds/roll-" .. n .. "-2.wav" })
-end
+local ROLLS = 16                        -- (as make-sounds.py cuts them)
+for i = 1, ROLLS do snd:load("roll" .. i, string.format("own:sounds/roll-%02d.wav", i)) end
 local SND_CAL = os.getenv("BD_SNDCAL") == "1"
 local ROLL_MIN, ROLL_LOUD = 0.5, 18     -- cm/s: rolling, heard; rolling this fast, its loudest
-local GRAIN = 0.12                      -- s between grains
-local soundT, nextGrain = 0, 0
+local EVERY = { 0.32, 0.27, 0.37, 0.30, 0.35, 0.28, 0.34, 0.31, 0.36, 0.29 }   -- s between pieces (uneven)
+local soundT, nextGrain, rollK, rollPrev = 0, 0, 0, 0
 local function listen()
   local sp = ball.body:getAngularVelocity():length() * RB
   if sp < ROLL_MIN or soundT < nextGrain then return end
-  nextGrain = soundT + GRAIN
-  local name = sp < 7 and "roll-slow" or (sp < 14 and "roll-mid" or "roll-fast")
-  if SND_CAL then print(string.format("CAL %.3f the ball rolls at %.2f cm/s: %s", soundT, sp, name)) end
-  snd:play(name, 0.03 + 0.14 * math.min(1, sp / ROLL_LOUD))      -- (a soft whirr: under the clicks of the machines beside it)
+  rollK = rollK + 1
+  nextGrain = soundT + EVERY[rollK % #EVERY + 1]
+  local i = (rollK * 7) % ROLLS + 1     -- (round in a mixed order)
+  if i == rollPrev then i = i % ROLLS + 1 end
+  rollPrev = i
+  if SND_CAL then print(string.format("CAL %.3f the ball rolls at %.2f cm/s: piece %d", soundT, sp, i)) end
+  snd:play("roll" .. i, 0.04 + 0.11 * math.min(1, sp / ROLL_LOUD))      -- (soft: as the linkages')
 end
 
 -- ---------------------------------------------------------------------

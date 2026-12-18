@@ -903,7 +903,7 @@ to play overlapping) and "hits" (each knock from its onset till it dies
 away). It keeps a band, takes out the room's hiss, skips the spoken
 name (`--after`) and leaves out pieces with a knock in them. Use them in
 place of the made sounds: the linkages and the slide rule first (his
-word; both done, 2026-12-18), then the integrator (Glass_Ball_Rolling_on_Plastic, _on_Metal),
+word; both done, 2026-12-18), then the integrator (done 2026-12-18: Glass_Ball_Rolling_on_Metal),
 the planimeter (done 2026-12-18: the linkages' creaks), the Differential
 (Rotating_Plastic_Gears), the lock (Metal_Hitting_Metal,
 Combination_Lock_Turning) and the clicks borrowed from the hall
@@ -949,7 +949,11 @@ in, no sudden stop to hear), Thomson's integrator (done 2026-12-17:
 nothing in it clicks, so the ball rolling on the disc, a soft whirr made
 by `make-sounds.py`, grains of 0.18 s every 0.12 s while the ball turns,
 at the speed and loudness of its turning; kept quiet, its recording's
-RMS 0.003, as the clicking machines'), the bead and spaghetti sorts
+RMS 0.003, as the clicking machines'; 2026-12-18, William: it had a
+beat, and should be quieter: these sounds only say that something moves
+smoothly. In its place, his marble rolling on metal, the real ones being
+brass and steel, smoothed, pieces of 0.5 s about every 0.32 s, unevenly,
+as soft as the linkages'), the bead and spaghetti sorts
 (done 2026-12-17: a bead that slid down its rod clacks as it stops, one
 clack a column, measured along the rod, since the frame's turning
 carries the beads; a rod dropped in clacks as it lands, the palm taps

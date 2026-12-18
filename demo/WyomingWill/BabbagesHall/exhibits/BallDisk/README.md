@@ -90,15 +90,18 @@ second.
   6, step 8), the hand's path (y as a function of x), the cage's contact
   (the ball is held by a joint, not by the cage's walls).
 - **What you hear** (`../../lib/sounds.lua`), from the physics: the steel
-  ball rolling on the printed disc, a soft whirr, as fast and as loud as
-  the ball turns (its angular speed times its radius); still, it is
-  silent. The whirr is made, not recorded (`make-sounds.py`: a hiss ticked
-  as the ball crosses the top layer's lines, 0.45 mm apart, at three
-  speeds; a grain of 0.18 s every 0.12 s, the nearest speed's). It is
-  quiet: the machines beside it click louder. From nearby in the hall you
-  hear the multiplying tour's first two problems, recorded
-  (`sounds/ambient-ball-disk-*.wav`, `../../tools/make-ambient.py`;
-  squares and the wave borrow it). `BD_SNDCAL=1` prints each grain's speed.
+  ball rolling, softly, as fast as it turns (its angular speed times its
+  radius); still, it is silent. It is recorded: William's marble rolling
+  on metal (`../../sounds/recorded/Glass_Ball_Rolling_on_Metal.m4a`; the
+  real integrators were brass and steel), which `make-sounds.py` cuts into
+  pieces of 0.5 s, below 3.5 kHz (no squeak), the room's hiss taken out
+  and smoothed (`../../tools/cut-recordings.py`). While the ball rolls, a
+  piece about every 0.32 s, unevenly, so there is no beat. It need only
+  say that something is moving smoothly, so it is soft, as the linkages'.
+  From nearby in the hall you hear the multiplying tour's first two
+  problems, recorded (`sounds/ambient-ball-disk-*.wav`,
+  `../../tools/make-ambient.py`; squares and the wave borrow it).
+  `BD_SNDCAL=1` prints each piece and the ball's speed.
 - 2400 steps a second, 40 solver passes.
 
 The tour checks each reading two ways: against the integral along the
@@ -166,7 +169,7 @@ to the cylinder (a ring on its shaft, outside the posts).
 | `parts/ball-disk.scad` | Every part, for the simulation's drawing and the prints |
 | `make-stls.sh` | The STL files, into `stl/` (not kept in git) |
 | `make-slate.py`, `slate/` | The slate's lettering (Pillow) |
-| `make-sounds.py`, `sounds/` | The ball's rolling, made (numpy, scipy); `sounds/ambient-*`, its tour recorded for the hall |
+| `make-sounds.py`, `sounds/` | The ball's rolling, cut from William's recording (numpy, scipy, ffmpeg); `sounds/ambient-*`, its tour recorded for the hall |
 | `manual/make-figures.py` | The manual's figures, from the parts file and `lib/ball-disk.lua` (lua, matplotlib, openscad) |
 | `MANUAL.md`, `FINDINGS.md` | The manual; the measurements |
 

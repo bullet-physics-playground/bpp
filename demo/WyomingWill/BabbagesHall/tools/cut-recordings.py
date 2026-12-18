@@ -94,8 +94,21 @@ def runs(mask, min_len):
     return out
 
 
+def smooth(y, fast=0.04, slow=0.25, by=0.8):
+    """Even out the quick flutter of loudness (faster than about 4 times a
+    second) that makes a rolling or sliding sound raspy, and round off the
+    ticks in it (over 3 times its loudness); the slow swell stays."""
+    def env(w):
+        n = int(w * RATE)
+        return np.sqrt(np.convolve(y ** 2, np.ones(n) / n, "same")) + 1e-12
+    y = y * (env(slow) / env(fast)) ** by
+    lim = 3 * env(slow)                       # (and the ticks in it, a ball over a speck: rounded off)
+    return lim * np.tanh(y / lim)
+
+
 def texture(x, a):
     y = denoise(band(x, *a.band))
+    if a.smooth: y = band(smooth(y), *a.band)
     hop = int(0.01 * RATE)
     db = frames_db(y, hop)
     quiet = np.percentile(db, 15)
@@ -175,6 +188,7 @@ def main():
     ap.add_argument("--band", type=float, nargs=2, default=[150, 18000])
     ap.add_argument("--piece", type=float, default=0.30, help="texture: each piece's length, s")
     ap.add_argument("--step", type=float, default=0.15, help="texture: s between pieces' starts (they may overlap)")
+    ap.add_argument("--smooth", action="store_true", help="texture: even out quick flutter (less raspy)")
     ap.add_argument("--fade", type=float, default=0.07, help="texture: soft ends, s")
     ap.add_argument("--above", type=float, default=None, help="dB over the quiet: sounding")
     ap.add_argument("--crest", type=float, default=None, help="texture, bursts: peak/RMS at most (no knocks; 5, 10)")
