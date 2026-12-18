@@ -1310,9 +1310,20 @@ tide) and wobbling 0.12, with 0.2 mm of backlash; with 0.1 mm, or a
 14-tooth pinion (it would need undercutting), it jams. A compound holds
 at most about 50 children in bpp's Lua (luabind asserts), and takes a
 child's bounds as it is added: teeth in groups of 16, each filled first.
-The whole machine should run about 10 times slower than real time here.
-Next: the ten trains and their cranks, then the paper and pen, checked
-against the sum in Lua and NOAA's predictions.
+Then the whole drive (`tests/drive-test.lua`, `lib/gears.lua`,
+`lib/constituents.lua`): a main shaft along the machine, turned once in
+12 hours, and at each of ten columns 8 cm apart a pair of the
+Differential's mitre gears (copied, `parts/mitre-hulls.lua`) turning the
+column's shaft; S2's crank on it, the others up their column through two
+pairs of spur gears. Every crank keeps its constituent's speed under the
+cord's reversing pull (lag at most 0.19 degree, wobble 0.03 to 1.2 RMS,
+none slips a tooth), at 6.5 s of computing a second: with the cord,
+about 13 times slower than real time here. Two things it needed: the
+main shaft's true inertia across its length (with only its mitres' own,
+it wobbled on its hinge and the end columns slipped teeth), and another
+train for N2 (its 59/55 pair jams as a second stage, not found why).
+Next: the cranks and the cord over their pulleys, then the paper and pen,
+checked against the sum in Lua and NOAA's predictions.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to

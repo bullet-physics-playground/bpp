@@ -1,8 +1,8 @@
 # Kelvin's tide predictor: what was measured
 
 West bay 10. In preparation (2026-12-18): the summing cord tested first,
-the riskiest part, then one gear train with meshing teeth. Nothing of the
-exhibit is built yet.
+the riskiest part, then one gear train with meshing teeth, then the whole
+drive. Nothing of the exhibit is built yet.
 
 ## The machine
 
@@ -73,9 +73,9 @@ gears, (a/b)(c/d) turns to one, chosen by searching every train of 17 to
 
 | | M2 | N2 | S2 | K1 | O1 | L2 | NU2 | K2 | P1 | 2N2 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Train | 21/32 x 53/36 | 38/43 x 59/55 | the drive | 17/27 x 43/54 | 20/29 x 31/46 | 34/31 x 35/39 | 29/34 x 39/35 | 31/38 x 59/48 | 27/34 x 27/43 | 23/29 x 34/29 |
-| Ratio error | 9.4e-6 | 5.7e-7 | 0 | 5.5e-6 | 4.7e-7 | 1.9e-6 | 7.7e-7 | 3.3e-6 | 2.0e-6 | 2.8e-7 |
-| A week, degrees | 0.046 | 0.003 | 0 | 0.014 | 0.001 | 0.010 | 0.004 | 0.017 | 0.005 | 0.001 |
+| Train | 21/32 x 53/36 | 36/31 x 40/49 | the drive | 17/27 x 43/54 | 20/29 x 31/46 | 34/31 x 35/39 | 29/34 x 39/35 | 31/38 x 59/48 | 27/34 x 27/43 | 23/29 x 34/29 |
+| Ratio error | 9.4e-6 | 1.2e-6 | 0 | 5.5e-6 | 4.7e-7 | 1.9e-6 | 7.7e-7 | 3.3e-6 | 2.0e-6 | 2.8e-7 |
+| A week, degrees | 0.046 | 0.006 | 0 | 0.014 | 0.001 | 0.010 | 0.004 | 0.017 | 0.005 | 0.001 |
 
 With up to 120 teeth every train is within 1e-6, and with up to 40 within
 5e-5 (0.24 degrees a week): 60 is plenty.
@@ -121,6 +121,56 @@ is filled first.
 3.7 s; the cord, about 6.4 s; so the whole machine about 10 times slower
 than real time, here. A tour of a few days of tides, at a day in 10 s,
 would take some minutes.
+
+N2's train was 38/43 x 59/55 at first (5.7e-7): it jams. Its 59/55 pair
+jammed as a second stage in every test (behind 21/32 too, loaded or not,
+with the layers 1 cm apart), though 59/55 alone meshes, and so do 53/36,
+59/48, 55/55, 50/50, 45/45, 59/30 and 30/59 behind 21/32. Not found why;
+N2 now has 36/31 x 40/49 (1.2e-6, 0.006 degrees a week), which runs.
+
+## The whole drive (tests/drive-test.lua, lib/gears.lua)
+
+How one crank reaches ten trains along the machine: a **main shaft**
+runs along it (x), turned by the hand once in 12 hours, and at each of
+the ten columns (8 cm apart) a pair of the Differential's 16-tooth mitre
+gears (`parts/mitre-hulls.lua`, copied from it) turns the column's shaft
+(along z). S2's crank is on that shaft; the other nine go up their column
+through their two pairs of spur gears to the crank's shaft. A row of
+equal spur gears passing the drive along would add up their backlash, the
+last column lagging some ten meshes'; one shaft doesn't. No cord yet:
+each crank shaft carries the load of its pulley pulled down by the cord's
+two runs, 2T on the crank pin (T a 30 g pen's weight): a torque turning
+one way, then the other, each half turn. The cranks' radii: Boston's
+amplitudes at 3.1 cm a metre (M2's 4.25 cm, 2N2's 1.3 mm), so the pen
+swings about 15 cm either way at most. The mitres must meet half a tooth
+apart (11.25 degrees): at 0, the column's shaft jumps half a tooth as it
+starts. Over 20 s (four turns of the main shaft), each crank's turns
+against its ratio times the main shaft's:
+
+| | M2 | N2 | S2 | K1 | O1 | L2 | NU2 | K2 | P1 | 2N2 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Lag, degrees | +0.19 | +0.05 | 0.00 | +0.10 | +0.05 | -0.01 | 0.00 | -0.06 | +0.06 | +0.02 |
+| Wobble, RMS | 1.19 | 0.51 | 0.03 | 0.68 | 0.50 | 0.57 | 0.66 | 0.74 | 0.41 | 0.88 |
+| Largest | 4.1 | 2.2 | 0.07 | 2.4 | 1.6 | 2.0 | 1.9 | 3.3 | 1.3 | 2.7 |
+
+So every crank keeps its constituent's speed, none slips a tooth (a
+tooth of M2's 36-tooth gear is 10 degrees). The wobble is the backlash
+taken up one way, then the other, as the cord's pull on the crank turns
+over each half turn (S2's, through the mitres alone, hardly moves). On
+the pen, M2's 1.2 degrees on its 4.25 cm crank is about 0.2 cm in 30.
+The drive costs **6.5 s of computing a second** here (2400 steps a
+second, 20 passes). Before the main shaft had its true inertia (below),
+1200 steps with 40 passes was cheaper (3.9 s) and worse (M2's wobble 7.4,
+largest 33: slipping), and 40 passes at 2400 no better: not tried since. With the cord (6.4 s), the machine would run about 13 times
+slower than real time, here: three days of tides at a day in 10 s, about
+6.5 minutes.
+
+**The main shaft needs its true inertia across its length.** At first it
+had only its mitres' own (each 0.06 kg cm^2): 72 cm long, it wobbled on
+its hinge under the ten columns' pushes, worst at its ends: there the
+columns slipped teeth (M2 lagging 21 degrees and wobbling 7, N2 67 and
+36), and a lighter pen made it worse, not better. Counting each mitre's
+mass at its distance from the middle (`GR.mitre`), every column runs.
 
 ## Choices (William, 2026-12-18)
 

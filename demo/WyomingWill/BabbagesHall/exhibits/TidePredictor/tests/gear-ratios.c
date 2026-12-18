@@ -3,6 +3,8 @@
 // once in 12 hours, S2's speed). FINDINGS.md has the trains chosen.
 //   gcc -O3 -o /tmp/gear-ratios gear-ratios.c -lm && /tmp/gear-ratios 60 17
 // (the most teeth, the fewest: no gear under 17, which would need undercutting)
+// N2's best here, 38/43 x 59/55, jams (its 59/55 pair as a second stage):
+// lib/constituents.lua gives it 36/31 x 40/49 (FINDINGS.md).
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

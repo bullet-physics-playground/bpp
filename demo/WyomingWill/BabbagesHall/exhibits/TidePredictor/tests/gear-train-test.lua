@@ -140,7 +140,7 @@ local phI = ang12 + math.pi + math.pi / b                -- b: a gap facing back
 local cTooth = phI + math.floor((ang23 - phI) / (2 * math.pi / c) + 0.5) * 2 * math.pi / c
 local phO = (ang23 + math.pi) + math.pi / d + (cTooth - ang23) * c / d * -1    -- (c's nearest tooth's offset, carried round d)
 shaft(1, { { z = a, z0 = 0 } }, phD, "#c9a06a")
-local Z2 = W + 0.1                                       -- (the second layer: clear of the first, whose
+local Z2 = W + num("TT_GAP", 0.1)                                       -- (the second layer: clear of the first, whose
                                                          --  faces it would touch, and lock to by friction)
 shaft(2, { { z = b, z0 = 0 }, { z = c, z0 = Z2 } }, phI, "#b8862b")
 local STAGES = num("TT_STAGES", 2)                       -- (1: the first pair only, the intermediate its output)
