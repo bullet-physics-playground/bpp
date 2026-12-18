@@ -1288,7 +1288,18 @@ now, 2026-12-09, the slide rule, Napier's bones, the lock, the bead sorts and th
 MACHINES.md's order or the covered bays: the
 tide predictor (east 9, its rope of beads), the integraph (20), or Kelvin's
 harmonic analyser (35), which is Thomson's integrators (built 2026-12-13)
-led along a curve together, William to choose.
+led along a curve together, William to choose. **He chose the tide
+predictor (2026-12-18), west 10, all ten constituents, as Kelvin's.**
+Begun with its riskiest part, the summing cord
+(`exhibits/TidePredictor/tests/cord-test.lua`, `FINDINGS.md`): beads on
+ball joints over and under pulleys driven by sines; the pen follows twice
+their sum to about 1.3% of its swing with ten pulleys, at about 6.4 times
+real time (beads 0.3 cm, 100 passes, 2400 steps a second). Bullet's
+threads won't help: the cord makes it one island. Assumed, as he left them
+open: San Francisco's constants (NOAA 9414290: M2 K1 O1 S2 N2 P1 Q1 K2 NU2
+M4), gear trains tied by gear constraints with good ratios, each pulley
+on its crank as Kelvin's. Next: the gear trains and cranks, the paper
+and pen, checked against the sum in Lua and NOAA's predictions.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to
