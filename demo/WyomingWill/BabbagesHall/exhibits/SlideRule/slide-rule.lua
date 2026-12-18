@@ -559,17 +559,22 @@ local function workOne(t)
 end
 -- ---------------------------------------------------------------------
 -- what you hear (../../lib/sounds.lua), from the physics: the slide
--- running in its dovetail, a dull hiss, and the cursor's tongues along the
--- stock's edges, a lighter one; each from that part's own speed along its
--- groove, frame to frame: while it moves, a grain of 0.18 s every 0.12 s
--- (make-sounds.py), as loud as it goes; still, silent. SR_SNDCAL=1
+-- running in its groove and the cursor along the stock's edges, each a
+-- smooth, high hiss, recorded from a real slide rule (make-sounds.py cuts
+-- William's recordings into pieces of 0.30 s). Each from that part's own
+-- speed along its groove, frame to frame: while it moves, a piece about
+-- every 0.2 s (one of them, not the same twice running), so they overlap
+-- into a steady sound, as loud as it goes; still, silent. SR_SNDCAL=1
 -- prints each.
 -- ---------------------------------------------------------------------
 local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 2 })
-snd:load("slide", { "own:sounds/slide-1.wav", "own:sounds/slide-2.wav" })
-snd:load("cursor", { "own:sounds/cursor-1.wav", "own:sounds/cursor-2.wav" })
-local SND = { cal = os.getenv("SR_SNDCAL") == "1", t = 0, next = {}, last = {},
-              MIN = 0.2, LOUD = 8, GRAIN = 0.12 }          -- cm/s: moving, heard; this fast, its loudest
+local SND = { cal = os.getenv("SR_SNDCAL") == "1", t = 0, next = {}, last = {}, prev = {}, k = 0,
+              PIECES = { slide = 9, cursor = 12 },               -- (as make-sounds.py cuts them)
+              MIN = 0.2, LOUD = 8,                               -- cm/s: moving, heard; this fast, its loudest
+              EVERY = { 0.20, 0.17, 0.23, 0.18, 0.22, 0.20, 0.19, 0.21 } }   -- s between pieces (a little uneven)
+for name, n in pairs(SND.PIECES) do
+  for i = 1, n do snd:load(name .. i, string.format("own:sounds/%s-%02d.wav", name, i)) end
+end
 local function listen()
   SND.t = SND.t + FRAME_DT; snd.t = SND.t; snd:frame()
   for _, m in ipairs({ slide, cursor }) do
@@ -577,9 +582,14 @@ local function listen()
     local sp = SND.last[m.name] and math.abs(x - SND.last[m.name]) / FRAME_DT or 0
     SND.last[m.name] = x
     if sp >= SND.MIN and SND.t >= (SND.next[m.name] or 0) then
-      SND.next[m.name] = SND.t + SND.GRAIN
-      if SND.cal then print(string.format("CAL %.3f the %s at %.2f cm/s", SND.t, m.name, sp)) end
-      snd:play(m.name, 0.03 + 0.14 * math.min(1, sp / SND.LOUD))
+      SND.k = SND.k + 1
+      SND.next[m.name] = SND.t + SND.EVERY[SND.k % #SND.EVERY + 1]
+      local n = SND.PIECES[m.name]
+      local i = (SND.k * 7) % n + 1                              -- (they come round in a mixed order)
+      if i == SND.prev[m.name] then i = i % n + 1 end
+      SND.prev[m.name] = i
+      if SND.cal then print(string.format("CAL %.3f the %s at %.2f cm/s: piece %d", SND.t, m.name, sp, i)) end
+      snd:play(m.name .. i, 0.12 + 0.38 * math.min(1, sp / SND.LOUD))
     end
   end
 end

@@ -902,8 +902,8 @@ goes on while a part moves, cut into pieces of one length and loudness
 to play overlapping) and "hits" (each knock from its onset till it dies
 away). It keeps a band, takes out the room's hiss, skips the spoken
 name (`--after`) and leaves out pieces with a knock in them. Use them in
-place of the made sounds: the linkages and the slide rule first (his
-word), then the integrator (Glass_Ball_Rolling_on_Plastic, _on_Metal),
+place of the made sounds: the linkages (and the slide rule, done) first
+(his word), then the integrator (Glass_Ball_Rolling_on_Plastic, _on_Metal),
 the planimeter (Pencil_Across_Paper), the Differential
 (Rotating_Plastic_Gears), the lock (Metal_Hitting_Metal,
 Combination_Lock_Turning) and the clicks borrowed from the hall
@@ -972,8 +972,10 @@ grains made by `make-sounds.py`, from the tracer's speed and the wheel's
 rolling: round the zero circle the wheel is nearly silent), the slide
 adder (done 2026-12-17: the stylus stopping ticks, a band or the
 zeroing bar stopping clacks), and the slide rule (done 2026-12-17: the
-slide's and the cursor's hiss in their grooves, grains made by
-`make-sounds.py`, quiet); the
+slide's and the cursor's hiss in their grooves; 2026-12-18, cut from
+William's recordings of a real slide rule, in place of the made ones:
+a smooth high hiss, pieces of 0.30 s played about every 0.2 s while a
+part moves); the
 covered bays with their machines.
 
 **Done (2026-12-14): a way starts again when you Tab back to it.**
