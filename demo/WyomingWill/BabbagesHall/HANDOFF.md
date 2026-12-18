@@ -1295,11 +1295,13 @@ Begun with its riskiest part, the summing cord
 ball joints over and under pulleys driven by sines; the pen follows twice
 their sum to about 1.3% of its swing with ten pulleys, at about 6.4 times
 real time (beads 0.3 cm, 100 passes, 2400 steps a second). Bullet's
-threads won't help: the cord makes it one island. Assumed, as he left them
-open: San Francisco's constants (NOAA 9414290: M2 K1 O1 S2 N2 P1 Q1 K2 NU2
-M4), gear trains tied by gear constraints with good ratios, each pulley
-on its crank as Kelvin's. Next: the gear trains and cranks, the paper
-and pen, checked against the sum in Lua and NOAA's predictions.
+threads won't help: the cord makes it one island. His choices (asked
+again: the first form recorded the machine before he had chosen):
+Boston's constants (NOAA 8443970: M2 N2 S2 K1 O1 L2 NU2 K2 P1 2N2), gear
+trains with meshing teeth (as the Differential's: one train measured
+first, whether its teeth hold the ratio and what they cost), each pulley
+on its crank as Kelvin's. Next: one gear train, then the cranks, the
+paper and pen, checked against the sum in Lua and NOAA's predictions.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to

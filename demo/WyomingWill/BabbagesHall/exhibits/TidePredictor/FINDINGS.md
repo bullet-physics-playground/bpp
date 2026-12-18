@@ -62,28 +62,34 @@ threads made it slower (16.3 s against 11.5; HANDOFF.md, section 7).
 `CT_THREADS=n` tries it, in a bpp built with threads (this workspace's
 isn't).
 
-## Choices (William, 2026-12-18; assumed where he left them open)
+## Choices (William, 2026-12-18)
 
+- **Kelvin's tide predictor**, next (asked twice: the first answer was
+  recorded before he had chosen).
 - **All ten constituents**, as Kelvin's (William: "could we use [threads]
   for the full machine?"; threads won't help, but ten run at about 6.4x
   real time).
-- **Assumed:** San Francisco (NOAA station 9414290), whose tides are mixed
-  (a higher and a lower high water each day), so the daily constituents
-  show. Its ten largest that aren't a year long, from NOAA's harmonic
-  constants (amplitude m, phase in degrees GMT, speed in degrees an hour):
+- **Boston** (NOAA station 8443970): plain twice-daily tides with a large
+  range and a strong spring-neap cycle. Its ten largest that aren't a year
+  long, from NOAA's harmonic constants (amplitude m, phase in degrees GMT,
+  speed in degrees an hour):
 
-  | | M2 | K1 | O1 | S2 | N2 | P1 | Q1 | K2 | NU2 | M4 |
+  | | M2 | N2 | S2 | K1 | O1 | L2 | NU2 | K2 | P1 | 2N2 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Amplitude | 0.576 | 0.370 | 0.230 | 0.137 | 0.122 | 0.114 | 0.041 | 0.040 | 0.026 | 0.022 |
-  | Phase | 208.2 | 225.4 | 208.4 | 216.2 | 183.2 | 222.1 | 202.4 | 206.0 | 189.9 | 136.8 |
-  | Speed | 28.984104 | 15.041069 | 13.943035 | 30.0 | 28.43973 | 14.958931 | 13.398661 | 30.082138 | 28.512583 | 57.96821 |
+  | Amplitude | 1.371 | 0.305 | 0.208 | 0.143 | 0.116 | 0.068 | 0.066 | 0.059 | 0.047 | 0.041 |
+  | Phase | 109.2 | 76.7 | 146.2 | 205.6 | 187.1 | 160.4 | 84.0 | 146.1 | 204.8 | 53.7 |
+  | Speed | 28.984104 | 28.43973 | 30.0 | 15.041069 | 13.943035 | 29.528479 | 28.512583 | 30.082138 | 14.958931 | 27.895355 |
 
-  The annual and semi-annual (SA 0.044, SSA 0.030) are left out: a tour
-  draws days, not a year. The pen's curve will be checked against the
-  same sum worked out in Lua, and against NOAA's own predictions for the
-  days drawn (which add every constituent and the year's node factors).
-- **Assumed:** gear trains with good ratios, as Roberts planned them, the
-  teeth drawn but not collided, each pair tied by Bullet's gear
-  constraint (as Schickard's clock ties its wheels).
-- **Assumed:** each pulley carried on its crank, as Kelvin's, so it swings
-  sideways too: a small error, as in the original, to be measured.
+  The annual and semi-annual (SA 0.049, SSA 0.022) are left out: a tour
+  draws days, not a year. M2 is more than four times the next, so its
+  pulley swings widest. The pen's curve will be checked against the same
+  sum worked out in Lua, and against NOAA's own predictions for the days
+  drawn (which add every constituent and the year's node factors).
+- **Gear trains with meshing teeth**, as the Differential's (teeth as
+  compounds of convex hulls, README "Gear contact"): the most honest, and
+  the heaviest, with ten trains. Each train's ratio a good approximation
+  to its constituent's speed against M2's, as Roberts chose them. To be
+  measured first on one train: whether the teeth hold the ratio, and what
+  they cost.
+- **Each pulley carried on its crank**, as Kelvin's, so it swings sideways
+  too: a small error, as in the original, to be measured.
