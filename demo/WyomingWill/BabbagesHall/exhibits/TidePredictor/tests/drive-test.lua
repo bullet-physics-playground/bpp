@@ -136,6 +136,12 @@ v:postSim(function()
     for _, sh in ipairs(GR.shafts) do l[#l + 1] = string.format("%+.4f", sh.turns()) end
     print(string.format("SHAFTS t %4.2f  %s", frames / 60, table.concat(l, " ")))
   end
+  if os.getenv("DT_SENSE") and frames == 60 then
+    for _, col in ipairs(cols) do
+      print(string.format("SENSE %s crank shaft turns %s about the world's z (main about x: %s)", col.k.name,
+        col.crank.body:getAngularVelocity().z > 0 and "+" or "-", main.body:getAngularVelocity().x > 0 and "+" or "-"))
+    end
+  end
   if frames % 120 == 0 then
     local line = {}
     for _, col in ipairs(cols) do

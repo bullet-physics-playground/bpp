@@ -172,6 +172,77 @@ columns slipped teeth (M2 lagging 21 degrees and wobbling 7, N2 67 and
 36), and a lighter pen made it worse, not better. Counting each mitre's
 mass at its distance from the middle (`GR.mitre`), every column runs.
 
+## The cranks, pulleys and cord (tests/machine-test.lua, lib/machine.lua)
+
+The whole moving machine: the drive above, each crank carrying its pulley
+on its pin (turning on it, as Kelvin's), a fixed pulley below between the
+columns, the cord of beads (0.3 cm, 20 g) fixed at its left end, over and
+under them all, over a guide and down to the pen (30 g on a vertical
+slider). Measured over 10 s (22 tide hours, the hand at 0.2 turns a
+second), after 2 s with the hand held still while the cord and pen settle:
+the pen's rise against twice the rise of the pulleys' centres as they are
+(the **cord's error**), against the change in a tight string's length
+round the pulleys where they are (the **string error**: the cord's own
+stretch and sway, leaving out the lean of its runs), and against the tide
+the gears should make (the **whole error**). 2400 steps a second, 50
+passes unless said. The pen swings about 11 cm either way with all ten.
+
+| Columns | Pulleys | Order | Cord's error, RMS (largest) | String error | Whole | Computing for 10 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| M2, S2 (100 passes) | on the cranks | | 2.15 cm (4.7) | 1.03 | 2.32 | 45 s |
+| M2, S2 (100 passes), fixed pulleys 20 cm lower | on the cranks | | 0.87 (1.9) | 0.55 | 0.99 | 74 s |
+| M2, S2 (100 passes) | slotted yokes | | 0.52 (1.3) | 0.53 | 0.63 | 44 s |
+| all ten | on the cranks | M2 farthest from the pen | 5.2 (10.2) | 5.1 | 5.2 | 153 s |
+| all ten | slotted yokes | M2 farthest | 6.8 (13.6) | 6.8 | 6.8 | 159 s |
+| all ten | on the cranks | **M2 nearest the pen** | 1.49 (3.8) | 1.73 | 1.52 | 154 s |
+| all ten | slotted yokes | M2 nearest | **0.82 (1.9)** | 0.80 | 0.84 | 161 s |
+| all ten, 100 passes | slotted yokes | M2 nearest | 1.06 (3.1) | 1.04 | 0.99 | 231 s |
+| all ten, cord 200 g, pen 100 g | slotted yokes | M2 nearest | 1.22 (4.0) | 1.20 | 1.26 | 164 s |
+
+What these say:
+
+- **Kelvin's pulley on its crank leans its runs.** Swinging sideways
+  A sin(psi) as it rises, the pulley tilts the two runs from it, and their
+  lengths change by about the square of that over the run's height. With
+  M2's 4.25 cm crank and runs about 10 cm long, about 1 to 2 cm on the
+  pen (the cord's error less the string error, M2 and S2). Kelvin's own
+  machines had long runs (his shafts in an upper and a lower row, the
+  cord between); here the runs are short, and making them longer (the
+  fixed pulleys 20 cm lower) halves the error but doubles the cord. The
+  later machines (the US Coast Survey's No. 2, Doodson-Légé's) moved each
+  pulley on a vertical rod, its crank pin running in a slot across it (a
+  slotted yoke, or Scotch yoke): exactly a sine, nothing leans.
+  `MT_YOKE=1` (`opts.yoke`) builds them: the pulley on a vertical slide,
+  behind it a slot of two bars, 0.2 mm of play, the pin running between
+  them by contact as the gears' teeth.
+- **The cord stretches where it must drag furthest.** All cord a pulley
+  takes up comes from the pen's end, over every pulley between; with M2
+  at the far end, rising, it stretched the first 50 beads by a fifth
+  (22%) instead of drawing cord through nine pulleys. Laid out smallest
+  first, M2 nearest the pen, the stretch is even along it (1.3 to 2.8%)
+  and the error a sixth to an eighth as big. It still varies with the
+  pull, by about half a percent of 320 cm: the 0.8 cm left, on a swing of
+  11. More passes, or a heavier cord and pen, didn't help.
+- **The beads must be kept in the pulleys' plane.** Free, they walked off
+  the pulleys' faces in some runs (errors of 35 to 88 cm); held there
+  (`setLinearFactor` 1,1,0, turning only about z), never.
+- **Let it settle before turning.** The pen, dropped onto a cord laid
+  tight, sinks and bounces for over a second; taken from there, its
+  datum was 1.7 cm out.
+- **A pulley turning on its pin, or fixed to the crank** (the crank's
+  friction dragging the cord): no difference measured. It turns, as
+  Kelvin's ("a pulley pivoted on a parallel axis").
+- **bpp hands back a body's own position**: `getCenterOfMassPosition()`
+  kept and compared later has moved with the body. Copy it.
+- **A pin in a slot as one 6-DoF constraint** (free along the slot and
+  about z) didn't hold here, at 60 or 2400 steps a second: the yoke flew
+  off. Two bars and contact do.
+
+So, with the yokes, the pen follows the pulleys to about 0.8 cm RMS (2
+at worst) on its 11 cm either way, about 7%; the whole machine draws the
+tide to the same. And it is slow: 16 s of computing a second of the
+machine here, a day of tides in 10 s costing 2.7 minutes.
+
 ## Choices (William, 2026-12-18)
 
 - **Kelvin's tide predictor**, next (asked twice: the first answer was

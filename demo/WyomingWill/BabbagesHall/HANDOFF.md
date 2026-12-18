@@ -1322,8 +1322,18 @@ about 13 times slower than real time here. Two things it needed: the
 main shaft's true inertia across its length (with only its mitres' own,
 it wobbled on its hinge and the end columns slipped teeth), and another
 train for N2 (its 59/55 pair jams as a second stage, not found why).
-Next: the cranks and the cord over their pulleys, then the paper and pen,
-checked against the sum in Lua and NOAA's predictions.
+Then the cranks, pulleys and cord (`tests/machine-test.lua`,
+`lib/machine.lua`, FINDINGS "The cranks, pulleys and cord"): with all
+ten, the pen follows the pulleys to 1.5 cm RMS (3.8 at worst) on its
+11 cm either way with Kelvin's pulleys on the cranks (their runs lean,
+short here), 0.8 (1.9) with slotted yokes, as the later machines; at 16 s
+of computing a second. Two things it needed: M2 laid out nearest the pen
+(at the far end, its pull stretched the cord there by a fifth: errors of
+5 to 7 cm), and the beads held in the pulleys' plane. Asked William
+(2026-12-18): yokes or cranks, and whether the cord stays beads or is
+worked out as a tight string from the pulleys (exact, and cheap).
+Then the paper and pen, checked against the sum in Lua and NOAA's
+predictions.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to
