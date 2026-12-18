@@ -907,8 +907,8 @@ word; both done, 2026-12-18), then the integrator (done 2026-12-18: Glass_Ball_R
 the planimeter (done 2026-12-18: the linkages' creaks), the Differential
 (Rotating_Plastic_Gears), the lock (done 2026-12-18: Combination_Lock_Turning,
 Metal_Hitting_Metal2) and the clicks borrowed from the hall
-(Wood_Hitting_Wood, Wood_Hitting_Metal, Glass_Hitting_Glass,
-New_Tick_Tock). (2) At
+(Wood_Hitting_Wood, Wood_Hitting_Metal, Glass_Hitting_Glass; and
+New_Tick_Tock, done 2026-12-18: the hall's tick and tock). (2) At
 an exhibit, sounds still start on the frames: a cascade (the dominoes,
 the Galton board's balls) may buzz up close (the recordings don't);
 copies of each click with short silences before them would fix it.
@@ -932,8 +932,12 @@ murmur of visitors everywhere, synthesized, was tried and taken out
 paused); a quiet gallery's recording may come back, softer, and paused
 with the rest. F4 all sound off and on;
 the "Hall: sound" slider (`HALL_SOUND`). `lib/sounds.lua` for the
-exhibits. Shared sounds in `sounds/`: brass clicks, and the
-Clocks' tick and tock (from a recording). The first exhibit with sounds:
+exhibits. Shared sounds in `sounds/`: brass clicks, and a clock's
+tick and tock (from the Clocks' recording; since 2026-12-18 from
+William's, `sounds/recorded/New_Tick_Tock`, cut by
+`tools/make-hall-sounds.py`: its clearest tick and tock, at the old ones'
+loudness. Schickard's, the Pascaline's, the sieve's and the Digi-Comp's
+recordings for the hall were made again with them). The first exhibit with sounds:
 Schickard's clock (a tick as each detent drops, as loud as it falls; a
 brass click as a single tooth catches a pin; the bell). The plan, in
 order: the Pascaline (done: a tick as each detent drops in, a clack as
