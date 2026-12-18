@@ -559,33 +559,34 @@ end
 -- the tour: every figure in turn
 -- ---------------------------------------------------------------------
 -- ---------------------------------------------------------------------
--- what you hear (../../lib/sounds.lua), from the physics: the tracer's
--- point scratching on the paper, from its speed, and the wheel's rim on
--- the paper, from its rolling (its turning against its arm, times its
--- radius); each, while it moves, a grain of 0.18 s every 0.12 s
--- (make-sounds.py), as loud as it goes; still, silent. Quiet: a
--- planimeter makes little more noise than a pen. PL_SNDCAL=1 prints each.
+-- what you hear (../../lib/sounds.lua), from the physics: a soft creak
+-- and rub, recorded by William from wooden linkages worked by hand (as
+-- the linkages'; make-sounds.py cuts it): the sound need only say that
+-- something is moving smoothly. From the tracer's speed, frame to frame:
+-- the creaks one after another while it moves, each as long as it is,
+-- never the same twice running, as loud as it goes (loudest at 8 cm/s),
+-- softly; still, silent. PL_SNDCAL=1 prints each.
 -- ---------------------------------------------------------------------
 local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 2 })
-snd:load("scratch", { "own:sounds/scratch-1.wav", "own:sounds/scratch-2.wav" })
-snd:load("roll", { "own:sounds/roll-1.wav", "own:sounds/roll-2.wav" })
-local SND = { cal = os.getenv("PL_SNDCAL") == "1", t = 0, next = { scratch = 0, roll = 0 },
-              MIN = 0.2, LOUD = 4, GRAIN = 0.12 }        -- cm/s: moving, heard; this fast, its loudest
-local function grain(name, sp)
-  if sp < SND.MIN or SND.t < SND.next[name] then return end
-  SND.next[name] = SND.t + SND.GRAIN
-  if SND.cal then print(string.format("CAL %.3f %s at %.2f cm/s", SND.t, name == "roll" and "the wheel rolls" or "the tracer moves", sp)) end
-  snd:play(name, 0.03 + 0.14 * math.min(1, sp / SND.LOUD))
-end
+local SND = { cal = os.getenv("PL_SNDCAL") == "1", t = 0, k = 0, next = 0,
+              pieces = dofile(DIR .. "sounds/pieces.lua"),     -- (the creaks' lengths)
+              MIN = 0.2, LOUD = 8,                            -- cm/s: moving, heard; this fast, its loudest
+              ON = { 0.85, 0.7, 1.0, 0.8, 0.95, 0.75 } }      -- the next creak, this far through the last
+for i = 1, #SND.pieces.creak do snd:load("creak" .. i, string.format("own:sounds/creak-%02d.wav", i)) end
 local function listen()
   SND.t = SND.t + FRAME_DT; snd.t = SND.t; snd:frame()
   local p = tracerAt()
-  local tsp = SND.p and math.sqrt((p.x - SND.p.x) ^ 2 + (p.z - SND.p.z) ^ 2) / FRAME_DT or 0
+  local sp = SND.p and math.sqrt((p.x - SND.p.x) ^ 2 + (p.z - SND.p.z) ^ 2) / FRAME_DT or 0
   SND.p = { x = p.x, z = p.z }
-  local rsp = SND.a and math.abs(wheelAng - SND.a) * P.r / FRAME_DT or 0
-  SND.a = wheelAng
-  grain("scratch", tsp)
-  grain("roll", rsp)
+  if sp < SND.MIN or SND.t < SND.next then return end
+  SND.k = SND.k + 1
+  local n = #SND.pieces.creak
+  local i = (SND.k * 7) % n + 1                               -- (round in a mixed order)
+  if i == SND.prev then i = i % n + 1 end
+  SND.prev = i
+  SND.next = SND.t + SND.pieces.creak[i] * SND.ON[SND.k % #SND.ON + 1]
+  if SND.cal then print(string.format("CAL %.3f the tracer moves at %.2f cm/s: creak %d", SND.t, sp, i)) end
+  snd:play("creak" .. i, 0.04 + 0.11 * math.min(1, sp / SND.LOUD))      -- (as soft as the linkages')
 end
 
 local touring, fails = nil, 0

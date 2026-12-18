@@ -85,17 +85,18 @@ seconds per real second.
   camera's line of sight, its lettering to the hall's standard: HANDOFF.md
   section 6, step 8), the hand's path (the figures' outlines),
   the paper's labels.
-- **What you hear** (`../../lib/sounds.lua`), from the physics: the
-  tracer's point scratching on the paper, from its speed, and the wheel's
-  rim on the paper, from its rolling (its turning against its arm times
-  its radius: led round the zero circle, where it only slides, it is
-  nearly silent, 23 grains to the tracer's 193, most of them on the way
-  to the circle); each, while it moves, a grain of 0.18 s every 0.12 s
-  (made by `make-sounds.py`, not recorded), as loud as it goes (loudest at
-  4 cm/s); still, silent. Quiet, as a pen is. `PL_SNDCAL=1` prints each.
-  From nearby in the hall you hear each way's tour, recorded
-  (`sounds/ambient-planimeter-*.wav`, `ambient-planimeter-inside-*.wav`,
-  `../../tools/make-ambient.py`).
+- **What you hear** (`../../lib/sounds.lua`), from the physics: a soft
+  creak and rub, recorded by William from wooden linkages worked by hand
+  (`../../sounds/recorded/Wooden_Linkages_Moving.m4a`, as the linkages'):
+  the sound need only say that something is moving smoothly (the made
+  scratch and roll sounded synthetic). `make-sounds.py` cuts 11 creaks as
+  they are, 0.18 to 0.6 s (`../../tools/cut-recordings.py`;
+  `sounds/pieces.lua` holds their lengths). From the tracer's speed, frame
+  to frame: the creaks one after another while it moves, as loud as it
+  goes (loudest at 8 cm/s), softly, as the linkages'; still, silent.
+  `PL_SNDCAL=1` prints each. From nearby in the hall you hear each way's
+  tour, recorded (`sounds/ambient-planimeter-*.wav`,
+  `ambient-planimeter-inside-*.wav`, `../../tools/make-ambient.py`).
 - 2400 steps a second, 40 solver passes.
 
 The tour checks each reading against the area of the path the tracer
@@ -160,7 +161,7 @@ across: on glossy paper it will; use a matt drawing paper.
 | `parts/planimeter.scad` | Every part, for the simulation's drawing and the prints |
 | `make-stls.sh` | The STL files, into `stl/` (not kept in git) |
 | `make-slate.py`, `slate/` | The slate's lettering and the paper's labels (Pillow) |
-| `make-sounds.py`, `sounds/` | The tracer's scratch and the wheel's roll, made (numpy, scipy); `sounds/ambient-*`, both tours recorded for the hall |
+| `make-sounds.py`, `sounds/` | The creaks, cut from William's recording (numpy, scipy, ffmpeg); `sounds/ambient-*`, both tours recorded for the hall |
 | `manual/make-figures.py` | The manual's figures and the sheets of figures, from `lib/planimeter.lua` (lua, matplotlib) |
 | `MANUAL.md`, `FINDINGS.md` | The manual; the measurements |
 

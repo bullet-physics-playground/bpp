@@ -904,7 +904,7 @@ away). It keeps a band, takes out the room's hiss, skips the spoken
 name (`--after`) and leaves out pieces with a knock in them. Use them in
 place of the made sounds: the linkages and the slide rule first (his
 word; both done, 2026-12-18), then the integrator (Glass_Ball_Rolling_on_Plastic, _on_Metal),
-the planimeter (Pencil_Across_Paper), the Differential
+the planimeter (done 2026-12-18: the linkages' creaks), the Differential
 (Rotating_Plastic_Gears), the lock (Metal_Hitting_Metal,
 Combination_Lock_Turning) and the clicks borrowed from the hall
 (Wood_Hitting_Wood, Wood_Hitting_Metal, Glass_Hitting_Glass,
@@ -972,8 +972,9 @@ something moves smoothly),
 Napier's bones (done 2026-12-17: a rod let go of clacks as it comes to
 rest against its neighbour and the ledge, or in the tray), the
 planimeter (done 2026-12-17: the tracer's scratch and the wheel's roll,
-grains made by `make-sounds.py`, from the tracer's speed and the wheel's
-rolling: round the zero circle the wheel is nearly silent), the slide
+grains made by `make-sounds.py`; 2026-12-18, "seems synthetic": in their
+place the linkages' soft creaks, from the tracer's speed, as soft as the
+linkages'), the slide
 adder (done 2026-12-17: the stylus stopping ticks, a band or the
 zeroing bar stopping clacks), and the slide rule (done 2026-12-17: the
 slide's and the cursor's hiss in their grooves; 2026-12-18, cut from
