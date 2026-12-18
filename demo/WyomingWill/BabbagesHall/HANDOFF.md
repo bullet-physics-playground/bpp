@@ -902,8 +902,8 @@ goes on while a part moves, cut into pieces of one length and loudness
 to play overlapping) and "hits" (each knock from its onset till it dies
 away). It keeps a band, takes out the room's hiss, skips the spoken
 name (`--after`) and leaves out pieces with a knock in them. Use them in
-place of the made sounds: the linkages (and the slide rule, done) first
-(his word), then the integrator (Glass_Ball_Rolling_on_Plastic, _on_Metal),
+place of the made sounds: the linkages and the slide rule first (his
+word; both done, 2026-12-18), then the integrator (Glass_Ball_Rolling_on_Plastic, _on_Metal),
 the planimeter (Pencil_Across_Paper), the Differential
 (Rotating_Plastic_Gears), the lock (Metal_Hitting_Metal,
 Combination_Lock_Turning) and the clicks borrowed from the hall
@@ -962,9 +962,11 @@ tooth on its pin, from its spin against the carrier), Lehmer's sieve
 (done 2026-12-17: the detents' noses snapping into their gaps tick,
 the probe landing on a wheel clacks, right through onto the bell rings
 it, a bell of its own; its sound in one table, SND, to keep the main
-chunk's locals few), the linkages (done 2026-12-17: the pins are
-silent, so the carriages' hiss on their rods and the pen's scratch,
-grains made by `make-sounds.py`, from the parts' speeds, quiet),
+chunk's locals few), the linkages (done 2026-12-17: the carriages'
+hiss on their rods and the pen's scratch, grains made by
+`make-sounds.py`; 2026-12-18, from William's recordings in their place:
+the joints creaking, 11 creaks of their own lengths played one after
+another while the linkage moves, and a pencil on paper for the pen),
 Napier's bones (done 2026-12-17: a rod let go of clacks as it comes to
 rest against its neighbour and the ledge, or in the tray), the
 planimeter (done 2026-12-17: the tracer's scratch and the wheel's roll,

@@ -821,26 +821,38 @@ local function clampVals(t)
 end
 
 -- ---------------------------------------------------------------------
--- what you hear (../../lib/sounds.lua), from the physics: the bars turn
--- on their pins without a sound, but a printed carriage slides on its
--- steel rod with a dull hiss (the inverter's carriage; the multiplier's
--- bridge, its b carriage and the cross carriage riding the slot), and the
--- pen's nib scratches on the paper (the straight line's, Kempe's). Each
--- from that part's own speed, measured frame to frame: while it moves, a
--- grain of 0.18 s every 0.12 s (make-sounds.py), as loud as it goes;
--- still, silent. LN_SNDCAL=1 prints each.
+-- what you hear (../../lib/sounds.lua), from the physics, recorded by
+-- William (make-sounds.py cuts them): the linkage's joints creaking and
+-- rubbing as it moves (wooden linkages worked by hand), and for the
+-- straight line and Kempe's, the pen on the paper (a pencil). Each from
+-- its own speed, frame to frame: the creaks from the fastest of the parts
+-- the hand moves (or the pen), one after another, each as long as it is,
+-- while the linkage moves; the pen's pieces of 0.30 s about every 0.2 s
+-- while it draws; each as loud as it goes; still, silent. LN_SNDCAL=1
+-- prints each.
 -- ---------------------------------------------------------------------
 local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 2 })
-snd:load("slide", { "own:sounds/slide-1.wav", "own:sounds/slide-2.wav" })
-snd:load("scratch", { "own:sounds/scratch-1.wav", "own:sounds/scratch-2.wav" })
-local SND = { cal = os.getenv("LN_SNDCAL") == "1", t = 0, next = 0, last = {} }
-SND.MIN, SND.LOUD, SND.GRAIN = 0.2, 8, 0.12      -- cm/s: moving, heard; this fast, its loudest; s between grains
+local SND = { cal = os.getenv("LN_SNDCAL") == "1", t = 0, last = {}, k = 0,
+              next = { creak = 0, pen = 0 }, prev = {},
+              pieces = dofile(DIR .. "sounds/pieces.lua"),     -- (the creaks' lengths; how many of the pen)
+              MIN = 0.2, LOUD = 8,                            -- cm/s: moving, heard; this fast, its loudest
+              EVERY = { 0.20, 0.17, 0.23, 0.18, 0.22, 0.20, 0.19, 0.21 },   -- s between the pen's pieces
+              ON = { 0.85, 0.7, 1.0, 0.8, 0.95, 0.75 } }      -- the next creak, this far through the last
+for i = 1, #SND.pieces.creak do snd:load("creak" .. i, string.format("own:sounds/creak-%02d.wav", i)) end
+for i = 1, SND.pieces.pen do snd:load("pen" .. i, string.format("own:sounds/pen-%02d.wav", i)) end
 if WAY == "line" or WAY == "kempe" then
-  SND.name, SND.parts = "scratch", { M.Q }
+  SND.pen, SND.parts = true, { M.Q }
 elseif WAY == "inverter" then
-  SND.name, SND.parts = "slide", { M.knob }
+  SND.parts = { M.knob }
 else
-  SND.name, SND.parts = "slide", { M.knobs[1], M.knobs[2], function() return M.zcar.body:getCenterOfMassPosition() end }
+  SND.parts = { M.knobs[1], M.knobs[2], function() return M.zcar.body:getCenterOfMassPosition() end }
+end
+local function choose(name, n)                -- (round in a mixed order; never the same twice running)
+  SND.k = SND.k + 1
+  local i = (SND.k * 7) % n + 1
+  if i == SND.prev[name] then i = i % n + 1 end
+  SND.prev[name] = i
+  return i
 end
 local function listen()
   SND.t = SND.t + FRAME_DT; snd.t = SND.t; snd:frame()
@@ -851,10 +863,20 @@ local function listen()
     if q then sp = math.max(sp, math.sqrt((p.x - q.x) ^ 2 + (p.y - q.y) ^ 2 + (p.z - q.z) ^ 2) / FRAME_DT) end
     SND.last[i] = { x = p.x, y = p.y, z = p.z }
   end
-  if sp < SND.MIN or SND.t < SND.next then return end
-  SND.next = SND.t + SND.GRAIN
-  if SND.cal then print(string.format("CAL %.3f the %s at %.2f cm/s", SND.t, SND.name == "scratch" and "pen" or "carriage", sp)) end
-  snd:play(SND.name, 0.03 + 0.14 * math.min(1, sp / SND.LOUD))
+  if sp < SND.MIN then return end
+  local loud = math.min(1, sp / SND.LOUD)
+  if SND.t >= SND.next.creak then
+    local i = choose("creak", #SND.pieces.creak)
+    SND.next.creak = SND.t + SND.pieces.creak[i] * SND.ON[SND.k % #SND.ON + 1]
+    if SND.cal then print(string.format("CAL %.3f the linkage moves at %.2f cm/s: creak %d", SND.t, sp, i)) end
+    snd:play("creak" .. i, 0.15 + 0.45 * loud)
+  end
+  if SND.pen and SND.t >= SND.next.pen then
+    local i = choose("pen", SND.pieces.pen)
+    SND.next.pen = SND.t + SND.EVERY[SND.k % #SND.EVERY + 1]
+    if SND.cal then print(string.format("CAL %.3f the pen at %.2f cm/s: piece %d", SND.t, sp, i)) end
+    snd:play("pen" .. i, 0.05 + 0.2 * loud)          -- (a pencil carries: under the creaks)
+  end
 end
 
 -- ---------------------------------------------------------------------

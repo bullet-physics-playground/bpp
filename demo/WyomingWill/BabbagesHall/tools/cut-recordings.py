@@ -12,6 +12,9 @@ Two kinds of piece:
             another, overlapping, for as long as the part moves
   hits      single knocks and clicks: each from its onset to where it has
             died away, brought to the same peak
+  bursts    short sounds of their own length (a creak, a rub): each
+            stretch where it sounds, as it is, brought to the same
+            loudness, with soft ends
 
 Both skip the spoken name (--after, seconds), keep only a band of
 frequencies (--band), and take out the room's steady hiss (spectral
@@ -24,7 +27,7 @@ smooth, are left out (the intermittent noises William warned of).
   python3 tools/cut-recordings.py hits Metal_Hitting_Metal exhibits/X/sounds/clunk --after 2.2
 
 writes <prefix>-01.wav, -02.wav, ... (48 kHz, 16 bits, one channel) and
-prints, for each, its length; with --lua, a line of Lua listing them.
+prints, for each, its length (bursts are of their own lengths); with --lua, a line of Lua listing them.
 Needs numpy, scipy and ffmpeg (to read the .m4a).
 """
 import argparse
@@ -118,6 +121,26 @@ def texture(x, a):
     return pieces
 
 
+def bursts(x, a):
+    y = denoise(band(x, *a.band))
+    hop = int(0.01 * RATE)
+    db = frames_db(y, hop)
+    quiet = np.percentile(db, 15)
+    on = db > quiet + a.above
+    on = np.convolve(on, np.ones(5), "same") >= 2                       # (gaps under 30 ms bridged)
+    pieces = []
+    for i, j in runs(on, int(a.shortest / 0.01)):
+        s, e = max(0, i * hop - int(0.02 * RATE)), min(len(y), j * hop + int(0.04 * RATE))
+        e = min(e, s + int(a.longest * RATE))
+        p = y[s:e]
+        rms = np.sqrt(np.mean(p ** 2))
+        if np.abs(p).max() > a.crest * rms: continue                    # (a stray knock, louder than the rest)
+        pieces.append(fade(p * min(0.1 / rms, 0.9 / np.abs(p).max()), 0.02, 0.05))   # (a knock in it: by its peak)
+    if len(pieces) > a.most:
+        pieces = [pieces[int(i)] for i in np.linspace(0, len(pieces) - 1, a.most)]
+    return pieces
+
+
 def hits(x, a):
     y = denoise(band(x, *a.band))
     hop = int(0.003 * RATE)
@@ -145,7 +168,7 @@ def hits(x, a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["texture", "hits"])
+    ap.add_argument("kind", choices=["texture", "hits", "bursts"])
     ap.add_argument("recording"); ap.add_argument("prefix")
     ap.add_argument("--after", type=float, required=True, help="seconds: the spoken name ends")
     ap.add_argument("--until", type=float, default=None, help="seconds: use the recording up to here")
@@ -154,15 +177,17 @@ def main():
     ap.add_argument("--step", type=float, default=0.15, help="texture: s between pieces' starts (they may overlap)")
     ap.add_argument("--fade", type=float, default=0.07, help="texture: soft ends, s")
     ap.add_argument("--above", type=float, default=None, help="dB over the quiet: sounding")
-    ap.add_argument("--crest", type=float, default=5.0, help="texture: peak/RMS at most (no knocks)")
-    ap.add_argument("--longest", type=float, default=0.5, help="hits: s")
+    ap.add_argument("--crest", type=float, default=None, help="texture, bursts: peak/RMS at most (no knocks; 5, 10)")
+    ap.add_argument("--longest", type=float, default=0.5, help="hits, bursts: s")
+    ap.add_argument("--shortest", type=float, default=0.12, help="bursts: s")
     ap.add_argument("--most", type=int, default=12)
     ap.add_argument("--lua", action="store_true")
     a = ap.parse_args()
-    if a.above is None: a.above = 8 if a.kind == "texture" else 20
+    if a.above is None: a.above = {"texture": 8, "hits": 20, "bursts": 10}[a.kind]
+    if a.crest is None: a.crest = {"texture": 5.0, "hits": 99.0, "bursts": 10.0}[a.kind]
     x = read(a.recording)
     x = x[int(a.after * RATE):int(a.until * RATE) if a.until else None]
-    pieces = texture(x, a) if a.kind == "texture" else hits(x, a)
+    pieces = {"texture": texture, "hits": hits, "bursts": bursts}[a.kind](x, a)
     if not pieces: sys.exit("no pieces found: try a lower --above or another --band")
     os.makedirs(os.path.dirname(a.prefix) or ".", exist_ok=True)
     names = []
