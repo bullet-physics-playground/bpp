@@ -1300,8 +1300,19 @@ again: the first form recorded the machine before he had chosen):
 Boston's constants (NOAA 8443970: M2 N2 S2 K1 O1 L2 NU2 K2 P1 2N2), gear
 trains with meshing teeth (as the Differential's: one train measured
 first, whether its teeth hold the ratio and what they cost), each pulley
-on its crank as Kelvin's. Next: one gear train, then the cranks, the
-paper and pen, checked against the sum in Lua and NOAA's predictions.
+on its crank as Kelvin's. Then one gear train
+(`tests/gear-train-test.lua`, `tests/gear-ratios.c`): the drive turns
+once in 12 hours (S2), each constituent two pairs of gears from it, 17 to
+60 teeth, the worst a week 0.05 degrees off; spur teeth as compounds of
+convex hulls, involutes worked out in Lua. M2's train under the cord's
+load holds its ratio, lagging a steady 0.76 degree (1.6 minutes of its
+tide) and wobbling 0.12, with 0.2 mm of backlash; with 0.1 mm, or a
+14-tooth pinion (it would need undercutting), it jams. A compound holds
+at most about 50 children in bpp's Lua (luabind asserts), and takes a
+child's bounds as it is added: teeth in groups of 16, each filled first.
+The whole machine should run about 10 times slower than real time here.
+Next: the ten trains and their cranks, then the paper and pen, checked
+against the sum in Lua and NOAA's predictions.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to

@@ -1,7 +1,8 @@
 # Kelvin's tide predictor: what was measured
 
 West bay 10. In preparation (2026-12-18): the summing cord tested first,
-the riskiest part. Nothing of the exhibit is built yet.
+the riskiest part, then one gear train with meshing teeth. Nothing of the
+exhibit is built yet.
 
 ## The machine
 
@@ -61,6 +62,65 @@ every pulley into one island: as the domino adder's falling chain, where
 threads made it slower (16.3 s against 11.5; HANDOFF.md, section 7).
 `CT_THREADS=n` tries it, in a bpp built with threads (this workspace's
 isn't).
+
+## The gear trains (tests/gear-ratios.c, tests/gear-train-test.lua)
+
+**The ratios.** The drive turns once in 12 hours (S2's speed, 30 degrees
+an hour), and each constituent's shaft is driven from it by two pairs of
+gears, (a/b)(c/d) turns to one, chosen by searching every train of 17 to
+60 teeth (`gear-ratios.c`). Over a week of tides, the worst (M2's) drifts
+0.05 degrees from its constituent's phase:
+
+| | M2 | N2 | S2 | K1 | O1 | L2 | NU2 | K2 | P1 | 2N2 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Train | 21/32 x 53/36 | 38/43 x 59/55 | the drive | 17/27 x 43/54 | 20/29 x 31/46 | 34/31 x 35/39 | 29/34 x 39/35 | 31/38 x 59/48 | 27/34 x 27/43 | 23/29 x 34/29 |
+| Ratio error | 9.4e-6 | 5.7e-7 | 0 | 5.5e-6 | 4.7e-7 | 1.9e-6 | 7.7e-7 | 3.3e-6 | 2.0e-6 | 2.8e-7 |
+| A week, degrees | 0.046 | 0.003 | 0 | 0.014 | 0.001 | 0.010 | 0.004 | 0.017 | 0.005 | 0.001 |
+
+With up to 120 teeth every train is within 1e-6, and with up to 40 within
+5e-5 (0.24 degrees a week): 60 is plenty.
+
+**The teeth.** One train with meshing spur teeth (`gear-train-test.lua`):
+each gear a compound of convex hulls, as the Differential's, its body a
+32-sided disc at the root circle and one hull a tooth, involute flanks
+worked out in Lua (module 1 mm, 20 degrees' pressure angle, 5 mm wide,
+each tooth thinner by a backlash). The drive turned by its hinge's motor
+at 0.2 turns a second (a day in 10 s); the output loaded like a crank
+pulled by the cord (60 kg cm^2/s^2, 30 g on 2 cm, swinging by half as it
+turns). 2400 steps a second, 20 solver passes, friction 0.1. Measured,
+the output's turns against (a/b)(c/d) times the drive's:
+
+| Train | Backlash | Load | Over 20 s |
+| --- | --- | --- | --- |
+| 14/24 alone | 0.1 mm | none | meshes (0.1 degree) |
+| 53/32 alone | 0.1 mm | none | meshes (0.02 degree) |
+| 24/24 x 24/24 | 0.1 mm | none | meshes (0.4 degree) |
+| 14/24 x 53/32 | 0.1 mm | none | jams at 0.17 turns |
+| 14/24 x 53/32 | 0.2 mm | none | meshes (0.5 degree) |
+| 14/24 x 53/32 | 0.2 or 0.3 mm | 60 | jams at once |
+| 21/32 x 53/36 (M2) | 0.1 mm | 60 | jams at once |
+| **21/32 x 53/36 (M2)** | **0.2 mm** | **60** | **meshes: lags a steady 0.76 degree (the backlash, taken up by the load), wobbles 0.12 RMS; 0.37 s of computing a second** |
+| **17/27 x 43/54 (K1)** | **0.2 mm** | **60** | **meshes: lags 0.50, wobbles 0.07** |
+
+So the teeth hold a train's ratio, with 0.2 mm of backlash (about what a
+printed gear has) and no gear under 17 teeth. With these teeth a 14-tooth
+pinion would need undercutting, as a real one is cut, and its mate's tips
+jam on it under load. A lag of 0.76 degrees on M2's shaft is 1.6 minutes
+of its tide: the pen draws M2's wave 1.6 minutes late, steadily, which a
+reading cannot see.
+
+On the way: a gear on the second layer whose face touched a gear of the
+first (c over a, both ending at z = W) locked the two by friction; the
+layers now stand 1 mm apart. And two things of bpp's Lua binding: a
+compound holds at most about 50 children (luabind's `add_dependency`
+asserts past it), so a gear's teeth go in compounds of 16; and a
+compound takes its child's bounds when the child is added, so each group
+is filled first.
+
+**What ten trains will cost.** One train, 0.37 s a second; ten, about
+3.7 s; the cord, about 6.4 s; so the whole machine about 10 times slower
+than real time, here. A tour of a few days of tides, at a day in 10 s,
+would take some minutes.
 
 ## Choices (William, 2026-12-18)
 
