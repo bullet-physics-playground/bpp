@@ -82,6 +82,7 @@ end
 applyTiming()
 v.gravity = btVector3(0, -981, 0)
 pcall(function() v:setSolverIterations(50) end)
+pcall(function() v.showConstraints = false end)   -- (bpp draws its joints as orange tubes otherwise: the shafts' hinges, the yokes' and pen's slides)
 
 local ident = btQuaternion(0, 0, 0, 1)
 local function qa(ax, ay, az, deg) return btQuaternion(btVector3(ax, ay, az), math.rad(deg)) end
