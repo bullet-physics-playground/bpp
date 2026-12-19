@@ -326,9 +326,11 @@ EXHIBITS = EXHIBITS or {
             "program the \"program\" slider chooses, line by line, on the board behind it\n" ..
             "(B: close up); T: every program in turn." },
   { dir = "exhibits/TidePredictor/", file = "tide-predictor.lua", name = "Kelvin's tide predictor", label = "tide-predictor",
-    prefix = "Tides: ", floorY = -75,
-    about = "Kelvin's tide predictor (1872): cranks for the Sun's and the Moon's tides,\n" ..
-            "added up by a chain over their pulleys, draw the tide a year ahead. In preparation." },
+    prefix = "Tides: ", floorY = -100,
+    about = "Kelvin's tide predictor (1872): a crank for each of Boston's twelve tides, turned by gears\n" ..
+            "at its own speed; one cord over their pulleys adds them up, and its pen draws the tide.\n" ..
+            "Set for 1 January 2027, it turns three days and checks its line against NOAA's.\n" ..
+            "Space: the hand turns or stops (after the tour)." },
   { dir = "exhibits/DifferentialAnalyser/", file = "differential-analyser.lua", name = "the Differential Analyser",
     label = "differential-analyser", prefix = "Analyser: ", floorY = -75,
     about = "The Differential Analyser (1931): integrators, wheels on spinning discs,\n" ..

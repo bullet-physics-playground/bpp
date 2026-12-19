@@ -296,6 +296,24 @@ LABELS = {
         "The same gears let a car's wheels turn at different speeds on a bend. "
         "Fire-control computers and Bush's Differential Analyser used them to add.",
     ),
+    "tide-predictor": [(
+        "KELVIN'S TIDE PREDICTOR",
+        "William Thomson (Lord Kelvin), 1872",
+        "A port's tide is a sum of waves, each at the speed of one motion of "
+        "the Moon or the Sun. Each crank here is one wave, turned by gears "
+        "at its speed, as long as the wave is high. One cord over the "
+        "cranks' pulleys moves twice their heights added up; its pen draws "
+        "the tide.\n"
+        "Set for Boston, 1 January 2027: twelve waves.",
+    ), (
+        "SETTING IT",
+        "From tables, for each run",
+        "Each crank is set to its wave's phase for the start, and its length "
+        "by where the Moon's orbit stands that year. The season's level of "
+        "the sea sets the cord's fixed end.\n"
+        "Its highs and lows fall within minutes of NOAA's predictions, "
+        "which sum 37 waves.",
+    )],
     "schickard": [(                   # (Schickard to Kepler, 20 Sept. 1623 and 25 Feb. 1624; Freytag-Loringhoff's reconstruction, Tubingen)
         "SCHICKARD'S CALCULATING CLOCK",
         "Wilhelm Schickard, Tübingen, 1623",

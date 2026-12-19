@@ -126,6 +126,7 @@ check GaltonBoard alone "Galton board, on its own"   6000 $H/exhibits/GaltonBoar
 check GaltonBoard alone "Splitter board, on its own" 7000 $H/exhibits/GaltonBoard/splitter-board.lua
 check GaltonBoard alone "Splitter board, gambler's ruin" 10000 $H/exhibits/GaltonBoard/splitter-board.lua SB_WALLS=ruin SB_START=1 GB_RUNS=1
 check DigiComp2 alone "Digi-Comp II, on its own"  135000 $H/exhibits/DigiComp2/digicomp2.lua
+check TidePredictor alone "Tide predictor, on its own" 2200 $H/exhibits/TidePredictor/tide-predictor.lua
 check Suanpan hall "Suanpan, in the hall"      4600 $H/hall.lua HALL_START=suanpan
 check Suanpan hall "Suanpan subtracting, in the hall" 4200 $H/hall.lua HALL_START=subtraction
 check Suanpan hall "Suanpan multiplying, in the hall" 12600 $H/hall.lua HALL_START=multiplication
@@ -158,6 +159,7 @@ check BallDisk hall "Integrator, in the hall"      3800 $H/hall.lua HALL_START=i
 check BallDisk hall "Integrator, squares, hall"    3800 $H/hall.lua "HALL_START=integrator: squares"
 check BallDisk hall "Integrator, a wave, hall"     3300 $H/hall.lua "HALL_START=integrator: a wave"
 check DigiComp2 hall "Digi-Comp II, in the hall" 135600 $H/hall.lua HALL_START=digi
+check TidePredictor hall "Tide predictor, in the hall" 2800 $H/hall.lua HALL_START=tide
 [ $skipped -gt 0 ] && echo "($skipped lines not run: no change reaches them; ALL=1 runs them)"
 if [ -n "$DRY" ]; then echo "($ran would run)"; exit 0; fi
 if [ $fails -eq 0 ]; then echo "all passed ($ran run)"; else echo "$fails FAILED"; exit 1; fi

@@ -1348,6 +1348,21 @@ and lows 10 minutes late at Boston), and the season's level (SA, SSA)
 set by the cord's fixed end: the pen draws NOAA's tide to 3.8 cm RMS,
 its highs and lows to 4 minutes and 2.9 cm (FINDINGS "Twelve cranks").
 
+**2026-12-18: the exhibit runs** (`tide-predictor.lua`, alone and in the
+hall, west bay 10, `floorY` -100 now): the machine against an iron plate
+on the standard table, the cord drawn from `MC.stringPoints()` in 1 cm
+links, the paper's hour ticks, midnight lines and mean sea level, a slate
+right of the paper (the tide hour, the pen's sea, the sum, NOAA's) and a
+close view on it (`V`; `EXHIBIT_CLOSE`, the hall's second Tab), where its
+lettering meets the standard (numbers 4.4 to 4.6%, words 2.6 to 2.8%).
+The tour: set, three days, checked against NOAA (`RESULT tide predictor
+tour: PASS`: 3.4 cm RMS, highs and lows 6 minutes and 2.9 cm); then Space
+turns the hand on. check-all lines, the lectern card (two pages), its
+README, its sound (a soft brass click for each tooth of the main shaft's
+mitres, quiet, from its turns) and the hall's recording of it. Still to
+do: its printed parts (OpenSCAD, `make-stls.sh`), a manual, hover text on
+the gears.
+
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to
   centre them, pegged holes, a cam-lifted probe; it factors 1241 (and 1679,

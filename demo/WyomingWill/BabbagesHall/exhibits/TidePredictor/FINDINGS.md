@@ -1,8 +1,9 @@
 # Kelvin's tide predictor: what was measured
 
-West bay 10. In preparation (2026-12-18): the summing cord tested first,
-the riskiest part, then one gear train with meshing teeth, then the whole
-drive. Nothing of the exhibit is built yet.
+West bay 10. Built up from its riskiest part (2026-12-18): the summing
+cord first, then one gear train with meshing teeth, the whole drive, the
+cranks and cord, the date and the paper; then the exhibit
+(`tide-predictor.lua`, `README.md`). Its printed parts are still to come.
 
 ## The machine
 

@@ -57,6 +57,8 @@ pdf exhibits/LehmerSieve/MANUAL.md     --sub "West bay 9: how to factor a number
 pdf exhibits/DigiComp2/README.md       --sub "East bay 9: balls that compute in binary"
 pdf exhibits/DigiComp2/FINDINGS.md     --sub "East bay 9: the Digi-Comp II"
 pdf exhibits/DigiComp2/MANUAL.md       --sub "East bay 9: how the Digi-Comp II computes, operation by operation"
+pdf exhibits/TidePredictor/README.md   --sub "West bay 10: cranks and a cord that draw the tide"
+pdf exhibits/TidePredictor/FINDINGS.md --sub "West bay 10: Kelvin's tide predictor"
 pdf exhibits/GaltonBoard/README.md     --sub "West bay 8: balls that fall into the normal curve"
 pdf exhibits/GaltonBoard/FINDINGS.md   --sub "West bay 8: the Galton board"
 pdf exhibits/GaltonBoard/MANUAL.md     --sub "West bay 8: how to run the board and read the bell"

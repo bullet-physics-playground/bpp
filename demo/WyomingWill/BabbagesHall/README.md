@@ -36,7 +36,7 @@ comes to life.
 | east 8 | **The splitter board**: a Galton board whose pins are independent coins, with a wall that swallows balls (first passage, exactly), or walls that send them back | `exhibits/GaltonBoard/` |
 | west 9 | **Lehmer's number sieve**: wheels with holes that sieve for factors | `exhibits/LehmerSieve/` |
 | east 9 | **The Digi-Comp II**: balls that compute in binary on a two-level board of flip-flops (counting, adding, multiplying, subtracting and dividing) | `exhibits/DigiComp2/` |
-| west 10 | Kelvin's tide predictor | in preparation |
+| west 10 | **Kelvin's tide predictor**: twelve cranks and one cord draw Boston's tide (no printed parts yet) | `exhibits/TidePredictor/` |
 | east 10 | The Differential Analyser | in preparation |
 | west 11 | The Difference Engine | in preparation |
 | east 11 | (spare) | |
