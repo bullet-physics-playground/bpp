@@ -26,7 +26,9 @@
 -- opts: scale (cm a metre, 3.1), pen (kg, 0.03), bead (radius cm, 0.3),
 -- x, y, z (where the main shaft's middle is: 0, 20, -8), phases
 -- (each constituent's argument at the start, degrees, by name: V0 + u - kappa;
--- default -kappa, as if V0 + u were 0), only (a list of constituent names),
+-- default -kappa, as if V0 + u were 0), date ({ year, month, day, hour UT }:
+-- the phases and node factors for then, lib/astro.lua), only (a list of
+-- constituent names),
 -- drop (cm: the fixed pulleys this much lower, the runs this much longer),
 -- pivoted (false: each pulley part of its crank, not turning on its pin),
 -- plane (false: the beads free to leave the pulleys' plane), yoke (false:
@@ -114,10 +116,20 @@ return function(v, DIR, opts)
 
   -- the columns: each crank's pin set to its constituent's phase at the start
   local phases = opts.phases or {}
+  local factors = {}
+  if opts.date then                                                 -- (set to a date: each crank to V0 + u - kappa, its length f times)
+    local d = opts.date
+    MC.astro = dofile(DIR .. "lib/astro.lua")
+    MC.args = MC.astro.args(d[1], d[2], d[3], d[4] or 0)
+    for _, k in ipairs(C) do
+      phases[k.name] = MC.args[k.name].vu - k.phase
+      factors[k.name] = MC.args[k.name].f
+    end
+  end
   MC.cols = {}
   for i, k in ipairs(C) do
     local x = X0 + (i - 1) * SP
-    local col = { k = k, x = x, ratio = 1, A = k.amp * SCALE }
+    local col = { k = k, x = x, ratio = 1, A = k.amp * (factors[k.name] or 1) * SCALE }
     local psi0 = math.rad(phases[k.name] or -k.phase)              -- (the argument at the start)
     col.phi0 = math.pi / 2 + SENSE * psi0                          -- (the pin's angle: its height A cos(psi))
     local px, py = col.A * math.cos(col.phi0), col.A * math.sin(col.phi0)
@@ -397,6 +409,66 @@ return function(v, DIR, opts)
         if b then b:applyCentralForce(btVector3(0, -2 * T, 0)) end
       end
     end
+  end
+  -- where the pen is at mean sea level: every pulley at its crank's height
+  local pz = 0
+  for _, col in ipairs(MC.cols) do pz = pz + (col.pin0.y - col.y) end
+  MC.penZero = pen.body:getCenterOfMassPosition().y - 2 * pz
+  if STRING then MC.penZero = MC.penTarget() - 2 * pz end
+  function MC.level()                                               -- (the sea the pen shows, metres from mean sea level)
+    return (pen.body:getCenterOfMassPosition().y - MC.penZero) / (2 * SCALE)
+  end
+  function MC.sea(h)                                                -- (the sea by the sum, metres, at hour h: as set)
+    local z = 0
+    for _, col in ipairs(MC.cols) do
+      local psi0 = math.rad(phases[col.k.name] or -col.k.phase)
+      z = z + col.A / SCALE * math.cos(psi0 + math.rad(col.k.speed) * h)
+    end
+    return z
+  end
+
+  -- the paper (MC.paper(o) once, MC.paperFrame() each frame): a strip
+  -- behind the pen, to its right, moved by the main shaft o.cmPerHour (1)
+  -- cm a tide hour, rightwards; the pen marks it with a dot every 0.15 cm
+  -- of line. Kelvin's ran its paper round a drum turned by the same shaft.
+  function MC.paper(o)
+    o = o or {}
+    local P = { k = o.cmPerHour or 1, w = o.width or 60, dots = {} }
+    local p0 = pen.body:getCenterOfMassPosition()
+    P.x0, P.z = p0.x, MC.ZF - 1.2
+    local hgt = 2 * SCALE * 2.2 * 2                                 -- (room for 2.2 m either way)
+    local sheet = Cube(P.w + 2, hgt, 0.05, 0)
+    sheet.collides = false
+    sheet.col = "#f4f0e4"
+    v:add(sheet)
+    sheet.pos = btVector3(P.x0 + P.w / 2, MC.penZero, P.z - 0.05)
+    P.sheet = sheet
+    MC.P = P
+    return P
+  end
+  function MC.paperFrame()
+    local P = MC.P
+    local h = MC.hours()
+    local p = pen.body:getCenterOfMassPosition()
+    local last = P.dots[#P.dots]
+    local dx = last and (h - last.h) * P.k or 1
+    if not last or dx * dx + (p.y - last.y) ^ 2 > 0.0225 then
+      local c = Cube(0.12, 0.12, 0.02, 0)
+      c.collides = false
+      c.col = "#1a1a1a"
+      v:add(c)
+      P.dots[#P.dots + 1] = { obj = c, h = h, y = p.y }
+    end
+    local keep = {}
+    for _, d in ipairs(P.dots) do
+      local x = P.x0 + (h - d.h) * P.k
+      if x > P.x0 + P.w then v:remove(d.obj)
+      else
+        d.obj.trans = btTransform(ident, btVector3(x, d.y, P.z))
+        keep[#keep + 1] = d
+      end
+    end
+    P.dots = keep
   end
   function MC.hours() return MC.main.turns() * 12 * MC.mainSense end    -- (the main shaft's turns, in tide hours)
   MC.mainSense = 1

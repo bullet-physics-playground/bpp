@@ -271,6 +271,44 @@ a second is as good as 2400 and half the cost, so it is the test's
 default now. Still about 5 s of computing a second of machine here (two
 cores); at 600 steps, about 2.6, at twice the error.
 
+## Set to a date, drawing on paper (tests/noaa-test.lua, tests/paper-test.lua)
+
+**The date.** `lib/astro.lua` works out, for any moment, each
+constituent's V0 + u (its argument at Greenwich) and node factor f, by
+Schureman's formulas (the Moon's and Sun's longitudes, the lunar perigee
+and node, Meeus's polynomials); `opts.date` sets each crank to V0 + u -
+kappa and its length to f times the amplitude, as Kelvin's operator did by
+hand from tables. For 0h UT, 1 January 2027: M2 167.5 degrees, f 0.971;
+K2's f only 0.519, L2's 1.275 (the Moon's node near its extreme).
+
+**NOAA.** Their predictions for Boston for 1 to 3 January 2027 (hourly,
+and highs and lows, metres from mean sea level, GMT; theirs sum 37
+constituents) are kept in `tests/noaa-boston-2027-01-01.csv` and
+`tests/noaa-hilo-2027-01-01.csv`. The sum of our ten against them
+(`lua tests/noaa-test.lua`, plain Lua): hourly 5.7 cm RMS, 11.8 at worst;
+highs and lows about 10 minutes late (6 to 14) and 6.8 cm RMS in height,
+the lows too shallow by 5 to 9 cm. Every high and low late and the lows
+shallow is the shape of the shallow-water tides we leave out, M4 above
+all (Boston's is several cm; Kelvin's own machines carried it). The
+astronomy is right: a wrong V0 + u would put them hours out, not minutes.
+
+**The paper.** `MC.paper()` and `MC.paperFrame()`: a strip to the right
+of the pen moved by the main shaft, 1 cm a tide hour (Kelvin's ran round
+a drum on the same shaft), the pen dotting it every 0.15 cm of line.
+`tests/paper-test.lua`: the whole machine set to the date, the hand
+turning three days (72 tide hours in 30 s), at each whole hour the sea the
+pen shows (from where it stands with every pulley at its crank's height)
+against the ten's sum and against NOAA:
+
+| | RMS, cm of sea (on the pen) | Largest |
+| --- | --- | --- |
+| The pen against the ten's sum | 1.9 (0.12) | 5.5 |
+| The pen against NOAA | 5.4 (0.33) | 11.8 |
+| The ten's sum against NOAA (no machine) | 5.7 | 11.8 |
+
+177 s of computing for the 32 s. So the machine draws its own sum to
+under 2 cm of sea, and NOAA's tide to what ten constituents allow.
+
 ## Choices (William, 2026-12-18)
 
 - **Kelvin's tide predictor**, next (asked twice: the first answer was

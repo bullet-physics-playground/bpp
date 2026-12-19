@@ -1334,8 +1334,14 @@ of computing a second. Two things it needed: M2 laid out nearest the pen
 string from the pulleys (FINDINGS "The calculated cord"): now the
 defaults; the pen follows the pulleys to 0.04 cm, the tide to 0.16 cm RMS
 (the drive's play), at 1200 steps a second, about 5 s of computing a
-second. Next: the paper and pen, checked against the sum in Lua and
-NOAA's predictions.
+second. Then set to a date and drawing on paper (`lib/astro.lua`,
+`tests/noaa-test.lua`, `tests/paper-test.lua`, FINDINGS "Set to a date"):
+for 1 to 3 January 2027 the pen draws the ten's sum to 1.9 cm of sea RMS
+and NOAA's tide to 5.4 (the ten alone: 5.7; highs and lows about 10
+minutes late, the lows shallow: M4 left out). Next: the exhibit script
+(the cord drawn from `MC.stringPoints()`, the frame, the paper's hours and
+days, the tour), README, slate, the hall entry (west bay 10), sounds,
+check-all lines; perhaps M4 as an eleventh crank.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to
