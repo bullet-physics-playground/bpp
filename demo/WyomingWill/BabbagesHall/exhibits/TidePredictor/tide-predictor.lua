@@ -154,11 +154,36 @@ for _, col in ipairs(MC.cols) do
     end
   end
 end
+-- the hand's crank, on the main shaft's left end, past the plate: turned
+-- with the shaft (the motor on the shaft is what drives it; this shows it)
+local HX = XL - 1.5
+still(MC.cols[1].x - HX, 0.6, 0.6, (MC.cols[1].x + HX) / 2, MC.YM, MC.ZM, STEEL)   -- (the shaft, out to it)
+local handle = {}
+do
+  local arm = Cube(0.8, 7.0, 0.8, 0)
+  local grip = Cube(3.2, 1.0, 1.0, 0)
+  for _, o in ipairs({ arm, grip }) do o.collides = false; o.col = (o == grip) and "#6b4226" or STEEL; v:add(o) end
+  handle = { { obj = arm, off = btVector3(0, 3.0, 0) }, { obj = grip, off = btVector3(-2.0, 6.0, 0) } }
+end
+local function moveHandle()
+  local a = 360 * MC.main.turns()
+  local q = qa(1, 0, 0, a)
+  local o = btVector3(HX, MC.YM, MC.ZM)
+  for _, h in ipairs(handle) do
+    local f = h.off
+    -- (f turned about x by a)
+    local c, sn = math.cos(math.rad(a)), math.sin(math.rad(a))
+    local r = btVector3(f.x, f.y * c - f.z * sn, f.y * sn + f.z * c)
+    h.obj.trans = btTransform(q, o + r)
+  end
+end
+
 local function moveRiders()
   for _, r in ipairs(riders) do
     local c = r.col.centre()
     r.obj.trans = btTransform(ident, c + r.off)
   end
+  moveHandle()
 end
 
 -- ---------------------------------------------------------------------
@@ -166,6 +191,7 @@ end
 -- of LINK cm each frame, the rest put away under the table
 -- ---------------------------------------------------------------------
 local LINK = 1.0
+local CORD = "#2a62c9"                          -- (blue: it stands out from the paper, the iron and the brass)
 local links = {}
 local function drawCord()
   local pts = MC.stringPoints()
@@ -184,7 +210,7 @@ local function drawCord()
         if not lk then
           lk = Cube(0.25, 0.25, LINK + 0.05, 0)
           lk.collides = false
-          lk.col = "#e8e2d0"
+          lk.col = CORD
           v:add(lk)
           links[n] = lk
         end
@@ -555,6 +581,15 @@ if v.onHover then
         col.k.name, col.k.speed, col.k.amp, col.A)
     end
   end
+  for _, col in ipairs(MC.cols) do
+    local tr = col.k.train
+    local how = tr and string.format("turned %d/%d x %d/%d of the main shaft's speed", tr[1], tr[2], tr[3], tr[4]) or "turned at the main shaft's own speed"
+    KEY[objectKey(col.crank.obj)] = string.format("%s's crank: %s, %.2f degrees an hour; its pin %.2f cm out", col.k.name, how, col.k.speed, col.A)
+    if col.mid then KEY[objectKey(col.mid.obj)] = string.format("%s's middle shaft: %d/%d of the drive's speed", col.k.name, tr[1], tr[2]) end
+    if col.drive ~= col.crank then KEY[objectKey(col.drive.obj)] = string.format("%s's column: turned by its mitre gears off the main shaft", col.k.name) end
+  end
+  KEY[objectKey(MC.main.obj)] = "the main shaft: the hand turns it once in 12 tide hours (S2's speed); every column takes its turns off it"
+  for _, h in ipairs(handle) do KEY[objectKey(h.obj)] = "the hand's crank: once in 12 tide hours (the 'hand' slider: how fast)" end
   KEY[objectKey(MC.pen)] = "the pen, on the cord's end: twice the pulleys' heights added up"
   KEY[objectKey(P.sheet)] = "the paper: 1 cm a tide hour, moved by the main shaft; the red line mean sea level"
   v:onHover(function(N, obj, x, y, z)
