@@ -414,6 +414,20 @@ keeps them after (under a second). `TP_LOOKS=0`: plain shapes. A drawn
 mesh's position can't be read back in bpp (`obj.pos` gives nothing), so
 the fixed pulleys keep theirs.
 
+## Resting (William, 2026-12-19: the mouse stayed slow after the tour)
+
+The exhibit never came to rest after its tour, so the window stayed as
+busy as while it ran. Stopped, the hand's motor at no speed let the
+cord's pull walk the main shaft back about a degree a second (the
+solver's give, step on step), and the pen's slide dithered a millimetre
+a second: never still by the test of speed. Now a stopped hand holds the
+shaft where it is (the hinge's limits shut on its angle: a hand on the
+crank), let go again when it turns (not during the tour, which starts as
+it always has); rest is judged by how far the shaft and pen go in half a
+second (under 0.0005 turns and 0.5 mm), not how fast; and at rest it
+draws nothing again. It rests half a second after the tour, and after
+Space stops the hand.
+
 ## Choices (William, 2026-12-18)
 
 - **Kelvin's tide predictor**, next (asked twice: the first answer was

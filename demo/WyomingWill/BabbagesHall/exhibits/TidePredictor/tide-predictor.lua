@@ -365,11 +365,28 @@ slateNumbers()
 -- ---------------------------------------------------------------------
 local handOn = (os.getenv("TP_TOUR") == "0")
 local handW = 0
+-- Let go, the hand's motor at no speed still lets the cord's pull walk the
+-- shaft back, a degree a second (the solver's give, step on step); so a
+-- stopped hand holds the shaft where it is, a brake (the hinge's limits
+-- shut on its angle), as an operator's hand on the crank would
+local braked = false
+local tour                                        -- (the tour, below: while it runs, no brake; it starts as it always has)
 local function drive(dt)
   local want = handOn and 2 * math.pi * v:getParam("hand") or 0
   local ramp = 2 * math.pi * 0.4 * dt
   handW = handW + math.max(-ramp, math.min(ramp, want - handW))
-  MC.main.hinge:enableAngularMotor(true, handW, 200)
+  local h = MC.main.hinge
+  if handW == 0 and not handOn and not tour then
+    if not braked then
+      local a = h:getHingeAngle()
+      h:enableAngularMotor(false, 0, 0)
+      h:setLimit(a, a, 0.9, 0.3, 1.0)
+      braked = true
+    end
+  else
+    if braked then h:setLimit(1, -1, 0.9, 0.3, 1.0); braked = false end
+    h:enableAngularMotor(true, handW, 200)
+  end
   MC.step(dt)
 end
 
@@ -379,7 +396,7 @@ end
 -- and lows the pen drew against NOAA's
 -- ---------------------------------------------------------------------
 local snd                                         -- (the sounds: below; the tour's end reports them)
-local tour = (os.getenv("TP_TOUR") or "1") ~= "0" and 1 or nil
+tour = (os.getenv("TP_TOUR") or "1") ~= "0" and 1 or nil
 local TOUR_HOURS = envnum("TP_HOURS", 72)
 local LOG = os.getenv("TP_LOG")
 local t, tourT = 0, 0
@@ -510,11 +527,16 @@ local function restPre()
   v.timeStep = 0
   return true
 end
+-- (judged by how far things go, not how fast: with the hand stopped, the
+-- gears' play under the cord's pull and the pen's slide dither for ever,
+-- a hundredth of a radian a second, a millimetre a second, going nowhere)
+local restAt
 local function restPost()
-  if resting or handOn or tour then restFor = 0; return end
-  local w = MC.main.body:getAngularVelocity():length()
-  local pv = MC.pen.body:getLinearVelocity():length()
-  if w < 0.01 and pv < 0.05 then restFor = restFor + FRAME_DT else restFor = 0 end
+  if resting or handOn or tour or handW > 1e-4 then restFor, restAt = 0, nil; return end
+  local tu, py = MC.main.turns(), MC.pen.body:getCenterOfMassPosition().y
+  if restAt and math.abs(tu - restAt[1]) < 0.0005 and math.abs(py - restAt[2]) < 0.05 then
+    restFor = restFor + FRAME_DT
+  else restFor, restAt = 0, { tu, py } end
   if os.getenv("TP_REST") ~= "0" and restFor >= REST_S then resting = true; v.timeStep = 0 end
 end
 
@@ -529,6 +551,7 @@ v:preSim(function(N)
 end)
 v:postSim(function(N)
   SLATE.tick()
+  if resting then return end                       -- (nothing moves: nothing to draw again)
   for _, s in ipairs(MC.GR.shafts) do s.track() end
   moveRiders()
   drawCord()
