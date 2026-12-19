@@ -1341,7 +1341,12 @@ and NOAA's tide to 5.4 (the ten alone: 5.7; highs and lows about 10
 minutes late, the lows shallow: M4 left out). Next: the exhibit script
 (the cord drawn from `MC.stringPoints()`, the frame, the paper's hours and
 days, the tour), README, slate, the hall entry (west bay 10), sounds,
-check-all lines; perhaps M4 as an eleventh crank.
+check-all lines.
+
+M4 and M6 added (William, 2026-12-18: M6, not M4, is what put the highs
+and lows 10 minutes late at Boston), and the season's level (SA, SSA)
+set by the cord's fixed end: the pen draws NOAA's tide to 3.8 cm RMS,
+its highs and lows to 4 minutes and 2.9 cm (FINDINGS "Twelve cranks").
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to

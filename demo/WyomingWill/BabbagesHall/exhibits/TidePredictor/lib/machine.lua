@@ -4,7 +4,7 @@
 --   local MC = dofile(DIR .. "lib/machine.lua")(v, DIR, opts)
 --
 -- The drive (as tests/drive-test.lua): a main shaft along the machine (x),
--- turned by the hand once in 12 hours (S2's speed), and at each of ten
+-- turned by the hand once in 12 hours (S2's speed), and at each of twelve
 -- columns a pair of mitre gears turning the column's shaft (along z, toward
 -- you); S2's crank is on it, the other nine go up their column through two
 -- pairs of spur gears. The columns are laid out smallest first, M2 last,
@@ -27,7 +27,8 @@
 -- x, y, z (where the main shaft's middle is: 0, 20, -8), phases
 -- (each constituent's argument at the start, degrees, by name: V0 + u - kappa;
 -- default -kappa, as if V0 + u were 0), date ({ year, month, day, hour UT }:
--- the phases and node factors for then, lib/astro.lua), only (a list of
+-- the phases and node factors for then, lib/astro.lua, and the season's
+-- level of the sea, MC.datum, unless season is false), only (a list of
 -- constituent names),
 -- drop (cm: the fixed pulleys this much lower, the runs this much longer),
 -- pivoted (false: each pulley part of its crank, not turning on its pin),
@@ -125,7 +126,16 @@ return function(v, DIR, opts)
       phases[k.name] = MC.args[k.name].vu - k.phase
       factors[k.name] = MC.args[k.name].f
     end
+    -- the sea's seasonal level (SA and SSA, once and twice a year), held
+    -- for the days drawn: the cord's fixed end set by it (opts.season
+    -- false: not)
+    if opts.season ~= false then
+      for _, k in ipairs(MC.astro.SEASONAL) do
+        MC.datum = (MC.datum or 0) + k.amp * math.cos(math.rad(MC.args[k.name].vu - k.phase))
+      end
+    end
   end
+  MC.datum = MC.datum or 0
   MC.cols = {}
   for i, k in ipairs(C) do
     local x = X0 + (i - 1) * SP
@@ -386,7 +396,9 @@ return function(v, DIR, opts)
   -- drawing it: MC.stringPoints(), from its fixed end to the pen.
   if STRING then
     local g0 = MC.guide.pos
-    local total = MC.cordGeom() + (g0.y - pen.pos.y - 0.5)           -- (to the guide, then straight down to the pen's top)
+    -- (to the guide, then straight down to the pen's top; less the season's
+    -- rise of the pen: the fixed end screwed up or down for it)
+    local total = MC.cordGeom() + (g0.y - pen.pos.y - 0.5) - 2 * SCALE * MC.datum
     MC.cordLength = total
     pc:setPoweredLinMotor(true)
     pc:setMaxLinMotorForce(1e7)
@@ -414,12 +426,12 @@ return function(v, DIR, opts)
   local pz = 0
   for _, col in ipairs(MC.cols) do pz = pz + (col.pin0.y - col.y) end
   MC.penZero = pen.body:getCenterOfMassPosition().y - 2 * pz
-  if STRING then MC.penZero = MC.penTarget() - 2 * pz end
+  if STRING then MC.penZero = MC.penTarget() - 2 * pz - 2 * SCALE * MC.datum end   -- (mean sea level, the season's level apart)
   function MC.level()                                               -- (the sea the pen shows, metres from mean sea level)
     return (pen.body:getCenterOfMassPosition().y - MC.penZero) / (2 * SCALE)
   end
   function MC.sea(h)                                                -- (the sea by the sum, metres, at hour h: as set)
-    local z = 0
+    local z = MC.datum
     for _, col in ipairs(MC.cols) do
       local psi0 = math.rad(phases[col.k.name] or -col.k.phase)
       z = z + col.A / SCALE * math.cos(psi0 + math.rad(col.k.speed) * h)

@@ -78,6 +78,13 @@ function M.args(y, mo, d, hr)
   return A
 end
 
+-- Boston's seasonal tides (NOAA's constants), which the machine holds as a
+-- level for the days it draws
+M.SEASONAL = {
+  { name = "SA", amp = 0.049, phase = 136.3, speed = 0.0410686 },
+  { name = "SSA", amp = 0.022, phase = 97.5, speed = 0.0821373 },
+}
+
 -- the tide by the sum, metres from mean sea level: the constituents C
 -- (lib/constituents.lua), the moment (y, mo, d, hr UT) and hours after it.
 -- Node factors and V0 + u are held at the moment's, as the machine's are.

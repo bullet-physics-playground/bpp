@@ -344,6 +344,32 @@ drive and M6 at 2.8984 (`tests/gear-ratios.c`): 21/24 x 53/24 and 35/20 x
 1.1 degrees, wobble 0.2). At 3.1 cm a metre their cranks would be 0.07 and
 0.09 cm, against a pen that follows its own sum to 0.12 cm RMS.
 
+## Twelve cranks and the season (William, 2026-12-18)
+
+M4 and M6 are now cranks eleven and twelve (`lib/constituents.lua`,
+trains 21/24 x 53/24 and 35/20 x 53/32), laid out at the far end with the
+smallest; the season's level (SA and SSA at the date, -4.5 cm in early
+January) sets the cord's fixed end (`MC.datum`), as an operator would
+screw it up or down. The drive with twelve (`tests/drive-test.lua`): M4
+and M6 turn true (lag 0.3 and 0.4 degrees) but wobble 2 degrees RMS,
+light and fast; on cranks of 0.07 and 0.09 cm that is nothing.
+
+`tests/noaa-test.lua` now sums what the machine does (the twelve and the
+season): 2.9 cm RMS against NOAA, highs and lows 3 minutes and 2.6 cm.
+`tests/paper-test.lua` now finds the highs and lows the pen drew (a
+parabola through its line near each of NOAA's):
+
+| Three days, 1 to 3 January 2027 | Ten cranks | Twelve and the season |
+| --- | --- | --- |
+| The pen against its own sum, RMS (largest), cm of sea | 1.9 (5.5) | 2.3 (6.8) |
+| The pen against NOAA | 5.4 (11.8) | **3.8 (9.1)** |
+| Highs and lows the pen drew: time against NOAA's | (the sum: 10 min) | **4 min** (0 to 8) |
+| Highs and lows: height | (the sum: 6.8 cm) | **2.9 cm** |
+| Computing for 32 s | 177 s | 210 s |
+
+What is left is mostly the machine's own play (2.3 cm of sea, 0.14 cm
+on the pen) and the 25 small constituents NOAA has besides.
+
 ## Choices (William, 2026-12-18)
 
 - **Kelvin's tide predictor**, next (asked twice: the first answer was

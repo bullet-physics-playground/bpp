@@ -1,5 +1,5 @@
--- constituents.lua: Boston's ten tidal constituents (NOAA station 8443970,
--- its harmonic constants: amplitude m, phase degrees GMT, speed degrees an
+-- constituents.lua: Boston's twelve tidal constituents, ten and M2's
+-- overtides M4 and M6 (NOAA station 8443970, its harmonic constants: amplitude m, phase degrees GMT, speed degrees an
 -- hour), and the gear train that turns each one's crank from the drive
 -- (tests/gear-ratios.c: the drive turns once in 12 hours, S2's speed;
 -- (a/b)(c/d) turns to one, 17 to 60 teeth). FINDINGS.md has both tables.
@@ -14,4 +14,8 @@ return {
   { name = "K2",  amp = 0.059, phase = 146.1, speed = 30.082138, train = { 31, 38, 59, 48 } },
   { name = "P1",  amp = 0.047, phase = 204.8, speed = 14.958931, train = { 27, 34, 27, 43 } },
   { name = "2N2", amp = 0.041, phase = 53.7,  speed = 27.895355, train = { 23, 29, 34, 29 } },
+  -- M2's overtides, from the shallow water (FINDINGS "M4"): M6 puts the
+  -- highs and lows in time, M4 their heights
+  { name = "M4",  amp = 0.023, phase = 29.0,  speed = 57.96821,  train = { 21, 24, 53, 24 } },
+  { name = "M6",  amp = 0.029, phase = 281.3, speed = 86.95232,  train = { 35, 20, 53, 32 } },
 }
