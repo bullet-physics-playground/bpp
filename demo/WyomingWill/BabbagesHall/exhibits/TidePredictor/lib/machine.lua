@@ -126,18 +126,38 @@ return function(v, DIR, opts)
   -- (opts.look: what to draw a part as. bpp draws a body by the object it
   -- was added with, so a drawn mesh can't be a body's own: the body gets a
   -- speck of an object, and the mesh follows it, MC.follow() each frame)
-  local function look(kind, col, R) return opts.look and opts.look(kind, col, R) or nil end
+  -- A look is an object, or a list of pieces { obj, pos (cm), q }, each
+  -- placed in the body's own frame: drawn as many small meshes, the same
+  -- shape (a gear of so many teeth, a mitre) made once by OpenSCAD and kept.
+  MC.dims.NC, MC.dims.X0, MC.dims.MX = #C, X0, opts.x or 0
+  local function look(kind, col, R) return opts.look and opts.look(kind, col, R, MC.dims) or nil end
   MC.followers = {}
+  function MC.addFollower(obj, speck, pos, q)
+    v:add(obj)
+    MC.followers[#MC.followers + 1] = { obj = obj, speck = speck, pos = pos, q = q }
+  end
   local function looked(kind, col)
     local m = look(kind, col)
     if not m then return nil end
-    v:add(m)
     local speck = Cylinder(0.001, 0.001, 0)
-    MC.followers[#MC.followers + 1] = { obj = m, speck = speck }
+    if m[1] then for _, pc in ipairs(m) do MC.addFollower(pc.obj, speck, pc.pos, pc.q) end
+    else MC.addFollower(m, speck) end
     return speck
   end
   function MC.follow()
-    for _, f in ipairs(MC.followers) do f.obj.trans = f.speck.body:getCenterOfMassTransform() end
+    for _, f in ipairs(MC.followers) do
+      local b = f.speck.body
+      if not f.pos and not f.q then f.obj.trans = b:getCenterOfMassTransform()
+      else
+        local T = b:getCenterOfMassTransform()
+        local B, o = T:getBasis(), b:getCenterOfMassPosition()
+        local p = f.pos or btVector3(0, 0, 0)
+        local X, Y, Z = B:getColumn(0), B:getColumn(1), B:getColumn(2)
+        f.obj.trans = btTransform(f.q and (T:getRotation() * f.q) or T:getRotation(),
+          btVector3(o.x + X.x * p.x + Y.x * p.y + Z.x * p.z, o.y + X.y * p.x + Y.y * p.y + Z.y * p.z,
+                    o.z + X.z * p.x + Y.z * p.y + Z.z * p.z))
+      end
+    end
   end
   MC.main = GR.shaft(btTransform(qa(0, 1, 0, 90), btVector3(opts.x or 0, YM, ZM)), mainPieces, looked("main"))
 
@@ -263,6 +283,7 @@ return function(v, DIR, opts)
   -- below its neighbours' lowest reach; then the guide, up beside the last
   local function fixed(x, y, R)
     local p = look("fixed", nil, R) or Cylinder(R, 1.2, 0)
+    if p[1] then p = p[1].obj end
     p.pos = btVector3(x, y, MC.ZF)
     if not p.looked then p.col = "#8a8a8a" end
     v:add(p)

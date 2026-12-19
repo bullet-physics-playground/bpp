@@ -436,3 +436,23 @@ if (PART == "check-drum") intersection() { drumSwept(); union() { look_paperStil
 if (PART == "check-maingear") intersection() { mainGearSwept(); union() { look_paperStill(); look_roll(); } }
 if (PART == "check-roll") intersection() { look_roll(); union() { look_paperStill(); mainGearSwept();
   translate([0, MAIN_Y, 0]) rotate([0, 90, 0]) cylinder(d = BORE, h = PAPER_XD + 30); } }
+
+// the exhibit's pieces (each a mesh of its own: one shape, made once and
+// placed many times, so OpenSCAD never has to join them)
+module look_gear(z) linear_extrude(W) gear2d(z);
+module look_hub() translate([0, 0, L1 + W]) cylinder(d = HUB_D, h = L2 - L1 - W);
+module look_crankDisc(i, a) {               // (the channel along +x: the body turns it to its angle)
+  translate([0, 0, ZD0]) crank(i);
+  translate([a - BLOCK / 2, -(BLOCK - 0.4) / 2, ZD1 - CH_D]) pinblock();
+}
+module look_yokeOnly(i) translate([0, 0, PIN_DZ - SLOT_T / 2]) yoke(i);
+module look_rail() rotate([-90, 0, 0]) cylinder(d = 4, h = YT - YB, $fn = 12);
+module look_paperParts() {
+  translate([PAPER_XD, 0, DRUM_Z]) for (y = [DRUM_Y0 - 12, DRUM_Y1 + 2]) translate([0, y, 0]) translate([0, 0, -DRUM_Z]) spindleBracket(DRUM_Z);
+  translate([SUPPLY_X, 0, 0]) for (y = [DRUM_Y0 - 12, DRUM_Y1 + 2]) translate([0, y, 0]) spindleBracket(SUPPLY_Z);
+  for (p = STANDOFFS) translate([p[0], p[1], ZBACK]) standoff();
+  translate([0, 0, PLATEN_Z - PLATEN_T]) linear_extrude(PLATEN_T) platen2d();
+}
+module look_drumGear() rotate([-90, 0, 0]) helixDrum();
+module look_drumLow() rotate([-90, 0, 0]) translate([0, 0, DRUM_Y0 - MAIN_Y]) drumLow();
+module look_drumHigh() rotate([-90, 0, 0]) translate([0, 0, GAP1 - MAIN_Y]) drumHigh();

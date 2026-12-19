@@ -409,8 +409,14 @@ Things the parts had to answer:
 The exhibit draws itself with the same parts (`look_*` in the SCAD file):
 bpp draws a body by the object it was added with, so each drawn mesh
 follows its body (`MC.follow()`), the body holding a speck of an object.
-OpenSCAD makes them the first time (about 6 minutes here, alone); bpp
-keeps them after (under a second). `TP_LOOKS=0`: plain shapes. A drawn
+OpenSCAD makes them the first time; bpp keeps them after (under a
+second). At first each body's look was one mesh, its parts joined, and
+OpenSCAD joining them took most of 9 minutes (the still parts alone 143 s,
+the main shaft's twelve mitres 90): the repository's smoke test gives a
+demo 5 minutes, and failed it (GitHub's "Build and test", 2026-12-19).
+Now each part is a mesh of its own, placed and followed in the body's
+frame (`MC.addFollower`: a gear of so many teeth, a mitre, a pulley made
+once and placed many times, never joined): 2 minutes from nothing. `TP_LOOKS=0`: plain shapes. A drawn
 mesh's position can't be read back in bpp (`obj.pos` gives nothing), so
 the fixed pulleys keep theirs.
 

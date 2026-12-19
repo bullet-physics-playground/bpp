@@ -142,17 +142,45 @@ local function scad(call, col)
   return m
 end
 local IRON, BRASS, STEEL = "#2f3536", "#b08d57", "#9a9da3"
-local function look(kind, col, R)
+local function piece(call, col, pos, q) return { obj = scad(call, col), pos = pos, q = q } end
+local function qzd(d) return btQuaternion(btVector3(0, 0, 1), math.rad(d)) end
+local function look(kind, col, R, D)
   if not LOOKS then return nil end
-  if kind == "main" then return scad("look_main()", BRASS) end
-  local i = col and (col.i - 1)
-  if kind == "drive" then return scad(string.format("look_drive(%d)", i), BRASS) end
-  if kind == "mid" then return scad(string.format("look_mid(%d)", i), BRASS) end
-  if kind == "crank" then
-    return scad(string.format("look_crank(%d, %.3f, %.3f)", i, math.deg(col.phi0), 10 * col.A), BRASS)
+  local V = btVector3
+  if kind == "main" then                         -- (a mitre gear at each column; the rest added after the paper)
+    local t = {}
+    for i = 1, D.NC do
+      local x = D.X0 + (i - 1) * D.SP
+      t[#t + 1] = piece("bevel()", BRASS, V(0, 0, x - D.MX - D.APEX))
+    end
+    return t
   end
-  if kind == "yoke" then return scad(string.format("look_yoke(%d)", i), BRASS) end
-  if kind == "fixed" then return scad(string.format("look_pulley(%.3f)", 10 * R), BRASS) end
+  if kind == "fixed" then return { piece(string.format("look_pulley(%.3f)", 10 * R), BRASS) } end
+  local tr = col.k.train
+  local rod = { piece(string.format("rod(%.1f, %.1f)", 10 * (D.APEX - 0.8), 10 * (D.ZS1 + 0.2)), STEEL) }
+  if kind == "drive" then
+    return { piece("colMitre()", BRASS), piece(string.format("look_gear(%d)", tr[1]), BRASS, V(0, 0, D.L1), qzd(90)), rod[1] }
+  end
+  if kind == "mid" then
+    return { piece(string.format("look_gear(%d)", tr[2]), BRASS, V(0, 0, D.L1), qzd(270 + 180 / tr[2])),
+             piece(string.format("look_gear(%d)", tr[3]), BRASS, V(0, 0, D.L2), qzd(90)),
+             piece("look_hub()", BRASS),
+             piece(string.format("rod(%.1f, %.1f)", 10 * (D.ZR0 - 0.2), 10 * (D.ZS1 + 0.2)), STEEL) }
+  end
+  if kind == "crank" then
+    local t = { piece(string.format("look_crankDisc(%d, %.3f)", col.i - 1, 10 * col.A), BRASS, nil, qzd(math.deg(col.phi0))) }
+    if tr then
+      t[#t + 1] = piece(string.format("look_gear(%d)", tr[4]), BRASS, V(0, 0, D.L2), qzd(270 + 180 / tr[4]))
+      t[#t + 1] = piece(string.format("rod(%.1f, %.1f)", 10 * (D.ZR0 - 0.2), 10 * (D.ZD0 + 0.4)), STEEL)
+    else
+      t[#t + 1] = piece("colMitre()", BRASS)
+      t[#t + 1] = piece(string.format("rod(%.1f, %.1f)", 10 * (D.APEX - 0.8), 10 * (D.ZD0 + 0.4)), STEEL)
+    end
+    return t
+  end
+  if kind == "yoke" then
+    return { piece(string.format("look_yokeOnly(%d)", col.i - 1), BRASS), piece(string.format("look_pulley(%.3f)", 10 * D.RU), BRASS) }
+  end
 end
 local MX = -33
 local MC = dofile(DIR .. "lib/machine.lua")(v, DIR, { x = MX, date = DATE, look = look })
@@ -189,23 +217,48 @@ end
 local ZB = MC.ZM + MC.dims.ZBACK                   -- (the plate's front face, behind the main shaft's mitres)
 still(XR - XL - 2, 40, 1.2, (XL + XR) / 2, 20, ZB - 0.6, IRON)
 still(XR - XL - 2, 2, 8, (XL + XR) / 2, 1, ZB + 3, IRON)    -- (its foot)
-local drum
+local drum = {}
 if LOOKS then
-  local s = scad("look_still()", "#565e60")
-  v:add(s)
-  s.trans = btTransform(ident, btVector3(MC.cols[1].x - MC.SP, 0, MC.ZM))
-  -- the paper's drive: the roll it comes from, and the drum that draws it,
-  -- half a turn to the main shaft's one (MC.paper; parts: look_drum)
-  local roll = scad("look_roll()", "#f4f0e4")
-  v:add(roll)
-  roll.trans = btTransform(ident, btVector3(MC.cols[1].x - MC.SP, 0, MC.ZM))
-  drum = scad("look_drum()", BRASS)
-  v:add(drum)
+  -- the still parts, each its own mesh, placed in the plate's frame (x
+  -- from the plate's left end, mm): each column's frame, feet, rails and
+  -- its fixed pulley's arm, the guide's arm, the main shaft's bearings,
+  -- and the paper's board, posts and brackets
+  local D = MC.dims
+  local X0w = MC.cols[1].x - MC.SP
+  local function put(call, col, x, y, z)
+    local m = scad(call, col)
+    v:add(m)
+    m.trans = btTransform(ident, btVector3(x, y, z))
+  end
+  local FR = "#565e60"
+  for i, col in ipairs(MC.cols) do
+    put(string.format("frame(%d)", i - 1), FR, col.x, 0, MC.ZM)
+    for _, y in ipairs({ D.YB + 0.5, D.YT - 0.5 }) do put("foot()", FR, col.x, y, MC.ZM + D.ZBACK) end
+    for _, sx in ipairs({ -1, 1 }) do put("look_rail()", STEEL, col.x + sx * D.RAIL_DX, D.YB, MC.ZM + D.ZF + D.PIN_DZ) end
+    put(string.format("arm(%d)", i - 1), FR, col.x, MC.lower[i].pos.y, MC.ZM)
+    if i < #MC.cols then put("bearing()", FR, col.x + MC.SP / 2, MC.YM, MC.ZM + D.ZBACK) end
+  end
+  put(string.format("arm(%d)", #MC.cols), FR, MC.cols[#MC.cols].x, MC.guide.pos.y, MC.ZM)
+  local xb = MC.cols[#MC.cols].x + MC.SP / 2 + 16                  -- (as extraBearings() in the SCAD file)
+  while xb <= P.xd - 4 do put("bearing()", FR, xb, MC.YM, MC.ZM + D.ZBACK); xb = xb + 16 end
+  put("bearing()", FR, P.xd + 2, MC.YM, MC.ZM + D.ZBACK)
+  put("look_paperParts()", FR, X0w, 0, MC.ZM)
+  put("look_roll()", "#f4f0e4", X0w, 0, MC.ZM)
+  -- on the main shaft (its own frame: z along the machine): the rod, out
+  -- to the drum, and the helical gear that turns it
+  local function onMain(call, col, z)
+    MC.addFollower(scad(call, col), MC.main.obj, btVector3(0, 0, z))
+  end
+  onMain(string.format("rod(%.1f, %.1f)", 10 * (X0w - MC.dims.MX + MC.SP / 2 - 2), 10 * (P.xd - MC.dims.MX + 3)), STEEL, 0)
+  onMain("helixMain()", BRASS, P.xd - MC.dims.MX)
+  -- the drum, turning with the main shaft (half its turns)
+  for _, c in ipairs({ "look_drumGear()", "look_drumLow()", "look_drumHigh()" }) do
+    local m = scad(c, BRASS); v:add(m); drum[#drum + 1] = m
+  end
 end
 local function moveDrum()
-  if not drum then return end
   local a = 360 * P.kd * MC.main.turns() * (MC.mainSense or 1)
-  drum.trans = btTransform(qa(0, 1, 0, a), btVector3(P.xd, MC.YM, P.zd))
+  for _, m in ipairs(drum) do m.trans = btTransform(qa(0, 1, 0, a), btVector3(P.xd, MC.YM, P.zd)) end
 end
 -- the hand's crank, on the main shaft's left end, past the plate: turned
 -- with the shaft (the motor on the shaft is what drives it; this shows it)
