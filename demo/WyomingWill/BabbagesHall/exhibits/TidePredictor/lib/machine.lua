@@ -480,11 +480,22 @@ return function(v, DIR, opts)
     local p0 = pen.body:getCenterOfMassPosition()
     P.x0, P.z = p0.x, MC.ZF - 1.2
     local hgt = 2 * SCALE * 2.2 * 2                                 -- (room for 2.2 m either way)
-    local sheet = Cube(P.w + 2, hgt, 0.05, 0)
+    P.h, P.y0 = hgt, MC.penZero - hgt / 2
+    -- the drive (the printed parts are made to it: lib/export.lua): at the
+    -- strip's right end a drum on an upright shaft draws it along, the paper
+    -- round its front; the main shaft, carried on to there, turns it by a
+    -- pair of crossed helical gears, 2 to 1 (the drum half a turn to the
+    -- main shaft's one, 12 tide hours), so the drum is as big round as the
+    -- paper 24 hours goes: its radius P.k * 24 / (2 pi). Its axis stands
+    -- behind the paper by that, at x = the strip's right end
+    P.kd = 0.5
+    P.rd = P.k * 12 / (2 * math.pi * P.kd)
+    P.xd, P.zd = P.x0 + P.w, P.z - P.rd
+    local sheet = Cube(P.w + 1, hgt, 0.05, 0)
     sheet.collides = false
     sheet.col = "#f4f0e4"
     v:add(sheet)
-    sheet.pos = btVector3(P.x0 + P.w / 2, MC.penZero, P.z - 0.05)
+    sheet.pos = btVector3(P.x0 + (P.w - 1) / 2, MC.penZero, P.z - 0.05)
     P.sheet = sheet
     MC.P = P
     return P

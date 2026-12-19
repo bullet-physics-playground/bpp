@@ -37,6 +37,14 @@
 //   print-bearing            a main shaft bearing block
 //   print-arm J=j            the arm a fixed pulley (or the guide) turns on
 //   print-pen                the pen's carriage, on two rails
+//   print-helix Z=n          a crossed helical gear: 14 (on the main shaft),
+//                            28 (the drum's, its spigots both sides)
+//   print-drum-low, print-drum-high   the drum's two parts, either side
+//                            of its gear
+//   print-spindle-bracket Z=z   an upright spindle's foot or head, z its
+//                            axis (DRUM_Z: the drum's; SUPPLY_Z: the roll's)
+//   print-standoff           the platen's (four), plate to platen
+//   cut-platen               the board the paper runs on (2D: svg)
 //   cut-plate                the back plate's outline and holes (2D: svg)
 // The mitre gears are the Differential's (its spider: 24 of them).
 //
@@ -283,7 +291,8 @@ module rod(z0, z1) translate([0, 0, z0]) cylinder(d = ROD, h = z1 - z0, $fn = 16
 function midX() = (col(0)[2] + col(len(COLUMNS) - 1)[2]) / 2;
 module look_main() {
   for (i = [0 : len(COLUMNS) - 1]) translate([0, 0, col(i)[2] - midX() - APEX]) bevel();
-  rod(col(0)[2] - midX() - SP / 2 - 20, col(len(COLUMNS) - 1)[2] - midX() + 10);
+  rod(col(0)[2] - midX() - SP / 2 - 20, PAPER_XD - midX() + 30);
+  translate([0, 0, PAPER_XD - midX()]) helixMain();                 // (on to the paper's drum)
 }
 module colMitre() translate([0, 0, APEX]) rotate([180, 0, 0]) rotate([0, 0, PH]) bevel();
 module look_drive(i) {
@@ -321,4 +330,109 @@ module look_still() {
   }
   j = len(COLUMNS);
   translate([col(j - 1)[2], STUDS[j][1], 0]) arm(j);
+  look_paperStill();
 }
+
+// ---------------------------------------------------------------- the paper's drive
+// At the strip's right end a drum on an upright rod draws the paper round
+// its front, a quarter of the way round (the strip goes on back past it:
+// a clip of 30 g on its end keeps it tight on the drum). The main shaft,
+// carried on to it, turns it by crossed helical gears, 14 and 28 teeth, 45
+// degrees, the same hand: the drum half a turn in 12 tide hours. The paper
+// comes from a roll on an upright spindle behind the board it runs on,
+// round the board's left edge. The board (6 mm plywood: cut-platen) stands
+// on four posts from the back plate.
+HW = 10; BETA = 45;
+SUPPLY_X = PAPER_X0 + 70; SUPPLY_Z = 40; ROLL_R = 28;
+GAP0 = MAIN_Y - 20; GAP1 = MAIN_Y + 20;                     // (the drum's gap, round its gear and the main shaft's)
+DRUM_Y0 = PAPER_Y0 - 2; DRUM_Y1 = PAPER_Y0 + PAPER_H + 2;
+PLATEN_X0 = PAPER_X0 - 12; PLATEN_X1 = PAPER_XD - DRUM_R - 3; PLATEN_T = 6;
+PLATEN_Z = PAPER_Z - 1;                                       // (its face, just behind the paper)
+function helix_outline(z) = z == HELIX_Z1 ? HELIX_14 : HELIX_28;
+module helix(z) {
+  r = HELIX_MT * z / 2;
+  linear_extrude(HW, twist = -HW * tan(BETA) / r * 180 / PI, slices = 24) polygon(helix_outline(z));
+}
+module helixMain() translate([0, 0, -HW / 2]) difference() {       // (its axis z: the main shaft's)
+  helix(HELIX_Z1);
+  translate([0, 0, -1]) cylinder(d = BORE, h = HW + 2);
+}
+SPIGOT = 18;
+module helixDrum() difference() {                                 // (its axis z, centred: the drum's rod)
+  union() {
+    translate([0, 0, -HW / 2]) helix(HELIX_Z2);
+    translate([0, 0, -HW / 2 - SPIGOT]) cylinder(d = 12, h = HW + 2 * SPIGOT);
+  }
+  translate([0, 0, -HW / 2 - SPIGOT - 1]) cylinder(d = BORE, h = HW + 2 * SPIGOT + 2);
+}
+module drumPart(y0, y1) {                                         // (along z from 0: a shell, its ends closed, a hole for the gear's spigot)
+  h = y1 - y0;
+  difference() {
+    union() {
+      difference() { cylinder(r = DRUM_R, h = h, $fn = 120); translate([0, 0, -1]) cylinder(r = DRUM_R - 2.4, h = h + 2, $fn = 120); }
+      for (z = [0, h - 3]) translate([0, 0, z]) cylinder(r = DRUM_R - 1, h = 3, $fn = 120);
+      cylinder(d = 16, h = h);
+    }
+    translate([0, 0, -1]) cylinder(d = BORE, h = h + 2);
+  }
+}
+module drumLow() difference() { drumPart(DRUM_Y0, GAP0); translate([0, 0, GAP0 - DRUM_Y0 - 3.5]) cylinder(d = 12.3, h = 5); }
+module drumHigh() difference() { drumPart(GAP1, DRUM_Y1); translate([0, 0, -1]) cylinder(d = 12.3, h = 4.5); }
+// an upright spindle's bracket, at height y0 (its 10 mm), from the plate to z
+module spindleBracket(z) difference() {
+  union() { translate([-8, 0, ZBACK]) cube([16, 10, z - ZBACK]); translate([0, 0, z]) rotate([-90, 0, 0]) cylinder(d = 16, h = 10); }
+  translate([0, -1, z]) rotate([-90, 0, 0]) cylinder(d = ROD_CLEAR, h = 12);
+  for (s = [-1, 1]) translate([s * 4, 5, ZBACK - 1]) rotate([0, 0, 0]) cylinder(d = M3, h = 12);
+}
+module standoff() difference() {
+  L = PLATEN_Z - PLATEN_T - ZBACK;
+  cylinder(d = 14, h = L);
+  for (z = [-1, L - 11]) translate([0, 0, z]) cylinder(d = 2.8, h = 12);
+}
+STANDOFFS = [[PAPER_X0 + 130, PAPER_Y0 + 20], [PAPER_X0 + 130, PAPER_Y0 + PAPER_H - 20],
+             [PLATEN_X1 - 40, PAPER_Y0 + 20], [PLATEN_X1 - 40, PAPER_Y0 + PAPER_H - 20]];
+module platen2d() difference() {
+  translate([PLATEN_X0, PAPER_Y0 - 3]) square([PLATEN_X1 - PLATEN_X0, PAPER_H + 6]);
+  for (p = STANDOFFS) translate(p) circle(d = M3, $fn = 16);
+}
+// the main shaft's bearings past the columns, out to the drum
+function extraBearings() = concat([for (x = [col(len(COLUMNS) - 1)[2] + SP / 2 + 160 : 160 : PAPER_XD - 40]) x], [PAPER_XD + 20]);
+
+if (PART == "print-helix") { if (Z == HELIX_Z1) translate([0, 0, HW / 2]) helixMain(); else translate([0, 0, HW / 2 + SPIGOT]) helixDrum(); }
+if (PART == "print-drum-low") drumLow();
+if (PART == "print-drum-high") drumHigh();
+if (PART == "print-spindle-bracket") translate([0, 0, 10]) rotate([90, 0, 0]) translate([0, -10, -ZBACK]) spindleBracket(Z);   // (on its side)
+if (PART == "print-standoff") standoff();
+if (PART == "cut-platen") platen2d();
+
+// the drive in place (the exhibit's looks; the checks)
+module look_drum() {                                               // (in the drum's frame: its axis y, the gear's middle at the origin)
+  rotate([-90, 0, 0]) {
+    helixDrum();
+    translate([0, 0, DRUM_Y0 - MAIN_Y]) drumLow();
+    translate([0, 0, GAP1 - MAIN_Y]) drumHigh();
+  }
+}
+module look_paperStill() {
+  translate([PAPER_XD, 0, DRUM_Z]) for (y = [DRUM_Y0 - 12, DRUM_Y1 + 2]) translate([0, y, 0]) translate([0, 0, -DRUM_Z]) spindleBracket(DRUM_Z);
+  translate([SUPPLY_X, 0, 0]) for (y = [DRUM_Y0 - 12, DRUM_Y1 + 2]) translate([0, y, 0]) spindleBracket(SUPPLY_Z);
+  for (x = extraBearings()) translate([x, MAIN_Y, ZBACK]) bearing();
+  for (p = STANDOFFS) translate([p[0], p[1], ZBACK]) standoff();
+  translate([0, 0, PLATEN_Z - PLATEN_T]) linear_extrude(PLATEN_T) platen2d();
+}
+module look_roll() translate([SUPPLY_X, PAPER_Y0, SUPPLY_Z]) rotate([-90, 0, 0]) difference() {
+  cylinder(r = ROLL_R, h = PAPER_H, $fn = 64); translate([0, 0, -1]) cylinder(r = 10, h = PAPER_H + 2);
+}
+// the checks: the drum, turning, against everything still near it
+module drumSwept() translate([PAPER_XD, MAIN_Y, DRUM_Z]) rotate([-90, 0, 0]) {
+  translate([0, 0, DRUM_Y0 - MAIN_Y]) cylinder(r = DRUM_R, h = GAP0 - DRUM_Y0);
+  translate([0, 0, GAP1 - MAIN_Y]) cylinder(r = DRUM_R, h = DRUM_Y1 - GAP1);
+  translate([0, 0, -HW / 2]) cylinder(r = HELIX_MT * HELIX_Z2 / 2 + HELIX_MT, h = HW);
+}
+module mainGearSwept() translate([PAPER_XD, MAIN_Y, 0]) rotate([0, 90, 0]) translate([0, 0, -HW / 2]) cylinder(r = HELIX_MT * HELIX_Z1 / 2 + HELIX_MT, h = HW);
+// (the two gears mesh, so each is left out of the other's check; the main
+// shaft's gear is checked against the stills on its own)
+if (PART == "check-drum") intersection() { drumSwept(); union() { look_paperStill(); look_roll(); } }
+if (PART == "check-maingear") intersection() { mainGearSwept(); union() { look_paperStill(); look_roll(); } }
+if (PART == "check-roll") intersection() { look_roll(); union() { look_paperStill(); mainGearSwept();
+  translate([0, MAIN_Y, 0]) rotate([0, 90, 0]) cylinder(d = BORE, h = PAPER_XD + 30); } }

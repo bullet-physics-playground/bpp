@@ -1372,8 +1372,11 @@ parts"). The cord's plane moved 1.5 cm forward for the frames. Then:
 no joint markers (0031); it comes to rest when the hand stops (0032: a
 brake on the stopped shaft; rest by distance, FINDINGS "Resting"); its
 manual (`MANUAL.md`, figures from the parts, `lib/astro.lua` and a
-tour's log). Still to do: the paper's drive (a drum off the main shaft);
-William's sounds.
+tour's log). Then the paper's drive (0034): a drum at the paper's right
+end on an upright rod, turned by crossed helical gears off the main
+shaft carried on to it (FINDINGS "The paper's drive"). Still to do:
+William's sounds (he is recording them); everything else in the
+standard is done.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to

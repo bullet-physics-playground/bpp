@@ -27,8 +27,8 @@ return function(DIR, MC, astro)
   end
 
   -- the spur gears' outlines, by tooth count
-  local function outline(z)
-    local M, BL = D.M, D.BL
+  local function outline(z, Mt)
+    local M, BL = Mt or D.M, D.BL
     local rp, rb = M * z / 2, M * z / 2 * math.cos(ALPHA)
     local ra, rf = rp + M, rp - 1.25 * M
     local psiP = (math.pi * M / 2 - BL) / (2 * rp)
@@ -98,7 +98,22 @@ return function(DIR, MC, astro)
   w("// the fixed pulleys' and the guide's studs: [x, y, radius]")
   w("STUDS = [" .. table.concat(studs, ", ") .. "];")
   w(string.format("MAIN_Y = %s;", num(MC.YM * MM)))
-  w(string.format("PLATE_W = %s;", num(((g.x + D.RG + 4) - X0) * MM)))
+  -- the paper's drive (MC.paper): the drum's axis, its radius, its ratio;
+  -- the platen behind the paper; the main shaft carried on to the drum
+  local P = MC.P
+  -- (the drum's crossed helical gears, 45 degrees, the same hand: 14 teeth
+  -- on the main shaft, 28 on the drum's; their pitch radii add to the
+  -- distance between the shafts, the drum's axis from the main shaft's)
+  local C = (P.zd - MC.ZM) * MM
+  local Z1, Z2 = 14, 14 / P.kd
+  local MT = 2 * C / (Z1 + Z2)                                      -- (the transverse module, mm)
+  w(string.format("HELIX_Z1 = %d; HELIX_Z2 = %d; HELIX_MT = %s;", Z1, Z2, num(MT)))
+  w(string.format("HELIX_%d = %s;", Z1, outline(Z1, MT / MM)))
+  w(string.format("HELIX_%d = %s;", Z2, outline(Z2, MT / MM)))
+  w(string.format("PAPER_X0 = %s; PAPER_XD = %s; PAPER_Y0 = %s; PAPER_H = %s; PAPER_Z = %s;",
+    num((P.x0 - X0) * MM), num((P.xd - X0) * MM), num(P.y0 * MM), num(P.h * MM), num((P.z - MC.ZM) * MM)))
+  w(string.format("DRUM_R = %s; DRUM_Z = %s; DRUM_K = %s;", num(P.rd * MM), num((P.zd - MC.ZM) * MM), num(P.kd)))
+  w(string.format("PLATE_W = %s;", num(math.max((g.x + D.RG + 4), P.xd + P.rd + 4) - X0) * MM))
   w(string.format("PLATE_H = %s;", num(40 * MM)))
   w(string.format("PEN_X = %s;", num((g.x + D.RG - X0) * MM)))
 

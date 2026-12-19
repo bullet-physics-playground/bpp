@@ -12,7 +12,6 @@ Its parts are printed, one OpenSCAD file the source of their shapes
 (`parts/tide-predictor.scad`), its numbers written by the simulation
 (`parts/geometry.scad`: the gears' outlines, where every shaft, rail and
 pulley goes): what you see in the exhibit is drawn from the same file.
-The paper's drive is not designed yet (see "Making one").
 
 ## Running it
 
@@ -128,21 +127,34 @@ column against the next. About 15 minutes.
 | `bearing.stl` | 11 | the main shaft's bearings |
 | `pen.stl` | 1 | the pen's carriage, on two rails |
 | the Differential's spider gear | 24 | the mitre gears (its `make-stls.sh`) |
-| `cut-plate.svg` | 1 | the back plate, 1095 x 400 mm, 6 mm plywood or acrylic |
+| `cut-plate.svg` | 1 | the back plate, 1736 x 400 mm, 6 mm plywood or acrylic |
+| `helix-14.stl`, `helix-28.stl` | 1, 1 | the paper's drive: crossed helical gears, 45 degrees, the 14 on the main shaft at the drum, the 28 the drum's (its spigots carry the drum's two parts) |
+| `drum-low.stl`, `drum-high.stl` | 1, 1 | the drum, 76 mm across: half a turn in 12 tide hours, 1 cm of paper an hour |
+| `bracket-drum.stl`, `bracket-roll.stl` | 2, 2 | the drum's and the paper roll's upright rods, top and bottom, from the plate |
+| `standoff.stl` | 4 | the paper's board, off the plate |
+| `cut-platen.svg` | 1 | the board the paper runs on, 6 mm plywood |
 
-**To buy:** 5 mm steel rod (the main shaft, 1 m; each column's three
-shafts, 40 to 60 mm), 4 mm steel rod (the yokes' rails, 24 at 225 mm; the
+**To buy:** 5 mm steel rod (the main shaft, 1.7 m, in two lengths joined
+at a bearing by a sleeve; each column's three shafts, 40 to 60 mm; the
+drum's and the roll's, 300 mm each), 4 mm steel rod (the yokes' rails, 24 at 225 mm; the
 pen's two), M3 bolts and nuts (about 120), fine braided line for the cord
-(0.3 mm, 4 m), a fine-line pen, a roll of paper 300 mm wide.
+(0.3 mm, 4 m), a fine-line pen, a roll of paper 273 mm wide (cut from a
+wider roll) on a 20 mm core, and a 30 g clip.
 
 **Setting it for a date:** run the exhibit with `TP_DATE` (or read the
 tour's table on the console): each crank's throw (its pin block's distance
 from the centre) and its angle at 0h GMT that day, and the season's level
 for the cord's fixed end.
 
-**Still to design:** the paper's drive. In the simulation the main shaft
-moves the paper 1 cm a tide hour; in brass, a drum on a vertical shaft
-turned off the main shaft's right end by two more mitre pairs.
+**The paper's drive.** The main shaft, carried on past the columns to the
+paper's right end, turns an upright drum through a pair of crossed
+helical gears (14 and 28 teeth, 45 degrees, the same hand): the drum goes
+half a turn in 12 tide hours, and is as far round as the paper goes in a
+day, so the paper moves 1 cm a tide hour. The paper comes off a roll on an
+upright rod behind its board, round the board's left edge, under the pen,
+a quarter of the way round the drum's front, and back past the drum's
+right side; a 30 g clip on its end keeps it tight on the drum. Tear the
+drawn tide off as it comes.
 
 ## Files
 

@@ -83,7 +83,9 @@ down to the **pen**. When a column's pulley rises by d, both runs of cord
 beside it are d longer, so 2d of cord is taken up and the pen rises 2d.
 Every pulley does this at once: the pen stands at **twice the sum** of the
 pulleys' heights, that is, at the tide, 6.2 cm a metre. The **paper**
-moves past the pen, driven by the main shaft, 1 cm an hour of tide.
+moves past the pen, 1 cm an hour of tide, drawn by a drum at its right
+end that the main shaft, carried on to it, turns through a pair of
+crossed helical gears, half a turn in 12 hours.
 
 ## 3. Setting it for a date
 
@@ -200,7 +202,7 @@ constituent, over the paper or the pen for what they show.
 
 ## 8. Making one
 
-The machine is about 1.1 m long and 40 cm high, its parts printed: each
+The machine is about 1.7 m long and 40 cm high, its parts printed: each
 column's gears, crank, yoke and frame, the pulleys, the feet and bearings,
-and the Differential's mitre gears. `README.md` has the parts, what to
-buy, and how they go together. The paper's drive is still to be designed.
+the paper's drum and its gears, and the Differential's mitre gears.
+`README.md` has the parts, what to buy, and how they go together.

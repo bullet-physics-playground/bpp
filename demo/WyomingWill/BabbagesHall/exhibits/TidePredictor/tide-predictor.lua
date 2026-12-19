@@ -159,7 +159,7 @@ local P = MC.paper({ cmPerHour = 1, width = 60 })
 if os.getenv("TP_EXPORT") == "1" then                -- (the printed parts' numbers: parts/geometry.scad)
   dofile(DIR .. "lib/export.lua")(DIR, MC, MC.astro)
 end
-local XL, XR = MX - 52, P.x0 + P.w + 1           -- (the machine's left end, the paper's right)
+local XL, XR = MX - 52, P.xd + P.rd + 2          -- (the machine's left end, the paper's drum's right)
 local XS = XR + 22                                -- (the slate's middle, right of the paper)
 
 -- the table, by the hall's standard
@@ -188,10 +188,23 @@ end
 local ZB = MC.ZM + MC.dims.ZBACK                   -- (the plate's front face, behind the main shaft's mitres)
 still(XR - XL - 2, 40, 1.2, (XL + XR) / 2, 20, ZB - 0.6, IRON)
 still(XR - XL - 2, 2, 8, (XL + XR) / 2, 1, ZB + 3, IRON)    -- (its foot)
+local drum
 if LOOKS then
   local s = scad("look_still()", "#565e60")
   v:add(s)
   s.trans = btTransform(ident, btVector3(MC.cols[1].x - MC.SP, 0, MC.ZM))
+  -- the paper's drive: the roll it comes from, and the drum that draws it,
+  -- half a turn to the main shaft's one (MC.paper; parts: look_drum)
+  local roll = scad("look_roll()", "#f4f0e4")
+  v:add(roll)
+  roll.trans = btTransform(ident, btVector3(MC.cols[1].x - MC.SP, 0, MC.ZM))
+  drum = scad("look_drum()", BRASS)
+  v:add(drum)
+end
+local function moveDrum()
+  if not drum then return end
+  local a = 360 * P.kd * MC.main.turns() * (MC.mainSense or 1)
+  drum.trans = btTransform(qa(0, 1, 0, a), btVector3(P.xd, MC.YM, P.zd))
 end
 -- the hand's crank, on the main shaft's left end, past the plate: turned
 -- with the shaft (the motor on the shaft is what drives it; this shows it)
@@ -217,7 +230,7 @@ local function moveHandle()
   end
 end
 
-local function moveRiders() moveHandle(); MC.follow() end
+local function moveRiders() moveHandle(); MC.follow(); moveDrum() end
 
 -- ---------------------------------------------------------------------
 -- the cord, drawn: the tight string (MC.stringPoints) laid out in links

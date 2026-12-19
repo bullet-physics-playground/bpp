@@ -428,6 +428,37 @@ second (under 0.0005 turns and 0.5 mm), not how fast; and at rest it
 draws nothing again. It rests half a second after the tour, and after
 Space stops the hand.
 
+## The paper's drive (2026-12-19)
+
+The simulation moved its paper 1 cm a tide hour by the main shaft's turns;
+a machine needs something to do it. The ways that didn't fit:
+
+- **A drum turned by mitre gears** off the main shaft: a mitre pair needs
+  the two axes to meet, so the upright drum's axis would cross the main
+  shaft's line, inside the paper's height (the main shaft runs at 20 cm,
+  the paper from 1.5 to 29), and a 60 mm mitre gear on the drum's axis
+  sticks out through the paper's plane.
+- **A worm**: too slow a ratio, for a drum that must go half a turn to
+  the main shaft's one.
+
+What does: **crossed helical gears**, 45 degrees, the same hand, whose
+axes pass each other 44.8 mm apart without meeting: 14 teeth on the main
+shaft, 28 on the drum's upright rod, which stands that far in front of
+the main shaft. The drum (76 mm across, its front in the paper's plane)
+is made in two parts either side of its gear, with a 40 mm gap round the
+main shaft's line; the paper runs over the gap. Half a turn of the drum
+to the main shaft's one makes its round 24 cm: the paper goes 12 cm for
+the main shaft's 12 hours. The paper comes off a roll behind its board,
+round the board's left edge; the board is 1 mm behind the paper (the
+first try put it in front, and the board hid the paper). The main shaft
+is carried on 4 more bearings to the drum; the back plate grows to 1736 mm.
+
+Checked (`make-stls.sh`, each empty): the drum, turning, against its
+brackets, the board, its posts, the bearings and the roll; the main
+shaft's helical gear against the same; the roll against the main shaft.
+The simulation's physics doesn't change: the drum is drawn turning with
+the main shaft (half its turns), as the paper is moved.
+
 ## Choices (William, 2026-12-18)
 
 - **Kelvin's tide predictor**, next (asked twice: the first answer was
