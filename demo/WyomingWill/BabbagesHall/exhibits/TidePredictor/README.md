@@ -34,7 +34,7 @@ pen meets NOAA's tide to 6 cm RMS and its highs and lows to 8 minutes and
 |---|---|
 | Space | the hand turns, or stops (after the tour); on into the year |
 | V | close to the paper and the slate (in the hall: Tab after stepping in), and back |
-| H, F1 | the manual, when there is one |
+| H, F1 | the manual (`MANUAL.md`, `MANUAL.pdf`) |
 
 Its sound: the main shaft's mitre gears meshing, a soft brass click a
 tooth (the hall's `sounds/brass-click-*.wav`), quiet; the hall plays the
@@ -161,3 +161,4 @@ turned off the main shaft's right end by two more mitre pairs.
 | `sounds/` | the tour's sound, recorded for the hall (`tools/make-ambient.py`) |
 | `tests/` | the tests that built it (FINDINGS.md), and NOAA's predictions for 1 to 3 January 2027 |
 | `FINDINGS.md` | what was measured, step by step |
+| `MANUAL.md`, `manual/` | how to work it; its figures (`manual/make-figures.py`, from the parts, `lib/astro.lua` and a tour's log, `manual/tour-log.txt`) |

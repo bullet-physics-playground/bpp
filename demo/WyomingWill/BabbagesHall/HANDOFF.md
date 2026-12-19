@@ -1368,8 +1368,12 @@ frame (William's choice of three): `parts/tide-predictor.scad` from the
 numbers the exhibit writes (`TP_EXPORT=1`, `lib/export.lua`,
 `parts/geometry.scad`), `make-stls.sh` (90 files and the checks: all
 empty), and the exhibit drawn with the same parts (FINDINGS "The printed
-parts"). The cord's plane moved 1.5 cm forward for the frames. Still to
-do: the manual; the paper's drive (a drum off the main shaft).
+parts"). The cord's plane moved 1.5 cm forward for the frames. Then:
+no joint markers (0031); it comes to rest when the hand stops (0032: a
+brake on the stopped shaft; rest by distance, FINDINGS "Resting"); its
+manual (`MANUAL.md`, figures from the parts, `lib/astro.lua` and a
+tour's log). Still to do: the paper's drive (a drum off the main shaft);
+William's sounds.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to

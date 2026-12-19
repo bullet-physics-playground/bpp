@@ -25,7 +25,7 @@
 --   V      close to the paper and the slate (in the hall: Tab), and back
 --   (the tour starts by itself: set, three days turned, checked; then the
 --   hand stops, and Space turns it on into the year)
---   H      the manual, when there is one (MANUAL.pdf)
+--   H, F1  the manual (MANUAL.pdf; in the hall, the hall's H)
 --
 -- SOUNDS: the main shaft's mitre gears meshing, a soft brass click a tooth.
 --
@@ -631,20 +631,25 @@ pcall(function()
 end)
 if v.onHover then
   local KEY = {}
+  -- (a part drawn by its printed shape is the mesh that follows its body:
+  -- hover finds the mesh)
+  local MESH = {}
+  for _, f in ipairs(MC.followers) do MESH[f.speck] = f.obj end
+  local function objectKey_(o) return objectKey(MESH[o] or o) end
   for _, col in ipairs(MC.cols) do
     if col.yoke then
-      KEY[objectKey(col.yoke)] = string.format("%s: %.2f degrees an hour, %.3f m at Boston: its crank %.2f cm",
+      KEY[objectKey_(col.yoke)] = string.format("%s: %.2f degrees an hour, %.3f m at Boston: its crank %.2f cm",
         col.k.name, col.k.speed, col.k.amp, col.A)
     end
   end
   for _, col in ipairs(MC.cols) do
     local tr = col.k.train
     local how = tr and string.format("turned %d/%d x %d/%d of the main shaft's speed", tr[1], tr[2], tr[3], tr[4]) or "turned at the main shaft's own speed"
-    KEY[objectKey(col.crank.obj)] = string.format("%s's crank: %s, %.2f degrees an hour; its pin %.2f cm out", col.k.name, how, col.k.speed, col.A)
-    if col.mid then KEY[objectKey(col.mid.obj)] = string.format("%s's middle shaft: %d/%d of the drive's speed", col.k.name, tr[1], tr[2]) end
-    if col.drive ~= col.crank then KEY[objectKey(col.drive.obj)] = string.format("%s's column: turned by its mitre gears off the main shaft", col.k.name) end
+    KEY[objectKey_(col.crank.obj)] = string.format("%s's crank: %s, %.2f degrees an hour; its pin %.2f cm out", col.k.name, how, col.k.speed, col.A)
+    if col.mid then KEY[objectKey_(col.mid.obj)] = string.format("%s's middle shaft: %d/%d of the drive's speed", col.k.name, tr[1], tr[2]) end
+    if col.drive ~= col.crank then KEY[objectKey_(col.drive.obj)] = string.format("%s's column: turned by its mitre gears off the main shaft", col.k.name) end
   end
-  KEY[objectKey(MC.main.obj)] = "the main shaft: the hand turns it once in 12 tide hours (S2's speed); every column takes its turns off it"
+  KEY[objectKey_(MC.main.obj)] = "the main shaft: the hand turns it once in 12 tide hours (S2's speed); every column takes its turns off it"
   for _, h in ipairs(handle) do KEY[objectKey(h.obj)] = "the hand's crank: once in 12 tide hours (the 'hand' slider: how fast)" end
   KEY[objectKey(MC.pen)] = "the pen, on the cord's end: twice the pulleys' heights added up"
   KEY[objectKey(P.sheet)] = "the paper: 1 cm a tide hour, moved by the main shaft; the red line mean sea level"
