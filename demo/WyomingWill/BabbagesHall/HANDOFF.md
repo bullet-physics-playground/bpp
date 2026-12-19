@@ -1360,8 +1360,16 @@ tour: PASS`: 3.4 cm RMS, highs and lows 6 minutes and 2.9 cm); then Space
 turns the hand on. check-all lines, the lectern card (two pages), its
 README, its sound (a soft brass click for each tooth of the main shaft's
 mitres, quiet, from its turns) and the hall's recording of it. Still to
-do: its printed parts (OpenSCAD, `make-stls.sh`), a manual, hover text on
-the gears.
+do then: its printed parts, a manual, hover text on the gears.
+
+**2026-12-19:** the hand's crank (shown; the motor drives), a blue cord,
+hover text on the shafts (patch 0029). Then its printed parts, on an open
+frame (William's choice of three): `parts/tide-predictor.scad` from the
+numbers the exhibit writes (`TP_EXPORT=1`, `lib/export.lua`,
+`parts/geometry.scad`), `make-stls.sh` (90 files and the checks: all
+empty), and the exhibit drawn with the same parts (FINDINGS "The printed
+parts"). The cord's plane moved 1.5 cm forward for the frames. Still to
+do: the manual; the paper's drive (a drum off the main shaft).
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to

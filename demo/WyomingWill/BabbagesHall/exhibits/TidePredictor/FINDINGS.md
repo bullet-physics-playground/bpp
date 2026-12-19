@@ -3,7 +3,7 @@
 West bay 10. Built up from its riskiest part (2026-12-18): the summing
 cord first, then one gear train with meshing teeth, the whole drive, the
 cranks and cord, the date and the paper; then the exhibit
-(`tide-predictor.lua`, `README.md`). Its printed parts are still to come.
+(`tide-predictor.lua`, `README.md`) and its printed parts.
 
 ## The machine
 
@@ -370,6 +370,49 @@ parabola through its line near each of NOAA's):
 
 What is left is mostly the machine's own play (2.3 cm of sea, 0.14 cm
 on the pen) and the 25 small constituents NOAA has besides.
+
+## The printed parts, and an open frame (William, 2026-12-19)
+
+In the simulation the shafts turn on hinges in the air; a machine needs
+them held. William chose an open frame (option 2 of three: a second plate
+would hide the gears; shafts held only from the back plate, too weak):
+each column a frame of two straps, rear and front of its gears, its three
+shafts running in both, standing off the back plate on two feet; the
+yokes' rails held by the frame's arms; the fixed pulleys on arms from the
+frames. Room for it moved the cord's plane 1.5 cm forward (ZF 8 to 9.5 cm
+from the shafts' axes): nothing else in the physics changed, and the tour
+still passes (the pen against NOAA's tide 3.8 cm RMS, its highs and lows
+5 minutes and 2.5 cm).
+
+Things the parts had to answer:
+
+- **The middle and crank shafts can't reach the back plate**: the main
+  shaft's mitre and the column's own fill the way. Hence the rear strap,
+  just in front of the column's mitre (3 mm clear of the main shaft's).
+- **The fixed pulleys can't stand on studs from the back plate** either:
+  most sit within 15 mm of the main shaft's line. They hang on arms from
+  the frames.
+- **No room for hubs** between the straps: the gears are glued to their
+  rods, as the Differential's are.
+- **A crank's length changes with the year** (its node factor: L2's from
+  0.6 to 1.4 of its mean, K2's to 1.3), as Kelvin's operator's did. Each
+  crank is a disc with a channel across its face, its pin on a block that
+  an M3 screw through the rim sets along it; the channel is as long as
+  the crank's longest throw from 2020 to 2039 (M2's 44 mm; M4's and M6's
+  under a millimetre).
+- **Checked**: `make-stls.sh` intersects each column's frame with its gears
+  and crank (each as a disc, so any angle), and with its yoke and pulley
+  at both ends of their travel, and each column with the next: all
+  empty. A test with the crank disc moved into the strap does come out
+  full: the check sees an overlap.
+
+The exhibit draws itself with the same parts (`look_*` in the SCAD file):
+bpp draws a body by the object it was added with, so each drawn mesh
+follows its body (`MC.follow()`), the body holding a speck of an object.
+OpenSCAD makes them the first time (about 6 minutes here, alone); bpp
+keeps them after (under a second). `TP_LOOKS=0`: plain shapes. A drawn
+mesh's position can't be read back in bpp (`obj.pos` gives nothing), so
+the fixed pulleys keep theirs.
 
 ## Choices (William, 2026-12-18)
 

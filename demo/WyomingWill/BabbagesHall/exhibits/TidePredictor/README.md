@@ -8,11 +8,11 @@ them up, and a pen on its end draws the tide on moving paper. Set for 0h
 GMT on 1 January 2027, it turns three days and checks its line against
 NOAA's own predictions.
 
-**Not printable yet.** The other exhibits are made of printed parts, one
-OpenSCAD file the single source of their shapes. This one's shapes are
-still the simulation's (`lib/gears.lua`, `lib/machine.lua`: gears of convex
-hulls, plain cubes and cylinders for the frame); its parts, their files and
-how to build it are to come.
+Its parts are printed, one OpenSCAD file the source of their shapes
+(`parts/tide-predictor.scad`), its numbers written by the simulation
+(`parts/geometry.scad`: the gears' outlines, where every shaft, rail and
+pulley goes): what you see in the exhibit is drawn from the same file.
+The paper's drive is not designed yet (see "Making one").
 
 ## Running it
 
@@ -106,6 +106,44 @@ the drive's one (`lib/constituents.lua`; FINDINGS.md has why each).
 | M4 | 0.023 | 29.0 | 57.96821 | 21/24 x 53/24 |
 | M6 | 0.029 | 281.3 | 86.95232 | 35/20 x 53/32 |
 
+## Making one
+
+`./make-stls.sh` (needs OpenSCAD; bpp, to write `parts/geometry.scad`
+fresh) makes every part into `stl/`, each lying as it prints, the back
+plate's outline and holes as `stl/cut-plate.svg`, and runs the checks
+that nothing runs into anything: each column's gears and crank against
+its frame, its yoke and pulley at both ends of their travel, and each
+column against the next. About 15 minutes.
+
+| Part | How many | |
+|---|---|---|
+| `gear-<name>-a-<n>.stl`, `gear-<name>-bc-<b>-<c>.stl`, `gear-<name>-d-<n>.stl` | one each | each column's train (S2 has none): 1 mm teeth, 5 mm face, glued to their rods |
+| `crank-<name>.stl` | one each | the crank's disc: its channel as long as the crank's longest throw over the Moon's 18.6 years |
+| `pinblock.stl` | 12 | the crank pin's block, an M3 nut inside, set along the channel by an M3 screw through the rim |
+| `yoke-<name>.stl` | one each | the slot the pin runs in, the rails' bosses, the pulley's post |
+| `frame-<name>.stl` | one each | the column's frame: two straps, its shafts running in both, the rails' arms (225 mm long: across a 220 mm bed's diagonal) |
+| `arm-after-<name>.stl`, `arm-guide.stl` | one each | the fixed pulleys' and the guide's arms, bolted to the frames |
+| `pulley-yoke.stl`, `pulley-fixed.stl`, `pulley-guide.stl` | 12, 12, 1 | grooved, on M3 bolts |
+| `foot.stl` | 24 | a frame's feet, to the back plate |
+| `bearing.stl` | 11 | the main shaft's bearings |
+| `pen.stl` | 1 | the pen's carriage, on two rails |
+| the Differential's spider gear | 24 | the mitre gears (its `make-stls.sh`) |
+| `cut-plate.svg` | 1 | the back plate, 1095 x 400 mm, 6 mm plywood or acrylic |
+
+**To buy:** 5 mm steel rod (the main shaft, 1 m; each column's three
+shafts, 40 to 60 mm), 4 mm steel rod (the yokes' rails, 24 at 225 mm; the
+pen's two), M3 bolts and nuts (about 120), fine braided line for the cord
+(0.3 mm, 4 m), a fine-line pen, a roll of paper 300 mm wide.
+
+**Setting it for a date:** run the exhibit with `TP_DATE` (or read the
+tour's table on the console): each crank's throw (its pin block's distance
+from the centre) and its angle at 0h GMT that day, and the season's level
+for the cord's fixed end.
+
+**Still to design:** the paper's drive. In the simulation the main shaft
+moves the paper 1 cm a tide hour; in brass, a drum on a vertical shaft
+turned off the main shaft's right end by two more mitre pairs.
+
 ## Files
 
 | File | |
@@ -116,6 +154,9 @@ the drive's one (`lib/constituents.lua`; FINDINGS.md has why each).
 | `lib/constituents.lua` | Boston's twelve, and their trains |
 | `lib/astro.lua` | V0 + u and node factors for a date (Schureman) |
 | `parts/mitre-hulls.lua` | the mitre gears' hulls (the Differential's) |
+| `parts/tide-predictor.scad` | every printed part, the looks the exhibit draws, the checks |
+| `parts/geometry.scad` | its numbers, written by the exhibit (`TP_EXPORT=1`, `lib/export.lua`): do not edit |
+| `make-stls.sh` | every part into `stl/`, the plate's outline, the checks |
 | `make-slate.py`, `slate/` | the slate's pictures |
 | `sounds/` | the tour's sound, recorded for the hall (`tools/make-ambient.py`) |
 | `tests/` | the tests that built it (FINDINGS.md), and NOAA's predictions for 1 to 3 January 2027 |

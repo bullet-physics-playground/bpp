@@ -29,7 +29,9 @@
 -- default -kappa, as if V0 + u were 0), date ({ year, month, day, hour UT }:
 -- the phases and node factors for then, lib/astro.lua, and the season's
 -- level of the sea, MC.datum, unless season is false), only (a list of
--- constituent names),
+-- constituent names), look (function(kind, col, R) -> an object to draw that
+-- part as, or nil: "main", "drive", "mid", "crank", "yoke" (col), "fixed"
+-- (R); the physics keeps its own shapes),
 -- drop (cm: the fixed pulleys this much lower, the runs this much longer),
 -- pivoted (false: each pulley part of its crank, not turning on its pin),
 -- plane (false: the beads free to leave the pulleys' plane), yoke (false:
@@ -82,12 +84,20 @@ return function(v, DIR, opts)
   local APEX, W = GR.APEX, GR.W
   local L1 = APEX + 1.5
   local L2 = L1 + W + 0.1
-  local ZF = 8                                        -- (from the shafts' origins, which are at ZM)
+  local ZF = 9.5                                      -- (from the shafts' origins, which are at ZM: in front of the column frames and cranks)
   local RU, RL, RG = 1.5, SP / 2 - 1.5, 1.5            -- crank pulleys, fixed pulleys below, the guide
   local PIN_R, PIN_DZ, SLOT_GAP = 0.35, -1.4, 0.02    -- (a yoke's pin, behind the cord's plane, and its play in the slot)
   local PH = math.rad(11.25)                          -- (the mitres meet half a tooth apart)
   local SENSE = -1                                    -- (every crank turns clockwise, seen from the front: measured)
   MC.SP, MC.YM, MC.ZM, MC.ZF = SP, YM, ZM, ZM + ZF
+  MC.dims = { SP = SP, APEX = APEX, W = W, L1 = L1, L2 = L2, ZF = ZF, RU = RU, RL = RL, RG = RG,   -- (for the printed parts: lib/export.lua)
+    PIN_R = PIN_R, PIN_DZ = PIN_DZ, SLOT_GAP = SLOT_GAP, M = GR.M, BL = opts.backlash or 0.02,
+    -- the frame (nothing in the physics touches it; the exhibit draws it, the
+    -- parts are made to it): the back plate's face, each column's rear and
+    -- front straps, the crank's disc, the frames' bottom and top, the yokes'
+    -- rails either side of the column (cm, z from the shafts' origins)
+    ZBACK = -5, ZR0 = 3.6, ZR1 = 4.2, ZS0 = 5.8, ZS1 = 6.4, ZD0 = 6.6, ZD1 = 7.5,
+    YB = 13, YT = 35.5, RAIL_DX = 1.9 }
 
   -- a pulley: a flat cylinder (32-sided hull) about the shaft's z, at (cx, cy) in its frame
   local function pulleyPiece(cx, cy, R, dz)
@@ -113,7 +123,23 @@ return function(v, DIR, opts)
     local x = X0 + (i - 1) * SP
     mainPieces[#mainPieces + 1] = function(c) return GR.mitre(c, ident, btVector3(0, 0, x - (opts.x or 0) - APEX)) end
   end
-  MC.main = GR.shaft(btTransform(qa(0, 1, 0, 90), btVector3(opts.x or 0, YM, ZM)), mainPieces)
+  -- (opts.look: what to draw a part as. bpp draws a body by the object it
+  -- was added with, so a drawn mesh can't be a body's own: the body gets a
+  -- speck of an object, and the mesh follows it, MC.follow() each frame)
+  local function look(kind, col, R) return opts.look and opts.look(kind, col, R) or nil end
+  MC.followers = {}
+  local function looked(kind, col)
+    local m = look(kind, col)
+    if not m then return nil end
+    v:add(m)
+    local speck = Cylinder(0.001, 0.001, 0)
+    MC.followers[#MC.followers + 1] = { obj = m, speck = speck }
+    return speck
+  end
+  function MC.follow()
+    for _, f in ipairs(MC.followers) do f.obj.trans = f.speck.body:getCenterOfMassTransform() end
+  end
+  MC.main = GR.shaft(btTransform(qa(0, 1, 0, 90), btVector3(opts.x or 0, YM, ZM)), mainPieces, looked("main"))
 
   -- the columns: each crank's pin set to its constituent's phase at the start
   local phases = opts.phases or {}
@@ -139,7 +165,7 @@ return function(v, DIR, opts)
   MC.cols = {}
   for i, k in ipairs(C) do
     local x = X0 + (i - 1) * SP
-    local col = { k = k, x = x, ratio = 1, A = k.amp * (factors[k.name] or 1) * SCALE }
+    local col = { i = i, k = k, x = x, ratio = 1, A = k.amp * (factors[k.name] or 1) * SCALE }
     local psi0 = math.rad(phases[k.name] or -k.phase)              -- (the argument at the start)
     col.phi0 = math.pi / 2 + SENSE * psi0                          -- (the pin's angle: its height A cos(psi))
     local px, py = col.A * math.cos(col.phi0), col.A * math.sin(col.phi0)
@@ -155,17 +181,18 @@ return function(v, DIR, opts)
       local a, b, cc, d = k.train[1], k.train[2], k.train[3], k.train[4]
       col.ratio = a / b * cc / d
       pieces[#pieces + 1] = function(c) return GR.spur(c, a, L1, math.pi / 2) end
-      col.drive = GR.shaft(btTransform(ident, btVector3(x, YM, ZM)), pieces)
+      col.drive = GR.shaft(btTransform(ident, btVector3(x, YM, ZM)), pieces, looked("drive", col))
       local y1 = YM + GR.centres(a, b)
+      col.y1 = y1
       col.mid = GR.shaft(btTransform(ident, btVector3(x, y1, ZM)), {
         function(c) return GR.spur(c, b, L1, 3 * math.pi / 2 + math.pi / b) end,
-        function(c) return GR.spur(c, cc, L2, math.pi / 2) end })
+        function(c) return GR.spur(c, cc, L2, math.pi / 2) end }, looked("mid", col))
       col.y = y1 + GR.centres(cc, d)
       col.crank = GR.shaft(btTransform(ident, btVector3(x, col.y, ZM)), {
-        function(c) return GR.spur(c, d, L2, 3 * math.pi / 2 + math.pi / d) end, pin })
+        function(c) return GR.spur(c, d, L2, 3 * math.pi / 2 + math.pi / d) end, pin }, looked("crank", col))
     else
       pieces[#pieces + 1] = pin
-      col.drive = GR.shaft(btTransform(ident, btVector3(x, YM, ZM)), pieces)
+      col.drive = GR.shaft(btTransform(ident, btVector3(x, YM, ZM)), pieces, looked("crank", col))
       col.crank = col.drive
       col.y = YM
     end
@@ -203,7 +230,7 @@ return function(v, DIR, opts)
       local o = btVector3(x, col.pin0.y, MC.ZF)
       local tr = btTransform(ident, o)
       local rb = btRigidBody(m, btDefaultMotionState(tr), c, btVector3(m * half * half / 3, m * half * half / 3, m * half * half / 3))
-      local yk = Cylinder(RU, 1.2, 0)
+      local yk = looked("yoke", col) or Cylinder(RU, 1.2, 0)
       yk.col = "#b08d57"
       yk.body = rb
       v:add(yk)
@@ -235,11 +262,15 @@ return function(v, DIR, opts)
   -- the fixed pulleys, one below each gap and one after the last column, each
   -- below its neighbours' lowest reach; then the guide, up beside the last
   local function fixed(x, y, R)
-    local p = Cylinder(R, 1.2, 0)
+    local p = look("fixed", nil, R) or Cylinder(R, 1.2, 0)
     p.pos = btVector3(x, y, MC.ZF)
-    p.col = "#8a8a8a"
+    if not p.looked then p.col = "#8a8a8a" end
     v:add(p)
     pcall(function() p.body:setFriction(0) end)
+    if p.looked then                                                -- (a drawn mesh's pos can't be read back: keep it)
+      p.trans = btTransform(ident, btVector3(x, y, MC.ZF))
+      return { pos = btVector3(x, y, MC.ZF), obj = p }
+    end
     return p
   end
   local function low(col) return col.y - col.A - RU end           -- (its pulley's lowest reach)

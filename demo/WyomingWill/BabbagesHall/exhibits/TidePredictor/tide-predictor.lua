@@ -41,7 +41,7 @@
 --
 -- Units: centimetres, kilograms, seconds.
 -- Headless: TP_TOUR=0 (no tour: the hand turns at once), TP_DATE
--- (2027-01-01), TP_HOURS (the tour's tide hours, 72), TP_TURNS (the hand's
+-- (2027-01-01), TP_EXPORT=1 (write parts/geometry.scad), TP_HOURS (the tour's tide hours, 72), TP_TURNS (the hand's
 -- turns a second, 0.2: a day in 10 s), TP_LOG=1 (print every tide hour).
 --
 
@@ -95,9 +95,70 @@ do
   local y, m, d = (os.getenv("TP_DATE") or ""):match("^(%d+)%-(%d+)%-(%d+)")
   if y then DATE = { tonumber(y), tonumber(m), tonumber(d), 0 } end
 end
+-- the printed parts (parts/tide-predictor.scad, its numbers written from
+-- this machine: parts/geometry.scad) draw it: each moving part in its
+-- body's own frame, the frames and rails as one still piece. OpenSCAD makes
+-- them the first time (bpp keeps them after); TP_LOOKS=0: plain shapes
+local SCAD
+do
+  local path = DIR .. "parts/tide-predictor.scad"
+  if hallPath then path = hallPath(path) end
+  if path:sub(1, 1) ~= "/" and not path:match("^%a:[/\\]") then
+    local cwd
+    local p = io.popen and io.popen("cd")
+    if p then cwd = p:read("*l"); p:close() end
+    if not cwd or cwd == "" or not (cwd:sub(1, 1) == "/" or cwd:match("^%a:")) then
+      p = io.popen and io.popen("pwd")
+      if p then cwd = p:read("*l"); p:close() end
+    end
+    path = (cwd or os.getenv("PWD") or ".") .. "/" .. path
+  end
+  SCAD = path
+end
+-- (bpp keeps each OpenSCAD part by the text asked for: a checksum of the
+-- files the text uses makes a changed file count as new)
+local function checksum(paths)
+  local sum = 0
+  for _, path in ipairs(paths) do
+    local f = io.open(path, "rb")
+    if f then
+      local data = f:read("*a"); f:close()
+      for i = 1, #data do sum = (sum * 31 + data:byte(i)) % 2147483647 end
+      sum = (sum + #data) % 2147483647
+    end
+  end
+  return sum
+end
+local SCAD_SUM = checksum({ SCAD, (SCAD:gsub("tide%-predictor%.scad$", "geometry.scad")),
+  (SCAD:gsub("TidePredictor/parts/tide%-predictor%.scad$", "Differential/parts/differential.scad")),
+  (SCAD:gsub("TidePredictor/parts/tide%-predictor%.scad$", "Differential/parts/gearsv50.scad")) })
+local LOOKS = os.getenv("TP_LOOKS") ~= "0" and OpenSCAD ~= nil
+local function scad(call, col)
+  local m = OpenSCAD("// " .. SCAD_SUM .. "\ninclude <" .. SCAD .. ">\nscale(0.1) " .. call .. ";\n", 0, false)
+  m.collides = false
+  m.looked = true
+  m.col = col
+  return m
+end
+local IRON, BRASS, STEEL = "#2f3536", "#b08d57", "#9a9da3"
+local function look(kind, col, R)
+  if not LOOKS then return nil end
+  if kind == "main" then return scad("look_main()", BRASS) end
+  local i = col and (col.i - 1)
+  if kind == "drive" then return scad(string.format("look_drive(%d)", i), BRASS) end
+  if kind == "mid" then return scad(string.format("look_mid(%d)", i), BRASS) end
+  if kind == "crank" then
+    return scad(string.format("look_crank(%d, %.3f, %.3f)", i, math.deg(col.phi0), 10 * col.A), BRASS)
+  end
+  if kind == "yoke" then return scad(string.format("look_yoke(%d)", i), BRASS) end
+  if kind == "fixed" then return scad(string.format("look_pulley(%.3f)", 10 * R), BRASS) end
+end
 local MX = -33
-local MC = dofile(DIR .. "lib/machine.lua")(v, DIR, { x = MX, date = DATE })
+local MC = dofile(DIR .. "lib/machine.lua")(v, DIR, { x = MX, date = DATE, look = look })
 local P = MC.paper({ cmPerHour = 1, width = 60 })
+if os.getenv("TP_EXPORT") == "1" then                -- (the printed parts' numbers: parts/geometry.scad)
+  dofile(DIR .. "lib/export.lua")(DIR, MC, MC.astro)
+end
 local XL, XR = MX - 52, P.x0 + P.w + 1           -- (the machine's left end, the paper's right)
 local XS = XR + 22                                -- (the slate's middle, right of the paper)
 
@@ -111,11 +172,11 @@ do
 end
 
 -- ---------------------------------------------------------------------
--- the frame (the exhibit's: iron, to see; nothing touches it): a back
--- plate the shafts turn in, standing on the table, and a stud for each
--- fixed pulley and the guide; a slide for each yoke
+-- the frame (the exhibit's; nothing touches it): the back plate standing
+-- on the table, and the printed parts that stand off it: each column's
+-- frame and its feet, the yokes' rails, the fixed pulleys' arms, the main
+-- shaft's bearings (look_still(), one piece)
 -- ---------------------------------------------------------------------
-local IRON, BRASS, STEEL = "#2f3536", "#b08d57", "#9a9da3"
 local function still(w, h, d, x, y, z, col, q)
   local c = Cube(w, h, d, 0)
   c.collides = false
@@ -124,35 +185,13 @@ local function still(w, h, d, x, y, z, col, q)
   c.trans = btTransform(q or ident, btVector3(x, y, z))
   return c
 end
-local ZB = MC.ZM - 5                              -- (the plate's front face, behind the main shaft's mitres)
+local ZB = MC.ZM + MC.dims.ZBACK                   -- (the plate's front face, behind the main shaft's mitres)
 still(XR - XL - 2, 40, 1.2, (XL + XR) / 2, 20, ZB - 0.6, IRON)
 still(XR - XL - 2, 2, 8, (XL + XR) / 2, 1, ZB + 3, IRON)    -- (its foot)
-for _, p in ipairs(MC.lower) do
-  still(0.5, 0.5, MC.ZF - ZB, p.pos.x, p.pos.y, (MC.ZF + ZB) / 2, STEEL)
-end
-still(0.5, 0.5, MC.ZF - ZB, MC.guide.pos.x, MC.guide.pos.y, (MC.ZF + ZB) / 2, STEEL)
--- each yoke's slide: two upright rails beside it, from the plate
-local riders = {}
-for _, col in ipairs(MC.cols) do
-  if col.yoke then
-    local c = col.centre()
-    for _, sx in ipairs({ -1, 1 }) do
-      still(0.3, 2 * col.A + 6, 0.3, c.x + sx * 1.9, col.y, MC.ZF - 1.4, STEEL)
-    end
-    -- the yoke's rod and its slot's bars, going up and down with it
-    local half = col.A + 1
-    local parts = {
-      { Cube(0.5, 6, 0.4, 0), btVector3(0, -3.5, -1.4) },
-      { Cube(2 * half, 0.5, 1.0, 0), btVector3(0, 0.62, -1.4) },
-      { Cube(2 * half, 0.5, 1.0, 0), btVector3(0, -0.62, -1.4) },
-    }
-    for _, pr in ipairs(parts) do
-      pr[1].collides = false
-      pr[1].col = BRASS
-      v:add(pr[1])
-      riders[#riders + 1] = { obj = pr[1], col = col, off = pr[2] }
-    end
-  end
+if LOOKS then
+  local s = scad("look_still()", "#565e60")
+  v:add(s)
+  s.trans = btTransform(ident, btVector3(MC.cols[1].x - MC.SP, 0, MC.ZM))
 end
 -- the hand's crank, on the main shaft's left end, past the plate: turned
 -- with the shaft (the motor on the shaft is what drives it; this shows it)
@@ -178,13 +217,7 @@ local function moveHandle()
   end
 end
 
-local function moveRiders()
-  for _, r in ipairs(riders) do
-    local c = r.col.centre()
-    r.obj.trans = btTransform(ident, c + r.off)
-  end
-  moveHandle()
-end
+local function moveRiders() moveHandle(); MC.follow() end
 
 -- ---------------------------------------------------------------------
 -- the cord, drawn: the tight string (MC.stringPoints) laid out in links
