@@ -8,16 +8,19 @@
 -- columns a pair of mitre gears turning the column's shaft (along z, toward
 -- you); S2's crank is on it, the other nine go up their column through two
 -- pairs of spur gears. The columns are laid out smallest first, M2 last,
--- nearest the pen. Each crank shaft carries, in front (the cord's plane,
--- z = ZF), its pulley turning on its crank pin, A cm from the axis:
--- Boston's amplitude at opts.scale cm a metre, set to the constituent's
--- phase at the start (with opts.yoke, the pin runs in a slot behind a
--- pulley on a vertical slide instead). The cord (beads on ball joints,
--- frictionless, kept in the pulleys' plane) is fixed at its left end,
--- passes over each crank's pulley and under a fixed pulley between the
--- columns, so every run between them is near vertical, then over a fixed
--- guide and down to the pen, a weight on a vertical slider. A crank pulley
--- rising d takes up 2d of cord: the pen rises 2d. The pen is twice the sum
+-- nearest the pen. Each crank's pin, A cm from its axis (Boston's
+-- amplitude at opts.scale cm a metre, set to the constituent's phase at the
+-- start), runs in a slot across a yoke on a vertical slide, which carries
+-- the pulley in front (the cord's plane, z = ZF): the pulley rises and falls
+-- exactly as the sine (with opts.yoke false, the pulley turns on the pin
+-- itself, as Kelvin's, and swings sideways too). The cord, frictionless,
+-- is fixed at its left end, passes over each yoke's pulley and under a
+-- fixed pulley between the columns, so every run between them is
+-- vertical, then over a fixed guide and down to the pen, a weight on a
+-- vertical slider. It is calculated, a tight string that does not stretch
+-- (opts.cord "beads": a chain of beads on ball joints, kept in the
+-- pulleys' plane, which stretches). A pulley rising d takes up 2d of cord:
+-- the pen rises 2d. The pen is twice the sum
 -- of the pulleys' heights, which is the tide.
 --
 -- opts: scale (cm a metre, 3.1), pen (kg, 0.03), bead (radius cm, 0.3),
@@ -26,10 +29,13 @@
 -- default -kappa, as if V0 + u were 0), only (a list of constituent names),
 -- drop (cm: the fixed pulleys this much lower, the runs this much longer),
 -- pivoted (false: each pulley part of its crank, not turning on its pin),
--- plane (false: the beads free to leave the pulleys' plane), yoke (true:
--- each pulley on a vertical slide moved by its crank pin in a slot, as the
+-- plane (false: the beads free to leave the pulleys' plane), yoke (false:
+-- each pulley on its crank pin, as Kelvin's, its runs leaning as it swings;
+-- by default on a vertical slide moved by its crank pin in a slot, as the
 -- later machines: exactly a sine, nothing leans), order ("far": the columns
--- as listed, M2 farthest from the pen), rope (the cord's kg, 0.02).
+-- as listed, M2 farthest from the pen), rope (the cord's kg, 0.02), cord
+-- ("beads": a chain of beads on ball joints; by default the cord is
+-- calculated, a tight string, MC.step(dt) each step before the world's).
 local ident = btQuaternion(0, 0, 0, 1)
 local function qa(ax, ay, az, deg) return btQuaternion(btVector3(ax, ay, az), math.rad(deg)) end
 
@@ -120,7 +126,7 @@ return function(v, DIR, opts)
     -- (with a slotted yoke, as the later machines, the pin sits behind the
     -- cord's plane, in the yoke's slot; the pulley rides on the yoke)
     local pin
-    if opts.yoke then pin = pulleyPiece(px, py, PIN_R, PIN_DZ)
+    if opts.yoke ~= false then pin = pulleyPiece(px, py, PIN_R, PIN_DZ)
     else pin = pulleyPiece(px, py, (opts.pivoted == false) and RU or 0.35) end
     local pieces = { function(c) return GR.mitre(c, qa(1, 0, 0, 180) * qa(0, 0, 1, math.deg(PH)), btVector3(0, 0, APEX)) end }
     if k.train then
@@ -152,7 +158,7 @@ return function(v, DIR, opts)
     end
     col.pin0 = col.pin()
     col.centre = col.pin
-    if opts.yoke then
+    if opts.yoke ~= false then
       -- the yoke: the pulley (not turning: the cord slides on it, frictionless)
       -- on a vertical slide, and behind it a slot across, two bars the pin
       -- runs between (by contact, as the gears' teeth)
@@ -245,44 +251,53 @@ return function(v, DIR, opts)
   arc(MC.guide.pos, RRg, math.pi, 0)
   local penX = MC.guide.pos.x + RRg
   add(btVector3(penX, fixY, MC.ZF))
-  local seg = 2 * r * GAP
-  local pts, acc = { path[1] }, 0
-  for i = 2, #path do
-    local a, b = path[i - 1], path[i]
-    local d = (b - a):length()
-    while acc + d >= seg do
-      local t = (seg - acc) / d
-      a = a + (b - a) * t; d = (b - a):length(); acc = 0
-      pts[#pts + 1] = a
-    end
-    acc = acc + d
-  end
-  MC.beads = {}
-  local nb = #pts
-  for i = 1, nb do
-    local s = Sphere(r, (i == 1) and 0 or ROPE_M / nb)          -- (the first, fixed: the cord's end)
-    s.pos = pts[i]
-    s.col = "#e8e2d0"
-    v:add(s)
-    pcall(function() s.body:setFriction(0); s.body:setActivationState(4) end)
-    if opts.plane ~= false then                                     -- (kept in the pulleys' plane: it can't walk off their faces)
-      pcall(function() s.body:setLinearFactor(btVector3(1, 1, 0)); s.body:setAngularFactor(btVector3(0, 0, 1)) end)
-    end
-    MC.beads[i] = s
-  end
-  for i = 2, nb do
-    local p, q = MC.beads[i - 1].pos, MC.beads[i].pos
-    local mid = (p + q) * 0.5
-    v:addConstraint(btPoint2PointConstraint(MC.beads[i - 1].body, MC.beads[i].body, mid - p, mid - q))
-  end
-  -- the pen: a weight on a vertical slider, hung from the cord's last bead
+  local STRING = opts.cord ~= "beads"
   local QV = qa(0, 0, 1, 90)                                       -- (a slider's frame: its x up)
   local pen = Cube(1, 1, 1, PEN_M)
-  pen.pos = pts[nb] + btVector3(0, -0.5 - r, 0)
   pen.col = "#333"
+  local nb, pts = 0, {}
+  if not STRING then
+    local seg = 2 * r * GAP
+    local acc = 0
+    pts = { path[1] }
+    for i = 2, #path do
+      local a, b = path[i - 1], path[i]
+      local d = (b - a):length()
+      while acc + d >= seg do
+        local t = (seg - acc) / d
+        a = a + (b - a) * t; d = (b - a):length(); acc = 0
+        pts[#pts + 1] = a
+      end
+      acc = acc + d
+    end
+    MC.beads = {}
+    nb = #pts
+    for i = 1, nb do
+      local s = Sphere(r, (i == 1) and 0 or ROPE_M / nb)          -- (the first, fixed: the cord's end)
+      s.pos = pts[i]
+      s.col = "#e8e2d0"
+      v:add(s)
+      pcall(function() s.body:setFriction(0); s.body:setActivationState(4) end)
+      if opts.plane ~= false then                                     -- (kept in the pulleys' plane: it can't walk off their faces)
+        pcall(function() s.body:setLinearFactor(btVector3(1, 1, 0)); s.body:setAngularFactor(btVector3(0, 0, 1)) end)
+      end
+      MC.beads[i] = s
+    end
+    for i = 2, nb do
+      local p, q = MC.beads[i - 1].pos, MC.beads[i].pos
+      local mid = (p + q) * 0.5
+      v:addConstraint(btPoint2PointConstraint(MC.beads[i - 1].body, MC.beads[i].body, mid - p, mid - q))
+    end
+    -- the pen: a weight on a vertical slider, hung from the cord's last bead
+    pen.pos = pts[nb] + btVector3(0, -0.5 - r, 0)
+  else
+    pen.pos = btVector3(penX, fixY - 0.5, MC.ZF)
+  end
   v:add(pen)
   pcall(function() pen.body:setActivationState(4); pen.body:setFriction(0) end)
-  v:addConstraint(btPoint2PointConstraint(MC.beads[nb].body, pen.body, btVector3(0, -r, 0), btVector3(0, 0.5, 0)))
+  if not STRING then
+    v:addConstraint(btPoint2PointConstraint(MC.beads[nb].body, pen.body, btVector3(0, -r, 0), btVector3(0, 0.5, 0)))
+  end
   local pc = btSliderConstraint(anchor.body, pen.body, btTransform(QV, pen.pos), btTransform(QV, btVector3(0, 0, 0)), true)
   pc:setLowerLinLimit(-100); pc:setUpperLinLimit(100)
   pc:setLowerAngLimit(0); pc:setUpperAngLimit(0)
@@ -305,7 +320,7 @@ return function(v, DIR, opts)
   -- they are now, from its fixed end to the guide's right side (so its change
   -- is the pen's rise, leaning runs and all). Each circle has a signed radius:
   -- + where the cord goes over (clockwise), - where it goes under.
-  function MC.cordGeom()
+  function MC.cordGeom(out)                                       -- (out: a table to fill with the string's points, to draw it)
     local circ = { { x = first.pin0.x - RRu, y = fixY, r = 0 } }
     for i, col in ipairs(MC.cols) do
       local p = col.centre()
@@ -328,12 +343,60 @@ return function(v, DIR, opts)
         local da = (A.r > 0) and (inA - outA) or (outA - inA)
         da = da % (2 * math.pi)
         len = len + math.abs(A.r) * da
-      end
+        if out then
+          local sg = (A.r > 0) and -1 or 1
+          local n = math.max(2, math.ceil(da / 0.2))
+          for k = 0, n do
+            local an = inA + sg * da * k / n
+            out[#out + 1] = btVector3(A.x + math.abs(A.r) * math.cos(an), A.y + math.abs(A.r) * math.sin(an), MC.ZF)
+          end
+        end
+      elseif out then out[#out + 1] = btVector3(A.x, A.y, MC.ZF) end
       inA = (B.r >= 0) and na or na + math.pi                       -- (where it comes on B, as an angle about B)
     end
     local outG = 0                                                  -- (it leaves the guide at its right side)
-    len = len + RRg * ((inA - outG) % (2 * math.pi))
+    local dg = (inA - outG) % (2 * math.pi)
+    len = len + RRg * dg
+    if out then
+      local n = math.max(2, math.ceil(dg / 0.2))
+      for k = 0, n do
+        local an = inA - dg * k / n
+        out[#out + 1] = btVector3(g.x + RRg * math.cos(an), g.y + RRg * math.sin(an), MC.ZF)
+      end
+    end
     return len
+  end
+  -- the calculated cord (the default): a tight, unstretching string
+  -- round the pulleys where they are. Each step, before the world steps:
+  -- the pen's slider drives it to where that string's end hangs (its length
+  -- fixed at the start), and the string's pull, the pen's weight either side
+  -- of each pulley, bears down on the pulleys. The string's points, for
+  -- drawing it: MC.stringPoints(), from its fixed end to the pen.
+  if STRING then
+    local g0 = MC.guide.pos
+    local total = MC.cordGeom() + (g0.y - pen.pos.y - 0.5)           -- (to the guide, then straight down to the pen's top)
+    MC.cordLength = total
+    pc:setPoweredLinMotor(true)
+    pc:setMaxLinMotorForce(1e7)
+    local G = 981
+    function MC.stringPoints()
+      local out = {}
+      MC.cordGeom(out)
+      local p = pen.body:getCenterOfMassPosition()
+      out[#out + 1] = btVector3(p.x, p.y + 0.5, MC.ZF)
+      return out
+    end
+    function MC.penTarget() return g0.y - (total - MC.cordGeom()) - 0.5 end
+    function MC.step(dt)
+      local y = pen.body:getCenterOfMassPosition().y
+      local vt = (MC.penTarget() - y) / dt * 0.5                   -- (half the way each step: stiff, not jumping)
+      pc:setTargetLinMotorVelocity(vt)
+      local T = PEN_M * G                                           -- (the string's pull: the pen's weight)
+      for _, col in ipairs(MC.cols) do
+        local b = (col.yoke and col.yoke.body) or (col.pulley and col.pulley.body)
+        if b then b:applyCentralForce(btVector3(0, -2 * T, 0)) end
+      end
+    end
   end
   function MC.hours() return MC.main.turns() * 12 * MC.mainSense end    -- (the main shaft's turns, in tide hours)
   MC.mainSense = 1

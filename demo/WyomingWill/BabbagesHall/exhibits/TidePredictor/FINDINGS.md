@@ -243,6 +243,34 @@ at worst) on its 11 cm either way, about 7%; the whole machine draws the
 tide to the same. And it is slow: 16 s of computing a second of the
 machine here, a day of tides in 10 s costing 2.7 minutes.
 
+## The calculated cord, on slotted yokes (William, 2026-12-18)
+
+William chose the yokes, and the cord calculated rather than beads; both
+are now the defaults (`MT_YOKE=0` and `MT_CORD=beads` bring back the
+others). The cord is a tight string round the pulleys where they are
+(`MC.cordGeom`), its length fixed at the start: each step the pen's
+slider drives the pen to where that string's end hangs, and the string's
+pull (the pen's weight, on both sides of each pulley) bears down on the
+yokes. Nothing stretches; the gears, cranks, slots and yokes are as before,
+all by contact. `MC.stringPoints()` gives the string's points to draw it
+(its polyline 320.7 cm against its 321.0).
+
+All ten, 10 s (22 tide hours), 50 passes:
+
+| Steps a second | Pen against the pulleys, RMS (largest) | Whole error (the tide) | Computing for 12 s (2 settling) |
+| --- | --- | --- | --- |
+| 2400 | 0.03 cm (0.36) | 0.18 (0.58) | about 120 s |
+| **1200** | 0.04 (0.15) | **0.16 (0.47)** | 61 s |
+| 600 | 0.06 (0.18) | 0.38 (0.81) | 31 s |
+| 2400, 20 passes | 0.05 (0.22) | 0.51 (0.99) | 104 s (two runs sharing) |
+
+The pen now follows the pulleys to a few hundredths of a centimetre; what
+is left, 0.16 cm RMS on a swing of 11 cm either way (1.5%), is the drive:
+gears' backlash and lag, and the pins' play in their slots. 1200 steps
+a second is as good as 2400 and half the cost, so it is the test's
+default now. Still about 5 s of computing a second of machine here (two
+cores); at 600 steps, about 2.6, at twice the error.
+
 ## Choices (William, 2026-12-18)
 
 - **Kelvin's tide predictor**, next (asked twice: the first answer was
