@@ -6,10 +6,26 @@
 -- api.tidesandcurrents.noaa.gov.
 --
 -- Plain Lua, from this folder:   lua tests/noaa-test.lua
+-- NT_ADD ("M4,M6": those added to the ten: M4 M6 M8 MS4 MN4 SA SSA).
 -- Prints the hourly heights' RMS difference and largest, and each high and
 -- low against NOAA's, in minutes and cm (of the sea).
 local DIR = (arg and arg[0] or ""):match("^(.-)tests/[^/]*$") or ""
 local C = dofile(DIR .. "lib/constituents.lua")
+-- NT_ADD="M4,M6": more of Boston's constituents, beyond the machine's ten
+-- (NOAA's harmonic constants for 8443970: amplitude m, phase GMT, speed)
+local MORE = {
+  M4 = { amp = 0.023, phase = 29.0, speed = 57.96821 },
+  M6 = { amp = 0.029, phase = 281.3, speed = 86.95232 },
+  M8 = { amp = 0.006, phase = 241.3, speed = 115.93642 },
+  MS4 = { amp = 0.009, phase = 74.0, speed = 58.984104 },
+  MN4 = { amp = 0.011, phase = 13.7, speed = 57.423832 },
+  SA = { amp = 0.049, phase = 136.3, speed = 0.0410686 },
+  SSA = { amp = 0.022, phase = 97.5, speed = 0.0821373 },
+}
+for n in (os.getenv("NT_ADD") or ""):gmatch("[^,]+") do
+  local k = assert(MORE[n], "noaa test: no constituent " .. n)
+  C[#C + 1] = { name = n, amp = k.amp, phase = k.phase, speed = k.speed }
+end
 local astro = dofile(DIR .. "lib/astro.lua")
 local A = astro.args(2027, 1, 1, 0)
 for _, k in ipairs(C) do print(string.format("ARGS %-4s V0+u %6.1f  f %.3f", k.name, A[k.name].vu, A[k.name].f)) end

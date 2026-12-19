@@ -309,6 +309,41 @@ against the ten's sum and against NOAA:
 177 s of computing for the 32 s. So the machine draws its own sum to
 under 2 cm of sea, and NOAA's tide to what ten constituents allow.
 
+## M4, and what else the ten leave out (tests/noaa-test.lua NT_ADD)
+
+M4 is M2's first overtide: in shallow water the crest of M2's wave runs
+faster than its trough and the bottom drags the fast water harder, so the
+rise grows quicker than the fall; the distortion repeats with M2, so it
+is sines at whole multiples of M2's speed: M4 at twice it, M6 at three
+times, MS4 and MN4 mixing M2 with S2 and N2. Their V0 + u is the sum of
+their parents', their node factor the product (f(M2)^2 for M4).
+`lib/astro.lua` now gives M4, M6, M8, MS4, MN4, and the Sun's seasonal SA
+and SSA (once and twice a year); `NT_ADD` adds any of them to the ten's
+sum, with NOAA's harmonic constants for Boston (M4 0.023 m at 29.0
+degrees, M6 0.029 at 281.3, SA 0.049 at 136.3, SSA 0.022 at 97.5, MS4
+0.009, MN4 0.011, M8 0.006). Against NOAA, 1 to 3 January 2027:
+
+| Added to the ten | Hourly RMS (largest) | Highs and lows: time RMS | Height RMS |
+| --- | --- | --- | --- |
+| nothing | 5.7 cm (11.8) | 10 min | 6.8 cm |
+| M4 | 5.6 (9.9) | 10 | 5.6 |
+| M6 | 5.3 (10.4) | 4 | 6.8 |
+| M4, M6 | 5.3 (9.3) | 3 | 5.4 |
+| M4, M6, M8, MS4, MN4 | 5.2 (9.2) | 3 | 5.3 |
+| SA, SSA | 3.6 (7.4) | 10 | 3.3 |
+| M4, M6, SA, SSA | 2.9 (7.4) | 3 | 2.6 |
+| all seven | 2.7 (6.5) | 3 | 2.6 |
+
+At Boston M4 is small; it is **M6** that puts the highs and lows 10
+minutes late (it moves them by minutes, M4 by height). **SA and SSA**,
+the sea's seasonal level, lower it 4.5 cm in early January: over a few
+days, a constant (SA turns a degree a day), so a datum set by the date
+rather than a crank. Two more cranks would be M4 at 1.9323 times the
+drive and M6 at 2.8984 (`tests/gear-ratios.c`): 21/24 x 53/24 and 35/20 x
+53/32, both meshing in `tests/gear-train-test.lua` (steady lag 1.5 and
+1.1 degrees, wobble 0.2). At 3.1 cm a metre their cranks would be 0.07 and
+0.09 cm, against a pen that follows its own sum to 0.12 cm RMS.
+
 ## Choices (William, 2026-12-18)
 
 - **Kelvin's tide predictor**, next (asked twice: the first answer was

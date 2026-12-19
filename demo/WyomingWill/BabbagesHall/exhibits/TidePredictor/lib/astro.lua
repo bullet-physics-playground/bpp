@@ -65,6 +65,16 @@ function M.args(y, mo, d, hr)
   c("K1", T0 + h - 90, -deg(nup), sqrt(0.8965 * sin(2 * I) ^ 2 + 0.6001 * sin(2 * I) * cos(nu) + 0.1006))
   c("O1", T0 - 2 * s + h + 90, deg(2 * xi - nu), sin(I) * cos(0.5 * I) ^ 2 / 0.3800)
   c("P1", T0 - h + 90, 0, 1)
+  -- the shallow-water tides (M2's own overtides and its mixings), and the
+  -- Sun's seasonal ones
+  local VM2, VS2, VN2 = 2 * T0 + 2 * h - 2 * s, 2 * T0, 2 * T0 - 3 * s + 2 * h + p
+  c("M4", 2 * VM2, 2 * uM2, fM2 ^ 2)
+  c("M6", 3 * VM2, 3 * uM2, fM2 ^ 3)
+  c("M8", 4 * VM2, 4 * uM2, fM2 ^ 4)
+  c("MS4", VM2 + VS2, uM2, fM2)
+  c("MN4", VM2 + VN2, 2 * uM2, fM2 ^ 2)
+  c("SA", h, 0, 1)
+  c("SSA", 2 * h, 0, 1)
   return A
 end
 
