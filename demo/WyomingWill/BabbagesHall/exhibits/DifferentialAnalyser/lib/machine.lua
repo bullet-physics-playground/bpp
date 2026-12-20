@@ -2,7 +2,7 @@
 -- moves (tests/machine-test.lua). FINDINGS.md says why it is so.
 --
 --   local DA = dofile(DIR .. "lib/machine.lua")(v, DIR, opts)
---   each step, before the world's: DA.step(dt)
+--   each step, before the world's: DA.step(dt); each frame: DA.follow()
 --
 -- It solves y'' = -y. Two of Thomson's integrators (exhibits/BallDisk), side
 -- by side, the same way round: a disc, a ball on it at y (or y') from its
@@ -122,14 +122,34 @@ return function(v, DIR, opts)
     end
   end
   local QUP = qa(1, 0, 0, 90)
+  -- (what is drawn for a disc: bpp draws a Cylinder along its z, and the
+  -- disc's body is unturned, its axis up, so the picture is its own object,
+  -- laid flat, following the body: DA.follow() each frame. The stripe shows
+  -- its turning)
+  local drawn = {}
+  local function drawDisc(b)
+    local d, m = Cylinder(L.RD, L.TD, 0), Cube(L.RD - 0.4, 0.04, 0.5, 0)
+    d.col, m.col = "#d9cfb4", "#7a3b2a"
+    for _, o in ipairs({ d, m }) do o.collides = false; v:add(o) end
+    drawn[#drawn + 1] = { b = b, disc = d, mark = m }
+  end
+  function DA.follow()
+    for _, e in ipairs(drawn) do
+      local p, q, T = e.b:getCenterOfMassPosition(), e.b:getCenterOfMassTransform():getRotation(), e.b:getCenterOfMassTransform()
+      local ax = T:getBasis():getColumn(0)
+      e.disc.trans = btTransform(q * QUP, p)
+      e.mark.trans = btTransform(q, p + ax * (L.RD / 2) + V(0, L.TD / 2, 0))
+    end
+  end
   DA.int = {}
   for i = 1, 2 do
     local g, x = {}, L.XI[i]
     local s = btCompoundShape(true)
     s:addChildShape(btTransform(QUP, V(0, 0, 0)), btCylinderShapeZ(V(L.RD, L.RD, L.TD / 2)))
     GR.mitre(s, qa(1, 0, 0, 90) * qa(0, 0, 1, PH), V(0, L.YM + APEX + PLAY + L.TD / 2, 0))
-    g.disc = add(s, 0.28, V(5, 7.5, 5), P(x, -L.TD / 2, 0), 1, "#d9cfb4", Cylinder(L.RD, L.TD, 0))
+    g.disc = add(s, 0.28, V(5, 7.5, 5), P(x, -L.TD / 2, 0), 1, "#d9cfb4", Cylinder(0.001, 0.001, 0))
     hold(g.disc, P(x, -L.TD / 2, 0), V(0, 0, 0), V(0, 0, 1), QUP)
+    drawDisc(g.disc)
     g.car = add(btBoxShape(V(0.5, 0.5, 0.5)), 0.04, V(0.05, 0.05, 0.05), P(x, L.RB, START[i]), nil, "#b5a07a", Cube(0.5, 0.5, 0.5, 0))
     g.car:setGravity(V(0, 0, 0))
     hold(g.car, P(x, L.RB, 0), V(0, 0, 1), V(0, 0, 0))
@@ -198,5 +218,6 @@ return function(v, DIR, opts)
     thread(DA.up, -CP, L.YP + DA.P0 * L.PLEAD / L.LEAD - CP * DA.turn.up, bar:getCenterOfMassPosition().y - OY, bar:getLinearVelocity().y, bar, Y, PRUB)
     DA.t = t + dt
   end
+  DA.follow()
   return DA
 end

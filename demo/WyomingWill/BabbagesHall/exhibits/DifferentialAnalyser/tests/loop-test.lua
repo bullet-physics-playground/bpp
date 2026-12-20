@@ -55,7 +55,17 @@ local function integrator(x0, p0)
   local g = { x0 = x0 }
   local s = btCompoundShape(true)
   s:addChildShape(btTransform(QUP, V(0, 0, 0)), btCylinderShapeZ(V(8, 8, 0.5)))
-  g.disc = add(s, 0.23, V(3.7, 7.36, 3.7), V(x0, -0.5, 0), 1, "#d9cfb4", Cylinder(8, 1, 0.23))
+  g.disc = add(s, 0.23, V(3.7, 7.36, 3.7), V(x0, -0.5, 0), 1, "#d9cfb4", Cylinder(0.001, 0.001, 0))
+  -- (drawn by its own object, laid flat: bpp draws a Cylinder along its z)
+  g.face, g.mark = Cylinder(8, 1, 0), Cube(7.6, 0.04, 0.5, 0)
+  g.face.col, g.mark.col = "#d9cfb4", "#7a3b2a"
+  for _, o in ipairs({ g.face, g.mark }) do o.collides = false; v:add(o) end
+  function g.follow()
+    local T = g.disc:getCenterOfMassTransform()
+    local p, q = g.disc:getCenterOfMassPosition(), T:getRotation()
+    g.face.trans = btTransform(q * QUP, p)
+    g.mark.trans = btTransform(q, p + T:getBasis():getColumn(0) * 4 + V(0, 0.5, 0))
+  end
   hold(g.disc, V(x0, -0.5, 0), V(0, 0, 0), V(0, 0, 1), QUP)
   g.car = add(btBoxShape(V(0.5, 0.5, 0.5)), 0.04, V(0.05, 0.05, 0.05), V(x0, RB, p0), nil, "#b5a07a", Cube(0.5, 0.5, 0.5, 0.04))
   g.car:setGravity(V(0, 0, 0))
@@ -137,6 +147,7 @@ v:preSim(function()
   step(); t = t + STEP
 end)
 v:postSim(function()
+  for _, g in ipairs(U) do g.follow() end
   fr = fr + 1
   local p1, p2 = U[1].ball:getCenterOfMassPosition().z, U[2].ball:getCenterOfMassPosition().z
   local a = X * LEAD / AC                                      -- (the equation's own x: a whole wave is 2 pi)

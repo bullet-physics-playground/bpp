@@ -27,6 +27,7 @@ v:preSim(function()
   DA.step(STEP)
 end)
 v:postSim(function()
+  DA.follow()
   fr = fr + 1
   local P0, p1, p2 = DA.P0, DA.ball(1), DA.ball(2)
   local e1, e2 = P0 * math.cos(DA.x), P0 * math.sin(DA.x)
