@@ -320,6 +320,7 @@ module look_yoke(i) {           // (its body's origin: the pulley's centre, in t
   translate([0, 0, -6]) pulley(RU);
 }
 module look_pulley(r) translate([0, 0, -6]) pulley(r);
+module look_pulleyMark(r) translate([2.2, -1.25, 6]) cube([r + 0.4, 2.5, 0.4]);   // (a line painted on its face, out to the rim)
 module look_still() {
   for (i = [0 : len(COLUMNS) - 1]) translate([col(i)[2], 0, 0]) {
     frame(i);

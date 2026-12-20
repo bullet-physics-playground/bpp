@@ -72,7 +72,11 @@ Each column's last shaft carries its **crank**: a disc with a pin, its
 distance from the centre the constituent's amplitude at 3.1 cm a metre of
 tide (M2's 4.25 cm). The pin runs in a slot across a **yoke** that slides
 up and down on two rails, so the yoke rises and falls exactly as the
-crank's sine, and carries the column's **pulley**.
+crank's sine, and carries the column's **pulley**. The crank is hidden
+behind the yoke, so in the exhibit a red line on the pulley's face turns
+as the crank does, pointing to its pin. Each column's line goes round at
+its own constituent's speed, so you can watch their phases drift apart
+and come back together, the springs and neaps in the making.
 
 ![The machine at work: the blue cord over the yokes' pulleys and under the fixed pulleys between them, the guide at the right, and the pen drawing on the paper.](manual/fig-exhibit.png)
 

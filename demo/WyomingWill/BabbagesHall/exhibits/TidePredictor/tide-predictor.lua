@@ -142,6 +142,8 @@ local function scad(call, col)
   return m
 end
 local IRON, BRASS, STEEL = "#2f3536", "#b08d57", "#9a9da3"
+local MARK = "#b3261e"                           -- (the line on each pulley's face: on a crank's, toward its pin;
+                                                 -- on a fixed one, turning as the cord runs over it)
 local function piece(call, col, pos, q) return { obj = scad(call, col), pos = pos, q = q } end
 local function qzd(d) return btQuaternion(btVector3(0, 0, 1), math.rad(d)) end
 local function look(kind, col, R, D)
@@ -155,7 +157,8 @@ local function look(kind, col, R, D)
     end
     return t
   end
-  if kind == "fixed" then return { piece(string.format("look_pulley(%.3f)", 10 * R), BRASS) } end
+  if kind == "fixed" then return { piece(string.format("look_pulley(%.3f)", 10 * R), BRASS), piece(string.format("look_pulleyMark(%.3f)", 10 * R), MARK) } end
+  if kind == "yokeMark" then return { piece(string.format("look_pulleyMark(%.3f)", 10 * D.RU), MARK, nil, qzd(math.deg(col.phi0))) } end
   local tr = col.k.train
   local rod = { piece(string.format("rod(%.1f, %.1f)", 10 * (D.APEX - 0.8), 10 * (D.ZS1 + 0.2)), STEEL) }
   if kind == "drive" then
@@ -701,7 +704,7 @@ if v.onHover then
   -- (a part drawn by its printed shape is the mesh that follows its body:
   -- hover finds the mesh)
   local MESH = {}
-  for _, f in ipairs(MC.followers) do MESH[f.speck] = f.obj end
+  for _, f in ipairs(MC.followers) do if not f.turn then MESH[f.speck] = f.obj end end   -- (not a pulley's mark: the yoke's own look)
   local function objectKey_(o) return objectKey(MESH[o] or o) end
   for _, col in ipairs(MC.cols) do
     if col.yoke then

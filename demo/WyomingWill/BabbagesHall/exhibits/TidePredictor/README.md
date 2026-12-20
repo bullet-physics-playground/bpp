@@ -58,11 +58,16 @@ sum), `TP_HOURS` (the tour's tide hours, 72), `TP_TURNS`, `TP_LOG=1`
   are laid out smallest first, M2 last, next to the pen.
 - **Each crank's pin** runs in a slot across a yoke on a vertical slide;
   the yoke carries the pulley in front, which rises and falls exactly as
-  the crank's sine.
+  the crank's sine. The crank is hidden behind the yoke, so a red line on
+  the pulley's face turns with it, pointing to the pin: each tide's phase,
+  and how the columns drift apart. (Only in the exhibit: the pulley itself
+  doesn't turn; the cord slides on it.)
 - **The cord**, fixed at its left end, goes over each yoke's pulley and
   under a fixed pulley after it, then over the guide and down to the pen.
   A pulley rising d takes up 2d of cord, so the pen rises twice the
   pulleys' heights added up: the tide, at 6.2 cm a metre on the paper.
+  The fixed pulleys and the guide turn as the cord runs over them, a red
+  line on each.
 - **The paper** moves right from under the pen, 1 cm a tide hour, driven
   by the main shaft; ticks each hour along its top (longer each six), a
   line at each midnight (GMT), the red line mean sea level.

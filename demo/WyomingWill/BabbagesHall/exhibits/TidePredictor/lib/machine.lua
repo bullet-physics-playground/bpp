@@ -147,7 +147,9 @@ return function(v, DIR, opts)
   function MC.follow()
     for _, f in ipairs(MC.followers) do
       local b = f.speck.body
-      if not f.pos and not f.q then f.obj.trans = b:getCenterOfMassTransform()
+      if f.turn then                                                -- (where its body is, turned as another: a top pulley's mark, its crank's)
+        f.obj.trans = btTransform(f.turn.body:getCenterOfMassTransform():getRotation() * f.q, b:getCenterOfMassPosition())
+      elseif not f.pos and not f.q then f.obj.trans = b:getCenterOfMassTransform()
       else
         local T = b:getCenterOfMassTransform()
         local B, o = T:getBasis(), b:getCenterOfMassPosition()
@@ -158,6 +160,7 @@ return function(v, DIR, opts)
                     o.z + X.z * p.x + Y.z * p.y + Z.z * p.z))
       end
     end
+    if MC.turnFixed then MC.turnFixed() end
   end
   MC.main = GR.shaft(btTransform(qa(0, 1, 0, 90), btVector3(opts.x or 0, YM, ZM)), mainPieces, looked("main"))
 
@@ -262,6 +265,15 @@ return function(v, DIR, opts)
       sl:setLowerLinLimit(-100); sl:setUpperLinLimit(100); sl:setLowerAngLimit(0); sl:setUpperAngLimit(0)
       v:addConstraint(sl)
       col.yoke = yk
+      -- (on the pulley's face, a line that turns as its crank does, toward
+      -- the pin: the crank itself is hidden behind the yoke. The pulley
+      -- doesn't turn, the cord sliding on it, so the line is only paint
+      -- that shows the crank's angle, its phase, where it can be seen)
+      local mk = look("yokeMark", col)
+      if mk then for _, pc in ipairs(mk) do
+        v:add(pc.obj)
+        MC.followers[#MC.followers + 1] = { obj = pc.obj, speck = yk, q = pc.q, turn = col.crank }
+      end end
       function col.centre() local p = rb:getCenterOfMassPosition(); return btVector3(p.x, p.y, p.z) end   -- (a copy: bpp hands back the body's own)
       col.pin0 = col.centre()
     elseif opts.pivoted ~= false then
@@ -283,14 +295,17 @@ return function(v, DIR, opts)
   -- below its neighbours' lowest reach; then the guide, up beside the last
   local function fixed(x, y, R)
     local p = look("fixed", nil, R) or Cylinder(R, 1.2, 0)
-    if p[1] then p = p[1].obj end
+    local more = {}
+    if p[1] then for k = 2, #p do more[#more + 1] = p[k].obj end; p = p[1].obj end
     p.pos = btVector3(x, y, MC.ZF)
     if not p.looked then p.col = "#8a8a8a" end
     v:add(p)
     pcall(function() p.body:setFriction(0) end)
     if p.looked then                                                -- (a drawn mesh's pos can't be read back: keep it)
       p.trans = btTransform(ident, btVector3(x, y, MC.ZF))
-      return { pos = btVector3(x, y, MC.ZF), obj = p }
+      local objs = { p }
+      for _, o in ipairs(more) do v:add(o); o.trans = p.trans; objs[#objs + 1] = o end
+      return { pos = btVector3(x, y, MC.ZF), obj = p, objs = objs }
     end
     return p
   end
@@ -394,7 +409,8 @@ return function(v, DIR, opts)
   -- they are now, from its fixed end to the guide's right side (so its change
   -- is the pen's rise, leaning runs and all). Each circle has a signed radius:
   -- + where the cord goes over (clockwise), - where it goes under.
-  function MC.cordGeom(out)                                       -- (out: a table to fill with the string's points, to draw it)
+  function MC.cordGeom(out, at)                                   -- (out: a table to fill with the string's points, to draw it;
+                                                                  -- at: with how far along the cord it leaves each circle)
     local circ = { { x = first.pin0.x - RRu, y = fixY, r = 0 } }
     for i, col in ipairs(MC.cols) do
       local p = col.centre()
@@ -407,6 +423,7 @@ return function(v, DIR, opts)
     local len, inA = 0, nil
     for i = 1, #circ - 1 do
       local A, B = circ[i], circ[i + 1]
+      local before = len
       local dx, dy = B.x - A.x, B.y - A.y
       local L = math.sqrt(dx * dx + dy * dy)
       local phi = math.atan2(dy, dx) - math.asin((A.r - B.r) / L)
@@ -417,6 +434,7 @@ return function(v, DIR, opts)
         local da = (A.r > 0) and (inA - outA) or (outA - inA)
         da = da % (2 * math.pi)
         len = len + math.abs(A.r) * da
+        if at then at[i] = before + math.abs(A.r) * da end
         if out then
           local sg = (A.r > 0) and -1 or 1
           local n = math.max(2, math.ceil(da / 0.2))
@@ -431,6 +449,7 @@ return function(v, DIR, opts)
     local outG = 0                                                  -- (it leaves the guide at its right side)
     local dg = (inA - outG) % (2 * math.pi)
     len = len + RRg * dg
+    if at then at[#circ] = len end
     if out then
       local n = math.max(2, math.ceil(dg / 0.2))
       for k = 0, n do
@@ -439,6 +458,24 @@ return function(v, DIR, opts)
       end
     end
     return len
+  end
+  -- the fixed pulleys and the guide turned by the cord running over them,
+  -- as a real one would be (here it slides, frictionless): each turns by
+  -- the cord that has passed it, how far along the cord it leaves it now
+  -- against at the start, over its radius (+ over, anticlockwise as the
+  -- cord goes back; - under). Only its look, with the line on its face
+  local at0
+  function MC.turnFixed()
+    local at = {}
+    MC.cordGeom(nil, at)
+    if not at0 then at0 = at end
+    local function turn(f, k, r)
+      if not (f and f.objs and at[k] and at0[k]) then return end
+      local T = btTransform(qa(0, 0, 1, math.deg((at[k] - at0[k]) / r)), f.pos)
+      for _, o in ipairs(f.objs) do o.trans = T end
+    end
+    for i = 1, #MC.cols do turn(MC.lower[i], 2 * i + 1, -RRl) end
+    turn(MC.guide, 2 * #MC.cols + 2, RRg)
   end
   -- the calculated cord (the default): a tight, unstretching string
   -- round the pulleys where they are. Each step, before the world steps:
