@@ -926,7 +926,10 @@ their tours' recordings,
 softer with distance (to the 1.5 power), duller (`tools/make-ambient.py`
 runs a way's tour headless with SOUND_LOG=1 and lays its sounds down,
 low-passed, with a little echo and six seconds' quiet after, in 3 s
-pieces), and wait while bpp is paused (no step for half a second). A
+pieces), and wait while bpp is paused (no step for half a second). The
+Galton board and the splitter board aren't heard from nearby (`UNHEARD`;
+William, 2026-12-19: at the Digi-Comp the splitter's rain of balls was
+only static that came and went), only when you're at them. A
 murmur of visitors everywhere, synthesized, was tried and taken out
 (William, 2026-12-15: "far too loud", and it went on while bpp was
 paused); a quiet gallery's recording may come back, softer, and paused

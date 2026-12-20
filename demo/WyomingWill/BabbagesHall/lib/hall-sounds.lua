@@ -23,6 +23,10 @@ local AMB_R = 600            -- cm: heard within this of its bay's middle: the b
                              -- the nave (4.4 m), softly; not across the aisle (7.8 m). (It was 9 m,
                              -- at 0.55: with seven machines recorded, one was heard almost
                              -- anywhere. William, 2026-12-15)
+local UNHEARD = { galton = true, splitter = true }   -- not heard from the next bay: a rain of balls on
+                             -- pins, low-passed and soft, is only a hiss that comes and goes (William
+                             -- at the Digi-Comp, 2026-12-19: "it just sounds like static when you
+                             -- can't watch the splitter"). Heard live when you're at them.
 local PAUSED = 0.5           -- s: no step for this long, real time, and bpp is paused: the recordings wait
 
 local function exists(path)
@@ -50,6 +54,14 @@ function H.new(v, here, volume)
   function h:source(g, dir, name)
     local s = { g = g, pieces = {}, i = 1, next = 0 }
     local n = name
+    while n do
+      if UNHEARD[n] then
+        if self.log then io.stderr:write(string.format("HALL SOUND %s: not heard from nearby (%s)\n", name, n)) end
+        return
+      end
+      n = n:match("^(.+)%-[^%-]+$")
+    end
+    n = name
     while n do
       if loaded[dir .. n] then s.pieces = loaded[dir .. n]; break end
       for k = 1, 999 do
