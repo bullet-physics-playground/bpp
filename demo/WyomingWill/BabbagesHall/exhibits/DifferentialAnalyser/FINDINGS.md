@@ -1,9 +1,9 @@
 # The Differential Analyser: what was measured
 
 East bay 10, in preparation. Begun (2026-12-19) with its riskiest part,
-Bush's torque amplifier, and then the bare loop: two of Thomson's
-integrators and two amplifiers solving y'' = -y. There is no exhibit
-script yet, and nothing here has been seen by William.
+Bush's torque amplifier, then the bare loop, two of Thomson's integrators
+and two amplifiers solving y'' = -y; then (2026-12-20) the whole machine,
+its shafts, meshing gears and pen. There is no exhibit script yet.
 
 **In short:** bands of beads on turning drums amplify a torque about 16
 times, with nothing in the script told the capstan's law; the loop draws
@@ -22,7 +22,9 @@ holds the bands' slack ends, the output shaft their tight ends. The input
 a little ahead tightens one band, and that drum drags the output after it.
 
 William's choices (2026-12-19): the Analyser before the Difference Engine;
-y'' = -y first; Bush's capstan amplifier, not follower motors.
+y'' = -y first; Bush's capstan amplifier, not follower motors. Then
+(2026-12-20): one turn of band, not two; the circle's growth shown first,
+and a frontlash unit that closes it as a second way (Tab).
 
 ## One band on a drum (`tests/capstan-test.lua`)
 
@@ -108,15 +110,63 @@ radius has grown:
 - **One turn of band looks best so far:** half the cost and less growth,
   for four times the slip, still small.
 
+## The whole machine (`lib/machine.lua`, `tests/machine-test.lua`)
+
+![The pen's circle over two waves](tests/fig-circle.png)
+
+The two integrators stand side by side, the same way round, their radii
+front to back. Behind each cylinder, on its axis, is its amplifier, whose
+output shaft runs on to the back. Each integrator's lead screw lies at its
+right. Two cross shafts join them through mitre gears (the Differential's,
+as the tide predictor uses them): A, at the back, from amplifier 1 to
+screw 2, crossed; B, in front of it, from amplifier 2 to screw 1. A main
+shaft under the discs turns both by two more pairs. The pen is where two
+bars cross on a board at the back, the upright one moved along by a screw
+thread on A (y'), the level one by an upright screw turned by B (y), both
+1.5 cm a turn, so the drawing is 12 cm across.
+
+- **Both screws at the right.** Made as mirror images, the two cross
+  shafts would run through the other drive. The same way round, B's ends
+  lie between A's and nothing crosses.
+- **Which way a mitre turns.** A gear on a cross shaft facing +x turns a
+  shaft from the front the same way round its own axis; facing -x, the
+  other way. B's two face the same way, so screw 1 turns as amplifier 2.
+  A's face opposite ways, and that is the minus sign in y'' = -y.
+- **The gears need a little play.** At their exact places the mitres' teeth
+  meet with none, and a train of them held fast against 0.2 and 1 N cm
+  (5 turned it). The tide predictor's motor hides this. Each gear backed
+  off 0.2 mm, 0.02 N cm turns the train.
+
+After about one wave (26 s), one turn of band, against 4 cm:
+
+| Run | Balls behind, cm | 8 x that | Radius grew, cm | Computing, s a second |
+|---|---|---|---|---|
+| as built | 0.0175, 0.0174 | 0.139 | 0.136 | 4.6 |
+| gears backed off 1 mm, not 0.2 | 0.0237, 0.0236 | 0.189 | 0.168 | 4.4 |
+| two turns of band | 0.0195, 0.0189 | 0.154 | 0.151 | 7.1 |
+| 4800 steps a second | 0.0101, 0.0101 | 0.081 | 0.086 | 9.4 |
+
+- **The law of the bare loop holds**: the growth is 8 times the lag. It
+  grows more than the bare loop did with one turn of band (0.136 cm a wave
+  against 0.084): the gears and shafts are new, and the band is lighter
+  (0.5 g, not 1). How much is due to each was not measured.
+- **It goes on at the same rate**: over two waves the pen's radius went
+  from 4.000 to 4.133 to 4.276 cm (the figure; `tests/fig-circle.py`).
+- **The pen follows the balls** to 0.006 cm.
+- The cylinders give 0.11 N cm at most; the screws take 0.19.
+
 ## What is idealised, so far
 
-- The drums keep their place and speed whatever the bands do.
-- The screws are worked out: a stiff spring between the output's turning
-  and the carriage's place, its push given back to the output. The gears
-  and shafts between are not there.
-- The discs' speed is set each step, as by a strong motor.
+- The drums keep their place and speed whatever the bands do, and nothing
+  is shown turning them.
+- The screw threads (the carriages', the pen bars') are worked out: a
+  stiff spring between where the thread has the nut and where it is, its
+  push given back to the shaft as a torque, and a steady rubbing (0.2 N a
+  carriage, 0.05 N a bar; both guesses).
+- The main shaft's motor is strong.
 
 ## Next
 
-The layout as one machine (the shafts, the crossed drive, the pen and its
-table), then the exhibit's script, slate, parts and manual.
+The exhibit's script (the paper and its line, the slate, the tour) in east
+bay 10; the frontlash unit, the second way; then the printed parts, the
+drums' drive and the manual.

@@ -74,11 +74,12 @@ end
 -- load ends are tied to the output shaft's arm, the tails to the input's.
 -- The input a little ahead tightens the band whose drum turns its way (and
 -- slackens the other's), and that drum drags the output after it.
--- M.amplifier{ anchor, x, y, z, R, r, turns, pitch, mu, mass, w, Iin, Iout }: turns a whole number
+-- M.amplifier{ anchor, x, y, z, R, r, turns, pitch, mu, mass, w, Iin, Iout, out }: turns a whole number
 function M.amplifier(o)
   local A = { drums = {}, bands = {}, w = o.w }
   A.inp = M.shaft(o.anchor, btVector3(o.x or 0, o.y or 0, o.z + 4), o.Iin)
-  A.out = M.shaft(o.anchor, btVector3(o.x or 0, o.y or 0, o.z - 4), o.Iout)
+  -- (o.out: a shaft of the machine's own, { body, at = its place, unturned }, in place of a plain one)
+  A.out = o.out or M.shaft(o.anchor, btVector3(o.x or 0, o.y or 0, o.z - 4), o.Iout)
   for k, dir in ipairs({ 1, -1 }) do
     local zc = o.z - dir * 1.5
     local z0 = zc - o.pitch * o.turns / 2
@@ -86,7 +87,7 @@ function M.amplifier(o)
     local b = M.band { x = o.x, y = o.y, z = z0, dir = dir, R = o.R, r = o.r, turns = o.turns, pitch = o.pitch, mu = o.mu, mass = o.mass, a0 = math.pi / 2 }
     A.bands[k] = b
     for _, e in ipairs({ { A.out, b.beads[1] }, { A.inp, b.beads[b.n] } }) do
-      v:addConstraint(btPoint2PointConstraint(e[1].body, e[2].body, e[2].pos - e[1].obj.pos, btVector3(0, 0, 0)))
+      v:addConstraint(btPoint2PointConstraint(e[1].body, e[2].body, e[2].pos - (e[1].at or e[1].obj.pos), btVector3(0, 0, 0)))
     end
   end
   function A.step(t) for _, d in ipairs(A.drums) do M.turn(d.drum, d.z, d.dir * A.w, t) end end

@@ -1396,9 +1396,15 @@ thrash sideways and the gain is lost). The amplifier's gain is about 16.
 draw the sine and cosine; the radius, 4 cm, grows 0.14 a wave, which is
 eight times the distance the balls lag (Bush's frontlash units cured the
 same fault). About 5 s of computing a second, 2.8 with one turn of band.
-1200 steps fails. Next: the layout as one machine, the pen, the exhibit
-script; to ask William: one turn of band or two, and whether to build a
-frontlash unit or leave the growth to be seen.
+1200 steps fails. **2026-12-20:** William chose one turn of band, and the
+growth shown first with a frontlash unit as a second way (Tab). The whole
+machine (`lib/machine.lua`, `tests/machine-test.lua`): two cross shafts
+and seven pairs of meshing mitres (the tide predictor's, copied), lead
+screws both at the right so that the drives nest, a pen at two crossed
+bars drawing y against y'. The circle grows 0.136 cm a wave, again eight
+times the lag; 4.6 s of computing a second. The mitres jam under a light
+torque at their exact places: back each off 0.2 mm. Next: the exhibit's
+script, then the frontlash unit, the printed parts, the manual.
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to

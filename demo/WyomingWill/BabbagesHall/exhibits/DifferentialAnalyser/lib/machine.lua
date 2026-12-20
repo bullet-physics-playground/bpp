@@ -1,0 +1,202 @@
+-- machine.lua: the Differential Analyser for the physics, everything that
+-- moves (tests/machine-test.lua). FINDINGS.md says why it is so.
+--
+--   local DA = dofile(DIR .. "lib/machine.lua")(v, DIR, opts)
+--   each step, before the world's: DA.step(dt)
+--
+-- It solves y'' = -y. Two of Thomson's integrators (exhibits/BallDisk), side
+-- by side, the same way round: a disc, a ball on it at y (or y') from its
+-- centre toward you, a cylinder on the ball, lying front to back. Behind
+-- each cylinder, on its axis, its torque amplifier (lib/capstan.lua), whose
+-- output shaft runs on to the back. Each integrator's lead screw lies at its
+-- RIGHT, front to back, and moves its ball's carriage. Two cross shafts
+-- join them through mitre gears, meshing teeth:
+--
+--     A (the back one)     amplifier 1 -> screw 2     crossed: the other way round
+--     B (in front of it)   amplifier 2 -> screw 1
+--
+-- With both screws at the right, B's ends lie between A's, so nothing
+-- crosses (with the two mirror images, the shafts would run through each
+-- other). A main shaft under the discs turns both: its turning is x.
+--
+-- The pen is where two bars cross, on a board at the back: the upright bar
+-- is moved along by a screw thread on A (y'), the level one up and down by an
+-- upright screw turned by B (y). It draws y against y': a circle, if the
+-- machine is right.
+--
+-- opts: p0 (the first ball's start, cm, 4),
+-- disc (the discs' turns a second, 0.25), drum (the drums', 2), turns (of
+-- band, 1), mu (the bands', 0.25), rub (a carriage's rubbing, N, 0.2),
+-- penrub (a pen bar's, N, 0.05), play (cm, 0.02), x, y, z (where the discs' tops' middle is)
+local ident = btQuaternion(0, 0, 0, 1)
+local function V(x, y, z) return btVector3(x, y, z) end
+local function qa(ax, ay, az, deg) return btQuaternion(V(ax, ay, az), math.rad(deg)) end
+
+return function(v, DIR, opts)
+  opts = opts or {}
+  local DA = {}
+  local OX, OY, OZ = opts.x or 0, opts.y or 0, opts.z or 0
+  local function P(x, y, z) return V(OX + x, OY + y, OZ + z) end
+  local CAP = dofile(DIR .. "lib/capstan.lua")
+  local anchor = Cube(0.01, 0.01, 0.01, 0); anchor.collides = false; v:add(anchor)
+  local GR = dofile(DIR .. "lib/gears.lua")(v, anchor, { mitreHulls = dofile(DIR .. "parts/mitre-hulls.lua") })
+  local APEX = GR.APEX
+
+  -- the layout (cm, from the middle of the discs' tops)
+  local L = {
+    XI = { -13, 13 }, XS = { -3, 23 },             -- the integrators' axes, their screws
+    RB = 1.27, AC = 1.0, RD = 8.0, TD = 1.0,       -- the ball, the cylinder, the disc (as BallDisk's)
+    ZAMP = -14, ZOUT = -18,                        -- the amplifiers' middles, their output shafts' origins
+    ZB = -23, ZA = -31,                            -- the cross shafts
+    YM = -8,                                       -- the main shaft, under the discs
+    XV = 5, XP = -2, YP = 17.5, ZP = -35,          -- the upright screw; the paper's middle, the board
+    LEAD = 1.0, PLEAD = 1.5,                       -- the screws', cm a turn: carriages, pen
+  }
+  L.YC = 2 * L.RB + L.AC                           -- the cylinders' axes, and every shaft's behind them
+  DA.L, DA.GR = L, GR
+  local C, CP = L.LEAD / (2 * math.pi), L.PLEAD / (2 * math.pi)
+  DA.P0 = opts.p0 or 4
+  local START = { DA.P0, 0 }
+
+  -- ---- shafts and mitres: a shaft's own z its axis; side +1 or -1, which
+  -- way its gear faces along it; half: turned half a tooth, to mesh
+  local PH = 11.25
+  -- (each gear backed off its exact place by PLAY: at 0 the teeth meet with no play
+  -- and the train jams under a light torque, 0.2 N cm; FINDINGS)
+  local PLAY = opts.play or 0.02
+  local function rod(len, zc) return function() local m = 2.2e-3 * len; return m, m * (len * len / 12 + zc * zc), m * 0.045, 0.3 end end
+  local function mitre(at, side, half)
+    return function(c) return GR.mitre(c, (side > 0 and ident or qa(1, 0, 0, 180)) * qa(0, 0, 1, half and PH or 0), V(0, 0, at - side * (APEX + PLAY))) end
+  end
+  local function shaft(q, at, axis, len, zc, pieces)
+    pieces[#pieces + 1] = rod(len, zc)
+    local s = GR.shaft(btTransform(q, at), pieces, Cylinder(0.3, len, 0))
+    s.at, s.axis = at, axis
+    s.obj.col = "#b8bcc2"
+    function s.read() s.track(); return -2 * math.pi * s.turns() end     -- (a hinge's angle is clockwise-positive)
+    function s.speed() local w = s.body:getAngularVelocity(); return w.x * axis.x + w.y * axis.y + w.z * axis.z end
+    function s.torque(tq) s.body:applyTorque(axis * tq) end
+    return s
+  end
+  local X, Y, Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
+  local QX, QY = qa(0, 1, 0, 90), qa(1, 0, 0, -90)     -- (a shaft along x; an upright one)
+  -- A mitre at side s on a cross shaft turns a shaft coming from the front s
+  -- times as fast (FINDINGS, "The whole machine"), so: B, the same sides: screw 1 as
+  -- amplifier 2; A, opposite sides: screw 2 the other way from amplifier 1
+  DA.A = shaft(QX, P(5, L.YC, L.ZA), X, 44, 0, { mitre(L.XI[1] - 5, -1), mitre(L.XS[2] - 5, 1) })
+  DA.B = shaft(QX, P(5, L.YC, L.ZB), X, 24, 0, { mitre(L.XS[1] - 5, -1), mitre(L.XI[2] - 5, -1), mitre(L.XV - 5, 1) })
+  local ZC = { L.ZA, L.ZB }                            -- (amplifier 1's output reaches back to A, 2's to B)
+  local ZS = { L.ZB, L.ZA }                            -- (screw 1 to B, screw 2 to A)
+  DA.out, DA.screw = {}, {}
+  for i = 1, 2 do
+    local l = L.ZOUT - ZC[i]
+    DA.out[i] = shaft(ident, P(L.XI[i], L.YC, L.ZOUT), Z, l - 2, -l / 2 + 1, { mitre(ZC[i] - L.ZOUT, -1, true) })
+    local mid = (ZS[i] + 8) / 2
+    DA.screw[i] = shaft(ident, P(L.XS[i], L.YC, mid), Z, 8 - ZS[i] - 2, 1, { mitre(ZS[i] - mid, -1, true) })
+  end
+  DA.up = shaft(QY, P(L.XV, L.YC + 12, L.ZB), Y, 24, 0, { mitre(-12, -1, true) })
+  DA.main = shaft(QX, P(0, L.YM, 0), X, 40, 0, { mitre(L.XI[1], 1), mitre(L.XI[2], 1) })
+
+  -- ---- the integrators (as exhibits/BallDisk's, the radius front to back)
+  local function hold(b, p, lin, ang, q, a, pa)        -- (a joint: lin and ang 1 where free)
+    q = q or ident
+    local j = btGeneric6DofSpring2Constraint((a or anchor).body, b, btTransform(q, pa or p), btTransform(q, V(0, 0, 0)))
+    j:setLinearLowerLimit(lin); j:setLinearUpperLimit(lin * -1)
+    j:setAngularLowerLimit(ang); j:setAngularUpperLimit(ang * -1)
+    v:addConstraint(j)
+  end
+  local function add(shape, m, I, p, mu, col, obj)
+    local b = btRigidBody(m, btDefaultMotionState(btTransform(ident, p)), shape, I)
+    obj.col = col; obj.body = b; obj.collides = mu ~= nil
+    v:add(obj)
+    b:setCenterOfMassTransform(btTransform(ident, p)); b:setActivationState(4); b:setFriction(mu or 0)
+    return b
+  end
+  local function turning(b, axis)                      -- (a body's turning about y or z, followed)
+    local acc, last = 0, 0
+    return function()
+      local q = b:getCenterOfMassTransform():getRotation()
+      local a = 2 * math.atan2(q[axis](q), q:w()); local d = a - last
+      acc = acc + math.atan2(math.sin(d), math.cos(d)); last = a
+      return acc
+    end
+  end
+  local QUP = qa(1, 0, 0, 90)
+  DA.int = {}
+  for i = 1, 2 do
+    local g, x = {}, L.XI[i]
+    local s = btCompoundShape(true)
+    s:addChildShape(btTransform(QUP, V(0, 0, 0)), btCylinderShapeZ(V(L.RD, L.RD, L.TD / 2)))
+    GR.mitre(s, qa(1, 0, 0, 90) * qa(0, 0, 1, PH), V(0, L.YM + APEX + PLAY + L.TD / 2, 0))
+    g.disc = add(s, 0.28, V(5, 7.5, 5), P(x, -L.TD / 2, 0), 1, "#d9cfb4", Cylinder(L.RD, L.TD, 0))
+    hold(g.disc, P(x, -L.TD / 2, 0), V(0, 0, 0), V(0, 0, 1), QUP)
+    g.car = add(btBoxShape(V(0.5, 0.5, 0.5)), 0.04, V(0.05, 0.05, 0.05), P(x, L.RB, START[i]), nil, "#b5a07a", Cube(0.5, 0.5, 0.5, 0))
+    g.car:setGravity(V(0, 0, 0))
+    hold(g.car, P(x, L.RB, 0), V(0, 0, 1), V(0, 0, 0))
+    local ib = 0.4 * 0.0666 * L.RB * L.RB
+    g.ball = add(btSphereShape(L.RB), 0.0666, V(ib, ib, ib), P(x, L.RB, START[i]), 0.4, "#c8ccd0", Sphere(L.RB, 0))
+    hold(g.ball, nil, V(0, 1, 0), V(1, 1, 1), nil, { body = g.car }, V(0, 0, 0))
+    g.cyl = add(btCylinderShapeZ(V(L.AC, L.AC, 8)), 0.12, V(2.56, 2.56, 0.12), P(x, L.YC, 0), 1, "#a0692f", Cylinder(L.AC, 16, 0))
+    hold(g.cyl, P(x, L.YC, 0), V(0, 1, 0), V(0, 0, 1))
+    g.discA, g.cylA = turning(g.disc, "y"), turning(g.cyl, "z")
+    g.amp = CAP.amplifier { anchor = anchor, x = OX + x, y = OY + L.YC, z = OZ + L.ZAMP, R = 1.5, r = 0.2, turns = opts.turns or 1, pitch = 0.5,
+      mu = opts.mu or 0.25, mass = 0.0005 * (opts.turns or 1), w = (opts.drum or 2) * 2 * math.pi, Iin = 0.02, out = DA.out[i] }
+    DA.int[i] = g
+  end
+
+  -- ---- the pen's bars: each a body on a slide, 30 g
+  local rail = add(btBoxShape(V(0.3, 8, 0.3)), 0.03, V(1, 1, 1), P(L.XP, L.YP, L.ZP), nil, "#7f8a94", Cube(0.6, 16, 0.4, 0))
+  local bar = add(btBoxShape(V(8, 0.3, 0.3)), 0.03, V(1, 1, 1), P(L.XP, L.YP + DA.P0 * L.PLEAD / L.LEAD, L.ZP + 0.5), nil, "#7f8a94", Cube(16, 0.6, 0.4, 0))
+  for _, e in ipairs({ { rail, V(1, 0, 0), L.ZP }, { bar, V(0, 1, 0), L.ZP + 0.5 } }) do
+    e[1]:setGravity(V(0, 0, 0)); hold(e[1], P(L.XP, L.YP, e[3]), e[2], V(0, 0, 0))
+  end
+  -- (where the pen is, as y' and y in the carriages' centimetres)
+  function DA.pen()
+    local k = L.LEAD / L.PLEAD
+    return (rail:getCenterOfMassPosition().x - OX - L.XP) * k, (bar:getCenterOfMassPosition().y - OY - L.YP) * k
+  end
+  function DA.ball(i) return DA.int[i].ball:getCenterOfMassPosition().z - OZ end
+
+  -- ---- a step. The screw threads are worked out: a stiff spring between
+  -- where the thread has the nut and where it is, its push given back to the
+  -- shaft as a torque, and the slide's steady rubbing
+  local KS, CS = 400, 2 * math.sqrt(400 * 0.02)        -- (the coupling, cylinder to amplifier)
+  local KN, CN = opts.kn or 30000, math.sqrt(30000 * 0.04)
+  local RUB, PRUB = (opts.rub or 0.2) * 100, (opts.penrub or 0.05) * 100
+  local function rubbing(vel, f) return -f * math.max(-1, math.min(1, vel / 0.02)) end
+  local function thread(s, c, at, pos, vel, body, dirv, rub)
+    local f = KN * (at - pos) + CN * (c * s.speed() - vel)
+    body:applyCentralForce(dirv * (f + rubbing(vel, rub)))
+    s.torque(-c * f)
+    return math.abs(c * f)
+  end
+  local WD = (opts.disc or 0.25) * 2 * math.pi
+  DA.t, DA.x, DA.max = 0, 0, { tin = { 0, 0 }, tout = { 0, 0, 0, 0 } }
+  DA.path, DA.cyl, DA.discs = { 0, 0 }, { 0, 0 }, { 0, 0 }
+  function DA.step(dt)
+    local t = DA.t
+    DA.main.hinge:enableAngularMotor(true, -(t < 0.3 and 0 or math.min(1, (t - 0.3) / 0.5) * WD), 2000)
+    for i, g in ipairs(DA.int) do
+      local cyl, inp = g.cylA(), g.amp.inp
+      local tq = KS * (cyl - inp.read()) + CS * (g.cyl:getAngularVelocity().z - inp.body:getAngularVelocity().z)
+      inp.body:applyTorque(V(0, 0, tq)); g.cyl:applyTorque(V(0, 0, -tq))
+      DA.max.tin[i] = math.max(DA.max.tin[i], math.abs(tq))
+      g.amp.step(t)
+      local d = g.discA()
+      DA.path[i] = DA.path[i] - DA.ball(i) * (d - DA.discs[i]) / L.AC   -- (the integral along the ball's own path)
+      DA.cyl[i], DA.discs[i] = cyl, d
+    end
+    DA.x = DA.discs[1] * C / L.AC                       -- (the equation's x: 2 pi a wave)
+    DA.turn = { out = { DA.out[1].read(), DA.out[2].read() }, screw = { DA.screw[1].read(), DA.screw[2].read() },
+                A = DA.A.read(), B = DA.B.read(), up = DA.up.read() }
+    for i, g in ipairs(DA.int) do
+      local k = thread(DA.screw[i], C, START[i] + C * DA.turn.screw[i], g.car:getCenterOfMassPosition().z - OZ, g.car:getLinearVelocity().z, g.car, Z, RUB)
+      DA.max.tout[i] = math.max(DA.max.tout[i], k)
+    end
+    -- (A turns with screw 2, the upright screw with screw 1: FINDINGS)
+    thread(DA.A, CP, L.XP + CP * DA.turn.A, rail:getCenterOfMassPosition().x - OX, rail:getLinearVelocity().x, rail, X, PRUB)
+    thread(DA.up, -CP, L.YP + DA.P0 * L.PLEAD / L.LEAD - CP * DA.turn.up, bar:getCenterOfMassPosition().y - OY, bar:getLinearVelocity().y, bar, Y, PRUB)
+    DA.t = t + dt
+  end
+  return DA
+end
