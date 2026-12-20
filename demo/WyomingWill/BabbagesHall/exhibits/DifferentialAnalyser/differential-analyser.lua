@@ -151,7 +151,7 @@ local cages = { {}, {} }
 for i, g in ipairs(DA.int) do
   local function on(w, h, d, x, y, z, col) cages[i][#cages[i] + 1] = DA.draw(Cube(w, h, d, 0), g.car, V(x, y, z), nil, col or BRASS) end
   for _, e in ipairs({ -1, 1 }) do on(0.3, 0.7, 3.4, e * 1.55, 0, 0); on(3.4, 0.7, 0.3, 0, 0, e * 1.55) end
-  on(7.6, 0.6, 0.8, 5.5, 0, 0)
+  on(8.2, 0.6, 0.8, 5.7, 0, 0)                                                       -- (from the cage into the nut)
   on(0.9, L.YC - L.RB + 1.2, 1.6, 10, (L.YC - L.RB) / 2 + 0.25, 0)
 end
 -- each amplifier: its input's and its output's arms, reaching along the drums
@@ -172,7 +172,7 @@ for i, g in ipairs(DA.int) do
   for k, b in ipairs(A.bands) do zin[k] = b.beads[b.n].pos.z - zi; zout[k] = b.beads[1].pos.z - zo end
   reach("in", A.inp.body, zin, 0.45, "#c8503a")
   reach("out", A.out.body, zout, -0.45, "#3f6f9f")
-  DA.draw(Cylinder(0.3, 2.6, 0), A.inp.body, V(0, 0, 0.6), nil, STEEL)
+  DA.draw(Cylinder(0.3, 3.0, 0), A.inp.body, V(0, 0, 0.8), nil, STEEL)                -- (into the cylinder's end)
 end
 
 -- the pen's bars' feet, and the pen
@@ -180,6 +180,10 @@ DA.draw(Cube(0.4, L.YP - L.YC - 6.5, 0.4, 0), DA.rail, V(0, -(L.YP - L.YC + 7.5)
 DA.draw(Cube(1.6, 1.4, 4.8, 0), DA.rail, V(0, L.YC - L.YP, 2.2), nil, BRASS)        -- (its nut, on A)
 DA.draw(Cube(1.4, 1.6, 1.4, 0), DA.bar, V(L.XV - L.XP, 0, L.ZB - L.ZP - 0.5), nil, BRASS) -- (its nut, on the upright screw)
 DA.draw(Cube(0.6, 0.6, L.ZB - L.ZP - 0.5, 0), DA.bar, V(L.XV - L.XP, 0, (L.ZB - L.ZP - 0.5) / 2), nil, "#7f8a94")
+DA.draw(Cube(1.6, 0.4, 0.4, 0), DA.bar, V(L.XV - L.XP - 0.5, 0, 0), nil, "#7f8a94")  -- (the bar's end, out to that arm)
+-- each disc's own shaft, down to its gear
+local discShafts = {}
+for i, g in ipairs(DA.int) do discShafts[i] = DA.draw(Cylinder(0.5, 4.9, 0), g.disc, V(0, -2.7, 0), qa(1, 0, 0, 90), STEEL) end
 local pen = Cylinder(0.35, 1.8, 0); pen.col = "#1d2430"; pen.collides = false; v:add(pen)
 
 -- the frame (nothing touches it)
@@ -459,6 +463,7 @@ if v.onHover then
   for i, g in ipairs(DA.int) do
     local led = i == 1 and "y" or "y'"
     key(g.face, "a disc, turned by the main shaft: its turning is x"); key(g.mark, "a disc, turned by the main shaft: its turning is x")
+    key(discShafts[i], "the disc's shaft, turned by the mitre gear at its foot")
     key(g.ballObj, "the ball that " .. led .. " leads: the farther out, the faster it rolls")
     key(g.cylObj, "a cylinder, turned by the ball under it: it adds up " .. led .. ", and that is " .. N[i])
     for _, o in ipairs(cages[i]) do key(o, "the carriage: the screw leads the ball by " .. led) end
