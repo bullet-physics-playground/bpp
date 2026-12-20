@@ -27,7 +27,8 @@
 -- opts: p0 (the first ball's start, cm, 4),
 -- disc (the discs' turns a second, 0.25), drum (the drums', 2), turns (of
 -- band, 1), mu (the bands', 0.25), rub (a carriage's rubbing, N, 0.2),
--- penrub (a pen bar's, N, 0.05), play (cm, 0.02), face (a function
+-- penrub (a pen bar's, N, 0.05), play (cm, 0.02), frontlash (cm: each ball led
+-- ahead by it; nil: no such units), face (a function
 -- giving an object to draw a disc by, flat side along its z), x, y, z (where the discs' tops' middle is)
 local ident = btQuaternion(0, 0, 0, 1)
 local function V(x, y, z) return btVector3(x, y, z) end
@@ -191,6 +192,41 @@ return function(v, DIR, opts)
   end
   function DA.ball(i) return DA.int[i].ball:getCenterOfMassPosition().z - OZ end
 
+  -- ---- the frontlash units (opts.frontlash, cm: after Bush's, which made up
+  -- the play in his gears). On each carriage, round its screw, an arm that
+  -- the screw drags with it by light friction, between two stops on the
+  -- carriage; three pairs of small gears, 8 to 1 down, turn the NUT by it, the
+  -- other way. A nut turned against its screw is carried on: so whichever
+  -- way the screw turns, the arm lies against that way's stop, and the ball
+  -- is led ahead by the same small distance, DA.lead. The arm is a body,
+  -- dragged and stopped; its gears to the nut are worked out, as the threads
+  -- are. Geared down, it needs only an eighth of the nut's torque to hold it.
+  local NF = 8                                        -- (the arm's turning to the nut's)
+  local DRAG = opts.fdrag or 6                         -- (its friction on the screw: kg cm^2/s^2, 0.06 N cm)
+  if opts.frontlash then
+    DA.lead, DA.lash = opts.frontlash, {}
+    for i = 1, 2 do
+      local id = btCompoundShape(true); id:addChildShape(btTransform(ident, V(0, 0, 0)), btSphereShape(0.3))
+      local at = P(L.XS[i], L.YC, 0)
+      local b = btRigidBody(0.005, btDefaultMotionState(btTransform(ident, at)), id, V(0.003, 0.003, 0.003))
+      local o = speck(); o.body = b; o.collides = false; v:add(o)
+      b:setCenterOfMassTransform(btTransform(ident, at)); b:setActivationState(4); b:setGravity(V(0, 0, 0))
+      hold(b, at, V(0, 0, 0), V(0, 0, 1))
+      DA.lash[i] = { body = b, read = turning(b, "z"), a = 0 }
+    end
+  end
+  function DA.stop() return DA.lead * NF / C end        -- (how far each stop is from the middle, radians of arm)
+  -- its stops, each step: stiff springs, and its friction on the screw
+  local function lashStep(u, s)
+    u.a = u.read()
+    local w = u.body:getAngularVelocity().z
+    local f = DRAG * math.max(-1, math.min(1, (s.speed() - w) / 0.2))
+    s.torque(-f)
+    local S, over = DA.stop(), 0
+    if u.a > S then over = u.a - S elseif u.a < -S then over = u.a + S end
+    u.body:applyTorque(V(0, 0, f - (over ~= 0 and (3000 * over + 2 * w) or 0)))
+  end
+
   -- ---- a step. The screw threads are worked out: a stiff spring between
   -- where the thread has the nut and where it is, its push given back to the
   -- shaft as a torque, and the slide's steady rubbing
@@ -202,7 +238,7 @@ return function(v, DIR, opts)
     local f = KN * (at - pos) + CN * (c * s.speed() - vel)
     body:applyCentralForce(dirv * (f + rubbing(vel, rub)))
     s.torque(-c * f)
-    return math.abs(c * f)
+    return math.abs(c * f), f
   end
   -- (the motor: DA.run, on or off; DA.disc, turns a second; easing over half a second)
   DA.run, DA.disc, DA.w = true, opts.disc or 0.25, 0
@@ -228,8 +264,12 @@ local want = (DA.run and t >= 0.3) and DA.disc * 2 * math.pi or 0
     DA.turn = { out = { DA.out[1].read(), DA.out[2].read() }, screw = { DA.screw[1].read(), DA.screw[2].read() },
                 A = DA.A.read(), B = DA.B.read(), up = DA.up.read() }
     for i, g in ipairs(DA.int) do
-      local k = thread(DA.screw[i], C, START[i] + C * DA.turn.screw[i], g.car:getCenterOfMassPosition().z - OZ, g.car:getLinearVelocity().z, g.car, Z, RUB)
+      local u = DA.lash and DA.lash[i]
+      local k, f = 0, 0
+      if u then lashStep(u, DA.screw[i]) end
+      k, f = thread(DA.screw[i], C, START[i] + C * (DA.turn.screw[i] + (u and u.a / NF or 0)), g.car:getCenterOfMassPosition().z - OZ, g.car:getLinearVelocity().z, g.car, Z, RUB)
       DA.max.tout[i] = math.max(DA.max.tout[i], k)
+      if u then u.body:applyTorque(V(0, 0, -C * f / NF)) end    -- (the nut's push on the arm, through its gears)
     end
     -- (A turns with screw 2, the upright screw with screw 1: FINDINGS)
     thread(DA.A, CP, L.XP + CP * DA.turn.A, rail:getCenterOfMassPosition().x - OX, rail:getLinearVelocity().x, rail, X, PRUB)

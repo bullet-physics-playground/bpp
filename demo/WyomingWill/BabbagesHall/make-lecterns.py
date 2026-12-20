@@ -315,6 +315,16 @@ LABELS = {
         "grows each time round. Bush's machine lagged from the play in its "
         "gears; he added small gears, frontlash units, to make it up.",
     )],
+    "differential-analyser-frontlash": [(
+        "THE LAG MADE UP",
+        "A frontlash unit, after Bush, 1931",
+        "Each ball lagged a fifth of a millimetre behind its screw, and the "
+        "circle grew. Here the screw drags a green arm round till it meets a "
+        "red stop. Small gears turn the nut by it, the other way, and the "
+        "ball is led ahead by as much as it lagged. The screw turns back, the "
+        "arm goes over, and the lead changes sides.\n"
+        "The circle closes. Set the lead too large, and it shrinks.",
+    )],
     "tide-predictor": [(
         "KELVIN'S TIDE PREDICTOR",
         "William Thomson (Lord Kelvin), 1872",

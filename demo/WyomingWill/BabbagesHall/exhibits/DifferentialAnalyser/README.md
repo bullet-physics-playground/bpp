@@ -32,7 +32,7 @@ turns a second). It is slow: about 5 s of computing a second of the
 machine. Its sound: the main shaft's mitre gears meshing, a soft click a
 tooth.
 
-Headless: `DA_TOUR=0` (no tour: it runs at once), `DA_WAVES` (the tour's, 2),
+Headless: `DA_WAY`, `DA_LEAD` (cm), `DA_TOUR=0` (no tour: it runs at once), `DA_WAVES` (the tour's, 2),
 `DA_LOG=1` (every eighth of a wave printed), `DA_LOOKS=0` (plain gears).
 
 ## What it shows
@@ -58,10 +58,22 @@ The ball, the bands and every gear tooth work by contact. The screw
 threads are worked out, and the drums simply turn at their speed (their
 motors and belts are drawn to it). The bands are chains of beads.
 
+## The second way: frontlash units
+
+`DA_WAY=frontlash` on its own; in the hall, Tab. On each screw's nut a
+green arm, dragged round by the screw to one of two red stops, turns the
+nut an eighth as far the other way, and so leads the ball ahead by what it
+would lag. The circle closes. The `lead` slider sets how far: 0, and the
+circle grows again; 0.022 cm closes it; 0.05 shrinks it, a spiral inward.
+Set it after the tour, and press N for a new sheet. After Bush's units,
+which made up the play in his gears; the arrangement is our own. Its tour
+prints `RESULT differential analyser frontlash tour: PASS` when the second
+wave's radius is within 0.03 cm of the first's.
+
 ## Still to come
 
-A frontlash unit, Bush's cure, as a second way; the printed parts (the
-frame here is only drawn); the manual.
+A swing that dies away, as a third way; the printed parts (the frame here
+is only drawn); the manual.
 
 The files: `lib/machine.lua` (everything that moves), `lib/capstan.lua`
 (the bands and amplifiers), `lib/gears.lua`, `parts/` (the gears' and

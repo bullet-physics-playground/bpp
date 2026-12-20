@@ -28,3 +28,15 @@ module motor(d, l, h) {
   for (z = [-l + 8, -18]) translate([-d * 0.42, -h, z]) cube([d * 0.84, h - d * 0.25, 5]);
   translate([-d * 0.55, -h, -l + 4]) cube([d * 1.1, 3, l - 13]);
 }
+// a small spur gear about z, its middle at 0: z teeth of module m, w thick, a tooth along +x, a hole d across
+module small(z, m, w, d) {
+  rp = m * z / 2; ra = rp + 0.9 * m; rf = rp - 1.15 * m; a = 360 / z;
+  difference() {
+    linear_extrude(height = w, center = true, convexity = 6) union() {
+      circle(r = rf, $fn = 60);
+      for (i = [0 : z - 1]) rotate(i * a) polygon([[rf - 0.2, -rf * sin(a * 0.36)], [rp, -rp * sin(a * 0.235)], [ra, -ra * sin(a * 0.11)],
+                                                    [ra, ra * sin(a * 0.11)], [rp, rp * sin(a * 0.235)], [rf - 0.2, rf * sin(a * 0.36)]]);
+    }
+    cylinder(d = d, h = w + 2, center = true, $fn = 24);
+  }
+}

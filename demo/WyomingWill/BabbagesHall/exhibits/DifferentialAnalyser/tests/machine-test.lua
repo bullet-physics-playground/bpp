@@ -1,7 +1,8 @@
 -- machine-test.lua: the whole Differential Analyser (lib/machine.lua), its
 -- drive meshing gears: does its pen draw y'' = -y, and how does the circle grow?
 -- MT_TURNS (of band, 1), MT_DISC (the discs' turns a second, 0.25), MT_P0
--- (4), MT_HZ (2400), MT_IT (100), MT_RUB (0.2), MT_PLAY (the gears', cm, 0.02), MT_LOG=file (x, the pen's
+-- (4), MT_HZ (2400), MT_IT (100), MT_RUB (0.2), MT_PLAY (the gears', cm, 0.02), MT_LEAD (frontlash units
+-- that lead each ball by so many cm; none without it), MT_LOG=file (x, the pen's
 -- y', y, each frame), MT_SHAFTS=1 (every shaft's turns)
 local common = require "common"
 local function num(k, d) return tonumber(os.getenv(k) or "") or d end
@@ -18,7 +19,8 @@ assert(pcall(function() v:setSolverInfo("frictionDirections", 2); v:setSolverInf
 v.gravity = btVector3(0, -981, 0)
 v.cam:setUpVector(btVector3(0, 1, 0), true)
 v.cam.pos = btVector3(6, 48, 62); v.cam.look = btVector3(4, 5, -12)
-local DA = dofile(DIR .. "lib/machine.lua")(v, DIR, { p0 = num("MT_P0", 4), disc = num("MT_DISC", 0.25), turns = num("MT_TURNS", 1), rub = num("MT_RUB", 0.2), play = num("MT_PLAY", 0.02) })
+local DA = dofile(DIR .. "lib/machine.lua")(v, DIR, { p0 = num("MT_P0", 4), disc = num("MT_DISC", 0.25), turns = num("MT_TURNS", 1), rub = num("MT_RUB", 0.2), play = num("MT_PLAY", 0.02),
+  frontlash = tonumber(os.getenv("MT_LEAD") or "") })
 local log = os.getenv("MT_LOG") and io.open(os.getenv("MT_LOG"), "w")
 local c0, fr, d, n, worst, pw = os.clock(), 0, { 0, 0 }, { 0, 0 }, 0, 0
 local SIGN, C = { 1, -1 }, DA.L.LEAD / (2 * math.pi)

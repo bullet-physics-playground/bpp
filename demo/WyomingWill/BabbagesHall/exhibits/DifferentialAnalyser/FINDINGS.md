@@ -181,7 +181,44 @@ So each body is a speck and its pictures follow it (`DA.draw`,
 `DA.follow`), the gears from the places the physics' own list gives
 (`DA.mitres`).
 
+## The frontlash unit (the second way, `DA_WAY=frontlash`)
+
+On each carriage, round its screw, an arm that the screw drags with it by
+a light friction (0.06 N cm), between two stops. Three pairs of gears, 12
+teeth turning 24, take its turning 8 to 1 down and the other way round to
+the nut. A nut turned against its screw is carried on: whichever way the
+screw turns, the arm lies against that way's stop and the ball is led
+ahead by the same distance. This is an arrangement of our own after Bush's
+units, not a copy of one. Geared down, the arm needs only an eighth of the
+nut's torque to hold it.
+
+One wave (`tests/machine-test.lua`, `MT_LEAD`), the balls' radius from 4 cm:
+
+| Lead, cm | Balls still behind, cm | Radius grew, cm |
+|---|---|---|
+| 0 | 0.0210, 0.0209 | +0.159 |
+| 0.0175 | 0.0049, 0.0055 | +0.040 |
+| 0.025 | -0.0014, -0.0001 | -0.007 |
+| 0.035 | -0.0094, -0.0071 | -0.065 |
+
+The exhibit's tour, two waves, the pen's radius:
+
+| Lead, cm | After one wave | After two |
+|---|---|---|
+| no units | 4.133 | 4.274 |
+| 0.022 | 3.986 | 3.987 |
+| 0.05 | 3.797 | 3.613 |
+
+- **0.022 cm closes it**, to 0.001 cm a wave. The first wave's 0.014 is
+  mostly the pen's: its own two nuts have no units, so it stands up to
+  0.027 cm from the balls as the lead changes sides.
+- The units cost a little: their drag adds to the screws' load, and with
+  no lead the circle grows 0.159, not 0.136.
+- Too much lead shrinks the circle: the "lead" slider, up to 0.05.
+- Worked out: the arm's friction, its gears to the nut. The arm is a body,
+  dragged, stopped and pushed back by the nut.
+
 ## Next
 
-The frontlash unit, the second way; then the printed parts, the drums'
-drive and the manual.
+A differential between the integrators, y'' = -y - k y', a swing that dies
+away: a third way. Then the printed parts and the manual.

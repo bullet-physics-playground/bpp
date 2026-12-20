@@ -50,6 +50,9 @@ SAYS = {
     "wrong": ("Not y″ = −y", "see the console"),
     "on": ("Running on", "Space: stop"),
     "stopped": ("The discs have stopped", "Space: run on"),
+    "lash-set": ("Now with frontlash units", "each ball is led ahead a little"),
+    "lash-second": ("Round again, on the same line", "the lag is made up"),
+    "lash-right": ("The circle closes", "each ball led as far as it lagged"),
     "new": ("A new sheet", "from where the machine stands"),
 }
 for k, (a, b) in SAYS.items():

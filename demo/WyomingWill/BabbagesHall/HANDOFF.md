@@ -1418,9 +1418,16 @@ drawn by OpenSCAD, the frame by cubes; the pen on paper with the exact
 circle in red; the slate; a tour of two waves (PASS alone and in the
 hall); a lectern card of two pages; its recording for the next bays. Draw
 a body's pictures with `DA.draw` (a Cylinder added as the body itself is
-drawn along its z: the discs first stood upright). Next: the frontlash
-unit as a second way (Tab), the printed parts, the manual (there is none
-yet, so H finds nothing of its own).
+drawn along its z: the discs first stood upright). **Motors** (William
+asked how it is driven; Bush's was by motors): one for the discs, one
+under each amplifier, its drums turned by an open and a crossed belt.
+**The frontlash unit**, the second way (Tab; `DA_WAY=frontlash`): an arm
+dragged between stops, geared 8 to 1 to the nut; a lead of 0.022 cm closes
+the circle (3.986, 3.987 cm after one wave and two), 0.05 shrinks it (the
+"lead" slider). William is getting a new gear sound, in place of the
+brass click a tooth. Next, agreed: a swing that dies away, y'' = -y - k y',
+with a differential, a third way; then the printed parts and the manual
+(there is none yet, so H finds nothing of its own).
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to

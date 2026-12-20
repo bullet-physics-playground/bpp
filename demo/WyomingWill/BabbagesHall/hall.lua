@@ -336,7 +336,14 @@ EXHIBITS = EXHIBITS or {
     about = "The Differential Analyser (1931): two of Thomson's integrators joined in a loop, each one's\n" ..
             "answer leading the other's ball through a torque amplifier. It solves y'' = -y, and its pen\n" ..
             "draws y against y': a circle, a little wider each time round, as the balls lag behind.\n" ..
-            "Space: the discs turn or stop; N: a new sheet (both after the tour)." },
+            "Space: the discs turn or stop; N: a new sheet (both after the tour). Tab: the lag cured.",
+    modes = {
+      { key = "plain", name = "the Differential Analyser", card = "differential-analyser", env = { DA_WAY = "plain" } },
+      { key = "frontlash", name = "the Differential Analyser: frontlash", card = "differential-analyser-frontlash", env = { DA_WAY = "frontlash" },
+        about = "The Differential Analyser with frontlash units: on each screw an arm, dragged between two\n" ..
+                "stops, turns the nut a little the other way, and leads the ball ahead by what it would lag.\n" ..
+                "The circle closes. The \"lead\" slider sets it: none, and it grows; too much, and it shrinks." },
+    } },
   { dir = "exhibits/DifferenceEngine/", file = "difference-engine.lua", name = "the Difference Engine",
     label = "difference-engine", prefix = "Engine: ", floorY = -75,
     about = "Babbage's Difference Engine: columns of figure wheels that tabulate a\n" ..
