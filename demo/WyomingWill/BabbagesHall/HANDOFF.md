@@ -1382,11 +1382,10 @@ William's sounds (he is recording them); everything else in the
 standard is done.
 
 **Begun (2026-12-19): the Differential Analyser** (MACHINES.md 43, east
-10, covered still). William's choices: the Analyser before the Difference
+10). William's choices: the Analyser before the Difference
 Engine; y'' = -y first; Bush's capstan torque amplifier, not follower
 motors. (For the Engine, when its turn comes, he picked 3 orders of
-difference and 4 digits.) `exhibits/DifferentialAnalyser/`: so far its
-riskiest part and the bare loop, no exhibit script. `lib/capstan.lua`: a
+difference and 4 digits.) `exhibits/DifferentialAnalyser/`: `lib/capstan.lua`: a
 friction band as beads on a turning drum, and the amplifier, two drums
 turning opposite ways. One band meets the capstan's law at 4800 steps a
 second (22.9 for 23.1) and nearly at 2400 under light loads, once each
@@ -1403,8 +1402,15 @@ and seven pairs of meshing mitres (the tide predictor's, copied), lead
 screws both at the right so that the drives nest, a pen at two crossed
 bars drawing y against y'. The circle grows 0.136 cm a wave, again eight
 times the lag; 4.6 s of computing a second. The mitres jam under a light
-torque at their exact places: back each off 0.2 mm. Next: the exhibit's
-script, then the frontlash unit, the printed parts, the manual.
+torque at their exact places: back each off 0.2 mm. **The exhibit is on
+show** (2026-12-20, `differential-analyser.lua`): gears and screw threads
+drawn by OpenSCAD, the frame by cubes; the pen on paper with the exact
+circle in red; the slate; a tour of two waves (PASS alone and in the
+hall); a lectern card of two pages; its recording for the next bays. Draw
+a body's pictures with `DA.draw` (a Cylinder added as the body itself is
+drawn along its z: the discs first stood upright). Next: the frontlash
+unit as a second way (Tab), the printed parts, the manual (there is none
+yet, so H finds nothing of its own).
 
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to

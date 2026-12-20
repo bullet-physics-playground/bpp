@@ -27,7 +27,8 @@
 -- opts: p0 (the first ball's start, cm, 4),
 -- disc (the discs' turns a second, 0.25), drum (the drums', 2), turns (of
 -- band, 1), mu (the bands', 0.25), rub (a carriage's rubbing, N, 0.2),
--- penrub (a pen bar's, N, 0.05), play (cm, 0.02), x, y, z (where the discs' tops' middle is)
+-- penrub (a pen bar's, N, 0.05), play (cm, 0.02), face (a function
+-- giving an object to draw a disc by, flat side along its z), x, y, z (where the discs' tops' middle is)
 local ident = btQuaternion(0, 0, 0, 1)
 local function V(x, y, z) return btVector3(x, y, z) end
 local function qa(ax, ay, az, deg) return btQuaternion(V(ax, ay, az), math.rad(deg)) end
@@ -49,7 +50,7 @@ return function(v, DIR, opts)
     ZAMP = -14, ZOUT = -18,                        -- the amplifiers' middles, their output shafts' origins
     ZB = -23, ZA = -31,                            -- the cross shafts
     YM = -8,                                       -- the main shaft, under the discs
-    XV = 5, XP = -2, YP = 17.5, ZP = -35,          -- the upright screw; the paper's middle, the board
+    XV = 6.5, XP = -2, YP = 17.5, ZP = -35,          -- the upright screw; the paper's middle, the board
     LEAD = 1.0, PLEAD = 1.5,                       -- the screws', cm a turn: carriages, pen
   }
   L.YC = 2 * L.RB + L.AC                           -- the cylinders' axes, and every shaft's behind them
@@ -58,6 +59,27 @@ return function(v, DIR, opts)
   DA.P0 = opts.p0 or 4
   local START = { DA.P0, 0 }
 
+  -- ---- what is drawn: an object following a body, at pos and turned by q in
+  -- the body's own frame (bpp draws a body by the object it was added with,
+  -- along that object's own axes; so each body here has only a speck, and
+  -- its pictures follow it: DA.follow() each frame)
+  DA.drawn = {}
+  function DA.draw(obj, body, pos, q, col)
+    obj.collides = false; if col then obj.col = col end
+    v:add(obj)
+    DA.drawn[#DA.drawn + 1] = { obj = obj, b = body, pos = pos or V(0, 0, 0), q = q }
+    return obj
+  end
+  function DA.follow()
+    for _, f in ipairs(DA.drawn) do
+      local T = f.b:getCenterOfMassTransform()
+      local B, q, p = T:getBasis(), T:getRotation(), f.pos
+      local X, Y, Z = B:getColumn(0), B:getColumn(1), B:getColumn(2)
+      f.obj.trans = btTransform(f.q and q * f.q or q, f.b:getCenterOfMassPosition() + X * p.x + Y * p.y + Z * p.z)
+    end
+  end
+  local function speck() return Cylinder(0.001, 0.001, 0) end
+
   -- ---- shafts and mitres: a shaft's own z its axis; side +1 or -1, which
   -- way its gear faces along it; half: turned half a tooth, to mesh
   local PH = 11.25
@@ -65,14 +87,19 @@ return function(v, DIR, opts)
   -- and the train jams under a light torque, 0.2 N cm; FINDINGS)
   local PLAY = opts.play or 0.02
   local function rod(len, zc) return function() local m = 2.2e-3 * len; return m, m * (len * len / 12 + zc * zc), m * 0.045, 0.3 end end
+  DA.mitres = {}                                      -- (every gear: its body, its place and turn in it: to draw it)
   local function mitre(at, side, half)
-    return function(c) return GR.mitre(c, (side > 0 and ident or qa(1, 0, 0, 180)) * qa(0, 0, 1, half and PH or 0), V(0, 0, at - side * (APEX + PLAY))) end
+    local q, o = (side > 0 and ident or qa(1, 0, 0, 180)) * qa(0, 0, 1, half and PH or 0), V(0, 0, at - side * (APEX + PLAY))
+    return { q = q, pos = o, add = function(c) return GR.mitre(c, q, o) end }
   end
   local function shaft(q, at, axis, len, zc, pieces)
-    pieces[#pieces + 1] = rod(len, zc)
-    local s = GR.shaft(btTransform(q, at), pieces, Cylinder(0.3, len, 0))
+    local fs = { }
+    for i, m in ipairs(pieces) do fs[i] = m.add end
+    fs[#fs + 1] = rod(len, zc)
+    local s = GR.shaft(btTransform(q, at), fs, speck())
     s.at, s.axis = at, axis
-    s.obj.col = "#b8bcc2"
+    for _, m in ipairs(pieces) do DA.mitres[#DA.mitres + 1] = { body = s.body, pos = m.pos, q = m.q } end
+    s.rod = DA.draw(Cylinder(0.3, len, 0), s.body, V(0, 0, zc), nil, "#9a9da3")
     function s.read() s.track(); return -2 * math.pi * s.turns() end     -- (a hinge's angle is clockwise-positive)
     function s.speed() local w = s.body:getAngularVelocity(); return w.x * axis.x + w.y * axis.y + w.z * axis.z end
     function s.torque(tq) s.body:applyTorque(axis * tq) end
@@ -94,7 +121,7 @@ return function(v, DIR, opts)
     local mid = (ZS[i] + 8) / 2
     DA.screw[i] = shaft(ident, P(L.XS[i], L.YC, mid), Z, 8 - ZS[i] - 2, 1, { mitre(ZS[i] - mid, -1, true) })
   end
-  DA.up = shaft(QY, P(L.XV, L.YC + 12, L.ZB), Y, 24, 0, { mitre(-12, -1, true) })
+  DA.up = shaft(QY, P(L.XV, L.YC + 12, L.ZB), Y, 22, 1, { mitre(-12, -1, true) })
   DA.main = shaft(QX, P(0, L.YM, 0), X, 40, 0, { mitre(L.XI[1], 1), mitre(L.XI[2], 1) })
 
   -- ---- the integrators (as exhibits/BallDisk's, the radius front to back)
@@ -122,41 +149,25 @@ return function(v, DIR, opts)
     end
   end
   local QUP = qa(1, 0, 0, 90)
-  -- (what is drawn for a disc: bpp draws a Cylinder along its z, and the
-  -- disc's body is unturned, its axis up, so the picture is its own object,
-  -- laid flat, following the body: DA.follow() each frame. The stripe shows
-  -- its turning)
-  local drawn = {}
-  local function drawDisc(b)
-    local d, m = Cylinder(L.RD, L.TD, 0), Cube(L.RD - 0.4, 0.04, 0.5, 0)
-    d.col, m.col = "#d9cfb4", "#7a3b2a"
-    for _, o in ipairs({ d, m }) do o.collides = false; v:add(o) end
-    drawn[#drawn + 1] = { b = b, disc = d, mark = m }
-  end
-  function DA.follow()
-    for _, e in ipairs(drawn) do
-      local p, q, T = e.b:getCenterOfMassPosition(), e.b:getCenterOfMassTransform():getRotation(), e.b:getCenterOfMassTransform()
-      local ax = T:getBasis():getColumn(0)
-      e.disc.trans = btTransform(q * QUP, p)
-      e.mark.trans = btTransform(q, p + ax * (L.RD / 2) + V(0, L.TD / 2, 0))
-    end
-  end
   DA.int = {}
   for i = 1, 2 do
     local g, x = {}, L.XI[i]
     local s = btCompoundShape(true)
     s:addChildShape(btTransform(QUP, V(0, 0, 0)), btCylinderShapeZ(V(L.RD, L.RD, L.TD / 2)))
-    GR.mitre(s, qa(1, 0, 0, 90) * qa(0, 0, 1, PH), V(0, L.YM + APEX + PLAY + L.TD / 2, 0))
+    local mq, mo = qa(1, 0, 0, 90) * qa(0, 0, 1, PH), V(0, L.YM + APEX + PLAY + L.TD / 2, 0)
+    GR.mitre(s, mq, mo)
     g.disc = add(s, 0.28, V(5, 7.5, 5), P(x, -L.TD / 2, 0), 1, "#d9cfb4", Cylinder(0.001, 0.001, 0))
     hold(g.disc, P(x, -L.TD / 2, 0), V(0, 0, 0), V(0, 0, 1), QUP)
-    drawDisc(g.disc)
-    g.car = add(btBoxShape(V(0.5, 0.5, 0.5)), 0.04, V(0.05, 0.05, 0.05), P(x, L.RB, START[i]), nil, "#b5a07a", Cube(0.5, 0.5, 0.5, 0))
+    DA.mitres[#DA.mitres + 1] = { body = g.disc, pos = mo, q = mq }
+    g.face = DA.draw(opts.face and opts.face() or Cylinder(L.RD, L.TD, 0), g.disc, nil, QUP, "#d9cfb4")        -- (laid flat: a Cylinder is drawn along its z)
+    g.mark = DA.draw(Cube(L.RD - 0.4, 0.04, 0.5, 0), g.disc, V(L.RD / 2, L.TD / 2, 0), nil, "#7a3b2a")   -- (shows its turning)
+    g.car = add(btBoxShape(V(0.5, 0.5, 0.5)), 0.04, V(0.05, 0.05, 0.05), P(x, L.RB, START[i]), nil, "#b5a07a", speck())
     g.car:setGravity(V(0, 0, 0))
     hold(g.car, P(x, L.RB, 0), V(0, 0, 1), V(0, 0, 0))
     local ib = 0.4 * 0.0666 * L.RB * L.RB
-    g.ball = add(btSphereShape(L.RB), 0.0666, V(ib, ib, ib), P(x, L.RB, START[i]), 0.4, "#c8ccd0", Sphere(L.RB, 0))
+    g.ball = add(btSphereShape(L.RB), 0.0666, V(ib, ib, ib), P(x, L.RB, START[i]), 0.4, "#c8ccd0", (function() g.ballObj = Sphere(L.RB, 0); return g.ballObj end)())
     hold(g.ball, nil, V(0, 1, 0), V(1, 1, 1), nil, { body = g.car }, V(0, 0, 0))
-    g.cyl = add(btCylinderShapeZ(V(L.AC, L.AC, 8)), 0.12, V(2.56, 2.56, 0.12), P(x, L.YC, 0), 1, "#a0692f", Cylinder(L.AC, 16, 0))
+    g.cyl = add(btCylinderShapeZ(V(L.AC, L.AC, 8)), 0.12, V(2.56, 2.56, 0.12), P(x, L.YC, 0), 1, "#a0692f", (function() g.cylObj = Cylinder(L.AC, 16, 0); return g.cylObj end)())
     hold(g.cyl, P(x, L.YC, 0), V(0, 1, 0), V(0, 0, 1))
     g.discA, g.cylA = turning(g.disc, "y"), turning(g.cyl, "z")
     g.amp = CAP.amplifier { anchor = anchor, x = OX + x, y = OY + L.YC, z = OZ + L.ZAMP, R = 1.5, r = 0.2, turns = opts.turns or 1, pitch = 0.5,
@@ -165,11 +176,14 @@ return function(v, DIR, opts)
   end
 
   -- ---- the pen's bars: each a body on a slide, 30 g
-  local rail = add(btBoxShape(V(0.3, 8, 0.3)), 0.03, V(1, 1, 1), P(L.XP, L.YP, L.ZP), nil, "#7f8a94", Cube(0.6, 16, 0.4, 0))
-  local bar = add(btBoxShape(V(8, 0.3, 0.3)), 0.03, V(1, 1, 1), P(L.XP, L.YP + DA.P0 * L.PLEAD / L.LEAD, L.ZP + 0.5), nil, "#7f8a94", Cube(16, 0.6, 0.4, 0))
+  local rail = add(btBoxShape(V(0.3, 8, 0.3)), 0.03, V(1, 1, 1), P(L.XP, L.YP, L.ZP), nil, "#7f8a94", speck())
+  local bar = add(btBoxShape(V(8, 0.3, 0.3)), 0.03, V(1, 1, 1), P(L.XP, L.YP + DA.P0 * L.PLEAD / L.LEAD, L.ZP + 0.5), nil, "#7f8a94", speck())
   for _, e in ipairs({ { rail, V(1, 0, 0), L.ZP }, { bar, V(0, 1, 0), L.ZP + 0.5 } }) do
     e[1]:setGravity(V(0, 0, 0)); hold(e[1], P(L.XP, L.YP, e[3]), e[2], V(0, 0, 0))
   end
+  DA.rail, DA.bar = rail, bar
+  DA.railObj = DA.draw(Cube(0.4, 16, 0.4, 0), rail, nil, nil, "#7f8a94")
+  DA.barObj = DA.draw(Cube(16, 0.4, 0.4, 0), bar, nil, nil, "#7f8a94")
   -- (where the pen is, as y' and y in the carriages' centimetres)
   function DA.pen()
     local k = L.LEAD / L.PLEAD
@@ -190,12 +204,16 @@ return function(v, DIR, opts)
     s.torque(-c * f)
     return math.abs(c * f)
   end
-  local WD = (opts.disc or 0.25) * 2 * math.pi
+  -- (the motor: DA.run, on or off; DA.disc, turns a second; easing over half a second)
+  DA.run, DA.disc, DA.w = true, opts.disc or 0.25, 0
   DA.t, DA.x, DA.max = 0, 0, { tin = { 0, 0 }, tout = { 0, 0, 0, 0 } }
   DA.path, DA.cyl, DA.discs = { 0, 0 }, { 0, 0 }, { 0, 0 }
   function DA.step(dt)
     local t = DA.t
-    DA.main.hinge:enableAngularMotor(true, -(t < 0.3 and 0 or math.min(1, (t - 0.3) / 0.5) * WD), 2000)
+local want = (DA.run and t >= 0.3) and DA.disc * 2 * math.pi or 0
+    local ease = DA.disc * 4 * math.pi * dt
+    DA.w = DA.w + math.max(-ease, math.min(ease, want - DA.w))
+    DA.main.hinge:enableAngularMotor(true, -DA.w, 2000)
     for i, g in ipairs(DA.int) do
       local cyl, inp = g.cylA(), g.amp.inp
       local tq = KS * (cyl - inp.read()) + CS * (g.cyl:getAngularVelocity().z - inp.body:getAngularVelocity().z)

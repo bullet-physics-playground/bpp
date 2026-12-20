@@ -59,7 +59,7 @@ stands in west 6, facing the Pascaline across the nave (now east 6), the
 two first carries side by side. The planimeter and Thomson's integrator
 face each other at 7 (back in the list's order), the Galton and splitter
 boards at 8, Lehmer's sieve and the Digi-Comp II at 9, the tide predictor
-and the Differential Analyser (covered) at 10, and the Difference Engine
+and the Differential Analyser at 10, and the Difference Engine
 (covered) at west 11: the hall grows a row, its last bay spare. Napier's
 cylinders, the clock's multiplying part, are still to come.
 

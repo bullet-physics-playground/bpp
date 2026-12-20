@@ -296,6 +296,25 @@ LABELS = {
         "The same gears let a car's wheels turn at different speeds on a bend. "
         "Fire-control computers and Bush's Differential Analyser used them to add.",
     ),
+    "differential-analyser": [(
+        "THE DIFFERENTIAL ANALYSER",
+        "Vannevar Bush, MIT, 1931",
+        "Each disc rolls a ball, and the ball a cylinder: an integrator, which "
+        "adds up whatever leads its ball. Here each one's answer leads the "
+        "other's ball, one of them backwards. The only way the machine can "
+        "turn is the answer to y″~=~−y, the swing of a pendulum.\n"
+        "The pen draws y against y′. The red dashes are the exact answer, a "
+        "circle.",
+    ), (
+        "A WEAK HAND, AND A LAG",
+        "Nieman's torque amplifier, 1925",
+        "A cylinder turned by friction can push almost nothing. It only "
+        "tightens a band on a drum that is always turning, and the drum "
+        "drags the next shaft round.\n"
+        "Each ball still lags a little behind its screw, and so the circle "
+        "grows each time round. Bush's machine lagged from the play in its "
+        "gears; he added small gears, frontlash units, to make it up.",
+    )],
     "tide-predictor": [(
         "KELVIN'S TIDE PREDICTOR",
         "William Thomson (Lord Kelvin), 1872",

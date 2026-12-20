@@ -1,9 +1,10 @@
 # The Differential Analyser: what was measured
 
-East bay 10, in preparation. Begun (2026-12-19) with its riskiest part,
+East bay 10. Begun (2026-12-19) with its riskiest part,
 Bush's torque amplifier, then the bare loop, two of Thomson's integrators
 and two amplifiers solving y'' = -y; then (2026-12-20) the whole machine,
-its shafts, meshing gears and pen. There is no exhibit script yet.
+its shafts, meshing gears and pen; and the exhibit
+(`differential-analyser.lua`), on show the same day.
 
 **In short:** bands of beads on turning drums amplify a torque about 16
 times, with nothing in the script told the capstan's law; the loop draws
@@ -165,8 +166,22 @@ After about one wave (26 s), one turn of band, against 4 cm:
   carriage, 0.05 N a bar; both guesses).
 - The main shaft's motor is strong.
 
+## The exhibit (`differential-analyser.lua`)
+
+The same machine, the upright screw 1.5 cm farther right (out of the
+drawing's way), on a frame that is only drawn. Its tour, two waves: a wave
+took 1.004 of 2 pi; the radius 4.133 cm after one, 4.274 after two, 0.137
+a wave, the lag (0.0174 cm, both balls) asking for 0.139; the pen within
+0.006 cm of the balls. It passes on its own and in the hall.
+
+**Drawing.** bpp draws a body by the object it was added with, along that
+object's own axes. The first pictures had the discs upright, sweeping
+through their cylinders, while the physics had them flat (William saw it).
+So each body is a speck and its pictures follow it (`DA.draw`,
+`DA.follow`), the gears from the places the physics' own list gives
+(`DA.mitres`).
+
 ## Next
 
-The exhibit's script (the paper and its line, the slate, the tour) in east
-bay 10; the frontlash unit, the second way; then the printed parts, the
-drums' drive and the manual.
+The frontlash unit, the second way; then the printed parts, the drums'
+drive and the manual.

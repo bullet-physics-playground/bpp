@@ -331,10 +331,12 @@ EXHIBITS = EXHIBITS or {
             "at its own speed; one cord over their pulleys adds them up, and its pen draws the tide.\n" ..
             "Set for 1 January 2027, it turns three days and checks its line against NOAA's.\n" ..
             "Space: the hand turns or stops (after the tour)." },
-  { dir = "exhibits/DifferentialAnalyser/", file = "differential-analyser.lua", name = "the Differential Analyser",
-    label = "differential-analyser", prefix = "Analyser: ", floorY = -75,
-    about = "The Differential Analyser (1931): integrators, wheels on spinning discs,\n" ..
-            "wired in a loop, solve differential equations and draw the answer. In preparation." },
+  { dir = "exhibits/DifferentialAnalyser/", file = "differential-analyser.lua", name = "the Differential Analyser", label = "differential-analyser",
+    prefix = "Analyser: ", floorY = -100,
+    about = "The Differential Analyser (1931): two of Thomson's integrators joined in a loop, each one's\n" ..
+            "answer leading the other's ball through a torque amplifier. It solves y'' = -y, and its pen\n" ..
+            "draws y against y': a circle, a little wider each time round, as the balls lag behind.\n" ..
+            "Space: the discs turn or stop; N: a new sheet (both after the tour)." },
   { dir = "exhibits/DifferenceEngine/", file = "difference-engine.lua", name = "the Difference Engine",
     label = "difference-engine", prefix = "Engine: ", floorY = -75,
     about = "Babbage's Difference Engine: columns of figure wheels that tabulate a\n" ..

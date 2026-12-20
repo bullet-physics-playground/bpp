@@ -37,7 +37,7 @@ comes to life.
 | west 9 | **Lehmer's number sieve**: wheels with holes that sieve for factors | `exhibits/LehmerSieve/` |
 | east 9 | **The Digi-Comp II**: balls that compute in binary on a two-level board of flip-flops (counting, adding, multiplying, subtracting and dividing) | `exhibits/DigiComp2/` |
 | west 10 | **Kelvin's tide predictor**: twelve cranks and one cord draw Boston's tide | `exhibits/TidePredictor/` |
-| east 10 | The Differential Analyser | in preparation |
+| east 10 | **The Differential Analyser**: two integrators in a loop draw the answer to y'' = -y | `exhibits/DifferentialAnalyser/` |
 | west 11 | The Difference Engine | in preparation |
 | east 11 | (spare) | |
 
