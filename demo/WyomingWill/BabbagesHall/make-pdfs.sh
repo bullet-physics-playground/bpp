@@ -60,6 +60,7 @@ pdf exhibits/DigiComp2/MANUAL.md       --sub "East bay 9: how the Digi-Comp II c
 pdf exhibits/TidePredictor/README.md   --sub "West bay 10: cranks and a cord that draw the tide"
 pdf exhibits/TidePredictor/FINDINGS.md --sub "West bay 10: Kelvin's tide predictor"
 pdf exhibits/TidePredictor/MANUAL.md   --sub "West bay 10: how a tide predictor adds the tides, and how to set and read one"
+pdf exhibits/DifferentialAnalyser/FINDINGS.md --sub "East bay 10: the Differential Analyser"
 pdf exhibits/GaltonBoard/README.md     --sub "West bay 8: balls that fall into the normal curve"
 pdf exhibits/GaltonBoard/FINDINGS.md   --sub "West bay 8: the Galton board"
 pdf exhibits/GaltonBoard/MANUAL.md     --sub "West bay 8: how to run the board and read the bell"

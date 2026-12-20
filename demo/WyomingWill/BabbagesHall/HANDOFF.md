@@ -1381,6 +1381,25 @@ shaft carried on to it (FINDINGS "The paper's drive"). Still to do:
 William's sounds (he is recording them); everything else in the
 standard is done.
 
+**Begun (2026-12-19): the Differential Analyser** (MACHINES.md 43, east
+10, covered still). William's choices: the Analyser before the Difference
+Engine; y'' = -y first; Bush's capstan torque amplifier, not follower
+motors. (For the Engine, when its turn comes, he picked 3 orders of
+difference and 4 digits.) `exhibits/DifferentialAnalyser/`: so far its
+riskiest part and the bare loop, no exhibit script. `lib/capstan.lua`: a
+friction band as beads on a turning drum, and the amplifier, two drums
+turning opposite ways. One band meets the capstan's law at 4800 steps a
+second (22.9 for 23.1) and nearly at 2400 under light loads, once each
+bead keeps its lane (`setLinearFactor`, `setAngularFactor`: loose, they
+thrash sideways and the gain is lost). The amplifier's gain is about 16.
+`tests/loop-test.lua`: two of Thomson's integrators and two amplifiers
+draw the sine and cosine; the radius, 4 cm, grows 0.14 a wave, which is
+eight times the distance the balls lag (Bush's frontlash units cured the
+same fault). About 5 s of computing a second, 2.8 with one turn of band.
+1200 steps fails. Next: the layout as one machine, the pen, the exhibit
+script; to ask William: one turn of band or two, and whether to build a
+frontlash unit or leave the growth to be seen.
+
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to
   centre them, pegged holes, a cam-lifted probe; it factors 1241 (and 1679,
