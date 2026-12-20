@@ -42,7 +42,10 @@ Headless: `DA_TOUR=0` (no tour: it runs at once), `DA_WAVES` (the tour's, 2),
   turns. The left one's ball is y, the right one's y'.
 - **The torque amplifiers**, behind each cylinder: two drums turning
   opposite ways, a band round each. The red arm, the cylinder's, tightens
-  a band; the drum drags the blue arm, the output, after it.
+  a band; the drum drags the blue arm, the output, after it. A motor of
+  their own turns them all the time, by one open belt and one crossed.
+- **The discs' motor**, at the right, on the main shaft. Bush's machine was
+  driven by motors too.
 - **The loop**: two cross shafts at the back. One turns the right ball's
   screw the other way round, and that is the minus in y'' = -y.
 - **The pen**, where two bars cross: the red dashes are the exact circle.
@@ -52,8 +55,8 @@ Headless: `DA_TOUR=0` (no tour: it runs at once), `DA_WAVES` (the tour's, 2),
 ## What the script does for it
 
 The ball, the bands and every gear tooth work by contact. The screw
-threads are worked out, and the drums simply turn at their speed (the
-cases under them stand for their motors). The bands are chains of beads.
+threads are worked out, and the drums simply turn at their speed (their
+motors and belts are drawn to it). The bands are chains of beads.
 
 ## Still to come
 

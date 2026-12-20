@@ -158,8 +158,8 @@ After about one wave (26 s), one turn of band, against 4 cm:
 
 ## What is idealised, so far
 
-- The drums keep their place and speed whatever the bands do, and nothing
-  is shown turning them.
+- The drums keep their place and speed whatever the bands do; the exhibit
+  draws a motor and two belts, one open, one crossed, turning as they do.
 - The screw threads (the carriages', the pen bars') are worked out: a
   stiff spring between where the thread has the nut and where it is, its
   push given back to the shaft as a torque, and a steady rubbing (0.2 N a

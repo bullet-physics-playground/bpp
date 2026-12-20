@@ -154,25 +154,29 @@ for i, g in ipairs(DA.int) do
   on(8.2, 0.6, 0.8, 5.7, 0, 0)                                                       -- (from the cage into the nut)
   on(0.9, L.YC - L.RB + 1.2, 1.6, 10, (L.YC - L.RB) / 2 + 0.25, 0)
 end
--- each amplifier: its input's and its output's arms, reaching along the drums
--- to the beads they are tied to; a case under the drums
+-- each amplifier: its input's and its output's shafts run in through the
+-- drums to the gap between them, where each has an arm, and the arm's pegs
+-- reach out over both drums to the beads they are tied to
 local arms = {}
 for i, g in ipairs(DA.int) do
   local A = g.amp
-  local function reach(s, body, zb, e, col)           -- (a bar at x e along the drums, a peg to each bead)
-    local far, near = zb[1], 0
-    for _, z in ipairs(zb) do if math.abs(z) > math.abs(far) then far = z end end
+  local function reach(s, body, at, beadZ, e, col)    -- (at: the body's place; e: which side of the gap, +1 the front)
+    local za = L.ZAMP + 0.28 * e
     local o = {}
-    o[1] = DA.draw(Cube(0.35, 0.35, math.abs(far) + 0.4, 0), body, V(e, 2.35, far / 2), nil, col)
-    o[2] = DA.draw(Cube(0.5, 2.5, 0.35, 0), body, V(e / 2, 1.25, 0), nil, col)
-    for _, z in ipairs(zb) do o[#o + 1] = DA.draw(Cube(math.abs(e) + 0.3, 0.35, 0.3, 0), body, V(e / 2, 2.1, z), nil, col) end
+    o[1] = DA.draw(Cube(0.45, 2.5, 0.35, 0), body, V(0.3 * e, 1.25, za - at), nil, col)
+    for _, z in ipairs(beadZ) do
+      local far = z + (z > za and 0.15 or -0.15)
+      o[#o + 1] = DA.draw(Cube(0.3, 0.3, math.abs(far - za), 0), body, V(0.42 * e, 2.4, (far + za) / 2 - at), nil, col)
+      o[#o + 1] = DA.draw(Cube(0.55, 0.5, 0.3, 0), body, V(0.25 * e, 2.15, z - at), nil, col)
+    end
     arms[#arms + 1] = { i = i, what = s, objs = o }
+    local far = e > 0 and -7.7 or L.ZOUT                -- (its shaft, from the arm out: into the cylinder's end, or on to the gears)
+    DA.draw(Cylinder(0.3, math.abs(far - za), 0), body, V(0, 0, (far + za) / 2 - at), nil, STEEL)
   end
-  local zi, zo, zin, zout = A.inp.obj.pos.z, g.amp.out.at.z, {}, {}
-  for k, b in ipairs(A.bands) do zin[k] = b.beads[b.n].pos.z - zi; zout[k] = b.beads[1].pos.z - zo end
-  reach("in", A.inp.body, zin, 0.45, "#c8503a")
-  reach("out", A.out.body, zout, -0.45, "#3f6f9f")
-  DA.draw(Cylinder(0.3, 3.0, 0), A.inp.body, V(0, 0, 0.8), nil, STEEL)                -- (into the cylinder's end)
+  local zin, zout = {}, {}
+  for k, b in ipairs(A.bands) do zin[k] = b.beads[b.n].pos.z; zout[k] = b.beads[1].pos.z end
+  reach("in", A.inp.body, A.inp.obj.pos.z, zin, 1, "#c8503a")
+  reach("out", A.out.body, A.out.at.z, zout, -1, "#3f6f9f")
 end
 
 -- the pen's bars' feet, and the pen
@@ -198,9 +202,6 @@ for i = 1, 2 do
   local x = L.XI[i]
   post(x, 8.7, YS, 1.4); post(x, -8.7, YS, 1.4)                                      -- (the cylinder's ends)
   post(L.XS[i], 8.4, YS); post(L.XS[i], -16, YS)                                    -- (its screw's)
-  local base = OY + L.YC - 2.2
-  still(3.6, base - 1.2, 5.6, x, (base + 1.2) / 2, L.ZAMP, IRON)                     -- (the drums' motor, in its case)
-  for _, b in ipairs(DA.int[i].amp.drums) do still(0.5, 2.3, 0.4, x, base + 1.1, b.z + (b.z > L.ZAMP and 0.95 or -0.95), FRAME) end
 end
 post(L.XI[1], -25, YS)                                                              -- (the long output shaft)
 post(-17.3, L.ZA, YS); post(27.3, L.ZA, YS)                                         -- (A)
@@ -208,7 +209,89 @@ post(-7.3, L.ZB, YS); post(17.3, L.ZB, YS)                                      
 for _, x in ipairs({ -19.4, 0, 19.4 }) do post(x, 0, OY + L.YM) end                 -- (the main shaft)
 still(43, 0.8, 1.6, 0, OY - 2.4, 0)                                                 -- (the discs' bearings' beam)
 for _, x in ipairs({ -21.4, 21.4 }) do still(0.9, OY - 3, 0.9, x, (OY - 3 + 1.2) / 2, 0) end
-still(4.2, 4.2, 4.2, 23, OY + L.YM, 0, IRON); local motor = still(1.2, 3.2, 3.2, 20.5, OY + L.YM, 0, BRASS)   -- (the motor)
+-- (a part by OpenSCAD, or a plain one)
+local function part(call, plain, col)
+  local o = LOOKS and scad(call) or plain
+  o.collides = false; o.col = col; v:add(o); return o
+end
+local MOTOR = "#2f5d50"
+local motors = {}
+motors[1] = part(string.format("motor(44, 46, %.1f)", 10 * (OY + L.YM - 1.2)), Cube(4, 4, 4, 0), MOTOR)      -- (the discs')
+motors[1].trans = btTransform(qa(0, 1, 0, -90), V(20.9, OY + L.YM, 0))
+local coupling = DA.draw(LOOKS and scad("pulley(13, 9)") or Cylinder(1.3, 0.9, 0), DA.main.body, V(0, 0, 20.3), nil, BRASS)
+
+-- ---------------------------------------------------------------------
+-- what turns the drums: under each amplifier a shaft with a motor of its
+-- own, and two belts up to the drums, one open, one crossed: so one shaft
+-- turns them opposite ways. Drawn from the drums' turning (the physics
+-- holds the drums at their speed, as the belts would)
+-- ---------------------------------------------------------------------
+local RP, YL, WP = 1.2, 6, 0.5                         -- (the pulleys' radius, the shaft's height, the pulleys' width)
+local spins, marks, belts = {}, {}, {}
+local function beltPath(crossed)                       -- (from the top pulley's axis: a list of points round it, counterclockwise over the top)
+  local d = YS - YL
+  local f = crossed and math.asin(2 * RP / d) or 0
+  local pts, n = {}, 10
+  for k = 0, n do local a = -f + (math.pi + 2 * f) * k / n; pts[#pts + 1] = { RP * math.cos(a), RP * math.sin(a), crossed and 0.12 or 0 } end
+  for k = 0, n do
+    local a = crossed and (f - (math.pi + 2 * f) * k / n) or (math.pi + math.pi * k / n)
+    pts[#pts + 1] = { RP * math.cos(a), RP * math.sin(a) - d, crossed and -0.12 or 0 }
+  end
+  if crossed then                                      -- (the two runs pass side by side where they cross)
+    for k = 1, n + 1 do pts[k][3] = 0.12 - 0.24 * (k - 1) / n; pts[n + 1 + k][3] = -0.12 + 0.24 * (k - 1) / n end
+  end
+  pts[#pts + 1] = pts[1]
+  local s = { 0 }
+  for k = 2, #pts do s[k] = s[k - 1] + math.sqrt((pts[k][1] - pts[k - 1][1]) ^ 2 + (pts[k][2] - pts[k - 1][2]) ^ 2) end
+  return { pts = pts, s = s, len = s[#s] }
+end
+for i, g in ipairs(DA.int) do
+  local x = L.XI[i]
+  for k, d in ipairs(g.amp.drums) do
+    local e = d.z > L.ZAMP and 1 or -1                  -- (the front drum, the back one)
+    local z = d.z + e * 1.02
+    DA.draw(LOOKS and scad("pulley(12, 5)") or Cylinder(RP, WP, 0), d.drum.obj.body, V(0, 0, e * 1.02), nil, BRASS)
+    local low = part("pulley(12, 5)", Cylinder(RP, WP, 0), BRASS)
+    spins[#spins + 1] = { obj = low, x = x, z = z }
+    local B = beltPath(e < 0)
+    local function strip(a, b, w, t, col)
+      local dx, dy = b[1] - a[1], b[2] - a[2]
+      local c = Cube(math.sqrt(dx * dx + dy * dy) + 0.06, t, w, 0)
+      c.collides = false; c.col = col; v:add(c)
+      c.trans = btTransform(btQuaternion(V(0, 0, 1), math.atan2(dy, dx)), V(x + (a[1] + b[1]) / 2, YS + (a[2] + b[2]) / 2, z + (a[3] + b[3]) / 2))
+      belts[#belts + 1] = c
+    end
+    for j = 2, #B.pts do strip(B.pts[j - 1], B.pts[j], 0.22, 0.12, "#4a2f1c") end
+    for m = 1, 8 do                                     -- (its stitches, which show it running)
+      local c = Cube(0.3, 0.2, 0.26, 0)
+      c.collides = false; c.col = "#d8c49a"; v:add(c)
+      marks[#marks + 1] = { obj = c, B = B, at = B.len * (m - 1) / 8, v = d.dir * g.amp.w * RP, x = x, z = z, j = 2 }
+    end
+    still(0.35, YS - 1.2 - 0.4, 0.35, x, (YS - 0.4 + 1.2) / 2, z + e * 0.6)                                       -- (a post outside each pulley,
+    still(1.0, 0.9, 0.45, x, YS, z + e * 0.6, BRASS); still(1.0, 0.9, 0.45, x, YL, z + e * 0.6, BRASS)            --  a bearing for each shaft)
+  end
+  local zb = L.ZAMP - 4.0
+  local lay = part(string.format("thread(%.1f, 1000, 1)", 69), Cylinder(0.3, 6.9, 0), STEEL)
+  lay.trans = btTransform(ident, V(x, YL, zb + 3.45)); spins[#spins + 1] = { obj = lay, x = x, z = zb + 3.45 }
+  local m = part(string.format("motor(40, 42, %.1f)", 10 * (YL - 1.2)), Cube(3.6, 3.6, 4, 0), MOTOR)
+  m.trans = btTransform(ident, V(x, YL, zb)); motors[#motors + 1] = m
+end
+local function moveBelts()
+  local A = DA.int[1].amp
+  local dir = 1
+  for _, d in ipairs(A.drums) do if d.z > L.ZAMP then dir = d.dir end end      -- (the shaft turns as the open belt's drum)
+  local q = btQuaternion(V(0, 0, 1), (dir * A.w * DA.t) % (2 * math.pi))
+  for _, s in ipairs(spins) do s.obj.trans = btTransform(q, V(s.x, YL, s.z)) end
+  for _, m in ipairs(marks) do
+    local B, u = m.B, (m.at + m.v * DA.t) % m.B.len
+    local j = 2
+    while j < #B.s and B.s[j] < u do j = j + 1 end
+    local a, b = B.pts[j - 1], B.pts[j]
+    local f = (u - B.s[j - 1]) / math.max(1e-9, B.s[j] - B.s[j - 1])
+    m.obj.trans = btTransform(btQuaternion(V(0, 0, 1), math.atan2(b[2] - a[2], b[1] - a[1])),
+      V(m.x + a[1] + (b[1] - a[1]) * f, YS + a[2] + (b[2] - a[2]) * f, m.z + a[3] + (b[3] - a[3]) * f))
+  end
+end
 -- (the board, the paper on it, the bars' guide rods)
 local ZPAPER = L.ZP - 0.75
 still(21, 25, 0.8, L.XP, OY + L.YP + 0.5, ZPAPER - 0.5, WOOD)
@@ -400,7 +483,7 @@ end)
 v:postSim(function(N)
   SLATE.tick()
   if resting then return end
-  DA.follow()
+  DA.follow(); moveBelts()
   if holdNow then return end
   t = t + FRAME_DT
   drawPen(DA.t > 0.3)
@@ -450,8 +533,9 @@ pcall(function()
     "  The balls: when one is farthest out, the other crosses the middle.",
     "  The cylinders: they stop and turn back as their ball crosses it.",
     "  The drums behind (the torque amplifiers): always turning, opposite",
-    "  ways; the red arm, the cylinder's, only tightens a band, and the drum",
-    "  drags the blue arm, the output, after it. About 4 times the torque.",
+    "  ways (a belt to each, one crossed). The red arm, the cylinder's, only",
+    "  tightens a band; the drum drags the blue arm, the output, after it,",
+    "  with about 4 times the torque.",
     "",
     "It computes about 5 s for each second of the machine.",
   }, "\n"))
@@ -479,6 +563,9 @@ if v.onHover then
   key(DA.B.rod, "shaft B: amplifier 2 turns screw 1, and the pen's upright screw")
   key(DA.up.rod, "the upright screw lifts the pen: y"); key(threads[4], "the upright screw lifts the pen: y")
   key(DA.main.rod, "the main shaft: turns both discs alike, by x")
+  for k, o in ipairs(motors) do key(o, k == 1 and "the motor that turns both discs: x" or "this amplifier's motor: it turns both its drums, all the time") end
+  key(coupling, "the main shaft: turns both discs alike, by x")
+  for _, o in ipairs(belts) do key(o, "a belt up to a drum: one open, one crossed, so the two drums turn opposite ways") end
   for _, o in ipairs(gears) do key(o, "a mitre gear, 16 teeth: turns the shaft round the corner") end
   key(DA.railObj, "the pen's upright bar, moved across by shaft A: y'"); key(DA.barObj, "the pen's level bar, lifted by the upright screw: y")
   key(pen, "the pen, where the two bars cross"); key(sheet, "the paper: y up, y' across, 1.5 times the balls' own centimetres; the red dashes the exact answer")
@@ -502,6 +589,6 @@ v:addShortcut("V", function()
     c.pos = EXHIBIT_CLOSE.pos; c.look = EXHIBIT_CLOSE.look
   end
 end)
-DA.follow()
+DA.follow(); moveBelts()
 drawPen(false)
 holdStart()

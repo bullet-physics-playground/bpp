@@ -11,3 +11,20 @@ module disc() cylinder(d = 160, h = 10, center = true, $fn = 120);
 module thread(len, lead, hand) translate([0, 0, -len / 2])
   linear_extrude(height = len, twist = -360 * hand * len / lead, slices = ceil(16 * len / lead), convexity = 4)
     translate([1.1, 0]) circle(r = 3.1, $fn = 20);
+// a belt pulley about z, its middle at 0: radius r, w wide, five holes so that its turning shows
+module pulley(r, w) difference() {
+  cylinder(r = r, h = w, center = true, $fn = 60);
+  for (a = [0 : 72 : 359]) rotate(a) translate([r * 0.62, 0]) cylinder(r = r * 0.17, h = w + 2, center = true, $fn = 20);
+}
+// an electric motor: its shaft's end at z = 0 pointing +z, the body behind it
+// (d across, l long), ribbed, on feet h below the shaft
+module motor(d, l, h) {
+  translate([0, 0, -4]) cylinder(d = 6, h = 4, $fn = 20);
+  translate([0, 0, -10]) cylinder(d1 = d * 0.92, d2 = d * 0.5, h = 6, $fn = 60);
+  translate([0, 0, -l + 5]) cylinder(d = d * 0.88, h = l - 15, $fn = 60);
+  for (a = [0 : 15 : 359]) rotate(a) translate([d * 0.43, -0.9, -l + 9]) cube([d * 0.07, 1.8, l - 22]);
+  translate([0, 0, -l]) cylinder(d1 = d * 0.6, d2 = d * 0.92, h = 6, $fn = 60);
+  translate([-d * 0.17, d * 0.40, -l * 0.72]) cube([d * 0.34, d * 0.2, l * 0.38]);      // (its terminal box)
+  for (z = [-l + 8, -18]) translate([-d * 0.42, -h, z]) cube([d * 0.84, h - d * 0.25, 5]);
+  translate([-d * 0.55, -h, -l + 4]) cube([d * 1.1, 3, l - 13]);
+}
