@@ -214,8 +214,8 @@ local function heavenUp(j) return HEAVEN_HI - (2 - j + 0.5) * BEAD_T end
 
 -- the beads' sound (what makes it: listen, before the stepping)
 local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 6 })
-local CLACKS = {}                     -- (William's recording of a real abacus: make-sounds.py cuts ten)
-for i = 1, 10 do CLACKS[i] = string.format("own:sounds/clack-%02d.wav", i) end
+local CLACKS = {}                     -- (William's recording of a real abacus: make-sounds.py cuts the bright ones)
+for i = 1, dofile(DIR .. "sounds/pieces.lua").clack do CLACKS[i] = string.format("own:sounds/clack-%02d.wav", i) end
 snd:load("clack", CLACKS)
 local rods = {}          -- rods[i] = { earth = { beads }, heaven = { beads } }
 local allBeads, beadKey = {}, {}
