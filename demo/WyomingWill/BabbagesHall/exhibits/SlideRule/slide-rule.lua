@@ -560,8 +560,9 @@ end
 -- ---------------------------------------------------------------------
 -- what you hear (../../lib/sounds.lua), from the physics: the slide
 -- running in its groove and the cursor along the stock's edges, each a
--- smooth, high hiss, recorded from a real slide rule (make-sounds.py cuts
--- William's recordings into pieces of 0.30 s). Each from that part's own
+-- soft rub, recorded from a real slide rule (make-sounds.py cuts William's
+-- Quiet_Slide into pieces of 0.30 s, the slide's and the cursor's from
+-- its two halves). Each from that part's own
 -- speed along its groove, frame to frame: while it moves, a piece about
 -- every 0.2 s (one of them, not the same twice running), so they overlap
 -- into a steady sound, as loud as it goes; still, silent. SR_SNDCAL=1
@@ -569,7 +570,7 @@ end
 -- ---------------------------------------------------------------------
 local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 2 })
 local SND = { cal = os.getenv("SR_SNDCAL") == "1", t = 0, next = {}, last = {}, prev = {}, k = 0,
-              PIECES = { slide = 9, cursor = 12 },               -- (as make-sounds.py cuts them)
+              PIECES = { slide = 5, cursor = 6 },                 -- (as make-sounds.py cuts them)
               MIN = 0.2, LOUD = 8,                               -- cm/s: moving, heard; this fast, its loudest
               EVERY = { 0.20, 0.17, 0.23, 0.18, 0.22, 0.20, 0.19, 0.21 } }   -- s between pieces (a little uneven)
 for name, n in pairs(SND.PIECES) do

@@ -112,18 +112,18 @@ simulation: the sliders are the grooves (its help says so).
 `FINDINGS.md` has the measurements.
 
 What you hear (`../../lib/sounds.lua`) comes from the physics: the slide
-running in its groove and the cursor along the stock's edges, each a
-smooth, high hiss, recorded by William from a real slide rule
-(`../../sounds/recorded/Slider_Rule_Slider.m4a`, `Slide_Rule_Indicator.m4a`).
-`make-sounds.py` keeps the band where they sound (above 2.5 and 4 kHz),
-takes out the room's hiss and cuts the strokes into pieces of 0.30 s. Each
+running in its groove and the cursor along the stock's edges, each a soft
+rub, recorded by William from a real slide rule
+(`../../sounds/recorded/Quiet_Slide.m4a`, 2026-12-21; his first two, a
+high hiss, were too thin). `make-sounds.py` keeps 0.3 to 4 kHz, takes out
+the room's hiss and cuts the strokes into pieces of 0.30 s, the slide's
+from the recording's first half and the cursor's from its second. Each
 from that part's own speed along its groove, frame to frame: while it
 moves, a piece about every 0.2 s, overlapping into a steady sound, as loud
 as it goes (the finger moves them at 6 cm/s; loudest at 8); still, silent.
-`SR_SNDCAL=1` prints each. A slide rule is quiet, and its hiss is all high
-notes: from across the hall (`sounds/ambient-slide-rule-*.wav`,
-`ambient-slide-rule-powers-*.wav`, `../../tools/make-ambient.py`) it is
-next to silent, as it would be.
+`SR_SNDCAL=1` prints each. A slide rule is quiet: from the next bay
+(`sounds/ambient-slide-rule-*.wav`, `ambient-slide-rule-powers-*.wav`,
+`../../tools/make-ambient.py`) it is a faint rub.
 
 ## The parts
 
