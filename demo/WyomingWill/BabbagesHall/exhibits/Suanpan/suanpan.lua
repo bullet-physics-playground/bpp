@@ -214,7 +214,9 @@ local function heavenUp(j) return HEAVEN_HI - (2 - j + 0.5) * BEAD_T end
 
 -- the beads' sound (what makes it: listen, before the stepping)
 local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 6 })
-snd:load("clack", { "sounds/plastic-click-1.wav", "sounds/plastic-click-2.wav" })
+local CLACKS = {}                     -- (William's recording of a real abacus: make-sounds.py cuts ten)
+for i = 1, 10 do CLACKS[i] = string.format("own:sounds/clack-%02d.wav", i) end
+snd:load("clack", CLACKS)
 local rods = {}          -- rods[i] = { earth = { beads }, heaven = { beads } }
 local allBeads, beadKey = {}, {}
 local function makeBead(i, s, lo, hi, col, what)
@@ -641,7 +643,8 @@ end
 -- -- clacks, as loud as it was going. (The finger eases each bead in: its
 -- speed falls from 5 cm/s to nothing over a few frames, no sudden stop to
 -- hear; so its coming to rest is the click.) The beads pushed together
--- along one rod: one clack. (snd: made with the beads)
+-- along one rod: one clack, recorded from a real abacus. (snd: made
+-- with the beads)
 -- ---------------------------------------------------------------------
 local SND_CAL = os.getenv("SU_SNDCAL") == "1"
 local MOVING, STILL = 1.5, 0.3                  -- cm/s: a bead moving; come to rest

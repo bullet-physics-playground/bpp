@@ -101,7 +101,9 @@ knows. `FINDINGS.md` has the measurements.
 
 What you hear (`../../lib/sounds.lua`) comes from the physics: a bead
 that has moved and comes to rest, against the beam, the frame or its
-neighbours, clacks (the hall's plastic click), as loud as it was going;
+neighbours, clacks (recorded by William from a real abacus,
+`../../sounds/recorded/abacus.m4a`, 2026-12-21: `make-sounds.py` cuts ten
+clacks; it was the hall's plastic click), as loud as it was going;
 the beads pushed together along a rod, one clack. The finger eases each
 bead in, so there is no sudden stop to hear: its coming to rest is the
 sound. `SU_SNDCAL=1` prints each. From nearby in the hall you hear a
