@@ -389,12 +389,15 @@ end
 -- what you hear (../../lib/sounds.lua), from the physics: the teeth
 -- meshing. Each time a spider turns one tooth on its pin (a sixteenth of a
 -- turn, measured from its spin against the carrier), a tooth of it meets
--- the next of each side gear: a soft tick (the hall's plastic click), as
--- loud as it turns fast. The cluster turning as one, the spiders still on
+-- the next of each side gear: a soft tick (recorded by William, gears
+-- turned quietly: make-sounds.py cuts ten from Quiet_Gears), as loud as
+-- it turns fast. The cluster turning as one, the spiders still on
 -- their pin, nothing meshes and nothing is heard. DF_SNDCAL=1 prints each.
 -- ---------------------------------------------------------------------
 local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 2 })
-snd:load("tick", { "sounds/plastic-click-1.wav", "sounds/plastic-click-2.wav" })
+local TICKS = {}
+for i = 1, 10 do TICKS[i] = string.format("own:sounds/tick-%02d.wav", i) end   -- (as make-sounds.py cuts them)
+snd:load("tick", TICKS)
 local SND_CAL = os.getenv("DF_SNDCAL") == "1"
 local PITCH = 2 * math.pi / N                    -- a tooth
 local TICK_LOUD = 2 * math.pi * 0.4              -- rad/s: a spider turning this fast, its loudest

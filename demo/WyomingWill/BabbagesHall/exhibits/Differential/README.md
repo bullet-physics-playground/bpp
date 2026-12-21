@@ -107,7 +107,9 @@ Units are centimetres, kilograms and seconds.
 - **What you hear** (`../../lib/sounds.lua`), from the physics: the teeth
   meshing. Each time a spider turns one tooth on its pin (a sixteenth of a
   turn, from its spin against the carrier), a tooth meets the next of
-  each side gear: a soft tick (the hall's plastic click), as loud as it
+  each side gear: a soft tick, recorded by William, gears turned quietly
+  (`../../sounds/recorded/Quiet_Gears.m4a`, 2026-12-21; `make-sounds.py`
+  cuts ten; it was the hall's plastic click), as loud as it
   turns fast. With both inputs turned alike the cluster would turn as one,
   the spiders still on their pin: nothing meshes, nothing is heard.
   `DF_SNDCAL=1` prints each. From nearby in the hall you hear the tour,
