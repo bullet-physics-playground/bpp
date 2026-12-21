@@ -120,9 +120,10 @@ drawn (the rod goes wherever the cross carriage is across the board).
 William (`../../sounds/recorded/`): the linkage's joints creaking and
 rubbing as it moves (`Wooden_Linkages_Moving`, wooden linkages worked by
 hand), and for the straight line and Kempe's, the pen on the paper
-(`Pencil_Across_Paper`). `make-sounds.py` cuts them
+(`Quiet_Pencil`, 2026-12-21, a pencil drawn lightly; the inverter has a
+pointer, not a pen). `make-sounds.py` cuts them
 (`../../tools/cut-recordings.py`): 11 creaks as they are, 0.18 to 0.6 s,
-and pieces of the pencil of 0.30 s, the room's hiss taken out
+and 9 pieces of the pencil of 0.30 s (0.5 to 16 kHz), the room's hiss taken out
 (`sounds/pieces.lua` holds the creaks' lengths). Each from its own speed,
 frame to frame: the creaks from the fastest of the parts the hand moves
 (or the pen), one after another while the linkage moves; the pencil about

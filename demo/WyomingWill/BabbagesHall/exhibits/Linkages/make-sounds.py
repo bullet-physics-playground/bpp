@@ -10,8 +10,11 @@ The linkages' sounds, cut from William's recordings
                             "bursts": 0.18 to 0.6 s), the band from 500 Hz
                             to 12 kHz, the room's hiss taken out, one
                             loudness; a creak with a stray knock in it left out
-  sounds/pen-01.wav ...     Pencil_Across_Paper: pieces of 0.30 s ("texture"),
-                            300 Hz to 18 kHz, one loudness, soft ends
+  sounds/pen-01.wav ...     Quiet_Pencil (2026-12-21, William's second: a
+                            pencil drawn lightly, steadily; "for planimeter
+                            and inverter etc."): pieces of 0.30 s
+                            ("texture"), 500 Hz to 16 kHz, where it is 10
+                            to 19 dB over the room, one loudness, soft ends
 
 and sounds/pieces.lua, the creaks' lengths and how many of each, which
 linkages.lua reads: it plays the creaks one after another while the
@@ -32,8 +35,8 @@ for f in glob.glob("sounds/creak-*.wav") + glob.glob("sounds/pen-*.wav") + glob.
     os.remove(f)
 subprocess.run([sys.executable, cut, "bursts", "Wooden_Linkages_Moving", "sounds/creak", "--after", "3.6",
                 "--band", "500", "12000", "--longest", "0.6", "--most", "40"], check=True)
-subprocess.run([sys.executable, cut, "texture", "Pencil_Across_Paper", "sounds/pen", "--after", "1.8",
-                "--band", "300", "18000", "--piece", "0.30", "--step", "0.15", "--most", "12"], check=True)
+subprocess.run([sys.executable, cut, "texture", "Quiet_Pencil", "sounds/pen", "--after", "0.7", "--until", "9.3",
+                "--band", "500", "16000", "--piece", "0.30", "--step", "0.15", "--above", "3", "--most", "12"], check=True)
 
 
 def length(f):
