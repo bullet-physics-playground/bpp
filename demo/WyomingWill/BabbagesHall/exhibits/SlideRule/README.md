@@ -120,7 +120,8 @@ the room's hiss and cuts the strokes into pieces of 0.30 s, the slide's
 from the recording's first half and the cursor's from its second. Each
 from that part's own speed along its groove, frame to frame: while it
 moves, a piece about every 0.2 s, overlapping into a steady sound, as loud
-as it goes (the finger moves them at 6 cm/s; loudest at 8); still, silent.
+as it goes (the finger moves them at 6 cm/s; loudest at 8), a whisper
+(William: "much quieter"; a quarter of what it was); still, silent.
 `SR_SNDCAL=1` prints each. A slide rule is quiet: from the next bay
 (`sounds/ambient-slide-rule-*.wav`, `ambient-slide-rule-powers-*.wav`,
 `../../tools/make-ambient.py`) it is a faint rub.

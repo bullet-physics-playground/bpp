@@ -590,7 +590,8 @@ local function listen()
       if i == SND.prev[m.name] then i = i % n + 1 end
       SND.prev[m.name] = i
       if SND.cal then print(string.format("CAL %.3f the %s at %.2f cm/s: piece %d", SND.t, m.name, sp, i)) end
-      snd:play(m.name .. i, 0.12 + 0.38 * math.min(1, sp / SND.LOUD))
+      snd:play(m.name .. i, 0.03 + 0.095 * math.min(1, sp / SND.LOUD))   -- (a whisper: William, 2026-12-21,
+                                                                            -- "much quieter"; it was 0.12 + 0.38)
     end
   end
 end
