@@ -559,20 +559,20 @@ end
 -- the tour: every figure in turn
 -- ---------------------------------------------------------------------
 -- ---------------------------------------------------------------------
--- what you hear (../../lib/sounds.lua), from the physics: a soft creak
--- and rub, recorded by William from wooden linkages worked by hand (as
--- the linkages'; make-sounds.py cuts it): the sound need only say that
--- something is moving smoothly. From the tracer's speed, frame to frame:
--- the creaks one after another while it moves, each as long as it is,
--- never the same twice running, as loud as it goes (loudest at 8 cm/s),
--- softly; still, silent. PL_SNDCAL=1 prints each.
+-- what you hear (../../lib/sounds.lua), from the physics: the tracer
+-- running round the figure, a pencil drawn lightly across paper, recorded
+-- by William (Quiet_Pencil; make-sounds.py cuts it into pieces of 0.30 s,
+-- as the linkages' pen). From the tracer's speed, frame to frame: a piece
+-- about every 0.2 s while it moves (one of them, not the same twice
+-- running), so they overlap into a steady sound, as loud as it goes
+-- (loudest at 8 cm/s), softly; still, silent. PL_SNDCAL=1 prints each.
 -- ---------------------------------------------------------------------
 local snd = dofile(DIR .. "../../lib/sounds.lua").new(v, { lib = DIR .. "../../", own = DIR, maxPerFrame = 2 })
 local SND = { cal = os.getenv("PL_SNDCAL") == "1", t = 0, k = 0, next = 0,
-              pieces = dofile(DIR .. "sounds/pieces.lua"),     -- (the creaks' lengths)
+              pieces = dofile(DIR .. "sounds/pieces.lua"),     -- (how many pieces of the pencil)
               MIN = 0.2, LOUD = 8,                            -- cm/s: moving, heard; this fast, its loudest
-              ON = { 0.85, 0.7, 1.0, 0.8, 0.95, 0.75 } }      -- the next creak, this far through the last
-for i = 1, #SND.pieces.creak do snd:load("creak" .. i, string.format("own:sounds/creak-%02d.wav", i)) end
+              EVERY = { 0.20, 0.17, 0.23, 0.18, 0.22, 0.20, 0.19, 0.21 } }   -- s between pieces (a little uneven)
+for i = 1, SND.pieces.pen do snd:load("pen" .. i, string.format("own:sounds/pen-%02d.wav", i)) end
 local function listen()
   SND.t = SND.t + FRAME_DT; snd.t = SND.t; snd:frame()
   local p = tracerAt()
@@ -580,13 +580,13 @@ local function listen()
   SND.p = { x = p.x, z = p.z }
   if sp < SND.MIN or SND.t < SND.next then return end
   SND.k = SND.k + 1
-  local n = #SND.pieces.creak
+  local n = SND.pieces.pen
   local i = (SND.k * 7) % n + 1                               -- (round in a mixed order)
   if i == SND.prev then i = i % n + 1 end
   SND.prev = i
-  SND.next = SND.t + SND.pieces.creak[i] * SND.ON[SND.k % #SND.ON + 1]
-  if SND.cal then print(string.format("CAL %.3f the tracer moves at %.2f cm/s: creak %d", SND.t, sp, i)) end
-  snd:play("creak" .. i, 0.04 + 0.11 * math.min(1, sp / SND.LOUD))      -- (as soft as the linkages')
+  SND.next = SND.t + SND.EVERY[SND.k % #SND.EVERY + 1]
+  if SND.cal then print(string.format("CAL %.3f the tracer moves at %.2f cm/s: piece %d", SND.t, sp, i)) end
+  snd:play("pen" .. i, 0.03 + 0.10 * math.min(1, sp / SND.LOUD))      -- (soft: about as the creaks were)
 end
 
 local touring, fails = nil, 0

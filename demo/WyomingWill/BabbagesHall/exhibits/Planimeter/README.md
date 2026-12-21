@@ -85,15 +85,15 @@ seconds per real second.
   camera's line of sight, its lettering to the hall's standard: HANDOFF.md
   section 6, step 8), the hand's path (the figures' outlines),
   the paper's labels.
-- **What you hear** (`../../lib/sounds.lua`), from the physics: a soft
-  creak and rub, recorded by William from wooden linkages worked by hand
-  (`../../sounds/recorded/Wooden_Linkages_Moving.m4a`, as the linkages'):
-  the sound need only say that something is moving smoothly (the made
-  scratch and roll sounded synthetic). `make-sounds.py` cuts 11 creaks as
-  they are, 0.18 to 0.6 s (`../../tools/cut-recordings.py`;
-  `sounds/pieces.lua` holds their lengths). From the tracer's speed, frame
-  to frame: the creaks one after another while it moves, as loud as it
-  goes (loudest at 8 cm/s), softly, as the linkages'; still, silent.
+- **What you hear** (`../../lib/sounds.lua`), from the physics: the
+  tracer running round the figure, a pencil drawn lightly across paper,
+  recorded by William (`../../sounds/recorded/Quiet_Pencil.m4a`,
+  2026-12-21; it was the linkages' creaks, and before that a made scratch
+  and roll). `make-sounds.py` cuts 9 pieces of 0.30 s, 0.5 to 16 kHz, as
+  the linkages' pen (`../../tools/cut-recordings.py`; `sounds/pieces.lua`
+  holds how many). From the tracer's speed, frame to frame: a piece about
+  every 0.2 s while it moves, overlapping into a steady sound, as loud as
+  it goes (loudest at 8 cm/s), softly; still, silent.
   `PL_SNDCAL=1` prints each. From nearby in the hall you hear each way's
   tour, recorded (`sounds/ambient-planimeter-*.wav`,
   `ambient-planimeter-inside-*.wav`, `../../tools/make-ambient.py`).
@@ -161,7 +161,7 @@ across: on glossy paper it will; use a matt drawing paper.
 | `parts/planimeter.scad` | Every part, for the simulation's drawing and the prints |
 | `make-stls.sh` | The STL files, into `stl/` (not kept in git) |
 | `make-slate.py`, `slate/` | The slate's lettering and the paper's labels (Pillow) |
-| `make-sounds.py`, `sounds/` | The creaks, cut from William's recording (numpy, scipy, ffmpeg); `sounds/ambient-*`, both tours recorded for the hall |
+| `make-sounds.py`, `sounds/` | The pencil, cut from William's recording (numpy, scipy, ffmpeg); `sounds/ambient-*`, both tours recorded for the hall |
 | `manual/make-figures.py` | The manual's figures and the sheets of figures, from `lib/planimeter.lua` (lua, matplotlib) |
 | `MANUAL.md`, `FINDINGS.md` | The manual; the measurements |
 
