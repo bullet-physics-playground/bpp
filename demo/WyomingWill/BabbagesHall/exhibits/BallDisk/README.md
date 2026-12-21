@@ -91,11 +91,12 @@ second.
   (the ball is held by a joint, not by the cage's walls).
 - **What you hear** (`../../lib/sounds.lua`), from the physics: the steel
   ball rolling, softly, as fast as it turns (its angular speed times its
-  radius); still, it is silent. It is recorded: William's marble rolling
-  on metal (`../../sounds/recorded/Glass_Ball_Rolling_on_Metal.m4a`; the
-  real integrators were brass and steel), which `make-sounds.py` cuts into
-  pieces of 0.5 s, below 3.5 kHz (no squeak), the room's hiss taken out
-  and smoothed (`../../tools/cut-recordings.py`). While the ball rolls, a
+  radius); still, it is silent. It is recorded: William's recording of
+  something turning, a low, smooth rumble
+  (`../../sounds/recorded/Turning_thing.m4a`, 2026-12-21; it was a marble
+  rolling on metal), which `make-sounds.py` cuts into pieces of 0.5 s,
+  below 6 kHz, the room's hiss taken out and smoothed
+  (`../../tools/cut-recordings.py`). While the ball rolls, a
   piece about every 0.32 s, unevenly, so there is no beat. It need only
   say that something is moving smoothly, so it is soft, as the linkages'.
   From nearby in the hall you hear the multiplying tour's first two

@@ -487,8 +487,8 @@ end
 
 -- ---------------------------------------------------------------------
 -- what you hear (../../lib/sounds.lua), from the physics: the steel ball
--- rolling, softly: recorded by William, a marble rolling on metal (the
--- real ones were brass and steel), smoothed (make-sounds.py). It need only
+-- rolling, softly: recorded by William, something turning, a low, smooth
+-- rumble (Turning_thing; make-sounds.py). It need only
 -- say that something is moving smoothly. Its speed is the ball's own
 -- turning (its angular speed times its radius, as the disc and the
 -- cylinder roll it); while it rolls, a piece of 0.5 s about every 0.32 s,
