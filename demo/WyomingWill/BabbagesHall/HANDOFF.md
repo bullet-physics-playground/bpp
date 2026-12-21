@@ -908,7 +908,15 @@ the planimeter (done 2026-12-18: the linkages' creaks), the Differential
 (Rotating_Plastic_Gears), the lock (done 2026-12-18: Combination_Lock_Turning,
 Metal_Hitting_Metal2) and the clicks borrowed from the hall
 (Wood_Hitting_Wood, Wood_Hitting_Metal, Glass_Hitting_Glass; and
-New_Tick_Tock, done 2026-12-18: the hall's tick and tock). (2) At
+New_Tick_Tock, done 2026-12-18: the hall's tick and tock). Then
+(2026-12-21) five more recordings, quieter, no name spoken, each in
+place of what it names: Quiet_Slide for both the slide rule's sounds,
+Quiet_Pencil for the planimeter (in place of the creaks) and the
+linkages' pen, Turning_thing for the integrator, Quiet_Gears for the
+Differential's ticks (better than Rotating_Plastic_Gears, his word) and
+abacus for the suanpan's clacks (both in place of the hall's plastic
+click). A recording that sounds throughout has no quiet stretch to
+measure the room by: cut it with a low `--above` (2, 3). (2) At
 an exhibit, sounds still start on the frames: a cascade (the dominoes,
 the Galton board's balls) may buzz up close (the recordings don't);
 copies of each click with short silences before them would fix it.
