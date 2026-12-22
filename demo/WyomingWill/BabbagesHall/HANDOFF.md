@@ -1429,6 +1429,20 @@ brass click a tooth. Next, agreed: a swing that dies away, y'' = -y - k y',
 with a differential, a third way; then the printed parts and the manual
 (there is none yet, so H finds nothing of its own).
 
+**Loose ends from the tide predictor's chat** (passed on 2026-12-22):
+- Its sounds: a recording of its own was to be made; for now it has the
+  brass click as each gear turns.
+- Its slow start: the 2-second settling wait was needed while the cord
+  was a chain of beads. It may be shorter now, which would cut most of the
+  10 seconds before the tour.
+- Its manual's pictures were taken before the red pulley lines.
+- Undecided: Quiet_Pencil for its pen, and Turning_thing for the
+  Differential Analyser's integrators (Quiet_Gears is a candidate for the
+  Analyser's gears, in place of the brass click a tooth).
+- The PDFs: this workspace can't fetch md2pdf's Google fonts, so every
+  PDF rebuilt here has fallback fonts. Look over a few; `make-pdfs.sh` on
+  William's machine rebuilds them all with the right ones.
+
 - **Done (2026-10-21): Lehmer's number sieve** (then east 1, now west 6): four Geneva stars
   of 9, 8, 7 and 5 places on one axle, driven from one shaft, detents to
   centre them, pegged holes, a cam-lifted probe; it factors 1241 (and 1679,
