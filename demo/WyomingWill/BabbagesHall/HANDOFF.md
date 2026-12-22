@@ -1436,8 +1436,15 @@ cm a turn), y'' = -g (a ball clamped), y' = -y (an integrator feeding
 itself). `lib/machine.lua` builds its gear bed from a plan,
 `lib/equations.lua` holds each way's plan and exact answer. Where a way
 runs out of disc it stops by itself, and Space runs it back (it retraces
-its line). All five tours pass alone. Next, agreed: the dying swing,
-y'' = -y - k y', with a differential, a sixth way.
+its line). All five tours pass alone. **Then the sixth way, the dying
+swing** (`damped`, y'' = -y - y'/4): a differential on amplifier 1's
+output, its ring gear turned 8 to 1 by a pinion on shaft B; the adding
+worked out, as the threads are. On screw 2 instead, the pen (on A) drew
+a sheared spiral. Its two half-shafts need their gears' weight, or the
+stiff spring rings them apart. All six ways pass alone and in the hall
+(HALL_START matches the way's name: "dying away", "analyser: runaway").
+Not tried by hand: Space's turn about on y'' = y (from the start, out
+the other way). Next: the printed parts and the manual.
 
 **Loose ends from the tide predictor's chat** (passed on 2026-12-22):
 - Its sounds: a recording of its own was to be made; for now it has the

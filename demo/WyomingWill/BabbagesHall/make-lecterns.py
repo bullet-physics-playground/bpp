@@ -343,6 +343,17 @@ LABELS = {
         "joining shafts, which could take days. It solved problems in power "
         "networks, physics, seismology and ballistics.",
     )],
+    "differential-analyser-damped": [(
+        "A SWING THAT DIES AWAY",
+        "y″~=~−y~−~¼y′",
+        "Between amplifier 1 and shaft A stands a differential, which adds. "
+        "A small pinion on shaft B turns its ring gear, 8 to 1, and the "
+        "shaft to A turns as amplifier 1's output less a quarter of B. The "
+        "swing loses a little each time round: the pen draws a spiral "
+        "inward.\n"
+        "Bush's machine added and subtracted with differentials like this "
+        "one, the same as in a car's back axle.",
+    )],
     "differential-analyser-falling": [(
         "A BALL THROWN UP",
         "y″~=~−g",

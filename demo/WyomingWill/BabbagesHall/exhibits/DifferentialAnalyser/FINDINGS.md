@@ -252,7 +252,30 @@ One wave or one run, the pen against the exact answer, frontlash on
 - Signs were found by running: two of the first plans had a screw turning
   the wrong way (the ball thrown up rose ever faster; the decay grew).
 
+## The dying swing (`damped`, 2026-12-22)
+
+y'' = -y - k y', k = 1/4. A differential between amplifier 1's output and
+shaft A: the output shaft in two halves, a side gear on each, and a ring
+gear on the cage turned 8 to 1 by a pinion on shaft B's end. The cage
+turns as the mean of the two sides, so the back half turns as the front
+the other way, less 2/8 of B. The adding is worked out, as the threads
+are (a stiff spring between where the back half should be and where it
+is, its torque shared back as the gears would); what is drawn turns as it
+says. The ring and pinion stand in for the gear ratio Bush chose for k.
+
+- **First the differential went on screw 2**, between A and the screw.
+  The balls were right, but the pen's across thread is on A, and A then
+  carried y' + k (y - 4): the pen drew a spiral sheared sideways, round
+  y' = -1. On amplifier 1's output, A carries y' itself.
+- **Its sign was found by running**: the first way round, the swing grew.
+- **The two halves need weight.** A half-shaft with no gear is a thin rod,
+  almost nothing to turn about its own axis, and the stiff spring rang it
+  apart when the teeth parted as a shaft reversed (at x = 2.95 and 3.3).
+  Each half carries its side gear and half the cage now (0.25 kg cm^2).
+  Damping in the spring above 2 kg cm^2/s rang it too.
+- Two waves, frontlash on: the pen within 0.084 cm of the exact spiral;
+  4 cm at the start, 1.8 after one wave (exactly 1.81).
+
 ## Next
 
-A differential between the integrators, y'' = -y - k y', a swing that dies
-away: a sixth way. Then the printed parts and the manual.
+The printed parts and the manual.

@@ -128,6 +128,7 @@ check GaltonBoard alone "Splitter board, gambler's ruin" 10000 $H/exhibits/Galto
 check DigiComp2 alone "Digi-Comp II, on its own"  135000 $H/exhibits/DigiComp2/digicomp2.lua
 check DifferentialAnalyser alone "Analyser, y'' = y, alone" 900 $H/exhibits/DifferentialAnalyser/differential-analyser.lua DA_WAY=runaway
 check DifferentialAnalyser alone "Analyser, y'' = -4y, alone" 1800 $H/exhibits/DifferentialAnalyser/differential-analyser.lua DA_WAY=faster
+check DifferentialAnalyser alone "Analyser, dying swing, alone" 3900 $H/exhibits/DifferentialAnalyser/differential-analyser.lua DA_WAY=damped
 check DifferentialAnalyser alone "Analyser, falling, alone" 2000 $H/exhibits/DifferentialAnalyser/differential-analyser.lua DA_WAY=falling
 check DifferentialAnalyser alone "Analyser, decay, alone" 1100 $H/exhibits/DifferentialAnalyser/differential-analyser.lua DA_WAY=decay
 check TidePredictor alone "Tide predictor, on its own" 2200 $H/exhibits/TidePredictor/tide-predictor.lua

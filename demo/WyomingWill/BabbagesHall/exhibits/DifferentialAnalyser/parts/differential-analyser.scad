@@ -40,3 +40,14 @@ module small(z, m, w, d) {
     cylinder(d = d, h = w + 2, center = true, $fn = 24);
   }
 }
+// a ring gear with its teeth on its face (a crown wheel), about z: n teeth at
+// radius r, its back at z = 0, the teeth standing toward -z; w thick
+module crown(n, r, w) {
+  difference() { cylinder(r = r + 2, h = w, $fn = 90); translate([0, 0, -1]) cylinder(r = 4, h = w + 2, $fn = 30); }
+  for (i = [0 : n - 1]) rotate(i * 360 / n) translate([r - 1.6, -0.75, -2]) cube([3.2, 1.5, 2]);
+}
+// the differential's cage, about z: from z = 0 (the ring gear's back) forward len, radius r
+module cage(r, len) {
+  for (a = [0, 180]) rotate(a) translate([r - 1.2, -2, 0]) cube([2.4, 4, len]);
+  translate([0, 0, len - 1.5]) difference() { cylinder(r = r + 1.2, h = 1.5, $fn = 60); translate([0, 0, -1]) cylinder(r = 3.5, h = 4, $fn = 30); }
+}

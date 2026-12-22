@@ -14,7 +14,7 @@
 -- grows about 3 in 100 each time round, because each ball lags behind where
 -- its screw should have it: see FINDINGS.md.
 --
--- FIVE WAYS (DA_WAY; in the hall, Tab steps through them). The same two
+-- SIX WAYS (DA_WAY; in the hall, Tab steps through them). The same two
 -- integrators, the gear bed joined differently for each (lib/equations.lua),
 -- as Bush's was set up by hand for each problem:
 --   circle   y'' = -y: the pen draws y against y', a circle
@@ -23,6 +23,8 @@
 --   faster   y'' = -4y: both screws 2 cm a turn; twice as fast, an ellipse
 --   falling  y'' = -g: one ball held still (g); the pen draws y against x,
 --            the path of a ball thrown up
+--   damped   y'' = -y - k y': a differential on amplifier 1's output takes a
+--            quarter of shaft B off it; the swing dies away, a spiral
 --   decay    y' = -y: one integrator feeds itself, the other, its ball
 --            held, gives x; the pen draws y = 5 e^-x
 -- On every screw a frontlash unit (after Bush's): an arm the screw drags
@@ -46,7 +48,7 @@
 -- 2400 steps a second, 100 passes: about 5 s of computing a second.
 --
 -- Units: centimetres, kilograms, seconds.
--- Headless: DA_WAY (circle, runaway, faster, falling, decay), DA_LEAD (cm),
+-- Headless: DA_WAY (circle, runaway, faster, damped, falling, decay), DA_LEAD (cm),
 -- DA_TOUR=0 (no tour: it runs at once), DA_LOOKS=0 (plain gears), DA_LOG=1
 -- (print every eighth of a wave),
 -- DA_SNDCAL=1, DA_REST=0.
@@ -261,6 +263,50 @@ local function moveLash()
     for k, c in ipairs(U.pegs) do                     -- (each peg beyond the arm's side when it is stopped)
       local b = (k == 1 and -1 or 1) * (S + 0.20)
       c.trans = btTransform(ident, o + V(1.6 * math.sin(b), -1.6 * math.cos(b), -0.65))
+    end
+  end
+end
+
+-- ---------------------------------------------------------------------
+-- the differential (the dying swing only), on amplifier 1's output: its
+-- front half's side gear, its back half's, two spiders on a pin in the
+-- cage, and the ring gear on the cage, turned by a pinion on shaft B's end,
+-- 8 times its size. Its adding is worked out (lib/machine.lua); what is
+-- drawn turns as it says
+-- ---------------------------------------------------------------------
+local diffParts, moveDiff = {}, function() end
+if DA.aout then
+  local O = V(L.XI[1], OY + L.YC, L.ZDIFF)
+  local function mini(body, z, q) local o = DA.draw(LOOKS and scad("scale(0.3) mitre()") or Cylinder(0.8, 0.4, 0), body, V(0, 0, z), q, BRASS); diffParts[#diffParts + 1] = o end
+  mini(DA.out[1].body, L.ZDIFF + 0.9 - DA.out[1].at.z, qa(1, 0, 0, 180))
+  mini(DA.aout.body, L.ZDIFF - 0.9 - DA.aout.at.z, nil)
+  local pin = DA.draw(LOOKS and scad("small(6, 1, 3, 0.6)") or Cylinder(0.3, 0.3, 0), DA.B.body, V(0, 0, L.XI[1] + L.RCROWN - DA.B.at.x), nil, BRASS)
+  diffParts[#diffParts + 1] = pin
+  local function free(o, col) o.collides = false; o.col = col; v:add(o); diffParts[#diffParts + 1] = o; return o end
+  local ring = free(LOOKS and scad("crown(48, 24, 2)") or Cylinder(2.6, 0.2, 0), "#c9a34a")
+  local cage = free(LOOKS and scad("cage(14, 22)") or Cylinder(1.4, 2.2, 0), FRAME)
+  local spiders = { free(LOOKS and scad("scale(0.3) mitre()") or Cylinder(0.8, 0.4, 0), "#b8862b"), free(LOOKS and scad("scale(0.3) mitre()") or Cylinder(0.8, 0.4, 0), "#b8862b") }
+  local function zturn()                             -- (a body's turning about z, followed)
+    local acc, last = 0, 0
+    return function(b)
+      local q = b:getCenterOfMassTransform():getRotation()
+      local a = 2 * math.atan2(q:z(), q:w()); local d = a - last
+      acc = acc + math.atan2(math.sin(d), math.cos(d)); last = a
+      return acc
+    end
+  end
+  local tf, tb = zturn(), zturn()
+  local ZRING = L.ZB + 0.45                          -- (the ring gear's face, just in front of the pinion)
+  moveDiff = function()
+    local a, b = tf(DA.out[1].body), tb(DA.aout.body)
+    local c = (a + b) / 2                            -- (the cage turns as the two sides' mean)
+    local qc = btQuaternion(V(0, 0, 1), c)
+    ring.trans = btTransform(qc, V(O.x, O.y, ZRING))
+    cage.trans = btTransform(qc, V(O.x, O.y, ZRING))
+    for k, sp in ipairs(spiders) do                  -- (on the pin, up and down, facing the middle; spinning as the sides differ)
+      local e = k == 1 and 1 or -1
+      local qs = qc * qa(1, 0, 0, e * 90) * btQuaternion(V(0, 0, 1), e * (a - b) / 2)
+      sp.trans = btTransform(qs, O + V(-e * 0.9 * math.sin(c), e * 0.9 * math.cos(c), 0))
     end
   end
 end
@@ -598,7 +644,7 @@ end)
 v:postSim(function(N)
   SLATE.tick()
   if resting then return end
-  DA.follow(); moveBelts(); moveLash()
+  DA.follow(); moveBelts(); moveLash(); moveDiff()
   if holdNow then return end
   t = t + FRAME_DT
   drawPen(DA.t > 0.3)
@@ -692,6 +738,15 @@ local HELP = {
     "here, just two integrations, one after the other. The pen draws height",
     "against x, which the left cylinder gives (its ball still): a parabola.",
   },
+  damped = {
+    "y'' = -y - k y': a swing that dies away, k = 1/4. Between amplifier 1",
+    "and shaft A stands a differential, which adds: a pinion on shaft B (y)",
+    "turns its ring gear 8 to 1, and the shaft to A turns as amplifier 1's",
+    "output less a quarter of B. So A carries y' with k y taken off, and the",
+    "swing loses a little each time round. The pen draws a spiral inward,",
+    "on the exact one, red. Bush's machine added and subtracted with",
+    "differentials like this one.",
+  },
   decay = {
     "y' = -y: decay, as a cup of tea cools or a tank drains. One integrator",
     "feeds itself: its cylinder leads its own ball, back toward the middle,",
@@ -756,6 +811,7 @@ if v.onHover then
   key(DA.up.rod, "the upright screw lifts the pen: y"); key(threads[4], "the upright screw lifts the pen: y")
   key(DA.main.rod, "the main shaft: turns both discs alike, by x")
   for k, o in ipairs(motors) do key(o, k == 1 and "the motor that turns both discs: x" or "this amplifier's motor: it turns both its drums, all the time") end
+  for _, o in ipairs(diffParts) do key(o, "the differential: it adds. Shaft B's pinion turns its ring gear, 8 to 1; amplifier 1's output turns one side; the other side, to shaft A, turns as the first less a quarter of B: the damping, k y'") end
   for _, o in ipairs(clamps) do key(o, "a clamp: this ball stays where it is, a constant") end
   for _, o in ipairs(lashParts) do key(o, "a frontlash unit: the screw drags the green arm to a red stop, and the small gears turn the nut by an eighth of it, the other way: the ball is led ahead") end
   key(coupling, "the main shaft: turns both discs alike, by x")
@@ -784,6 +840,6 @@ v:addShortcut("V", function()
     c.pos = EXHIBIT_CLOSE.pos; c.look = EXHIBIT_CLOSE.look
   end
 end)
-DA.follow(); moveBelts(); moveLash()
+DA.follow(); moveBelts(); moveLash(); moveDiff()
 drawPen(false)
 holdStart()

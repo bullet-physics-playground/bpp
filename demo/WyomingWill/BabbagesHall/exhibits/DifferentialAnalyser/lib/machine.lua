@@ -55,6 +55,7 @@ return function(v, DIR, opts)
     LEAD = 1.0, PLEAD = 1.5,                       -- the screws', cm a turn: carriages, pen
   }
   L.YC = 2 * L.RB + L.AC                           -- the cylinders' axes, and every shaft's behind them
+  L.RCROWN, L.ZDIFF = 2.4, -21.3                   -- (the differential, if any: its ring gear's radius, its middle)
   DA.L, DA.GR = L, GR
   local C, CP = L.LEAD / (2 * math.pi), L.PLEAD / (2 * math.pi)
   -- the gear bed: how the shafts are joined, so which equation is solved
@@ -69,6 +70,12 @@ return function(v, DIR, opts)
   --   pen    { 0, 4 }: where the pen starts, across and up, in the carriages' cm
   --   across, up: 1 or -1, which way the pen's threads run
   --   plead  { 1.5, 1.5 }: the pen's threads, across and up, cm a turn
+  --   damp   R: amplifier 1's output in two halves, a differential between
+  --          them on its line. The back half (DA.aout) meshes A; shaft B runs
+  --          on to a pinion that turns the differential's ring gear, R times
+  --          its size. The back half turns as the front the other way, less
+  --          2 / R of B: so A carries y' + k y, not y'... and the pen, on A,
+  --          still draws y'. y'' = -y - k y', k = 2 / R
   -- The default solves y'' = -y.
   local BED = opts.bed or {}
   BED.out = BED.out or { "A", "B" }
@@ -118,7 +125,7 @@ return function(v, DIR, opts)
     fs[#fs + 1] = rod(len, zc)
     local s = GR.shaft(btTransform(q, at), fs, speck())
     s.at, s.axis = at, axis
-    for _, m in ipairs(pieces) do DA.mitres[#DA.mitres + 1] = { body = s.body, pos = m.pos, q = m.q } end
+    for _, m in ipairs(pieces) do if m.q then DA.mitres[#DA.mitres + 1] = { body = s.body, pos = m.pos, q = m.q } end end
     s.rod = DA.draw(Cylinder(0.3, len, 0), s.body, V(0, 0, zc), nil, "#9a9da3")
     function s.read() s.track(); return -2 * math.pi * s.turns() end     -- (a hinge's angle is clockwise-positive)
     function s.speed() local w = s.body:getAngularVelocity(); return w.x * axis.x + w.y * axis.y + w.z * axis.z end
@@ -145,6 +152,10 @@ return function(v, DIR, opts)
     for _, x in ipairs(xs[c]) do lo = math.min(lo, x - 4.3); hi = math.max(hi, x + 4.3) end
     local mid, pieces = (lo + hi) / 2, {}
     for _, g in ipairs(gearsOn[c]) do pieces[#pieces + 1] = mitre(g[1] - mid, g[2]) end
+    if c == "B" and BED.damp then                    -- (on to the pinion, which is only drawn)
+      lo = L.XI[1] + L.RCROWN - 0.4; mid = (lo + hi) / 2; pieces = {}
+      for _, g in ipairs(gearsOn[c]) do pieces[#pieces + 1] = mitre(g[1] - mid, g[2]) end
+    end
     DA[c] = shaft(QX, P(mid, L.YC, CZ[c]), X, hi - lo, 0, pieces)
     DA[c].lo, DA[c].hi = lo, hi
   end
@@ -152,7 +163,16 @@ return function(v, DIR, opts)
   for i = 1, 2 do
     local zc = CZ[BED.out[i]]
     local l = L.ZOUT - zc
-    DA.out[i] = shaft(ident, P(L.XI[i], L.YC, L.ZOUT), Z, l - 2, -l / 2 + 1, { mitre(zc - L.ZOUT, -1, true) })
+    if not (i == 1 and BED.damp) then DA.out[i] = shaft(ident, P(L.XI[i], L.YC, L.ZOUT), Z, l - 2, -l / 2 + 1, { mitre(zc - L.ZOUT, -1, true) }) end
+    if i == 1 and BED.damp then                      -- (in two halves, the differential at L.ZDIFF between)
+      local f1 = L.ZDIFF + 0.9
+      DA.out[i] = shaft(ident, P(L.XI[i], L.YC, L.ZOUT), Z, L.ZOUT - f1, (f1 - L.ZOUT) / 2,
+        { { add = function() return 0.03, 0.05, 0.25, 0.3 end } })      -- (its side gear, and half the cage)
+      local z1, z0 = L.ZDIFF - 0.9, zc - 2
+      DA.aout = shaft(ident, P(L.XI[i], L.YC, (z1 + z0) / 2), Z, z1 - z0, 0, { mitre(zc - (z1 + z0) / 2, -1, true),
+        { add = function() return 0.03, 0.05, 0.25, 0.3 end } })   -- (its side gear and half the cage: without them the
+                                                                    -- stiff differential rings it apart when the teeth part)
+    end
     local w = BED.screw[i]
     if w then
       local zs = CZ[w[1]]
@@ -322,6 +342,17 @@ return function(v, DIR, opts)
       k, f = thread(DA.screw[i], CS2[i], START[i] + CS2[i] * (DA.turn.screw[i] + (u and u.a / NF or 0)), g.car:getCenterOfMassPosition().z - OZ, g.car:getLinearVelocity().z, g.car, Z, RUB)
       DA.max.tout[i] = math.max(DA.max.tout[i], k)
       if u then u.body:applyTorque(V(0, 0, -C * f / NF)) end    -- (the nut's push on the arm, through its gears)
+    end
+    -- (the differential, worked out as the threads are: a stiff spring
+    -- between where the back half should be and where it is; its torque
+    -- given back to the back half and to B, as the gears would share it)
+    if DA.aout then
+      local R, fa = BED.damp, DA.turn.out[1]
+      local want = -fa + (BED.dsign or -1) * 2 / R * DA.turn.B
+      local wv = -DA.out[1].speed() + (BED.dsign or -1) * 2 / R * DA.B.speed()
+      local tq = 5000 * (want - DA.aout.read()) + 2 * (wv - DA.aout.speed())   -- (more damping than this, and the light back half rings: FINDINGS)
+      DA.aout.torque(tq); DA.out[1].torque(tq); DA.B.torque(-(BED.dsign or -1) * 2 / R * tq)
+      DA.turn.aout = DA.aout.read()
     end
     -- (A turns with screw 2, the upright screw with screw 1: FINDINGS)
     local pl = BED.plead or { L.PLEAD, L.PLEAD }

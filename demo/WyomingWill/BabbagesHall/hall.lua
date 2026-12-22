@@ -336,7 +336,7 @@ EXHIBITS = EXHIBITS or {
     about = "The Differential Analyser (1931): two of Thomson's integrators joined in a loop, each one's\n" ..
             "answer leading the other's ball through a torque amplifier. It solves y'' = -y, and its pen\n" ..
             "draws y against y': a circle. F: the frontlash units, which make up the balls' lag, off or on.\n" ..
-            "Space: the discs turn or stop; N: a new sheet. Tab: the same machine joined for four more equations.",
+            "Space: the discs turn or stop; N: a new sheet. Tab: the same machine joined for five more equations.",
     modes = {
       { key = "circle", name = "the Differential Analyser", card = "differential-analyser", env = { DA_WAY = "circle" } },
       { key = "runaway", name = "the Differential Analyser: runaway, y'' = y", card = "differential-analyser-runaway", env = { DA_WAY = "runaway" },
@@ -346,6 +346,10 @@ EXHIBITS = EXHIBITS or {
       { key = "faster", name = "the Differential Analyser: faster, y'' = -4y", card = "differential-analyser-faster", env = { DA_WAY = "faster" },
         about = "The Differential Analyser, y'' = -4y: both lead screws 2 cm a turn, not 1. The answer swings\n" ..
                 "twice as fast, and y' is twice as big as y: the pen draws an ellipse. A gear ratio is a number." },
+      { key = "damped", name = "the Differential Analyser: a swing dying away", card = "differential-analyser-damped", env = { DA_WAY = "damped" },
+        about = "The Differential Analyser, y'' = -y - k y': a differential between amplifier 1 and shaft A\n" ..
+                "takes a quarter of shaft B off what A carries. The swing loses a little each time round:\n" ..
+                "the pen draws a spiral inward. Bush's machine added and subtracted with differentials." },
       { key = "falling", name = "the Differential Analyser: a ball thrown up", card = "differential-analyser-falling", env = { DA_WAY = "falling" },
         about = "The Differential Analyser, y'' = -g: the left ball clamped, which is g. The velocity falls\n" ..
                 "steadily; the right cylinder adds it up, the height. The pen draws height against x: a parabola." },

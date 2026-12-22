@@ -43,6 +43,18 @@ E.faster = {                    -- (both screws 2 cm a turn: twice as fast; the 
   plot = "phase", tour = 2 * math.pi, tol = 0.4,
   led = { "y", "y'" }, gives = { "y', backwards", "y" },
 }
+local K = 0.25                  -- (the ring gear 8 times the pinion: k = 2 / 8)
+local W = math.sqrt(1 - K * K / 4)
+E.damped = {
+  title = "y'' = -y - k y'",
+  bed = { across = 1, damp = 2 / K, screw = { { "B", 1 }, { "A", 1 } } }, lead = 0.022,
+  ball = function(x) local e = 4 * exp(-K * x / 2); return e * (cos(W * x) + K / (2 * W) * sin(W * x)), e / W * sin(W * x) end,
+  pen = function(x) local e = 4 * exp(-K * x / 2); return -e / W * sin(W * x), e * (cos(W * x) + K / (2 * W) * sin(W * x)) end,
+  slate = function(DA, px, py) return DA.x, py, px end,
+  exact = function(x) return 4 * exp(-K * x / 2) * (cos(W * x) + K / (2 * W) * sin(W * x)) end,
+  plot = "phase", tour = 4 * math.pi, tol = 0.2,
+  led = { "y", "y'" }, gives = { "y', backwards", "y" },
+}
 local G, V0 = 1.7, 5.5
 E.falling = {
   title = "y'' = -g",

@@ -53,6 +53,9 @@ SAYS = {
     "faster-set": ("y″ = −4y, started at y = 4", "both screws 2 cm a turn"),
     "faster-first": ("Twice as fast", "y′ twice y: the pen draws an ellipse"),
     "faster-right": ("It solved y″ = −4y", "two swings while x went round once"),
+    "damped-set": ("y″ = −y − ¼y′, started at y = 4", "a differential takes a quarter off"),
+    "damped-first": ("A swing that dies away", "the pen draws a spiral inward"),
+    "damped-right": ("It solved y″ = −y − ¼y′", "each swing smaller than the last"),
     "falling-set": ("y″ = −g: a ball thrown up", "the left ball clamped: g"),
     "falling-first": ("Up, slowing, and down", "the pen draws its height against x"),
     "falling-right": ("It solved y″ = −g", "Space: back to the start"),
@@ -76,10 +79,12 @@ S, N = 80, 17
 INK, RED = (120, 112, 96), (160, 52, 40)
 E, cosh, sinh = math.e, math.cosh, math.sinh
 G, V0, Y0, R = 1.7, 5.5, 5, 3
+WD = math.sqrt(1 - 0.25 ** 2 / 4)
 PAPERS = {   # name: the curve, its x range, where the axes cross, tick steps across and up, the axes' names
     "circle":  (lambda x: (-4 * math.sin(x), 4 * math.cos(x)), (0, 2 * math.pi), (0, 0), (1, 1), ("y′", "y")),
     "runaway": (lambda x: (sinh(x), cosh(x)), (-2.32, 2.32), (0, 0), (1, 1), ("y′", "y")),
     "faster":  (lambda x: (-4 * math.sin(2 * x), 2 * math.cos(2 * x)), (0, math.pi), (0, 0), (1, 0.5), ("y′", "y")),
+    "damped":  (lambda x: (-4 * math.exp(-x / 8) / WD * math.sin(WD * x), 4 * math.exp(-x / 8) * (math.cos(WD * x) + 0.125 / WD * math.sin(WD * x))), (0, 30), (0, 0), (1, 1), ("y′", "y")),
     "falling": (lambda x: (-V0 + G * x, -4.5 + V0 * x - G * x * x / 2), (0, 2 * V0 / G), (-V0, -4.5), (G, 1), ("x", "y")),
     "decay":   (lambda x: (-4.5 + R * x, Y0 * math.exp(-x) - 2.5), (0, 3.1), (-4.5, -2.5), (R, 1), ("x", "y")),
 }
