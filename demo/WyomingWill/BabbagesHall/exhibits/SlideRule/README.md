@@ -111,21 +111,9 @@ slate shows what the person knows. The parts do not touch in the
 simulation: the sliders are the grooves (its help says so).
 `FINDINGS.md` has the measurements.
 
-What you hear (`../../lib/sounds.lua`) comes from the physics: the slide
-running in its groove and the cursor along the stock's edges, each a soft
-rub, recorded by William from a real slide rule
-(`../../sounds/recorded/New_Slider.mp3`, 2026-12-22; his first, a high
-hiss, was too thin, and his second, `Quiet_Slide`, too rough).
-`make-sounds.py` keeps 0.4 to 2.5 kHz, takes out the room's hiss, evens
-out the quick flutter and cuts the strokes into pieces of 0.30 s, 12 each,
-the slide's from the recording's first 9 s and the cursor's from the
-rest. Each from that part's own speed along its groove, frame to frame: while it
-moves, a piece about every 0.2 s, overlapping into a steady sound, as loud
-as it goes (the finger moves them at 6 cm/s; loudest at 8), a whisper
-(William: "much quieter"; a quarter of what it was); still, silent.
-`SR_SNDCAL=1` prints each. A slide rule is quiet: from the next bay
-(`sounds/ambient-slide-rule-*.wav`, `ambient-slide-rule-powers-*.wav`,
-`../../tools/make-ambient.py`) it is a faint rub.
+There is no sound: none of the slide's recorded rubs sounded right
+(William tried three of his recordings, 2026-12-18 to 22, and removed
+them). A slide rule is near silent anyway.
 
 ## The parts
 
@@ -174,6 +162,5 @@ rule on the feet, their pegs in the holes behind the lower stator.
 | `parts/slide-rule.scad` | every part's shape |
 | `make-scales.py`, `scales/`, `scales.pdf` | the scales: textures for the simulation, and the sheet to print (`--svg` also keeps it as SVG) |
 | `make-slate.py`, `slate/` | the slate's pictures, and the steps' words |
-| `make-sounds.py`, `sounds/` | the slide's and the cursor's sounds, cut from William's recordings (numpy, scipy, ffmpeg); `sounds/ambient-*`, both tours recorded for the hall |
 | `make-stls.sh` | the STL files (not kept in the repository) |
 | `FINDINGS.md` | what was measured |
