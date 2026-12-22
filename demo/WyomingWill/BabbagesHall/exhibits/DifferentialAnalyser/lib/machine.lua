@@ -27,7 +27,7 @@
 -- opts: p0 (the first ball's start, cm, 4),
 -- disc (the discs' turns a second, 0.25), drum (the drums', 2), turns (of
 -- band, 1), mu (the bands', 0.25), rub (a carriage's rubbing, N, 0.2),
--- penrub (a pen bar's, N, 0.05), play (cm, 0.02), frontlash (cm: each ball led
+-- bed (the gear bed: below), penrub (a pen bar's, N, 0.05), play (cm, 0.02), frontlash (cm: each ball led
 -- ahead by it; nil: no such units), face (a function
 -- giving an object to draw a disc by, flat side along its z), x, y, z (where the discs' tops' middle is)
 local ident = btQuaternion(0, 0, 0, 1)
@@ -57,8 +57,27 @@ return function(v, DIR, opts)
   L.YC = 2 * L.RB + L.AC                           -- the cylinders' axes, and every shaft's behind them
   DA.L, DA.GR = L, GR
   local C, CP = L.LEAD / (2 * math.pi), L.PLEAD / (2 * math.pi)
-  DA.P0 = opts.p0 or 4
-  local START = { DA.P0, 0 }
+  -- the gear bed: how the shafts are joined, so which equation is solved
+  -- (Bush's machine was set up by hand like this for each problem). Each
+  -- integrator's amplifier drives cross shaft A or B; each lead screw is
+  -- turned by A or B, or held (its ball then stays put: a constant); sign -1
+  -- turns it the other way round. The pen moves across with A, up with B.
+  --   out    { "A", "B" }: where each amplifier's output goes
+  --   screw  { { "B", 1 }, { "A", -1 } }: what turns each screw, and which way
+  --   start  { 4, 0 }: the balls' places at the start, cm from the discs' middles
+  --   lead   { 1, 1 }: the screws', cm a turn
+  --   pen    { 0, 4 }: where the pen starts, across and up, in the carriages' cm
+  --   across, up: 1 or -1, which way the pen's threads run
+  --   plead  { 1.5, 1.5 }: the pen's threads, across and up, cm a turn
+  -- The default solves y'' = -y.
+  local BED = opts.bed or {}
+  BED.out = BED.out or { "A", "B" }
+  BED.screw = BED.screw or { { "B", 1 }, { "A", -1 } }
+  BED.lead = BED.lead or { L.LEAD, L.LEAD }
+  local START = BED.start or { opts.p0 or 4, 0 }
+  DA.P0, DA.START, DA.BED = START[1], START, BED
+  local PEN0 = BED.pen or { 0, START[1] }
+  local CS2 = { BED.lead[1] / (2 * math.pi), BED.lead[2] / (2 * math.pi) }
 
   -- ---- what is drawn: an object following a body, at pos and turned by q in
   -- the body's own frame (bpp draws a body by the object it was added with,
@@ -109,18 +128,41 @@ return function(v, DIR, opts)
   local X, Y, Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
   local QX, QY = qa(0, 1, 0, 90), qa(1, 0, 0, -90)     -- (a shaft along x; an upright one)
   -- A mitre at side s on a cross shaft turns a shaft coming from the front s
-  -- times as fast (FINDINGS, "The whole machine"), so: B, the same sides: screw 1 as
-  -- amplifier 2; A, opposite sides: screw 2 the other way from amplifier 1
-  DA.A = shaft(QX, P(5, L.YC, L.ZA), X, 44, 0, { mitre(L.XI[1] - 5, -1), mitre(L.XS[2] - 5, 1) })
-  DA.B = shaft(QX, P(5, L.YC, L.ZB), X, 24, 0, { mitre(L.XS[1] - 5, -1), mitre(L.XI[2] - 5, -1), mitre(L.XV - 5, 1) })
-  local ZC = { L.ZA, L.ZB }                            -- (amplifier 1's output reaches back to A, 2's to B)
-  local ZS = { L.ZB, L.ZA }                            -- (screw 1 to B, screw 2 to A)
+  -- times as fast (FINDINGS, "The whole machine"). So each cross shaft's gear
+  -- for an amplifier faces -x, and a screw's faces -x to turn as it does
+  -- (sign 1), +x to turn the other way (-1). Each cross shaft is as long as its
+  -- gears (and A's pen thread) need, so that the other drives clear it.
+  local CZ = { A = L.ZA, B = L.ZB }
+  local gearsOn, xs = { A = {}, B = {} }, { A = { L.XP - 8, L.XP + 8 }, B = { L.XV } }
+  for i = 1, 2 do
+    local c = BED.out[i]; gearsOn[c][#gearsOn[c] + 1] = { L.XI[i], -1 }; xs[c][#xs[c] + 1] = L.XI[i]
+    local w = BED.screw[i]
+    if w then gearsOn[w[1]][#gearsOn[w[1]] + 1] = { L.XS[i], w[2] > 0 and -1 or 1 }; xs[w[1]][#xs[w[1]] + 1] = L.XS[i] end
+  end
+  gearsOn.B[#gearsOn.B + 1] = { L.XV, 1 }
+  for _, c in ipairs({ "A", "B" }) do
+    local lo, hi = math.huge, -math.huge
+    for _, x in ipairs(xs[c]) do lo = math.min(lo, x - 4.3); hi = math.max(hi, x + 4.3) end
+    local mid, pieces = (lo + hi) / 2, {}
+    for _, g in ipairs(gearsOn[c]) do pieces[#pieces + 1] = mitre(g[1] - mid, g[2]) end
+    DA[c] = shaft(QX, P(mid, L.YC, CZ[c]), X, hi - lo, 0, pieces)
+    DA[c].lo, DA[c].hi = lo, hi
+  end
   DA.out, DA.screw = {}, {}
   for i = 1, 2 do
-    local l = L.ZOUT - ZC[i]
-    DA.out[i] = shaft(ident, P(L.XI[i], L.YC, L.ZOUT), Z, l - 2, -l / 2 + 1, { mitre(ZC[i] - L.ZOUT, -1, true) })
-    local mid = (ZS[i] + 8) / 2
-    DA.screw[i] = shaft(ident, P(L.XS[i], L.YC, mid), Z, 8 - ZS[i] - 2, 1, { mitre(ZS[i] - mid, -1, true) })
+    local zc = CZ[BED.out[i]]
+    local l = L.ZOUT - zc
+    DA.out[i] = shaft(ident, P(L.XI[i], L.YC, L.ZOUT), Z, l - 2, -l / 2 + 1, { mitre(zc - L.ZOUT, -1, true) })
+    local w = BED.screw[i]
+    if w then
+      local zs = CZ[w[1]]
+      local mid = (zs + 8) / 2
+      DA.screw[i] = shaft(ident, P(L.XS[i], L.YC, mid), Z, 8 - zs - 2, 1, { mitre(zs - mid, -1, true) })
+    else                                               -- (a held screw: short, and locked)
+      DA.screw[i] = shaft(ident, P(L.XS[i], L.YC, -4), Z, 22, 0, {})
+      DA.screw[i].hinge:setLimit(0, 0, 0.9, 0.3, 1)
+      DA.screw[i].held = true
+    end
   end
   DA.up = shaft(QY, P(L.XV, L.YC + 12, L.ZB), Y, 22, 1, { mitre(-12, -1, true) })
   DA.main = shaft(QX, P(0, L.YM, 0), X, 40, 0, { mitre(L.XI[1], 1), mitre(L.XI[2], 1) })
@@ -177,8 +219,8 @@ return function(v, DIR, opts)
   end
 
   -- ---- the pen's bars: each a body on a slide, 30 g
-  local rail = add(btBoxShape(V(0.3, 8, 0.3)), 0.03, V(1, 1, 1), P(L.XP, L.YP, L.ZP), nil, "#7f8a94", speck())
-  local bar = add(btBoxShape(V(8, 0.3, 0.3)), 0.03, V(1, 1, 1), P(L.XP, L.YP + DA.P0 * L.PLEAD / L.LEAD, L.ZP + 0.5), nil, "#7f8a94", speck())
+  local rail = add(btBoxShape(V(0.3, 8, 0.3)), 0.03, V(1, 1, 1), P(L.XP + PEN0[1] * L.PLEAD / L.LEAD, L.YP, L.ZP), nil, "#7f8a94", speck())
+  local bar = add(btBoxShape(V(8, 0.3, 0.3)), 0.03, V(1, 1, 1), P(L.XP, L.YP + PEN0[2] * L.PLEAD / L.LEAD, L.ZP + 0.5), nil, "#7f8a94", speck())
   for _, e in ipairs({ { rail, V(1, 0, 0), L.ZP }, { bar, V(0, 1, 0), L.ZP + 0.5 } }) do
     e[1]:setGravity(V(0, 0, 0)); hold(e[1], P(L.XP, L.YP, e[3]), e[2], V(0, 0, 0))
   end
@@ -240,14 +282,24 @@ return function(v, DIR, opts)
     s.torque(-c * f)
     return math.abs(c * f), f
   end
-  -- (the motor: DA.run, on or off; DA.disc, turns a second; easing over half a second)
-  DA.run, DA.disc, DA.w = true, opts.disc or 0.25, 0
+  -- (the motor: DA.run, on or off; DA.disc, turns a second; DA.dir, 1 forward
+  -- or -1 back; easing over half a second. DA.target: an x to stop at, braking
+  -- in time; reached, DA.run goes false)
+  DA.run, DA.disc, DA.w, DA.dir = true, opts.disc or 0.25, 0, 1
   DA.t, DA.x, DA.max = 0, 0, { tin = { 0, 0 }, tout = { 0, 0, 0, 0 } }
   DA.path, DA.cyl, DA.discs = { 0, 0 }, { 0, 0 }, { 0, 0 }
   function DA.step(dt)
     local t = DA.t
-local want = (DA.run and t >= 0.3) and DA.disc * 2 * math.pi or 0
-    local ease = DA.disc * 4 * math.pi * dt
+    local want = (DA.run and t >= 0.3) and DA.dir * DA.disc * 2 * math.pi or 0
+    local decel = DA.disc * 4 * math.pi
+    if DA.target and DA.run then
+      local left = (DA.target - DA.x) * DA.dir * L.AC / C          -- (the discs' turning still to go, radians)
+      if left <= DA.w * DA.w / (2 * decel) + 0.002 then
+        want = 0
+        if math.abs(DA.w) < 1e-3 then DA.run = false end
+      end
+    end
+    local ease = decel * dt
     DA.w = DA.w + math.max(-ease, math.min(ease, want - DA.w))
     DA.main.hinge:enableAngularMotor(true, -DA.w, 2000)
     for i, g in ipairs(DA.int) do
@@ -264,16 +316,18 @@ local want = (DA.run and t >= 0.3) and DA.disc * 2 * math.pi or 0
     DA.turn = { out = { DA.out[1].read(), DA.out[2].read() }, screw = { DA.screw[1].read(), DA.screw[2].read() },
                 A = DA.A.read(), B = DA.B.read(), up = DA.up.read() }
     for i, g in ipairs(DA.int) do
-      local u = DA.lash and DA.lash[i]
+      local u = DA.lash and DA.lash[i] and not DA.screw[i].held and DA.lash[i]
       local k, f = 0, 0
       if u then lashStep(u, DA.screw[i]) end
-      k, f = thread(DA.screw[i], C, START[i] + C * (DA.turn.screw[i] + (u and u.a / NF or 0)), g.car:getCenterOfMassPosition().z - OZ, g.car:getLinearVelocity().z, g.car, Z, RUB)
+      k, f = thread(DA.screw[i], CS2[i], START[i] + CS2[i] * (DA.turn.screw[i] + (u and u.a / NF or 0)), g.car:getCenterOfMassPosition().z - OZ, g.car:getLinearVelocity().z, g.car, Z, RUB)
       DA.max.tout[i] = math.max(DA.max.tout[i], k)
       if u then u.body:applyTorque(V(0, 0, -C * f / NF)) end    -- (the nut's push on the arm, through its gears)
     end
     -- (A turns with screw 2, the upright screw with screw 1: FINDINGS)
-    thread(DA.A, CP, L.XP + CP * DA.turn.A, rail:getCenterOfMassPosition().x - OX, rail:getLinearVelocity().x, rail, X, PRUB)
-    thread(DA.up, -CP, L.YP + DA.P0 * L.PLEAD / L.LEAD - CP * DA.turn.up, bar:getCenterOfMassPosition().y - OY, bar:getLinearVelocity().y, bar, Y, PRUB)
+    local pl = BED.plead or { L.PLEAD, L.PLEAD }
+    local ca, cu = pl[1] / (2 * math.pi) * (BED.across or 1), -pl[2] / (2 * math.pi) * (BED.up or 1)
+    thread(DA.A, ca, L.XP + PEN0[1] * L.PLEAD / L.LEAD + ca * DA.turn.A, rail:getCenterOfMassPosition().x - OX, rail:getLinearVelocity().x, rail, X, PRUB)
+    thread(DA.up, cu, L.YP + PEN0[2] * L.PLEAD / L.LEAD + cu * DA.turn.up, bar:getCenterOfMassPosition().y - OY, bar:getLinearVelocity().y, bar, Y, PRUB)
     DA.t = t + dt
   end
   DA.follow()

@@ -14,16 +14,26 @@
 -- grows about 3 in 100 each time round, because each ball lags behind where
 -- its screw should have it: see FINDINGS.md.
 --
--- TWO WAYS (DA_WAY; in the hall, Tab steps through them)
---   plain      as above: the circle grows
---   frontlash  each screw has a frontlash unit (after Bush's): an arm the
---              screw drags between two stops, geared down to turn the nut the
---              other way, leads the ball ahead by what it would lag. The
---              circle closes. The "lead" slider sets it: too much, and the
---              circle shrinks.
+-- FIVE WAYS (DA_WAY; in the hall, Tab steps through them). The same two
+-- integrators, the gear bed joined differently for each (lib/equations.lua),
+-- as Bush's was set up by hand for each problem:
+--   circle   y'' = -y: the pen draws y against y', a circle
+--   runaway  y'' = y: one cross shaft uncrossed; y = cosh x, the pen a
+--            hyperbola, till the ball runs out of disc
+--   faster   y'' = -4y: both screws 2 cm a turn; twice as fast, an ellipse
+--   falling  y'' = -g: one ball held still (g); the pen draws y against x,
+--            the path of a ball thrown up
+--   decay    y' = -y: one integrator feeds itself, the other, its ball
+--            held, gives x; the pen draws y = 5 e^-x
+-- On every screw a frontlash unit (after Bush's): an arm the screw drags
+-- between two stops, geared to turn the nut the other way, leads the ball
+-- ahead by what it would lag. F turns them on and off; the "lead" slider
+-- sets how far. On y'' = -y the tour runs a wave without, then a wave with.
 --
 -- KEYS
---   Space  the discs turn, or stop (after the tour)
+--   Space  the discs turn, or stop (after the tour); where the machine runs
+--          out of disc, back to the start, and out again
+--   F      the frontlash units on or off (after the tour)
 --   N      a new sheet of paper, the machine as it stands
 --   V      close to the pen and the slate (in the hall: Tab), and back
 --
@@ -36,8 +46,9 @@
 -- 2400 steps a second, 100 passes: about 5 s of computing a second.
 --
 -- Units: centimetres, kilograms, seconds.
--- Headless: DA_WAY (plain, frontlash), DA_LEAD (cm, 0.022), DA_TOUR=0 (no tour: it runs at once), DA_WAVES (the tour's, 2),
--- DA_LOOKS=0 (plain gears), DA_LOG=1 (print every eighth of a wave),
+-- Headless: DA_WAY (circle, runaway, faster, falling, decay), DA_LEAD (cm),
+-- DA_TOUR=0 (no tour: it runs at once), DA_LOOKS=0 (plain gears), DA_LOG=1
+-- (print every eighth of a wave),
 -- DA_SNDCAL=1, DA_REST=0.
 --
 local common = require "common"
@@ -54,8 +65,11 @@ assert(DIR, "The Differential Analyser: can't find its folder")
 -- ---------------------------------------------------------------------
 v:addParam("speed", 1, 0.05, 2, 0.05, "simulated seconds per real second")
 v:addParam("discs", 0.25, 0.05, 0.3, 0.01, "the discs' turns a second (0.25: a wave in 25 s)")
-local LASH = os.getenv("DA_WAY") == "frontlash"
-if LASH then v:addParam("lead", envnum("DA_LEAD", 0.022), 0, 0.05, 0.001, "the frontlash units' lead, cm (0: none; 0.022 closes the circle; more shrinks it)") end
+local WAY = os.getenv("DA_WAY") or "circle"
+if WAY == "plain" or WAY == "frontlash" then WAY = "circle" end
+local EQS = dofile(DIR .. "lib/equations.lua")
+local EQ = assert(EQS[WAY], "The Differential Analyser: no way called " .. WAY)
+v:addParam("lead", envnum("DA_LEAD", EQ.lead), 0, 0.08, 0.001, "the frontlash units' lead, cm (F: on or off; 0: none; too much, and the answer shrinks)")
 local HZ = 2400
 local STEP, NSTEPS, FRAME_DT = 1 / HZ, 40, 1 / 60
 local function applyTiming()
@@ -123,9 +137,13 @@ end
 -- ---------------------------------------------------------------------
 local OY = 13
 local DA = dofile(DIR .. "lib/machine.lua")(v, DIR, { y = OY, disc = v:getParam("discs"), turns = 1,
-  frontlash = LASH and v:getParam("lead") or nil,
+  frontlash = v:getParam("lead"), bed = EQ.bed,
   face = LOOKS and function() return scad("disc()") end or nil })   -- (round: a Cylinder is drawn with few sides)
 local L = DA.L
+local touring = (os.getenv("DA_TOUR") or "1") ~= "0"
+local lashOn = not (touring and WAY == "circle")     -- (y'' = -y's tour: a wave without, then with)
+local function setLash() DA.lead = lashOn and v:getParam("lead") or 0 end
+setLash()
 local XL, XR = -22, 28                               -- (the machine's left and right ends)
 local XS = 44                                        -- (the slate's middle)
 
@@ -152,9 +170,9 @@ end
 local threads = {}
 for i = 1, 2 do
   local s = DA.screw[i]
-  threads[i] = thread(s.body, 13, L.LEAD, -1, V(0, 0, -(s.at.z)))                 -- (over the disc's width)
+  threads[i] = thread(s.body, 13, (EQ.bed.lead or { 1, 1 })[i], -1, V(0, 0, -(s.at.z)))                 -- (over the disc's width)
 end
-threads[3] = thread(DA.A.body, 15, L.PLEAD, -1, V(0, 0, L.XP - DA.A.at.x))
+threads[3] = thread(DA.A.body, 15, (EQ.bed.plead or { 1.5 })[1], -(EQ.bed.across or 1), V(0, 0, L.XP - DA.A.at.x))
 threads[4] = thread(DA.up.body, 16, L.PLEAD, 1, V(0, 0, OY + L.YP - DA.up.at.y))
 
 -- each carriage: a cage round its ball, an arm out to the nut on its screw
@@ -196,12 +214,12 @@ end
 -- (12 teeth turning 24, three times: 8 to 1, and the other way round) to the nut
 -- ---------------------------------------------------------------------
 local lash, lashParts = {}, {}
-if LASH then
+do
   local GREEN = "#3f9a63"
   local CY = L.YC - L.RB                                -- (the screw's axis, from the carriage's middle)
   local function gear(z, w, d) return LOOKS and scad(string.format("small(%d, 1, %.1f, %.1f)", z, 10 * w, 10 * d)) or Cylinder(z * 0.05, w, 0) end
   local R3 = 1.8 * math.sqrt(3) / 2
-  for i, g in ipairs(DA.int) do
+  for i, g in ipairs(DA.int) do if not DA.screw[i].held then
     local U = { car = g.car, u = DA.lash[i], parts = {}, pegs = {} }
     local function turn(o, x, y, z, ratio, phase, col)
       o.collides = false; o.col = col or BRASS; v:add(o)
@@ -219,7 +237,15 @@ if LASH then
     U.hub = Cylinder(0.62, 0.22, 0); U.hub.collides = false; U.hub.col = GREEN; v:add(U.hub)
     lashParts[#lashParts + 1] = U.arm; lashParts[#lashParts + 1] = U.hub
     for k = 1, 2 do local c = Cylinder(0.14, 1.5, 0); c.collides = false; c.col = "#c8503a"; v:add(c); U.pegs[k] = c; lashParts[#lashParts + 1] = c end
-    lash[i] = U
+    lash[#lash + 1] = U
+  end end
+end
+-- a held screw: a red clamp on its nut, and a pin through the screw's post
+local clamps = {}
+for i, g in ipairs(DA.int) do
+  if DA.screw[i].held then
+    clamps[#clamps + 1] = DA.draw(Cube(1.9, 1.9, 1.0, 0), g.car, V(10, L.YC - L.RB, 1.3), nil, "#b8322a")
+    clamps[#clamps + 1] = DA.draw(Cube(0.5, 2.6, 0.5, 0), g.car, V(10, L.YC - L.RB, 1.3), nil, "#7a1d18")
   end
 end
 local function moveLash()
@@ -263,9 +289,9 @@ for i = 1, 2 do
   post(x, 8.7, YS, 1.4); post(x, -8.7, YS, 1.4)                                      -- (the cylinder's ends)
   post(L.XS[i], 8.4, YS); post(L.XS[i], -16, YS)                                    -- (its screw's)
 end
-post(L.XI[1], -25, YS)                                                              -- (the long output shaft)
-post(-17.3, L.ZA, YS); post(27.3, L.ZA, YS)                                         -- (A)
-post(-7.3, L.ZB, YS); post(17.3, L.ZB, YS)                                          -- (B)
+for i = 1, 2 do if DA.BED.out[i] == "A" then post(L.XI[i], -25, YS) end end       -- (a long output shaft)
+post(DA.A.lo + 0.7, L.ZA, YS); post(DA.A.hi - 0.7, L.ZA, YS)                       -- (A)
+post(DA.B.lo + 0.7, L.ZB, YS); post(DA.B.hi - 0.7, L.ZB, YS)                       -- (B)
 for _, x in ipairs({ -19.4, 0, 19.4 }) do post(x, 0, OY + L.YM) end                 -- (the main shaft)
 still(43, 0.8, 1.6, 0, OY - 2.4, 0)                                                 -- (the discs' bearings' beam)
 for _, x in ipairs({ -21.4, 21.4 }) do still(0.9, OY - 3, 0.9, x, (OY - 3 + 1.2) / 2, 0) end
@@ -365,7 +391,7 @@ local function pic(name)
 end
 local PAPER = 17
 local sheet = Cube(PAPER, PAPER, 0.02, 0)
-sheet.collides = false; sheet.tex = pic("axis-paper"); v:add(sheet)
+sheet.collides = false; sheet.tex = pic("axis-paper-" .. WAY); v:add(sheet)
 sheet.trans = btTransform(ident, V(L.XP, OY + L.YP, ZPAPER))
 
 -- ---------------------------------------------------------------------
@@ -408,12 +434,12 @@ do
   local K = envnum("DA_K", 1.6)
   local W, HT = 15 * K, 13.3 * K
   local s = SIGN.new { at = V(XS, 2.0, -4), turn = -18, lean = 26, w = W, h = HT, pic = pic, lib = DIR .. "../../lib/" }
-  s.say = s.tile(12.6 * K, 2.36 * K, 0, HT - 0.3 - 1.18 * K, LASH and "say-lash-set" or "say-set")
+  s.say = s.tile(12.6 * K, 2.36 * K, 0, HT - 0.3 - 1.18 * K, "say-" .. WAY .. "-set")
   s.hold(s.say)
   local GH = 2.3 * K
   local GW, GN, D = GH * 100 / 130, GH * 50 / 130, 2.45 * K
   s.rows = {}
-  for i, key in ipairs({ "waves", "y", "dy", "radius" }) do
+  for i, key in ipairs(WAY == "circle" and { "waves", "y", "dy", "radius" } or { "x", "y", "dy", "exact" }) do
     local y = HT - 0.3 - 2.36 * K - 0.2 - D * (i - 0.5)
     s.tile(4.5 * K, 1.5 * K, -W / 2 + 0.4 + 2.25 * K, y, "label-" .. key)
     s.rows[key] = s.glyphs(5, W / 2 - 0.4 - 5 * (GW + 0.03), y, GW, GN, GH)
@@ -428,29 +454,48 @@ local function slateNumbers()
     if t == "-0.00" then t = "+0.00" end
     return string.format("%5s", t)
   end
-  SLATE.number(SLATE.rows.waves, f(math.max(0, waves())))
-  SLATE.number(SLATE.rows.y, f(y, true)); SLATE.number(SLATE.rows.dy, f(yd, true))
-  SLATE.number(SLATE.rows.radius, f(math.sqrt(y * y + yd * yd)))
+  local x, sy, sd = EQ.slate(DA, yd, y)
+  if WAY == "circle" then
+    SLATE.number(SLATE.rows.waves, f(math.max(0, waves())))
+    SLATE.number(SLATE.rows.radius, f(math.sqrt(y * y + yd * yd)))
+  else
+    if not EQ.both then x = math.max(0, x) end           -- (y'' = y runs both ways from x = 0)
+    SLATE.number(SLATE.rows.x, f(x, EQ.both))
+    SLATE.number(SLATE.rows.exact, f(EQ.exact(x), true))
+  end
+  SLATE.number(SLATE.rows.y, f(sy, true)); SLATE.number(SLATE.rows.dy, f(sd, true))
 end
 slateNumbers()
 
 -- ---------------------------------------------------------------------
--- the tour: DA_WAVES waves, then what was drawn is judged: how long a wave
--- took (in x: 2 pi), how much the circle grew, whether that is the lag's
--- doing (8 times it a wave), and the pen against the balls
+-- the tour. y'' = -y: a wave with the frontlash units off, then a wave with
+-- them on; judged: how long a wave took (in x: 2 pi), how much the circle
+-- grew the first time (the lag's doing, 8 times it a wave) and the second
+-- (nearly none), and the pen against the balls. The other ways: to the end
+-- of the equation's run, the pen judged against the exact answer.
 -- ---------------------------------------------------------------------
 local snd
-local tour = (os.getenv("DA_TOUR") or "1") ~= "0" and 1 or nil
-local WAVES, LOG = math.max(1, math.floor(envnum("DA_WAVES", 2))), os.getenv("DA_LOG")
+local tour = touring and 1 or nil
+local WAVES, LOG = 2, os.getenv("DA_LOG")
 local t, off, crossed, radii = 0, 0, {}, {}
 local lag = { 0, 0, 0, 0 }
 local lastY, lastX, nextLog = nil, nil, 0.125
 local SIGN, C = { 1, -1 }, L.LEAD / (2 * math.pi)
+local worst = 0                                       -- (the other ways: the pen's farthest from the exact answer)
 DA.run = true
+if EQ.ends or (tour and WAY ~= "circle") then DA.target = EQ.tour end
 local function measure()
   local yd, y = DA.pen()
+  if WAY ~= "circle" then
+    local ex, ey = EQ.pen(DA.x)
+    if DA.x > 0.02 then worst = math.max(worst, math.abs(yd - ex), math.abs(y - ey)) end
+    if LOG and DA.x >= nextLog then
+      print(string.format("  x %.3f   pen %+.3f %+.3f (exactly %+.3f %+.3f)", DA.x, yd, y, ex, ey)); nextLog = nextLog + 0.125
+    end
+    return
+  end
   local p1, p2 = DA.ball(1), DA.ball(2)
-  off = math.max(off, math.abs(y - p1), math.abs(yd - p2))
+  off = math.max(off, math.abs(y - p1), math.abs(yd + p2))
   for i = 1, 2 do
     local vel = SIGN[i] * C * DA.int[3 - i].cyl:getAngularVelocity().z
     if DA.t > 1 and math.abs(vel) > 0.1 then
@@ -466,35 +511,40 @@ local function measure()
   if not radii[n] then
     radii[n] = math.sqrt(y * y + yd * yd)
     if n > 0 then print(string.format("  %d wave%s: the circle's radius %.3f cm", n, n > 1 and "s" or "", radii[n])) end
+    if n == 1 then lag = { lag[1], lag[2], lag[3], lag[4], done = true } end
   end
   if LOG and waves() >= nextLog then
-    print(string.format("  x %.3f waves   y %+.3f (exactly %+.3f)   y' %+.3f (%+.3f)", waves(), y, DA.P0 * math.cos(DA.x), yd, DA.P0 * math.sin(DA.x)))
+    print(string.format("  x %.3f waves   y %+.3f (exactly %+.3f)   y' %+.3f (%+.3f)", waves(), y, DA.P0 * math.cos(DA.x), yd, -DA.P0 * math.sin(DA.x)))
     nextLog = nextLog + 0.125
   end
 end
+local lag1                                           -- (the first wave's lag, frozen when the units go on)
 local function tourEnd()
-  local half = (crossed[#crossed] - crossed[1]) / (#crossed - 1)
-  local long = half / math.pi
-  local grew = (radii[WAVES] - radii[0]) / WAVES
-  local owed = 4 * (lag[1] / math.max(1, lag[3]) + lag[2] / math.max(1, lag[4]))
-  print(string.format("  a wave took %.4f of 2 pi", long))
-  print(string.format("  the circle grew %.3f cm a wave; the balls' lag (%.4f and %.4f cm) should add %.3f", grew, lag[1] / lag[3], lag[2] / lag[4], owed))
-  print(string.format("  the pen kept within %.3f cm of the balls", off))
-  local ok = math.abs(long - 1) < 0.01 and grew > 0.05 and grew < 0.2 and math.abs(grew - owed) < 0.03 and off < 0.02
-  if LASH then                                       -- (the second time round on the first's line, and near the exact circle; the pen's own nuts have no lead)
-    local more = WAVES > 1 and (radii[WAVES] - radii[1]) / (WAVES - 1) or grew
-    print(string.format("  after the first, it grew %.3f cm a wave: led ahead %.3f cm", more, DA.lead))
-    ok = math.abs(long - 1) < 0.01 and math.abs(more) < 0.03 and math.abs(radii[WAVES] - DA.P0) < 0.08 and off < 0.04
+  local ok
+  if WAY == "circle" then
+    local half = (crossed[#crossed] - crossed[1]) / (#crossed - 1)
+    local long = half / math.pi
+    local grew, more = radii[1] - radii[0], radii[2] - radii[1]
+    local owed = 4 * (lag1[1] / math.max(1, lag1[3]) + lag1[2] / math.max(1, lag1[4]))
+    print(string.format("  a wave took %.4f of 2 pi", long))
+    print(string.format("  frontlash off, the circle grew %.3f cm; the balls' lag (%.4f and %.4f cm) should add %.3f", grew, lag1[1] / lag1[3], lag1[2] / lag1[4], owed))
+    print(string.format("  frontlash on, led ahead %.3f cm: it grew %.3f cm", v:getParam("lead"), more))
+    print(string.format("  the pen kept within %.3f cm of the balls", off))
+    ok = math.abs(long - 1) < 0.01 and grew > 0.05 and grew < 0.25 and math.abs(grew - owed) < 0.04 and math.abs(more) < 0.03 and off < 0.04
+  else
+    print(string.format("  %s, to x = %.2f: the pen kept within %.3f cm of the exact answer (%.2f allowed)", EQ.title, DA.x, worst, EQ.tol))
+    ok = worst < EQ.tol and DA.x > EQ.tour - 0.05
   end
-  SLATE.show(SLATE.say, ok and (LASH and "say-lash-right" or "say-right") or "say-wrong")
-  print("RESULT differential analyser" .. (LASH and " frontlash" or "") .. " tour: " .. (ok and "PASS" or "FAIL"))
+  SLATE.show(SLATE.say, ok and "say-" .. WAY .. "-right" or "say-wrong")
+  print("RESULT differential analyser " .. WAY .. " tour: " .. (ok and "PASS" or "FAIL"))
   print("  its sounds: " .. snd:report())
   tour = nil
   DA.run = false
+  if not EQ.ends then DA.target = nil end
 end
 if tour then
-  print("\nTHE DIFFERENTIAL ANALYSER -- the tour" .. (LASH and ", with frontlash units" or ""))
-  print(string.format("y'' = -y, from y = %g, y' = 0: %d waves, the pen drawing y against y'", DA.P0, WAVES))
+  print("\nTHE DIFFERENTIAL ANALYSER -- the tour: " .. EQ.title)
+  if WAY == "circle" then print(string.format("from y = %g, y' = 0: a wave with the frontlash units off, then a wave with them on", DA.P0)) end
 end
 
 -- ---------------------------------------------------------------------
@@ -557,9 +607,16 @@ v:postSim(function(N)
   slateNumbers()
   if tour then
     measure()
-    if tour == 1 and t > 3 then tour = 2; SLATE.show(SLATE.say, "say-first") end
-    if tour == 2 and waves() > 1.02 then tour = 3; SLATE.show(SLATE.say, LASH and "say-lash-second" or "say-second") end
-    if waves() >= WAVES + 0.01 then tourEnd() end
+    if WAY == "circle" then
+      if tour == 1 and t > 3 then tour = 2; SLATE.show(SLATE.say, "say-circle-first") end
+      if tour == 2 and waves() >= 1 then                -- (round once: the units on)
+        tour = 3; lag1 = { lag[1], lag[2], lag[3], lag[4] }; lashOn = true; setLash(); SLATE.show(SLATE.say, "say-circle-second")
+      end
+      if waves() >= WAVES + 0.01 then tourEnd() end
+    else
+      if tour == 1 and t > 3 then tour = 2; SLATE.show(SLATE.say, "say-" .. WAY .. "-first") end
+      if not DA.run then tourEnd() end
+    end
   end
   restPost()
 end)
@@ -567,10 +624,28 @@ end)
 -- ---------------------------------------------------------------------
 -- keys, help, hover
 -- ---------------------------------------------------------------------
+local outward = 1                                    -- (the way the machine last ran out from the start)
 v:addShortcut("Space", function()
   if tour then return end
+  if EQ.ends and not DA.run then                     -- (out of disc: back to the start; at the start: out again)
+    if math.abs(DA.x) > EQ.tour - 0.1 then
+      DA.dir = DA.x > 0 and -1 or 1; DA.target = 0
+      SLATE.show(SLATE.say, "say-back")
+    elseif math.abs(DA.x) < 0.1 then
+      outward = EQ.both and -outward or 1            -- (y'' = y: the other half of its curve, turn about)
+      DA.dir = outward; DA.target = outward * EQ.tour
+      SLATE.show(SLATE.say, "say-on")
+    end                                              -- (stopped part way: on the way it was going)
+    DA.run = true
+    return
+  end
   DA.run = not DA.run
   SLATE.show(SLATE.say, DA.run and "say-on" or "say-stopped")
+end)
+v:addShortcut("F", function()
+  if tour then return end
+  lashOn = not lashOn; setLash()
+  SLATE.show(SLATE.say, lashOn and "say-lash-on" or "say-lash-off")
 end)
 v:addShortcut("N", function()
   if tour then return end
@@ -578,62 +653,81 @@ v:addShortcut("N", function()
   SLATE.show(SLATE.say, "say-new")
 end)
 v:onParamChanged(function(N, name, value)
-  if name == "speed" then applyTiming() elseif name == "discs" then DA.disc = value elseif name == "lead" and DA.lead then DA.lead = value end
+  if name == "speed" then applyTiming() elseif name == "discs" then DA.disc = value elseif name == "lead" then setLash() end
 end)
-pcall(function()
-  if LASH then
-    v:setHelpText(table.concat({
-      "THE DIFFERENTIAL ANALYSER, WITH FRONTLASH UNITS  (Babbage's Hall)",
-      "KEYS: Space the discs turn or stop, N a new sheet (both after the tour); V close to the pen and slate, and back",
-      "",
-      "The same machine, solving y'' = -y. Each ball lags about a fifth of a",
-      "millimetre behind its screw, and that made the circle grow. After Bush,",
-      "each screw now has a frontlash unit that leads the ball by as much.",
-      "",
-      "WHAT TO WATCH",
-      "  The green arm on each screw's nut. The screw drags it round, lightly,",
-      "  till it meets a red stop. Small gears, 8 to 1 down, turn the nut by it,",
-      "  the other way: the ball is led ahead. When the screw turns back, so",
-      "  does the arm, to the other stop, and the lead changes sides.",
-      "",
-      "THE lead SLIDER (after the tour; N for a new sheet)",
-      "  0: the circle grows again. 0.022 cm: it closes. 0.05: too much lead,",
-      "  and it shrinks, a spiral inward.",
-      "",
-      "It computes about 5 s for each second of the machine.",
-    }, "\n"))
-    return
-  end
-  v:setHelpText(table.concat({
-    "THE DIFFERENTIAL ANALYSER  (Babbage's Hall)",
-    "KEYS: Space the discs turn or stop, N a new sheet (both after the tour); V close to the pen and slate, and back",
-    "",
+local HELP = {
+  circle = {
     "It solves y'' = -y by being it. Each disc turns by x; a ball on it, led",
     "out by y (or y'), turns the cylinder above by the area under that line.",
     "Each cylinder leads the OTHER ball, one of them backwards. The only way",
     "the machine can turn is the answer: y a cosine, y' a sine.",
     "",
-    "THE TOUR: two waves from y = 4. The pen draws y against y': a circle.",
-    "The red dashes are the exact one. The pen's grows about 3 in 100 each",
-    "time round: each ball lags a little behind its screw.",
+    "THE TOUR: from y = 4, the pen drawing y against y': a circle (the red",
+    "dashes are the exact one). The first wave with the frontlash units off:",
+    "each ball lags a fifth of a millimetre behind its screw, and the circle",
+    "grows about 3 in 100. The second with them on: it closes.",
+  },
+  runaway = {
+    "y'' = y: the same machine with one cross shaft uncrossed, so the minus",
+    "sign is gone. Whatever y is, it pushes y' the same way, and y' pushes y:",
+    "it runs away. From y = 1, y' = 0: y = cosh x, the pen a hyperbola, until",
+    "the ball nears the edge of its disc and the machine stops itself.",
+    "Space runs it back: it retraces its line exactly. Press it again, and",
+    "it goes out the other way, the other half of the curve."
+  },
+  faster = {
+    "y'' = -4y: both lead screws swapped for ones of 2 cm a turn, not 1, so",
+    "each ball moves twice as far for its cylinder's turning. The answer",
+    "swings twice while x goes round once, and y' is twice as big as y: the",
+    "pen (its across thread changed to 3 cm a turn to match) draws an",
+    "ellipse twice as wide as it is tall. Each screw pushes twice as hard,",
+    "so each ball lags more: this way needs the frontlash units' lead at",
+    "0.04 cm, not 0.022.",
+  },
+  falling = {
+    "y'' = -g: a ball thrown up. The left ball is clamped (red) at 1.7 cm:",
+    "that is g, the same at every moment. Its cylinder turns steadily, and",
+    "leads the right ball in: the velocity, from 5.5 falling steadily",
+    "through nought. The right cylinder adds that up: the height. No loop",
+    "here, just two integrations, one after the other. The pen draws height",
+    "against x, which the left cylinder gives (its ball still): a parabola.",
+  },
+  decay = {
+    "y' = -y: decay, as a cup of tea cools or a tank drains. One integrator",
+    "feeds itself: its cylinder leads its own ball, back toward the middle,",
+    "the faster the farther out it is. y halves every 0.69 of x. The right",
+    "ball is clamped (red), so its cylinder turns steadily: it gives x, and",
+    "moves the pen across. The pen draws y = 5 e^-x.",
+  },
+}
+pcall(function()
+  local lines = {
+    "THE DIFFERENTIAL ANALYSER: " .. EQ.title .. "  (Babbage's Hall)",
+    "KEYS: Space the discs turn or stop (out of disc: back), F frontlash on or off, N a new sheet (after the tour); V close up, and back",
+    "",
+  }
+  for _, l in ipairs(HELP[WAY]) do lines[#lines + 1] = l end
+  for _, l in ipairs({
     "",
     "WHAT TO WATCH",
-    "  The balls: when one is farthest out, the other crosses the middle.",
-    "  The cylinders: they stop and turn back as their ball crosses it.",
-    "  The drums behind (the torque amplifiers): always turning, opposite",
-    "  ways (a belt to each, one crossed). The red arm, the cylinder's, only",
-    "  tightens a band; the drum drags the blue arm, the output, after it,",
-    "  with about 4 times the torque.",
+    "  The drums behind each cylinder (the torque amplifiers): always turning,",
+    "  opposite ways. The red arm, the cylinder's, only tightens a band; the",
+    "  drum drags the blue arm, the output, after it, with 4 times the torque.",
+    "  The green arm on each screw's nut (the frontlash unit): the screw drags",
+    "  it to a red stop, and small gears turn the nut by it, leading the ball",
+    "  ahead. F turns the units off; the lead slider sets how far.",
+    "  Tab in the hall: the same machine joined for other equations.",
     "",
     "It computes about 5 s for each second of the machine.",
-  }, "\n"))
+  }) do lines[#lines + 1] = l end
+  v:setHelpText(table.concat(lines, "\n"))
 end)
 if v.onHover then
   local KEY = {}
   local function key(o, s) if o then KEY[objectKey(o)] = s end end
-  local N = { "y'", "y" }                            -- (what integrator 1's cylinder gives, integrator 2's)
   for i, g in ipairs(DA.int) do
-    local led = i == 1 and "y" or "y'"
+    local led, N = EQ.led[i], EQ.gives
+    local lead = string.format("%g cm a turn", (EQ.bed.lead or { 1, 1 })[i])
     key(g.face, "a disc, turned by the main shaft: its turning is x"); key(g.mark, "a disc, turned by the main shaft: its turning is x")
     key(discShafts[i], "the disc's shaft, turned by the mitre gear at its foot")
     key(g.ballObj, "the ball that " .. led .. " leads: the farther out, the faster it rolls")
@@ -641,28 +735,40 @@ if v.onHover then
     for _, o in ipairs(cages[i]) do key(o, "the carriage: the screw leads the ball by " .. led) end
     for _, d in ipairs(g.amp.drums) do key(d.drum.obj, "a drum, always turning, its band slipping on it") end
     for _, b in ipairs(g.amp.bands) do for _, s in ipairs(b.beads) do key(s, "a friction band (a chain of beads here): its slack end held by the red arm, its tight end pulls the blue") end end
-    key(DA.out[i].rod, "amplifier " .. i .. "'s output shaft"); key(DA.screw[i].rod, "a lead screw, 1 cm a turn: " .. led)
-    key(threads[i], "a lead screw, 1 cm a turn: " .. led)
+    key(DA.out[i].rod, "amplifier " .. i .. "'s output shaft"); key(DA.screw[i].rod, "a lead screw, " .. lead .. ": " .. led)
+    key(threads[i], "a lead screw, " .. lead .. ": " .. led)
   end
   for _, a in ipairs(arms) do
     for _, o in ipairs(a.objs) do key(o, a.what == "in" and "the amplifier's input arm, turned by the cylinder: it only tightens a band" or "the amplifier's output arm, dragged round by the band") end
   end
-  key(DA.A.rod, "shaft A: amplifier 1 turns screw 2, the other way round: the minus in y'' = -y"); key(threads[3], "shaft A's thread moves the pen across: y'")
-  key(DA.B.rod, "shaft B: amplifier 2 turns screw 1, and the pen's upright screw")
+  local function says(c)                             -- (what a cross shaft joins, from the gear bed)
+    local t = {}
+    for i = 1, 2 do if DA.BED.out[i] == c then t[#t + 1] = "amplifier " .. i .. " turns it" end end
+    for i = 1, 2 do
+      local w = DA.BED.screw[i]
+      if w and w[1] == c then t[#t + 1] = "it turns screw " .. i .. (w[2] < 0 and " the other way round" or "") end
+    end
+    t[#t + 1] = c == "A" and "its thread moves the pen across" or "it turns the pen's upright screw"
+    return "shaft " .. c .. ": " .. table.concat(t, "; ") .. ". Joined so, the machine solves " .. EQ.title
+  end
+  key(DA.A.rod, says("A")); key(threads[3], says("A"))
+  key(DA.B.rod, says("B"))
   key(DA.up.rod, "the upright screw lifts the pen: y"); key(threads[4], "the upright screw lifts the pen: y")
   key(DA.main.rod, "the main shaft: turns both discs alike, by x")
   for k, o in ipairs(motors) do key(o, k == 1 and "the motor that turns both discs: x" or "this amplifier's motor: it turns both its drums, all the time") end
+  for _, o in ipairs(clamps) do key(o, "a clamp: this ball stays where it is, a constant") end
   for _, o in ipairs(lashParts) do key(o, "a frontlash unit: the screw drags the green arm to a red stop, and the small gears turn the nut by an eighth of it, the other way: the ball is led ahead") end
   key(coupling, "the main shaft: turns both discs alike, by x")
   for _, o in ipairs(belts) do key(o, "a belt up to a drum: one open, one crossed, so the two drums turn opposite ways") end
   for _, o in ipairs(gears) do key(o, "a mitre gear, 16 teeth: turns the shaft round the corner") end
-  key(DA.railObj, "the pen's upright bar, moved across by shaft A: y'"); key(DA.barObj, "the pen's level bar, lifted by the upright screw: y")
+  key(DA.railObj, "the pen's upright bar, moved across by shaft A: " .. (EQ.plot == "time" and "x" or "y'")); key(DA.barObj, "the pen's level bar, lifted by the upright screw: y")
   key(pen, "the pen, where the two bars cross"); key(sheet, "the paper: y up, y' across, 1.5 times the balls' own centimetres; the red dashes the exact answer")
   v:onHover(function(N_, obj)
     local s = KEY[objectKey(obj)]
     if not s then return nil end
     local yd, y = DA.pen()
-    return s .. string.format("\nx %.2f waves: y %+.2f, y' %+.2f cm", waves(), y, yd)
+    local x, sy, sd = EQ.slate(DA, DA.pen())
+    return s .. string.format("\n%s   x %.2f: y %+.2f, y' %+.2f", EQ.title, x, sy, sd)
   end)
 end
 

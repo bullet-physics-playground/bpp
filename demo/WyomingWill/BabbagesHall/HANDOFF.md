@@ -1428,6 +1428,16 @@ the circle (3.986, 3.987 cm after one wave and two), 0.05 shrinks it (the
 brass click a tooth. Next, agreed: a swing that dies away, y'' = -y - k y',
 with a differential, a third way; then the printed parts and the manual
 (there is none yet, so H finds nothing of its own).
+**2026-12-22, William's choices:** the frontlash units folded into the
+first way, with a key (F, on every way; y'' = -y's tour runs a wave
+without, then with); and the machine joined for other equations, each a
+way (Tab): y'' = y (one cross shaft uncrossed), y'' = -4y (both screws 2
+cm a turn), y'' = -g (a ball clamped), y' = -y (an integrator feeding
+itself). `lib/machine.lua` builds its gear bed from a plan,
+`lib/equations.lua` holds each way's plan and exact answer. Where a way
+runs out of disc it stops by itself, and Space runs it back (it retraces
+its line). All five tours pass alone. Next, agreed: the dying swing,
+y'' = -y - k y', with a differential, a sixth way.
 
 **Loose ends from the tide predictor's chat** (passed on 2026-12-22):
 - Its sounds: a recording of its own was to be made; for now it has the

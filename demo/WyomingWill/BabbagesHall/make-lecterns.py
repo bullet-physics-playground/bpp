@@ -314,16 +314,53 @@ LABELS = {
         "Each ball still lags a little behind its screw, and so the circle "
         "grows each time round. Bush's machine lagged from the play in its "
         "gears; he added small gears, frontlash units, to make it up.",
-    )],
-    "differential-analyser-frontlash": [(
+    ), (
         "THE LAG MADE UP",
-        "A frontlash unit, after Bush, 1931",
-        "Each ball lagged a fifth of a millimetre behind its screw, and the "
-        "circle grew. Here the screw drags a green arm round till it meets a "
-        "red stop. Small gears turn the nut by it, the other way, and the "
-        "ball is led ahead by as much as it lagged. The screw turns back, the "
-        "arm goes over, and the lead changes sides.\n"
-        "The circle closes. Set the lead too large, and it shrinks.",
+        "A frontlash unit, after Bush; F turns them off and on",
+        "The screw drags a green arm round till it meets a red stop. Small "
+        "gears turn the nut by it, the other way, and the ball is led ahead "
+        "by as much as it lagged. The screw turns back, the arm goes over, "
+        "and the lead changes sides.\n"
+        "The tour's first wave is without them: the circle grows. The "
+        "second is with them: it closes.",
+    )],
+    "differential-analyser-runaway": [(
+        "NO MINUS SIGN",
+        "y″~=~y",
+        "One cross shaft is joined the other way round, and the minus sign "
+        "is gone. Now y pushes y′ the same way, and y′ pushes y: it runs "
+        "away, y~=~cosh~x, until the ball nears the edge of its disc.\n"
+        "Run it back with Space. It retraces its line exactly. Press it again "
+        "and it goes out the other way, the other half of the curve.",
+    )],
+    "differential-analyser-faster": [(
+        "A GEAR RATIO IS A NUMBER",
+        "y″~=~−4y",
+        "Both lead screws are swapped for ones of 2~cm a turn. Each ball moves "
+        "twice as far, and the answer swings twice as fast. The pen draws y "
+        "against y′, an ellipse twice as wide as it is tall.\n"
+        "Bush's machine was set up for each problem by choosing gears and "
+        "joining shafts, which could take days. It solved problems in power "
+        "networks, physics, seismology and ballistics.",
+    )],
+    "differential-analyser-falling": [(
+        "A BALL THROWN UP",
+        "y″~=~−g",
+        "The left ball is clamped: that is g, the same at every moment. Its "
+        "cylinder turns steadily and leads the right ball in: the velocity "
+        "falls steadily. The right cylinder adds the velocity up: the "
+        "height.\n"
+        "No loop here, just two integrations, one after the other. The pen "
+        "draws height against x, a parabola.",
+    )],
+    "differential-analyser-decay": [(
+        "DECAY",
+        "y′~=~−y",
+        "One integrator feeds itself. Its cylinder leads its own ball back "
+        "toward the middle, the faster the farther out it is: y halves every "
+        "0.69 of x, as hot tea cools or a tank drains.\n"
+        "The other ball is clamped, so its cylinder turns steadily. That is "
+        "x, which moves the pen across.",
     )],
     "tide-predictor": [(
         "KELVIN'S TIDE PREDICTOR",

@@ -1,7 +1,8 @@
 -- machine-test.lua: the whole Differential Analyser (lib/machine.lua), its
 -- drive meshing gears: does its pen draw y'' = -y, and how does the circle grow?
 -- MT_TURNS (of band, 1), MT_DISC (the discs' turns a second, 0.25), MT_P0
--- (4), MT_HZ (2400), MT_IT (100), MT_RUB (0.2), MT_PLAY (the gears', cm, 0.02), MT_LEAD (frontlash units
+-- (4), MT_HZ (2400), MT_IT (100), MT_RUB (0.2), MT_PLAY (the gears', cm, 0.02), MT_EQ (an equation of lib/equations.lua
+-- other than the circle: prints the balls and pen against it), MT_LEAD (frontlash units
 -- that lead each ball by so many cm; none without it), MT_LOG=file (x, the pen's
 -- y', y, each frame), MT_SHAFTS=1 (every shaft's turns)
 local common = require "common"
@@ -20,7 +21,24 @@ v.gravity = btVector3(0, -981, 0)
 v.cam:setUpVector(btVector3(0, 1, 0), true)
 v.cam.pos = btVector3(6, 48, 62); v.cam.look = btVector3(4, 5, -12)
 local DA = dofile(DIR .. "lib/machine.lua")(v, DIR, { p0 = num("MT_P0", 4), disc = num("MT_DISC", 0.25), turns = num("MT_TURNS", 1), rub = num("MT_RUB", 0.2), play = num("MT_PLAY", 0.02),
-  frontlash = tonumber(os.getenv("MT_LEAD") or "") })
+  frontlash = tonumber(os.getenv("MT_LEAD") or ""),
+  bed = os.getenv("MT_EQ") and dofile(DIR .. "lib/equations.lua")[os.getenv("MT_EQ")].bed })
+if os.getenv("MT_EQ") then              -- (another equation: the balls and the pen against the exact answer, every half second)
+  local EQ = dofile(DIR .. "lib/equations.lua")[os.getenv("MT_EQ")]
+  local fr, worst = 0, { 0, 0, 0, 0 }
+  v:preSim(function() for _ = 1, N - 1 do DA.step(STEP); v:stepSimulation(STEP, 0, STEP) end; DA.step(STEP) end)
+  v:postSim(function()
+    fr = fr + 1
+    local x, b1, b2, px, py = DA.x, DA.ball(1), DA.ball(2), DA.pen()
+    local e1, e2 = EQ.ball(x); local f1, f2 = EQ.pen(x)
+    if DA.t > 0.9 then for k, d in ipairs({ b1 - e1, b2 - e2, px - f1, py - f2 }) do worst[k] = math.max(worst[k], math.abs(d)) end end
+    if fr % 30 == 0 then
+      print(string.format("EQ %s t %.1f x %.3f: balls %.3f %.3f (%.3f %.3f) pen %.3f %.3f (%.3f %.3f); worst %.3f %.3f %.3f %.3f",
+        os.getenv("MT_EQ"), DA.t, x, b1, b2, e1, e2, px, py, f1, f2, worst[1], worst[2], worst[3], worst[4]))
+    end
+  end)
+  return
+end
 local log = os.getenv("MT_LOG") and io.open(os.getenv("MT_LOG"), "w")
 local c0, fr, d, n, worst, pw = os.clock(), 0, { 0, 0 }, { 0, 0 }, 0, 0
 local SIGN, C = { 1, -1 }, DA.L.LEAD / (2 * math.pi)

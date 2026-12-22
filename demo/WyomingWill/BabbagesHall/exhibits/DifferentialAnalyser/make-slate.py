@@ -40,38 +40,70 @@ def tile(name, w, h, lines, fonts, fills=None, align="center"):
 for k in range(10): tile(f"g-{k}", 100, 130, [str(k)], [bold(104)])
 for n, t, w in [("point", ".", 50), ("minus", "−", 100), ("plus", "+", 100), ("blank", "", 100)]:
     tile(f"g-{n}", w, 130, [t], [bold(104)])
-for name, text in [("waves", "WAVES"), ("y", "y, cm"), ("dy", "y′, cm"), ("radius", "RADIUS")]:
+for name, text in [("waves", "WAVES"), ("y", "y, cm"), ("dy", "y′, cm"), ("radius", "RADIUS"), ("x", "x"), ("exact", "EXACT y")]:
     tile(f"label-{name}", 600, 200, [text], [inked(bold, text, 112, 560)], align="left", fills=[DIM])
 SAYS = {
-    "set": ("y″ = −y, started at y = 4", "two integrators, joined in a loop"),
-    "first": ("The first wave", "the pen draws y against y′"),
-    "second": ("Round again, a little wider", "the circle doesn't quite close"),
-    "right": ("It solved y″ = −y", "but grows: each ball lags a little"),
-    "wrong": ("Not y″ = −y", "see the console"),
-    "on": ("Running on", "Space: stop"),
+    "circle-set": ("y″ = −y, started at y = 4", "two integrators, joined in a loop"),
+    "circle-first": ("The first wave, frontlash off", "each ball lags: the circle grows"),
+    "circle-second": ("The second wave, frontlash on", "each ball led ahead as far as it lags"),
+    "circle-right": ("It solved y″ = −y", "and the circle closed"),
+    "runaway-set": ("y″ = y, started at y = 1", "one cross shaft uncrossed"),
+    "runaway-first": ("It runs away", "y = cosh x: the pen draws a hyperbola"),
+    "runaway-right": ("It solved y″ = y", "Space: back, and out the other way"),
+    "faster-set": ("y″ = −4y, started at y = 4", "both screws 2 cm a turn"),
+    "faster-first": ("Twice as fast", "y′ twice y: the pen draws an ellipse"),
+    "faster-right": ("It solved y″ = −4y", "two swings while x went round once"),
+    "falling-set": ("y″ = −g: a ball thrown up", "the left ball clamped: g"),
+    "falling-first": ("Up, slowing, and down", "the pen draws its height against x"),
+    "falling-right": ("It solved y″ = −g", "Space: back to the start"),
+    "decay-set": ("y′ = −y, started at y = 5", "one integrator feeds itself"),
+    "decay-first": ("Halving every 0.69 of x", "the pen draws y = 5 e^−x"),
+    "decay-right": ("It solved y′ = −y", "Space: back to the start"),
+    "wrong": ("Not the answer", "see the console"),
+    "on": ("Running", "Space: stop"),
+    "back": ("Running backwards", "it retraces its line"),
     "stopped": ("The discs have stopped", "Space: run on"),
-    "lash-set": ("Now with frontlash units", "each ball is led ahead a little"),
-    "lash-second": ("Round again, on the same line", "the lag is made up"),
-    "lash-right": ("The circle closes", "each ball led as far as it lagged"),
     "new": ("A new sheet", "from where the machine stands"),
+    "lash-on": ("Frontlash on", "each ball led ahead a little"),
+    "lash-off": ("Frontlash off", "each ball lags a little"),
 }
 for k, (a, b) in SAYS.items():
     tile(f"say-{k}", 1600, 300, [a, b], [fit(bold, 128, a, 1540), fit(italic, 104, b, 1540)], [CHALK, DIM])
 
-# the paper: 17 x 17 cm, 80 px a cm; the axes, and the exact circle (4 cm of ball, drawn 1.5 times)
+# the papers: 17 x 17 cm, 80 px a cm. The pen's place is in the carriages'
+# centimetres, 1.5 of the paper's each; the exact curves are lib/equations.lua's pen(x)
 S, N = 80, 17
-im = Image.new("RGB", (S * N * 2, S * N * 2), (240, 234, 216)); d = ImageDraw.Draw(im)
-c, u = S * N, 2 * S
 INK, RED = (120, 112, 96), (160, 52, 40)
-L = int(7.6 * u)
-d.line((c - L, c, c + L, c), fill=INK, width=9); d.line((c, c - L, c, c + L), fill=INK, width=9)
-for k in range(-5, 6):
-    t = int(k * 1.5 * u)
-    if k and abs(t) < L:
-        d.line((c + t, c - 12, c + t, c + 12), fill=INK, width=5); d.line((c - 12, c + t, c + 12, c + t), fill=INK, width=5)
-r = 6 * u
-for a in range(0, 360, 4): d.arc((c - r, c - r, c + r, c + r), a, a + 2.2, fill=RED, width=16)
-f = bold(190)
-d.text((c + 60, c - L + 70), "y", font=f, fill=INK, anchor="lm"); d.text((c + L - 70, c - 130), "y′", font=f, fill=INK, anchor="mm")
-im.resize((S * N, S * N), Image.LANCZOS).save(f"{OUT}/axis-paper.png")
+E, cosh, sinh = math.e, math.cosh, math.sinh
+G, V0, Y0, R = 1.7, 5.5, 5, 3
+PAPERS = {   # name: the curve, its x range, where the axes cross, tick steps across and up, the axes' names
+    "circle":  (lambda x: (-4 * math.sin(x), 4 * math.cos(x)), (0, 2 * math.pi), (0, 0), (1, 1), ("y′", "y")),
+    "runaway": (lambda x: (sinh(x), cosh(x)), (-2.32, 2.32), (0, 0), (1, 1), ("y′", "y")),
+    "faster":  (lambda x: (-4 * math.sin(2 * x), 2 * math.cos(2 * x)), (0, math.pi), (0, 0), (1, 0.5), ("y′", "y")),
+    "falling": (lambda x: (-V0 + G * x, -4.5 + V0 * x - G * x * x / 2), (0, 2 * V0 / G), (-V0, -4.5), (G, 1), ("x", "y")),
+    "decay":   (lambda x: (-4.5 + R * x, Y0 * math.exp(-x) - 2.5), (0, 3.1), (-4.5, -2.5), (R, 1), ("x", "y")),
+}
+for name, (f, (a, b), (ox, oy), (tx, ty), (nx, ny)) in PAPERS.items():
+    im = Image.new("RGB", (S * N * 2, S * N * 2), (240, 234, 216)); d = ImageDraw.Draw(im)
+    c, u = S * N, 2 * S * 1.5                        # (the middle; pixels a carriage cm)
+    P = lambda p, q: (c + p * u, c - q * u)
+    L = int(7.9 * 2 * S)
+    cx, cy = P(ox, oy)
+    d.line((max(cx - L, 40) if (ox, oy) == (0, 0) else cx, cy, c + L, cy), fill=INK, width=9)
+    d.line((cx, cy + (L if (ox, oy) == (0, 0) else 0), cx, c - L), fill=INK, width=9)
+    if (ox, oy) == (0, 0): d.line((c - L, cy, c + L, cy), fill=INK, width=9); d.line((cx, c - L, cx, c + L), fill=INK, width=9)
+    for k in range(-12, 13):
+        for (px, py, hz) in ((ox + k * tx, oy, True), (ox, oy + k * ty, False)):
+            X, Y = P(px, py)
+            if k and abs(X - c) < L and abs(Y - c) < L and ((ox, oy) == (0, 0) or k > 0):
+                d.line((X, Y - 12, X, Y + 12) if hz else (X - 12, Y, X + 12, Y), fill=INK, width=5)
+    pts = [P(*f(a + (b - a) * k / 2000)) for k in range(2001)]
+    run, on = 0.0, True                               # (dashed: 1.1 cm drawn, 0.6 left out)
+    for p, q in zip(pts, pts[1:]):
+        step = math.hypot(q[0] - p[0], q[1] - p[1]); run += step
+        if on: d.line((p, q), fill=RED, width=16)
+        if run > (1.1 if on else 0.6) * 2 * S: run, on = 0.0, not on
+    fb = bold(190)
+    d.text((cx + 60, c - L + 70), ny, font=fb, fill=INK, anchor="lm"); d.text((c + L - 70, cy - 130), nx, font=fb, fill=INK, anchor="mm")
+    im.resize((S * N, S * N), Image.LANCZOS).save(f"{OUT}/axis-paper-{name}.png")
 print(len(os.listdir(OUT)), "files in", OUT)

@@ -335,14 +335,23 @@ EXHIBITS = EXHIBITS or {
     prefix = "Analyser: ", floorY = -100,
     about = "The Differential Analyser (1931): two of Thomson's integrators joined in a loop, each one's\n" ..
             "answer leading the other's ball through a torque amplifier. It solves y'' = -y, and its pen\n" ..
-            "draws y against y': a circle, a little wider each time round, as the balls lag behind.\n" ..
-            "Space: the discs turn or stop; N: a new sheet (both after the tour). Tab: the lag cured.",
+            "draws y against y': a circle. F: the frontlash units, which make up the balls' lag, off or on.\n" ..
+            "Space: the discs turn or stop; N: a new sheet. Tab: the same machine joined for four more equations.",
     modes = {
-      { key = "plain", name = "the Differential Analyser", card = "differential-analyser", env = { DA_WAY = "plain" } },
-      { key = "frontlash", name = "the Differential Analyser: frontlash", card = "differential-analyser-frontlash", env = { DA_WAY = "frontlash" },
-        about = "The Differential Analyser with frontlash units: on each screw an arm, dragged between two\n" ..
-                "stops, turns the nut a little the other way, and leads the ball ahead by what it would lag.\n" ..
-                "The circle closes. The \"lead\" slider sets it: none, and it grows; too much, and it shrinks." },
+      { key = "circle", name = "the Differential Analyser", card = "differential-analyser", env = { DA_WAY = "circle" } },
+      { key = "runaway", name = "the Differential Analyser: runaway, y'' = y", card = "differential-analyser-runaway", env = { DA_WAY = "runaway" },
+        about = "The Differential Analyser, y'' = y: one cross shaft joined the other way round, and the minus\n" ..
+                "sign is gone. It runs away: y = cosh x, the pen a hyperbola, till the ball nears its disc's edge.\n" ..
+                "Space runs it back: it retraces its line; again, and it goes out the other way." },
+      { key = "faster", name = "the Differential Analyser: faster, y'' = -4y", card = "differential-analyser-faster", env = { DA_WAY = "faster" },
+        about = "The Differential Analyser, y'' = -4y: both lead screws 2 cm a turn, not 1. The answer swings\n" ..
+                "twice as fast, and y' is twice as big as y: the pen draws an ellipse. A gear ratio is a number." },
+      { key = "falling", name = "the Differential Analyser: a ball thrown up", card = "differential-analyser-falling", env = { DA_WAY = "falling" },
+        about = "The Differential Analyser, y'' = -g: the left ball clamped, which is g. The velocity falls\n" ..
+                "steadily; the right cylinder adds it up, the height. The pen draws height against x: a parabola." },
+      { key = "decay", name = "the Differential Analyser: decay", card = "differential-analyser-decay", env = { DA_WAY = "decay" },
+        about = "The Differential Analyser, y' = -y: one integrator feeds itself, leading its ball back to the\n" ..
+                "middle the faster the farther out it is. y halves every 0.69 of x; the pen draws y = 5 e^-x." },
     } },
   { dir = "exhibits/DifferenceEngine/", file = "difference-engine.lua", name = "the Difference Engine",
     label = "difference-engine", prefix = "Engine: ", floorY = -75,

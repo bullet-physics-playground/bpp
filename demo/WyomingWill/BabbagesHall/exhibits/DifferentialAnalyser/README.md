@@ -15,25 +15,41 @@ From bpp's top folder:
 build/release/bpp -f demo/WyomingWill/BabbagesHall/exhibits/DifferentialAnalyser/differential-analyser.lua
 ```
 
-or in the hall, east bay 10. The tour starts by itself: two waves from
-y = 4 cm, y' = 0 (51 s of the machine). The console prints `RESULT
-differential analyser tour: PASS` when a wave is 2 pi long to 1%, the pen
-keeps to 0.02 cm of the balls, and the circle grows by what the balls' lag
-should add, to 0.03 cm a wave.
+or in the hall, east bay 10. Five ways (`DA_WAY`; in the hall, Tab), the
+same two integrators with the gear bed joined differently for each
+(`lib/equations.lua`), as Bush's machine was set up by hand for each
+problem:
+
+| Way | Equation | Joined | The pen draws | Its tour |
+|---|---|---|---|---|
+| `circle` | y'' = -y | as built | y against y', a circle | two waves: frontlash off, then on |
+| `runaway` | y'' = y | one cross shaft uncrossed | a hyperbola, y = cosh x | x to 2.29, the ball near its disc's edge |
+| `faster` | y'' = -4y | both screws 2 cm a turn | an ellipse, y' twice y | x to 2 pi: two swings |
+| `falling` | y'' = -g | the left ball clamped (g) | height against x, a parabola | thrown up at 5.5, back down |
+| `decay` | y' = -y | one integrator feeds itself; the other, clamped, gives x | y = 5 e^-x | x to 3 |
+
+Each tour prints `RESULT differential analyser <way> tour: PASS`. The
+circle's passes when a wave is 2 pi long to 1%, the first wave grows by
+what the balls' lag should add (to 0.04 cm), the second by under 0.03,
+and the pen keeps to 0.04 cm of the balls. The others' pass when the pen
+keeps near the exact answer: 0.3 cm for y'' = y, 0.4 for y'' = -4y, 0.45
+for the falling ball, 0.1 for decay (they reach 0.16, 0.17, 0.25, 0.04).
 
 | Key | |
 |---|---|
-| Space | the discs turn, or stop (after the tour) |
+| Space | the discs turn, or stop (after the tour). Where the machine runs out of disc (y'' = y, the falling ball, decay) it stops by itself; Space then runs it back to the start, retracing its line, and out again (y'' = y: out the other way, the other half of its curve) |
+| F | the frontlash units off or on (after the tour) |
 | N | a new sheet of paper, the machine as it stands (after the tour) |
 | V | close to the pen and the slate (in the hall: Tab after stepping in), and back |
 
-Sliders: `speed` (simulated seconds a real second) and `discs` (the discs'
-turns a second). It is slow: about 5 s of computing a second of the
-machine. Its sound: the main shaft's mitre gears meshing, a soft click a
-tooth.
+Sliders: `speed` (simulated seconds a real second), `discs` (the discs'
+turns a second) and `lead` (the frontlash units', cm). It is slow: about
+5 s of computing a second of the machine. Its sound: the main shaft's
+mitre gears meshing, a soft click a tooth.
 
-Headless: `DA_WAY`, `DA_LEAD` (cm), `DA_TOUR=0` (no tour: it runs at once), `DA_WAVES` (the tour's, 2),
-`DA_LOG=1` (every eighth of a wave printed), `DA_LOOKS=0` (plain gears).
+Headless: `DA_WAY`, `DA_LEAD` (cm), `DA_TOUR=0` (no tour: it runs at once),
+`DA_LOG=1` (the pen against the exact answer, every eighth of a unit of x),
+`DA_LOOKS=0` (plain gears).
 
 ## What it shows
 
@@ -58,21 +74,20 @@ The ball, the bands and every gear tooth work by contact. The screw
 threads are worked out, and the drums simply turn at their speed (their
 motors and belts are drawn to it). The bands are chains of beads.
 
-## The second way: frontlash units
+## The frontlash units
 
-`DA_WAY=frontlash` on its own; in the hall, Tab. On each screw's nut a
-green arm, dragged round by the screw to one of two red stops, turns the
-nut an eighth as far the other way, and so leads the ball ahead by what it
-would lag. The circle closes. The `lead` slider sets how far: 0, and the
-circle grows again; 0.022 cm closes it; 0.05 shrinks it, a spiral inward.
-Set it after the tour, and press N for a new sheet. After Bush's units,
-which made up the play in his gears; the arrangement is our own. Its tour
-prints `RESULT differential analyser frontlash tour: PASS` when the second
-wave's radius is within 0.03 cm of the first's.
+On each screw's nut a green arm, dragged round by the screw to one of two
+red stops, turns the nut an eighth as far the other way, and so leads the
+ball ahead by what it would lag. F turns them off and on; the `lead`
+slider sets how far (each way has its own: 0.022 cm, and 0.04 for
+y'' = -4y, whose screws push twice as hard). Too much, and the answer
+shrinks. After Bush's units, which made up the play in his gears; the
+arrangement is our own. A clamped ball's screw has none.
 
 ## Still to come
 
-A swing that dies away, as a third way; the printed parts (the frame here
+A swing that dies away, y'' = -y - k y', with a differential, as a sixth
+way; the printed parts (the frame here
 is only drawn); the manual.
 
 The files: `lib/machine.lua` (everything that moves), `lib/capstan.lua`

@@ -181,7 +181,7 @@ So each body is a speck and its pictures follow it (`DA.draw`,
 `DA.follow`), the gears from the places the physics' own list gives
 (`DA.mitres`).
 
-## The frontlash unit (the second way, `DA_WAY=frontlash`)
+## The frontlash unit (first a way of its own; since 2026-12-22 on every screw, F)
 
 On each carriage, round its screw, an arm that the screw drags with it by
 a light friction (0.06 N cm), between two stops. Three pairs of gears, 12
@@ -218,7 +218,41 @@ The exhibit's tour, two waves, the pen's radius:
 - Worked out: the arm's friction, its gears to the nut. The arm is a body,
   dragged, stopped and pushed back by the nut.
 
+## Other equations (2026-12-22)
+
+William's choice: the frontlash units go into the first way, with a key
+(F), and the machine is joined for other equations, each a way of its own.
+`lib/machine.lua` now builds its cross shafts from a plan (`bed`): which
+cross shaft each amplifier turns, which turns each screw and which way
+round, or a screw held still; the leads of the screws and of the pen's
+threads. `lib/equations.lua` holds each way's plan and its exact answer.
+Each cross shaft is only as long as its gears need, so that the other
+drives clear it. The circle's plan is the old layout: one wave grew the
+radius 4.1356 cm, as before.
+
+One wave or one run, the pen against the exact answer, frontlash on
+(`tests/machine-test.lua`, `MT_EQ`, `MT_LEAD`; the exhibit's tours):
+
+| Way | Joined | Pen's largest error, cm | What makes it |
+|---|---|---|---|
+| y'' = y | A's screw gear faces the other way | 0.16 | the lag: a growing answer falls behind (5% at x = 2 without frontlash) |
+| y'' = -4y | screws 2 cm a turn, pen across 3 | 0.17 | with frontlash at 0.022 the radius still grew 4 to 4.35 in two swings; 0.04 holds it |
+| y'' = -g | ball 1 held at 1.7 cm | 0.25 | ball 2 falls 1.4% short of its rate: the slip of cylinder 1, which drives an amplifier alone |
+| y' = -y | amplifier 1 turns its own screw, by B | 0.04 | |
+
+- **y'' = -4y, first tried with one screw 4 cm a turn**: that screw's
+  thread pushed four times as hard, the lag grew to match, and the radius
+  reached 4.8 after two swings; and the pen's upright screw, on B, moved
+  only a quarter as far. Both screws at 2 cm, with the pen's across
+  thread at 3 so that it draws y' at its true size, is better.
+- **The pen read -y' across** in the first layout. The circle doesn't
+  show it; the other curves would. Its across thread now runs the other way.
+- **Run backwards**, the machine retraces its line: y'' = y run back from
+  x = 2.29 stopped at x = 0 with y = 1.01, y' = 0.01.
+- Signs were found by running: two of the first plans had a screw turning
+  the wrong way (the ball thrown up rose ever faster; the decay grew).
+
 ## Next
 
 A differential between the integrators, y'' = -y - k y', a swing that dies
-away: a third way. Then the printed parts and the manual.
+away: a sixth way. Then the printed parts and the manual.
