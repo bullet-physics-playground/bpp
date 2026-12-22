@@ -359,7 +359,7 @@ local coupling = DA.draw(LOOKS and scad("pulley(13, 9)") or Cylinder(1.3, 0.9, 0
 -- holds the drums at their speed, as the belts would)
 -- ---------------------------------------------------------------------
 local RP, YL, WP = 1.2, 6, 0.5                         -- (the pulleys' radius, the shaft's height, the pulleys' width)
-local spins, marks, belts = {}, {}, {}
+local spins, marks, belts, drumMarks = {}, {}, {}, {}
 local function beltPath(crossed)                       -- (from the top pulley's axis: a list of points round it, counterclockwise over the top)
   local d = YS - YL
   local f = crossed and math.asin(2 * RP / d) or 0
@@ -383,6 +383,14 @@ for i, g in ipairs(DA.int) do
     local e = d.z > L.ZAMP and 1 or -1                  -- (the front drum, the back one)
     local z = d.z + e * 1.02
     DA.draw(LOOKS and scad("pulley(12, 5)") or Cylinder(RP, WP, 0), d.drum.obj.body, V(0, 0, e * 1.02), nil, BRASS)
+    -- (stripes along the drum and a bar across its outer end, so that its
+    -- turning shows: a plain drum looks the same at every angle, and its
+    -- band stays put as the drum slips under it)
+    for k = 0, 3 do
+      local th = k * math.pi / 2
+      drumMarks[#drumMarks + 1] = DA.draw(Cube(0.05, 0.22, 1.5, 0), d.drum.obj.body, V(1.52 * math.cos(th), 1.52 * math.sin(th), 0), btQuaternion(V(0, 0, 1), th), "#4a2c14")
+    end
+    drumMarks[#drumMarks + 1] = DA.draw(Cube(2.6, 0.3, 0.05, 0), d.drum.obj.body, V(0, 0, e * 0.77), nil, "#4a2c14")
     local low = part("pulley(12, 5)", Cylinder(RP, WP, 0), BRASS)
     spins[#spins + 1] = { obj = low, x = x, z = z }
     local B = beltPath(e < 0)
@@ -815,6 +823,7 @@ if v.onHover then
   for _, o in ipairs(clamps) do key(o, "a clamp: this ball stays where it is, a constant") end
   for _, o in ipairs(lashParts) do key(o, "a frontlash unit: the screw drags the green arm to a red stop, and the small gears turn the nut by an eighth of it, the other way: the ball is led ahead") end
   key(coupling, "the main shaft: turns both discs alike, by x")
+  for _, o in ipairs(drumMarks) do key(o, "a drum, always turning; its neighbour turns the other way (one belt is crossed)") end
   for _, o in ipairs(belts) do key(o, "a belt up to a drum: one open, one crossed, so the two drums turn opposite ways") end
   for _, o in ipairs(gears) do key(o, "a mitre gear, 16 teeth: turns the shaft round the corner") end
   key(DA.railObj, "the pen's upright bar, moved across by shaft A: " .. (EQ.plot == "time" and "x" or "y'")); key(DA.barObj, "the pen's level bar, lifted by the upright screw: y")
