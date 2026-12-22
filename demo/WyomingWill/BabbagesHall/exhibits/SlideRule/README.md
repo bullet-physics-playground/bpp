@@ -114,11 +114,12 @@ simulation: the sliders are the grooves (its help says so).
 What you hear (`../../lib/sounds.lua`) comes from the physics: the slide
 running in its groove and the cursor along the stock's edges, each a soft
 rub, recorded by William from a real slide rule
-(`../../sounds/recorded/Quiet_Slide.m4a`, 2026-12-21; his first two, a
-high hiss, were too thin). `make-sounds.py` keeps 0.3 to 4 kHz, takes out
-the room's hiss and cuts the strokes into pieces of 0.30 s, the slide's
-from the recording's first half and the cursor's from its second. Each
-from that part's own speed along its groove, frame to frame: while it
+(`../../sounds/recorded/New_Slider.mp3`, 2026-12-22; his first, a high
+hiss, was too thin, and his second, `Quiet_Slide`, too rough).
+`make-sounds.py` keeps 0.4 to 2.5 kHz, takes out the room's hiss, evens
+out the quick flutter and cuts the strokes into pieces of 0.30 s, 12 each,
+the slide's from the recording's first 9 s and the cursor's from the
+rest. Each from that part's own speed along its groove, frame to frame: while it
 moves, a piece about every 0.2 s, overlapping into a steady sound, as loud
 as it goes (the finger moves them at 6 cm/s; loudest at 8), a whisper
 (William: "much quieter"; a quarter of what it was); still, silent.

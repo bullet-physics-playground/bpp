@@ -28,7 +28,7 @@ smooth, are left out (the intermittent noises William warned of).
 
 writes <prefix>-01.wav, -02.wav, ... (48 kHz, 16 bits, one channel) and
 prints, for each, its length (bursts are of their own lengths); with --lua, a line of Lua listing them.
-Needs numpy, scipy and ffmpeg (to read the .m4a).
+Needs numpy, scipy and ffmpeg (to read the .m4a or .mp3).
 """
 import argparse
 import os
@@ -46,6 +46,8 @@ RECORDED = os.path.join(HERE, "..", "sounds", "recorded")
 
 def read(name):
     path = os.path.join(RECORDED, name + ".m4a")
+    if not os.path.exists(path):                      # (one made as an .mp3: New_Slider, 2026-12-22)
+        path = os.path.join(RECORDED, name + ".mp3")
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"],
                          check=True, capture_output=True).stdout
     return np.frombuffer(raw, "<f4").astype(float)
