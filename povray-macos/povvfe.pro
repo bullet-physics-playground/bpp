@@ -165,10 +165,6 @@ SOURCES += \
     $$POVRAY/source/base/fileinputoutput.cpp \
     $$POVRAY/source/base/filesystem.cpp \
     $$POVRAY/source/base/fileutil.cpp \
-    $$POVRAY/source/base/font/crystal.cpp \
-    $$POVRAY/source/base/font/cyrvetic.cpp \
-    $$POVRAY/source/base/font/povlogo.cpp \
-    $$POVRAY/source/base/font/timrom.cpp \
     $$POVRAY/source/base/image/bmp.cpp \
     $$POVRAY/source/base/image/colourspace.cpp \
     $$POVRAY/source/base/image/dither.cpp \
