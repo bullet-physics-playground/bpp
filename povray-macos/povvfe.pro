@@ -160,11 +160,14 @@ SOURCES += \
     $$POVRAY/source/backend/support/taskqueue.cpp \
     $$POVRAY/source/base/animation/animation.cpp \
     $$POVRAY/source/base/animation/moov.cpp \
+    $$POVRAY/source/base/builtinfiles.cpp \
+    $$POVRAY/source/base/builtinfiles_data.cpp \
     $$POVRAY/source/base/colour.cpp \
     $$POVRAY/source/base/data/bluenoise64a.cpp \
     $$POVRAY/source/base/fileinputoutput.cpp \
     $$POVRAY/source/base/filesystem.cpp \
     $$POVRAY/source/base/fileutil.cpp \
+    $$POVRAY/source/base/framemailbox.cpp \
     $$POVRAY/source/base/image/bmp.cpp \
     $$POVRAY/source/base/image/colourspace.cpp \
     $$POVRAY/source/base/image/dither.cpp \
